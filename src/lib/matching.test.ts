@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import type { ClinicalFacts } from "./clinical";
+import { ageOn } from "./clinical";
+import { RULES, matchPumps } from "./matching";
+import type { Answers } from "./questions";
+import { cleanAnswer } from "./questions";
+import { attention, currentStep, trialDaysLeft } from "./progress";
+
+const today = new Date("2026-12-22T10:00:00Z");
+const adult: ClinicalFacts = { diabetesType: "type1", dailyUnits: 40, weightKg: 70, rapidInsulin6m: true, regularCgm: true, pregnancy: "no", criteria: ["hba1c"] };
+const run = (clinical: Partial<ClinicalFacts> = {}, answers: Answers = {}, birth = "1990-01-01") => {
+  const list = matchPumps({ ...adult, ...clinical }, birth, answers, today);
+  return { list, of: (id: string) => list.find((m) => m.pump.id === id)!, rules: (id: string) => list.find((m) => m.pump.id === id)!.findings.map((f) => f.rule) };
+};
+
+describe("eligibility", () => {
+  it("lets an eligible adult consider all four", () => expect(run().list.map((m) => m.level)).toEqual(["fits", "fits", "fits", "fits"]));
+  it("blocks every hybrid for type 2", () => expect(run({ diabetesType: "type2", criteria: ["resistance"] }).list.every((m) => m.level === "blocked")).toBe(true));
+  it("asks adults for regular sensor use and six months of rapid insulin", () => {
+    expect(run({ regularCgm: false }).rules("omnipod-5")).toContain("adult-cgm");
+    expect(run({ rapidInsulin6m: false }).rules("omnipod-5")).toContain("adult-rapid");
+  });
+  it("does not ask that of a child", () => expect(run({ regularCgm: false, rapidInsulin6m: false }, {}, "2015-01-01").of("omnipod-5").level).toBe("fits"));
+  it("does not count the type 2 criterion for type 1", () => expect(run({ criteria: ["resistance"] }).rules("omnipod-5")).toContain("criterion"));
+  it("blocks under the minimum age", () => expect(run({}, {}, "2025-06-01").list.every((m) => m.level === "blocked")).toBe(true));
+});
+
+describe("pregnancy", () => {
+  it("rules out Omnipod 5 and flags Mobi when pregnant", () => {
+    const r = run({ pregnancy: "pregnant" });
+    expect(r.of("omnipod-5").level).toBe("blocked");
+    expect(r.of("tandem-mobi").level).toBe("check");
+    expect(r.of("minimed-780g").level).toBe("fits");
+    expect(r.of("tandem-tslim").level).toBe("fits");
+  });
+  it("flags Omnipod 5 when planning, and never lists it first", () => {
+    const r = run({ pregnancy: "planning" }, { tubing: "tubeless", size: "very", water: "often" });
+    expect(r.of("omnipod-5").level).toBe("check");
+    expect(r.list[0]!.pump.id).not.toBe("omnipod-5");
+  });
+});
+
+describe("insulin amount", () => {
+  it("flags 200-unit pumps when they would last under two days", () => {
+    const r = run({ dailyUnits: 110 });
+    expect(r.of("omnipod-5").level).toBe("check");
+    expect(r.of("minimed-780g").level).toBe("fits");
+    expect(r.rules("minimed-780g")).toContain("reservoir");
+  });
+  it("says nothing when the amount is unknown", () => expect(run({ dailyUnits: null }).rules("omnipod-5")).not.toContain("reservoir"));
+  it("flags doses outside the automatic mode's range", () => {
+    expect(run({ dailyUnits: 4 }).rules("tandem-tslim")).toContain("dose-range");
+    expect(run({ dailyUnits: 220 }).rules("tandem-tslim")).toContain("dose-range");
+    expect(run({ dailyUnits: 220 }).rules("minimed-780g")).not.toContain("dose-range");
+  });
+});
+
+describe("preferences", () => {
+  it("puts the tubeless pump first for a swimmer who wants no tubing", () => expect(run({}, { tubing: "tubeless", water: "often" }).list[0]!.pump.id).toBe("omnipod-5"));
+  it("blocks Mobi without an iPhone", () => {
+    expect(run({}, { phone: "android" }).of("tandem-mobi").level).toBe("blocked");
+    expect(run({}, { phone: "none" }).of("tandem-mobi").level).toBe("blocked");
+    expect(run({}, { phone: "iphone" }).of("tandem-mobi").level).toBe("fits");
+  });
+  it("weighs keeping a sensor more when it matters", () => {
+    expect(run({}, { sensor: "libre", keepSensor: "important" }).list[0]!.pump.id).toBe("omnipod-5");
+    expect(run({}, { sensor: "libre", keepSensor: "open" }).rules("minimed-780g")).not.toContain("sensor");
+  });
+});
+
+it("gives every rule its own id and an explanation", () => {
+  expect(new Set(RULES.map((r) => r.id)).size).toBe(RULES.length);
+  expect(RULES.every((r) => r.describe.length > 20)).toBe(true);
+});
+
+describe("small helpers", () => {
+  it("counts age by birthday", () => {
+    expect(ageOn("2008-12-22", today)).toBe(18);
+    expect(ageOn("2008-12-23", today)).toBe(17);
+  });
+  it("rejects unknown answers", () => {
+    expect(cleanAnswer("tubing", "nonsense")).toBeNull();
+    expect(cleanAnswer("nope", "x")).toBeNull();
+    expect(cleanAnswer("handling", ["vision", "x", "vision"])).toEqual(["vision"]);
+    expect(cleanAnswer("questions", "a".repeat(2000))).toHaveLength(1000);
+  });
+  it("finds the furthest step and what needs attention", () => {
+    const ago = (d: number) => new Date(today.getTime() - d * 86_400_000);
+    expect(currentStep(["created", "submitted", "sent"])).toBe("submitted");
+    expect(attention([{ type: "created", at: ago(9) }, { type: "sent", at: ago(6) }], today)).toBe("stale");
+    expect(attention([{ type: "created", at: ago(9) }, { type: "sent", at: ago(1) }], today)).toBeNull();
+    expect(trialDaysLeft(ago(10), today)).toBe(20);
+    expect(trialDaysLeft(ago(31), today)).toBeNull();
+  });
+});

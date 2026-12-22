@@ -1,0 +1,40 @@
+# בוחרים משאבת אינסולין
+
+A Hebrew website that helps people with diabetes learn about insulin pumps and choose one together with their clinic. **This is a prototype: every patient in it is invented, and the medical content and rules have not been clinically approved.**
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+The first start creates a local database in `.data/` with invented patients. Staff usernames and the demo password are in `src/lib/db/seed.ts`. `npm run db:reset` starts over (stop the site first).
+
+## Check it
+
+- `npm run check`: types, rule tests and a production build
+- `npm run e2e`: walks through the whole process in Microsoft Edge (set `BROWSER=chrome` for Chrome), after a build
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Pump facts, with a source for each | `src/lib/pumps.ts`, full notes in `research/pump-facts.json` |
+| Matching rules | `src/lib/matching.ts`, readable by staff at `/staff/rules` |
+| Questionnaire | `src/lib/questions.ts` |
+| Lesson text and everyday topics | `src/lib/lesson.ts` |
+| Narration | `public/audio/<scene>.mp3`; replace a file with a real recording of the same name |
+
+`npm run narration` rebuilds the stand-in narration with the Hebrew Windows voice.
+
+## Online
+
+Set these on the host:
+
+- `DATABASE_URL`: a PostgreSQL database. Without it only the public pages work. The build applies migrations and adds the demo data to an empty database.
+- `DEMO_PASSWORD`: replaces the demo password. Read only when the demo data is first added.
+- `DEMO_DATA=off`: never adds demo data. Use this for any real database.
+- `APP_URL`: the public address used in links and QR codes, if it differs from the Vercel address.
+
+SMS and email are previews only; nothing is sent.

@@ -1,0 +1,794 @@
+{
+  "retrieved": "2026-12-22",
+  "pumps": [
+    {
+      "id": "minimed-780g",
+      "name": "MiniMed 780G",
+      "facts": {
+        "dimensionsMm": {
+          "value": {
+            "w": 58,
+            "h": 102,
+            "d": 28
+          },
+          "note": "Maximums: 'no greater than 10.2 length x 5.8 width x 2.8 depth' cm. The Israeli page gives the same. Older hardware (2021 guide) is slightly smaller: 96.8 x 53.6 x 24.9 mm.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "weightG": {
+          "value": 117,
+          "note": "'Less than 117 grams' WITHOUT battery and consumables (no insulin). Older hardware: less than 106 g.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "reservoirUnits": {
+          "value": 300,
+          "note": "3.0 mL reservoir (300 units); a 1.8 mL (180-unit) reservoir is also listed in this non-US guide. Availability of the 180-unit size in Israel not checked.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minimumFillUnits": {
+          "value": null,
+          "note": "Not found. No minimum fill was found in the guide passages searched.",
+          "source": null,
+          "sourceType": null,
+          "confidence": "low"
+        },
+        "tubing": {
+          "value": "tubed",
+          "note": "Infusion set with tubing.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "wearDuration": {
+          "value": "Standard infusion set 2-3 days; Extended infusion set up to 7 days",
+          "note": "As stated on the Israeli product page.",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "onPumpScreen": {
+          "value": true,
+          "note": "Pump has its own screen and buttons; boluses are given on the pump.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "phoneBolus": {
+          "value": false,
+          "note": "The MiniMed Mobile app (iOS/Android) is described as 'a secondary display of insulin pump data'; no phone bolus is described. Inferred from that description, not from an explicit denial.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "medium"
+        },
+        "dedicatedController": {
+          "value": false,
+          "note": "None required; the pump is operated directly.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "power": {
+          "value": "One AA battery (1.5 V)",
+          "note": "New AA lithium (FR6) recommended; alkaline (LR6) or fully charged NiMH (HR6) also accepted. How long a battery lasts was not found.",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterRating": {
+          "value": "Up to 2.4 m for up to 30 minutes",
+          "note": "Current Israeli page and 2026 user guide agree. No IP code was found in them. Older guides/pages say 3.6 m (12 ft) for 24 hours (IPX8): that matches the older hardware, so check the user guide of the pump supplied.",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterStatement": {
+          "value": "The manufacturer recommends removing the pump before swimming or bathing",
+          "note": "Hebrew original: 'אנו ממליצים להסיר את המשאבה לפני שחייה או רחצה.' CGM readings may not reach the pump in water.",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "sensors": {
+          "value": [
+            "Simplera Sync",
+            "Instinct (Abbott)",
+            "Guardian 4"
+          ],
+          "note": "All three are in the March 2026 non-US guide. The Israeli page shows Simplera Sync and Instinct. Instinct must be started with the MiniMed Mobile app.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "fingerstick": {
+          "value": "Not required for calibration or treatment decisions",
+          "note": "Needed when first entering SmartGuard (Israeli page), whenever the pump asks, and when symptoms do not match the reading.",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "targetsMgDl": {
+          "value": {
+            "adjustable": true,
+            "options": [
+              100,
+              110,
+              120
+            ]
+          },
+          "note": "SmartGuard target, default 100. Temporary target 150. The guide gives 5.5 / 6.1 / 6.7 / 8.3 mmol/L; the US guide gives mg/dL.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "autoCorrectionBolus": {
+          "value": true,
+          "note": "As often as every 5 minutes; not during a temporary target. Meal boluses are still required.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minAgeYears": {
+          "value": 2,
+          "note": "Israeli page: type 1 diabetes, age 2 and above. The CE indication also covers insulin-requiring type 2; the Israeli page does not mention type 2. US: 7+ (type 1), 18+ (type 2).",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "dailyInsulinMinUnits": {
+          "value": 6,
+          "note": "Required for SmartGuard. Older and US guides say 8 units.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "dailyInsulinMaxUnits": {
+          "value": 250,
+          "note": "SmartGuard maximum per day.",
+          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "bodyWeightKg": {
+          "value": null,
+          "note": "Not found. No body-weight limit was found in the guide's indications or contraindications.",
+          "source": null,
+          "sourceType": null,
+          "confidence": "low"
+        },
+        "pregnancyIsrael": {
+          "value": "Stated as available to women during pregnancy",
+          "note": "Hebrew original: 'ולנשים במהלך היריון'. Manufacturer's Israeli page (2026); the Ministry of Health registration was not checked.",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "pregnancyCE": {
+          "value": "Covered by the CE mark",
+          "note": "Announced 2025-07-21; restated March 2026: 'also CE Marked in Europe for use during pregnancy.'",
+          "source": "https://news.minimed.com/2026-03-10-MiniMed-expands-sensor-portfolio-in-Europe-with-CE-Mark-for-MiniMed-TM-780G-system-with-the-Instinct-sensor,-made-by-Abbott",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "pregnancyFDA": {
+          "value": "Not approved for use in pregnancy",
+          "note": "March 2026 release: 'has not been approved for use in pregnancy by the FDA.'",
+          "source": "https://news.minimed.com/2026-03-10-MiniMed-expands-sensor-portfolio-in-Europe-with-CE-Mark-for-MiniMed-TM-780G-system-with-the-Instinct-sensor,-made-by-Abbott",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "insulins": {
+          "value": [
+            "Humalog",
+            "NovoRapid"
+          ],
+          "note": "Those named on the Israeli page (U-100 only). The March 2026 non-US guide also lists Fiasp, Lyumjev, Admelog, Trurapi, Truvelog, NovoLog, Insulin Aspart, Insulin Aspart Sanofi, Insulin Lispro and Insulin Lispro Sanofi. Confirm with Medtronic Israel before showing the longer list.",
+          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "sourceType": "manufacturer",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "tandem-tslim",
+      "name": "Tandem t:slim X2 with Control-IQ+",
+      "facts": {
+        "dimensionsMm": {
+          "value": {
+            "w": 79.5,
+            "h": 50.8,
+            "d": 15.2
+          },
+          "note": "7.95 x 5.08 x 1.52 cm (L x W x H in the guide); screen is landscape, so length is given as w.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "weightG": {
+          "value": 112,
+          "note": "WITH a full cartridge (3.95 oz; Tandem's comparison page says 'with full insulin cartridge').",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "reservoirUnits": {
+          "value": 300,
+          "note": "3.0 mL cartridge.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minimumFillUnits": {
+          "value": 50,
+          "note": "50 units must remain AFTER loading. Add at least 45 units to the amount wanted for delivery; the guide recommends drawing at least 120 units into the syringe.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "tubing": {
+          "value": "tubed",
+          "note": "Infusion set with tubing.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "wearDuration": {
+          "value": "Cartridge and infusion set: 72 h with NovoRapid; 48 h with Humalog or Lyumjev",
+          "note": "Depends on the insulin used.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "onPumpScreen": {
+          "value": true,
+          "note": "Colour touchscreen; a Quick Bolus button is also available.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "phoneBolus": {
+          "value": true,
+          "note": "iOS and Android. Needs a compatible phone, app update, pump software update and training. The Israeli distributor's site presents phone bolus.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7ov4bb1OJPWocp3B1MLFlT/75b90080218c915cb011b0705ed4d0a1/tandem-products-insulin-pumps-comparison-chart-en-intl-mat2255.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "remoteBolusOutsideUS": {
+          "value": true,
+          "note": "Yes. In the Israel/Saudi Arabia guide (May 2026) and on the Israeli distributor's site. App reported in Germany, Belgium and the Netherlands (May 2026) and Canada. Exact phone models not checked.",
+          "source": "https://tandemisrael.co.il/",
+          "sourceType": "distributor",
+          "confidence": "high"
+        },
+        "dedicatedController": {
+          "value": false,
+          "note": "None; pump screen or phone.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "power": {
+          "value": "Built-in rechargeable battery, micro-USB; 4-7 days per full charge",
+          "note": "Designed for up to 4 days when using both CGM and the phone app. Tandem recommends a 10-15 minute top-up daily.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterRating": {
+          "value": "IP27: up to 0.91 m for up to 30 minutes",
+          "note": "'Watertight ... but it is not waterproof.'",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterStatement": {
+          "value": "Your pump should not be worn while swimming, scuba diving, surfing, or during any other activities that could submerge the pump for an extended period of time.",
+          "note": "Also not for hot tubs, whirlpools or saunas. May be removed for bathing for short periods.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "sensors": {
+          "value": [
+            "Dexcom G7",
+            "Dexcom G6",
+            "FreeStyle Libre 3 Plus"
+          ],
+          "note": "Listed in the guide for Israel, which warns some sensors may not be available in every region. The Israeli distributor's page mentions only Dexcom G7.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "fingerstick": {
+          "value": "Not required for treatment decisions when symptoms match the sensor",
+          "note": "Use a meter when they do not match.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "targetsMgDl": {
+          "value": {
+            "adjustable": false,
+            "range": [
+              112.5,
+              160
+            ]
+          },
+          "note": "Not user-adjustable. Control-IQ+ aims for a range of 112.5-160 mg/dL; Sleep 112.5-120; Exercise 140-160.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "autoCorrectionBolus": {
+          "value": true,
+          "note": "At most once every 60 minutes, aiming for 110 mg/dL, delivering 60% of the calculated dose. Not during Sleep.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minAgeYears": {
+          "value": 2,
+          "note": "Type 1 from age 2; type 2 from age 18.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "dailyInsulinMinUnits": {
+          "value": 5,
+          "note": "Minimum for Control-IQ+. The older Control-IQ required 10 units and age 6+; a pump on the old software has the old limits.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "dailyInsulinMaxUnits": {
+          "value": 200,
+          "note": "Maximum entry in the Control-IQ+ settings.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "bodyWeightKg": {
+          "value": {
+            "min": 9,
+            "max": 200
+          },
+          "note": "9 kg (20 lb) minimum, 200 kg (440 lb) maximum setting.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "pregnancyIsrael": {
+          "value": "Indicated in the current user guide for Israel (type 1 diabetes), provided the sensor is suitable for pregnancy",
+          "note": "'intended for use in pregnancy complicated by Type 1 diabetes mellitus, provided the linked CGM system is suitable for use in pregnancy.' Guide AW-1020200_A, 2026-05-19, contacts Israel and Saudi Arabia, linked from Tandem's Israeli site. Applies to that software version. Ministry of Health registration not checked.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "pregnancyCE": {
+          "value": null,
+          "note": "Not found. No CE pregnancy indication was found. Tandem's international mmol/L 7.10 guide (August 2025) says Control-IQ+ 'has not been evaluated in pregnant women'; it predates the 2026 pregnancy labelling, so a newer edition may differ.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7a9cb897-7542-6a79-a519-ff1300a9fd39/a4067fb78cc55217b6fa4d551e7f991d/technical-user-guide-tslimx2-control-iq-7-10-mmoll-eng-international-aw1017785.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "low"
+        },
+        "pregnancyFDA": {
+          "value": "Cleared for pregnancy with type 1 diabetes (K260429, April 2026)",
+          "note": "Provided the linked CGM is suitable for use in pregnancy.",
+          "source": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260429.pdf",
+          "sourceType": "regulator",
+          "confidence": "high"
+        },
+        "insulins": {
+          "value": [
+            "NovoRapid/NovoLog",
+            "Humalog",
+            "Lyumjev"
+          ],
+          "note": "U-100. Lyumjev is marked 'Israel only' in this guide. NovoRapid up to 72 h; Humalog and Lyumjev up to 48 h.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "tandem-mobi",
+      "name": "Tandem Mobi with Control-IQ+",
+      "facts": {
+        "dimensionsMm": {
+          "value": {
+            "w": 51.3,
+            "h": 37.3,
+            "d": 14.2
+          },
+          "note": "5.13 x 3.73 x 1.42 cm (L x W x H in the guide).",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "weightG": {
+          "value": 30,
+          "note": "WITH a full cartridge.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "reservoirUnits": {
+          "value": 200,
+          "note": "2.0 mL cartridge.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minimumFillUnits": {
+          "value": 30,
+          "note": "30 units must remain after the tubing is filled; filling the tubing uses roughly 5 to 30 more, depending on length.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "tubing": {
+          "value": "tubed",
+          "note": "Short or long infusion-set tubing. Can be worn on the body with an adhesive sleeve (sold separately), but it is not tubeless like a pod.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "wearDuration": {
+          "value": "Cartridge 72 h; infusion set 48-72 h",
+          "note": "",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "onPumpScreen": {
+          "value": false,
+          "note": "No screen. One button, which can give a preset Quick Bolus without the phone if that function was switched on beforehand (off by default).",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "phoneBolus": {
+          "value": true,
+          "note": "iPhone ONLY in the guide for Israel. Android is expected in select countries in 2027 and is already available in the US.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "remoteBolusOutsideUS": {
+          "value": true,
+          "note": "Yes: the phone app is the main way to operate the pump. Israel is among the 12 countries in Tandem's 2026-09-28 launch release.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "dedicatedController": {
+          "value": false,
+          "note": "None; a compatible iPhone is needed. If the phone is unavailable the pump keeps delivering as programmed.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "power": {
+          "value": "Built-in rechargeable battery, wireless charging pad; 3-5 days per full charge",
+          "note": "First charge up to 2 hours. A 10-15 minute top-up daily is recommended.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterRating": {
+          "value": "IP28: up to 2.4 m for up to 2 hours",
+          "note": "For a new pump with a cartridge loaded; 'water resistant ... but it is not waterproof'.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterStatement": {
+          "value": "Your pump should not be worn while swimming, scuba diving, surfing, or during any other activities that could submerge the pump for an extended period of time.",
+          "note": "Also not for hot tubs, whirlpools or saunas. The Israeli distributor's FAQ advises disconnecting for showers and swimming.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "sensors": {
+          "value": [
+            "Dexcom G7",
+            "Dexcom G6"
+          ],
+          "note": "Israeli marketing mentions only G7. Abbott sensors are expected in select countries in 2027.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "fingerstick": {
+          "value": "Not required for treatment decisions when symptoms match the sensor",
+          "note": "Use a meter when they do not match.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "targetsMgDl": {
+          "value": {
+            "adjustable": false,
+            "range": [
+              112.5,
+              160
+            ]
+          },
+          "note": "Not user-adjustable. Control-IQ+ aims for a range of 112.5-160 mg/dL; Sleep 112.5-120; Exercise 140-160.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "autoCorrectionBolus": {
+          "value": true,
+          "note": "Same algorithm as t:slim X2. None within 60 minutes after a manual bolus, and none during Sleep.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minAgeYears": {
+          "value": 2,
+          "note": "Type 1 from age 2; type 2 from age 18.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "dailyInsulinMinUnits": {
+          "value": 5,
+          "note": "Minimum for Control-IQ+.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "dailyInsulinMaxUnits": {
+          "value": 200,
+          "note": "Maximum entry in the Control-IQ+ settings.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "bodyWeightKg": {
+          "value": {
+            "min": 9,
+            "max": 200
+          },
+          "note": "9 kg (20 lb) minimum, 200 kg (440 lb) maximum setting.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "pregnancyIsrael": {
+          "value": "NOT indicated: 'has not been evaluated in pregnant women'",
+          "note": "Warning in the Mobi guide for Israel, AW-1016151_C, 2026-03-03. This differs from the newer t:slim X2 guide for Israel. Ask Padagis whether a newer Mobi guide exists.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "pregnancyCE": {
+          "value": null,
+          "note": "Not found. No CE pregnancy indication for the Mobi was found.",
+          "source": null,
+          "sourceType": null,
+          "confidence": "low"
+        },
+        "pregnancyFDA": {
+          "value": "Cleared for pregnancy with type 1 diabetes (K260429, April 2026)",
+          "note": "The clearance is for Control-IQ+; Tandem's US Mobi page carries the same indication. Requires a CGM suitable for pregnancy.",
+          "source": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260429.pdf",
+          "sourceType": "regulator",
+          "confidence": "high"
+        },
+        "insulins": {
+          "value": [
+            "NovoRapid/NovoLog",
+            "Humalog"
+          ],
+          "note": "U-100, up to 72 h. Lyumjev is not listed for the Mobi.",
+          "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "omnipod-5",
+      "name": "Omnipod 5",
+      "facts": {
+        "dimensionsMm": {
+          "value": {
+            "w": 39,
+            "h": 52,
+            "d": 14.5
+          },
+          "note": "Pod. 3.9 x 5.2 x 1.45 cm. From the US guide (2026); the Hebrew guide was too large to open. Controller: 67.6 x 143.9 x 12.3 mm.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "weightG": {
+          "value": 26,
+          "note": "Pod WITHOUT insulin. Controller 165 g. US guide.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "reservoirUnits": {
+          "value": 200,
+          "note": "Deliverable volume.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minimumFillUnits": {
+          "value": 85,
+          "note": "The Pod needs at least 85 units to start working.",
+          "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+          "sourceType": "distributor",
+          "confidence": "high"
+        },
+        "tubing": {
+          "value": "tubeless",
+          "note": "Pod worn directly on the skin.",
+          "source": "https://www.omnipod.com/he-il",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "wearDuration": {
+          "value": "Pod up to 72 hours (3 days)",
+          "note": "",
+          "source": "https://geffenmedical.co.il/omnipod",
+          "sourceType": "distributor",
+          "confidence": "high"
+        },
+        "onPumpScreen": {
+          "value": false,
+          "note": "The Pod has no screen or buttons for giving a bolus.",
+          "source": "https://www.omnipod.com/he-il",
+          "sourceType": "manufacturer",
+          "confidence": "medium"
+        },
+        "phoneBolus": {
+          "value": false,
+          "note": "UK FAQ: 'currently in Europe Omnipod 5 connects with the dedicated controller and not with any smartphone.' A phone app exists in the US. No Israel-specific statement was found; confirm with Geffen.",
+          "source": "https://www.omnipod.com/en-gb/hcp/products/omnipod-5/faqs/controller",
+          "sourceType": "manufacturer",
+          "confidence": "medium"
+        },
+        "dedicatedController": {
+          "value": true,
+          "note": "Handheld Controller supplied by Insulet; Bluetooth to the Pod.",
+          "source": "https://www.omnipod.com/en-gb/what-is-omnipod/omnipod-5",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "power": {
+          "value": "Pod: built-in, nothing to charge. Controller: rechargeable, about 36 hours per full charge",
+          "note": "Controller figure from the US guide, typical use.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterRating": {
+          "value": "Pod IP28: up to 7.6 m for up to 60 minutes. Controller is NOT waterproof",
+          "note": "",
+          "source": "https://www.omnipod.com/he-il",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "waterStatement": {
+          "value": "Wear your Pod in the shower, swimming pool or sea",
+          "note": "UK product page, within the IP28 limits. The Controller must stay out of water.",
+          "source": "https://www.omnipod.com/en-gb/what-is-omnipod/omnipod-5",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "sensors": {
+          "value": [
+            "Dexcom G7",
+            "Dexcom G6",
+            "FreeStyle Libre 2 Plus"
+          ],
+          "note": "As listed on the Hebrew omnipod.com page. Libre 3 Plus is listed for the UK and US, not Israel.",
+          "source": "https://www.omnipod.com/he-il",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "fingerstick": {
+          "value": "Not required unless symptoms do not match the sensor reading",
+          "note": "",
+          "source": "https://www.omnipod.com/he-il",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "targetsMgDl": {
+          "value": {
+            "adjustable": true,
+            "options": [
+              110,
+              120,
+              130,
+              140,
+              150
+            ]
+          },
+          "note": "Adjustable, up to 8 segments a day (UK FAQ: 6.1-8.3 mmol/L). A 100 mg/dL target is in the US guide only, as far as was found.",
+          "source": "https://www.omnipod.com/en-gb/hcp/products/omnipod-5/faqs/smart-adjust",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "autoCorrectionBolus": {
+          "value": false,
+          "note": "No separate automatic correction bolus: small micro-boluses every 5 minutes adjust delivery. Users should still bolus for meals and to correct high glucose.",
+          "source": "https://www.omnipod.com/en-gb/hcp/products/omnipod-5/faqs/smart-adjust",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "minAgeYears": {
+          "value": 2,
+          "note": "Type 1, age 2 and above (Israeli distributor). Type 2 from 18 is a US indication.",
+          "source": "https://geffenmedical.co.il/omnipod",
+          "sourceType": "distributor",
+          "confidence": "high"
+        },
+        "dailyInsulinMinUnits": {
+          "value": 5,
+          "note": "SmartAdjust is not intended for people who need fewer than 5 units a day.",
+          "source": "https://geffenmedical.co.il/omnipod",
+          "sourceType": "distributor",
+          "confidence": "high"
+        },
+        "dailyInsulinMaxUnits": {
+          "value": null,
+          "note": "Not found. No maximum daily dose was found. The 200-unit Pod is the practical limit per Pod change.",
+          "source": null,
+          "sourceType": null,
+          "confidence": "low"
+        },
+        "bodyWeightKg": {
+          "value": null,
+          "note": "Not found. No body-weight limit was found.",
+          "source": null,
+          "sourceType": null,
+          "confidence": "low"
+        },
+        "pregnancyIsrael": {
+          "value": "Automated mode must NOT be used in pregnancy",
+          "note": "Hebrew original: 'אין להשתמש בטכנולוגיית SmartAdjust בנשים בהריון'. The warning is about automated mode.",
+          "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+          "sourceType": "distributor",
+          "confidence": "high"
+        },
+        "pregnancyCE": {
+          "value": "Automated mode must NOT be used in pregnancy",
+          "note": "Insulet's UK safety page: 'DO NOT use SmartAdjust technology in pregnant women'. One blog listed a CE pregnancy approval but contradicted itself; the manufacturer's text was used.",
+          "source": "https://www.omnipod.com/en-gb/safety",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "pregnancyFDA": {
+          "value": "Automated mode must NOT be used in pregnancy",
+          "note": "US safety page and US guide (2026-03-10) agree.",
+          "source": "https://www.omnipod.com/safety",
+          "sourceType": "manufacturer",
+          "confidence": "high"
+        },
+        "insulins": {
+          "value": [
+            "NovoRapid/NovoLog",
+            "Humalog",
+            "Admelog / Insulin lispro Sanofi"
+          ],
+          "note": "U-100, up to 72 h. The Fiasp, Lyumjev and Apidra entries on the same page are for other Omnipod models, not Omnipod 5.",
+          "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+          "sourceType": "distributor",
+          "confidence": "high"
+        }
+      }
+    }
+  ]
+}

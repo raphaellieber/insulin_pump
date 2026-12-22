@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { databaseUrl } from "@/lib/db/open";
+import { currentStaff } from "@/lib/staff-auth";
+import { LoginForm } from "./login-form";
+
+export const metadata: Metadata = { title: "כניסת צוות" };
+export const dynamic = "force-dynamic";
+
+export default async function Login() {
+  if (process.env.VERCEL && !databaseUrl()) {
+    return (
+      <div className="wrap grid max-w-md gap-3">
+        <h1>אזור הצוות עוד לא מחובר</h1>
+        <p>צריך לחבר מסד נתונים לפרויקט. עד אז אפשר לראות את הסרטון ואת ההשוואה.</p>
+      </div>
+    );
+  }
+  if (await currentStaff()) redirect("/staff");
+  return (
+    <div className="wrap grid max-w-md gap-6">
+      <h1>כניסת צוות</h1>
+      <LoginForm />
+      {process.env.NODE_ENV === "development" && (
+        <p className="text-sm text-soft">בהדגמה המקומית: שמות המשתמש והסיסמה נמצאים בקובץ <bdi>src/lib/db/seed.ts</bdi>.</p>
+      )}
+    </div>
+  );
+}

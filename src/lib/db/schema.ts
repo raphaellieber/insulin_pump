@@ -1,0 +1,116 @@
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import type { Answers } from "../questions";
+import type { ClinicalFacts } from "../clinical";
+
+const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
+const at = (name: string) => timestamp(name, { withTimezone: true });
+
+export const regions = pgTable("regions", { id: id(), name: text("name").notNull() });
+
+export const clinics = pgTable("clinics", {
+  id: id(),
+  regionId: text("region_id").notNull().references(() => regions.id),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+});
+
+export const staff = pgTable("staff", {
+  id: id(),
+  regionId: text("region_id").notNull().references(() => regions.id),
+  /** Null for a region admin, who sees every clinic in the region. */
+  clinicId: text("clinic_id").references(() => clinics.id),
+  role: text("role", { enum: ["region_admin", "staff"] }).notNull(),
+  name: text("name").notNull(),
+  title: text("title").notNull(),
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  email: text("email").notNull(),
+  active: boolean("active").notNull().default(true),
+  failedLogins: integer("failed_logins").notNull().default(0),
+  lockedUntil: at("locked_until"),
+});
+
+export const staffSessions = pgTable("staff_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  staffId: text("staff_id").notNull().references(() => staff.id, { onDelete: "cascade" }),
+  expiresAt: at("expires_at").notNull(),
+});
+
+export const patients = pgTable(
+  "patients",
+  {
+    id: id(),
+    clinicId: text("clinic_id").notNull().references(() => clinics.id),
+    responsibleId: text("responsible_id").notNull().references(() => staff.id),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    birthDate: text("birth_date").notNull(),
+    phone: text("phone"),
+    email: text("email"),
+    clinical: jsonb("clinical").$type<ClinicalFacts>().notNull(),
+    answers: jsonb("answers").$type<Answers>().notNull().default({}),
+    submittedAt: at("submitted_at"),
+    chosenPump: text("chosen_pump"),
+    chosenReason: text("chosen_reason"),
+    createdAt: at("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("patients_clinic").on(t.clinicId)],
+);
+
+export const invites = pgTable(
+  "invites",
+  {
+    id: id(),
+    patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+    channel: text("channel", { enum: ["qr", "sms", "email"] }).notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    failedAttempts: integer("failed_attempts").notNull().default(0),
+    expiresAt: at("expires_at").notNull(),
+    createdAt: at("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("invites_patient").on(t.patientId)],
+);
+
+export const patientSessions = pgTable("patient_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  expiresAt: at("expires_at").notNull(),
+});
+
+/** One row per step a patient has reached; the progress view reads these. */
+export const events = pgTable(
+  "events",
+  {
+    id: id(),
+    patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    detail: text("detail"),
+    staffId: text("staff_id").references(() => staff.id),
+    at: at("at").notNull().defaultNow(),
+  },
+  (t) => [index("events_patient").on(t.patientId)],
+);
+
+/** Who looked at or changed which patient. Written by the server, never edited in the app. */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    staffId: text("staff_id").notNull().references(() => staff.id),
+    patientId: text("patient_id").references(() => patients.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    at: at("at").notNull().defaultNow(),
+  },
+  (t) => [index("audit_patient").on(t.patientId)],
+);
+
+/** Messages the prototype would have sent. Nothing here leaves the server. */
+export const outbox = pgTable("outbox", {
+  id: id(),
+  patientId: text("patient_id").references(() => patients.id, { onDelete: "cascade" }),
+  channel: text("channel", { enum: ["sms", "email"] }).notNull(),
+  recipient: text("recipient").notNull(),
+  subject: text("subject"),
+  body: text("body").notNull(),
+  createdAt: at("created_at").notNull().defaultNow(),
+});

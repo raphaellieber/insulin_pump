@@ -1,0 +1,181 @@
+// Walks through the whole process in a real browser, against a production build and a throwaway database.
+// Usage: npm run build && npm run e2e
+import { spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { chromium, type Page } from "playwright-core";
+
+const PORT = 3187;
+const BASE = `http://localhost:${PORT}`;
+const data = mkdtempSync(path.join(tmpdir(), "pump-e2e-"));
+const shots = process.env.SHOTS || path.join("test-results", "shots");
+mkdirSync(shots, { recursive: true });
+const password = /DEMO_PASSWORD = "(.+?)"/.exec(readFileSync("src/lib/db/seed.ts", "utf8"))![1]!;
+
+const failures: string[] = [];
+const check = (name: string, ok: boolean) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}`); if (!ok) failures.push(name); };
+
+const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
+  env: { ...process.env, DATA_DIR: data, DATABASE_URL: "", POSTGRES_URL: "", APP_URL: BASE }, stdio: ["ignore", "ignore", "inherit"],
+});
+const browser = await chromium.launch({ channel: process.env.BROWSER || "msedge" });
+
+async function noOverflow(page: Page, name: string) {
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check(`${name}: no sideways scrolling`, extra <= 0);
+}
+async function signIn(page: Page, username: string, pass = password) {
+  await page.goto(`${BASE}/staff/login`);
+  await page.fill("[name=username]", username);
+  await page.fill("[name=password]", pass);
+  await page.click("form button");
+}
+async function birth(page: Page, d: string, m: string, y: string) {
+  await page.selectOption("[name=day]", d); await page.selectOption("[name=month]", m); await page.selectOption("[name=year]", y);
+}
+
+try {
+  for (let i = 0; i < 60 && !(await fetch(BASE).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
+  const errors: string[] = [];
+  const staffContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "he-IL" });
+  const phoneContext = await browser.newContext({ viewport: { width: 375, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "he-IL" });
+  const staff = await staffContext.newPage();
+  const phone = await phoneContext.newPage();
+  for (const p of [staff, phone]) { p.setDefaultTimeout(10_000); p.on("pageerror", (e) => errors.push(e.message)); }
+
+  // Public pages on a phone
+  for (const [route, name] of [["/", "home"], ["/learn", "learn"], ["/compare", "compare"], ["/pumps/omnipod-5", "pump"]] as const) {
+    await phone.goto(BASE + route);
+    await noOverflow(phone, name);
+    await phone.screenshot({ path: path.join(shots, `m-${name}.png`), fullPage: true });
+  }
+  await phone.goto(`${BASE}/questionnaire`);
+  check("questionnaire is closed without a link", await phone.getByText("צריך להיכנס דרך הקישור").isVisible());
+
+  // Staff login and limits
+  await staff.goto(`${BASE}/staff`);
+  check("staff area asks for a login", staff.url().endsWith("/staff/login"));
+  await signIn(staff, "dana", "wrong-password");
+  await staff.waitForSelector("text=אינם נכונים");
+  check("a wrong password is refused", staff.url().endsWith("/staff/login"));
+  await signIn(staff, "dana");
+  await staff.waitForURL(`${BASE}/staff`);
+  check("a clinic sees only its own patients", (await staff.locator("main li a").count()) === 5);
+
+  const region = await (await browser.newContext({ locale: "he-IL" })).newPage();
+  await signIn(region, "region");
+  await region.waitForURL(`${BASE}/staff`);
+  check("the region sees every clinic", (await region.locator("main li a").count()) === 8);
+  const other = await region.locator("main li a", { hasText: "אסתר מבחן" }).getAttribute("href");
+  await staff.goto(BASE + other);
+  check("a clinic cannot open another clinic's patient", !(await staff.content()).includes("patient5@example.org"));
+
+  // Add a patient and make a QR link
+  await staff.goto(`${BASE}/staff/patients/new`);
+  await staff.fill("[name=firstName]", "תמר"); await staff.fill("[name=lastName]", "בדיקה");
+  await staff.fill("[name=phone]", "050-0000099"); await staff.fill("[name=email]", "e2e@example.org");
+  await birth(staff, "09", "05", "1990");
+  await staff.fill("[name=dailyUnits]", "42"); await staff.fill("[name=weightKg]", "66");
+  await staff.check("[name=rapidInsulin6m]"); await staff.check("[name=regularCgm]"); await staff.check("[name=criteria][value=hba1c]");
+  await staff.check("[name=consent]");
+  await staff.screenshot({ path: path.join(shots, "d-new.png"), fullPage: true });
+  await staff.click("main form.grid button.btn-main");
+  await staff.waitForSelector("h1:has-text('תמר בדיקה')");
+  const file = staff.url();
+  await staff.click("text=הצגת קוד QR");
+  const link = await staff.locator("a[href*='/p/']").getAttribute("href");
+  check("a QR code appears", await staff.locator("img[alt*='QR']").isVisible());
+  await staff.screenshot({ path: path.join(shots, "d-qr.png") });
+  await staff.click("text=הדמיית SMS");
+  const sms = await staff.locator("p:has-text('זה הקישור')").first().textContent();
+  check("the SMS does not mention a medical condition", !!sms && !/סוכרת|אינסולין|משאב/.test(sms));
+
+  // Patient, on a phone
+  await phone.goto(link!);
+  await birth(phone, "01", "01", "1980");
+  await phone.click("form button");
+  await phone.waitForSelector("text=אינו תואם");
+  check("a wrong birth date is refused", true);
+  await birth(phone, "09", "05", "1990");
+  await phone.click("form button");
+  await phone.waitForURL("**/questionnaire");
+  await phone.click("button:has-text('מתחילים')");
+  const picks = ["self", "tubeless", "very", "any", "android", "often", "dexcom", "open", "any", "none", "no", "alarms"];
+  for (const [i, value] of picks.entries()) {
+    await phone.waitForSelector(`text=שאלה ${i + 1} מתוך`);
+    const input = phone.locator(["none", "alarms"].includes(value) && [9, 11].includes(i) ? "[role=group] input" : "[role=radiogroup] input");
+    const labels = { self: "מי שישתמש", tubeless: "עדיף בלי", very: "חשוב מאוד", any: "לא משנה", android: "אנדרואיד", often: "כל שבוע", dexcom: "דקסקום", open: "אפשר להחליף", none: "שום דבר מאלה", no: "לא", alarms: "התראות ורעש" } as Record<string, string>;
+    await phone.locator("label.choice", { hasText: labels[value]! }).last().click();
+    check(`question ${i + 1} accepts an answer`, (await input.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).checked).length)) === 1);
+    if (i === 1) { await noOverflow(phone, "question"); await phone.screenshot({ path: path.join(shots, "m-question.png") }); }
+    if (i === 5) {
+      // Leaving halfway must not lose anything.
+      await phone.click("button:has-text('הבא')"); await phone.waitForSelector("text=שאלה 7 מתוך");
+      await phone.reload(); await phone.click("text=להמשיך מאיפה שעצרתי");
+      check("continues where the patient stopped", await phone.getByText("שאלה 7 מתוך").isVisible());
+      continue;
+    }
+    await phone.click("button:has-text('הבא')");
+  }
+  await phone.fill("textarea", "אפשר לשחות עם זה?");
+  await phone.click("button:has-text('הבא')");
+  await phone.waitForSelector("text=רגע לפני ששולחים");
+  await phone.screenshot({ path: path.join(shots, "m-review.png"), fullPage: true });
+  await phone.click("text=שליחה לצוות המרפאה");
+  await phone.waitForURL("**/questionnaire/done");
+  await noOverflow(phone, "done");
+  await phone.screenshot({ path: path.join(shots, "m-done.png"), fullPage: true });
+  const seen = (await phone.textContent("main")) ?? "";
+  check("the patient is not shown a recommendation", !/Omnipod|Tandem|MiniMed/.test(seen));
+  await phone.goto(`${BASE}/questionnaire`);
+  check("a sent questionnaire cannot be reopened", phone.url().endsWith("/done"));
+
+  // Staff see the result
+  await staff.goto(file);
+  const first = await staff.locator("section[aria-labelledby=matches] li h3").first().textContent();
+  check("the swimmer who wants no tubing sees Omnipod 5 first", first === "Omnipod 5");
+  check("the patient's question reached the staff", await staff.getByText("אפשר לשחות עם זה?").isVisible());
+  await staff.click("summary:has-text('הודעות ויומן גישה')");
+  const messages = (await staff.locator("details:has-text('הודעות ויומן גישה')").textContent()) ?? "";
+  check("the staff email has no patient name", messages.includes("שאלון חדש ממתין לך") && !messages.includes("תמר"));
+  check("the stored message hides the personal link", !messages.includes("/p/"));
+  await staff.click("text=סימון: נערכה שיחה");
+  await staff.waitForSelector("text=סימון: נערכה שיחה", { state: "detached" });
+  await staff.selectOption("[name=pump]", "omnipod-5"); await staff.fill("[name=reason]", "שוחה הרבה");
+  await staff.click("text=שמירת הבחירה");
+  await staff.waitForSelector("text=סימון: הוזמנה");
+  check("choosing a pump moves the patient forward", true);
+  await staff.screenshot({ path: path.join(shots, "d-patient.png"), fullPage: true });
+
+  // The same staff pages on a phone
+  await staff.setViewportSize({ width: 375, height: 760 });
+  for (const [url, name] of [[file, "patient"], [`${BASE}/staff`, "staff"], [`${BASE}/staff/rules`, "rules"], [`${BASE}/staff/patients/new`, "new"]] as const) {
+    await staff.goto(url); await noOverflow(staff, `staff ${name}`);
+    await staff.screenshot({ path: path.join(shots, `m-staff-${name}.png`), fullPage: true });
+  }
+
+  // A link locks after five wrong birth dates
+  const esther = await region.goto(BASE + other).then(async () => { await region.click("text=הצגת קוד QR"); return region.locator("a[href*='/p/']").getAttribute("href"); });
+  const guesser = await (await browser.newContext()).newPage();
+  await guesser.goto(esther!);
+  for (let i = 1; i <= 5; i++) {
+    await birth(guesser, `0${i}`, "01", "1980");
+    await Promise.all([guesser.waitForResponse((r) => r.request().method() === "POST"), guesser.click("form button")]);
+    await guesser.waitForTimeout(300);
+  }
+  await guesser.goto(esther!);
+  check("a link locks after five wrong dates", await guesser.getByText("הקישור הזה כבר לא פעיל").isVisible());
+  check("no errors in the browser", errors.length === 0);
+  if (errors.length) console.log(errors);
+} catch (error) {
+  failures.push("walk-through stopped");
+  console.error(error);
+} finally {
+  await browser.close();
+  server.kill();
+  await new Promise((r) => (server.exitCode != null ? r(null) : server.once("exit", r)));
+  rmSync(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+console.log(failures.length ? `\n${failures.length} failed: ${failures.join("; ")}` : "\nAll passed");
+process.exit(failures.length ? 1 : 0);

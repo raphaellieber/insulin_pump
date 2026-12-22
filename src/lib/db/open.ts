@@ -1,0 +1,38 @@
+import path from "node:path";
+import { mkdirSync } from "node:fs";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import * as schema from "./schema";
+import { seed } from "./seed";
+
+export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
+
+const migrationsFolder = path.join(process.cwd(), "drizzle");
+
+export const databaseUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+
+/** A hosted database is prepared once per deployment by scripts/setup-db.ts, not on each request. */
+export async function openDb(options: { prepare?: boolean } = {}): Promise<Db> {
+  const url = databaseUrl();
+  if (url) {
+    const { Pool } = await import("pg");
+    const { drizzle } = await import("drizzle-orm/node-postgres");
+    const db = drizzle(new Pool({ connectionString: url, max: 5 }), { schema });
+    if (options.prepare) {
+      const { migrate } = await import("drizzle-orm/node-postgres/migrator");
+      await migrate(db, { migrationsFolder });
+      await seed(db);
+    }
+    return db;
+  }
+  if (process.env.VERCEL) throw new Error("DATABASE_URL is not set: connect a PostgreSQL database to the Vercel project.");
+
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { drizzle } = await import("drizzle-orm/pglite");
+  const { migrate } = await import("drizzle-orm/pglite/migrator");
+  const dir = process.env.DATA_DIR || path.join(process.cwd(), ".data");
+  mkdirSync(dir, { recursive: true });
+  const db = drizzle(new PGlite(path.join(dir, "pg")), { schema });
+  await migrate(db, { migrationsFolder });
+  await seed(db);
+  return db;
+}

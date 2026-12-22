@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { SizeLineup } from "@/components/pump-shape";
+import { PUMPS } from "@/lib/pumps";
+
+const STEPS = [
+  { title: "מבינים איך זה עובד", text: "סרטון קצר עם קריינות, ותשובות לשאלות מחיי היום־יום.", href: "/learn", link: "לסרטון" },
+  { title: "משווים", text: "ארבע המשאבות זו לצד זו: גודל, חיישנים, מים, טלפון ועוד.", href: "/compare", link: "להשוואה" },
+  { title: "עונים על שאלון", text: "כ־13 שאלות קצרות. הקישור מגיע מצוות המרפאה, והתשובות חוזרות אליו." },
+];
+
+export default function Home() {
+  return (
+    <div className="wrap grid gap-12">
+      <section className="grid max-w-2xl gap-5">
+        <h1>איזו משאבת אינסולין תתאים לחיים שלכם?</h1>
+        <p className="text-lg text-soft">
+          משאבה מחליפים רק פעם בכמה שנים. כאן אפשר להכיר את האפשרויות בנחת, ולהגיע לפגישה עם הצוות אחרי שכבר חשבתם מה חשוב לכם.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/learn" className="btn btn-main">איך משאבה עובדת</Link>
+          <Link href="/compare" className="btn btn-quiet">השוואה בין המשאבות</Link>
+        </div>
+      </section>
+      <section aria-labelledby="sizes" className="panel">
+        <h2 id="sizes" className="mb-6">כמה גדולה משאבה?</h2>
+        <SizeLineup pumps={PUMPS} />
+      </section>
+      <section aria-labelledby="steps">
+        <h2 id="steps" className="mb-5">שלושה שלבים לפני הפגישה</h2>
+        <ol className="grid gap-6 sm:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="border-t-4 border-brand pt-4">
+              <h3 className="text-lg">{i + 1}. {s.title}</h3>
+              <p className="mt-1 text-soft">{s.text}</p>
+              {s.href && <Link href={s.href} className="link mt-2 inline-block py-1">{s.link}</Link>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
