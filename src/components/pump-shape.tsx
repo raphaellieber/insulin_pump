@@ -92,13 +92,15 @@ function PumpSide({ pump }: { pump: Pump }) {
       <defs>
         <linearGradient id={finish}>
           <stop stopColor={pump.tubeless ? "#fff" : "#516379"}/>
-          <stop offset="1" stopColor={pump.tubeless ? "#ccd5d9" : "#111a27"}/>
+          <stop offset="1" stopColor={pump.tubeless ? "#dfe5e7" : "#111a27"}/>
         </linearGradient>
       </defs>
       {pump.tubeless ? (
         <>
-          <path d={`M${d - 1} -3v${h + 6}`} stroke="#d9b99f" strokeWidth="1.6" strokeLinecap="round"/>
-          <path d={`M${d - 1.8} 0H8Q0 2 0 12V${h - 12}Q0 ${h - 2} 8 ${h}H${d - 1.8}Z`} fill={`url(#${finish})`} stroke="#93a4b0" strokeWidth=".8" strokeLinejoin="round"/>
+          <path d={`M${d - 0.7} -2.5v${h + 5}`} stroke="#d9b99f" strokeWidth="1.4" strokeLinecap="round"/>
+          <path d={`M7 0H${d - 4.4}q3 0 3 3V${h - 3}q0 3 -3 3H7Q.4 ${h - 1} .4 ${h - 11}V11Q.4 1 7 0Z`} fill={`url(#${finish})`} stroke="#93a4b0" strokeWidth=".8"/>
+          <path d={`M${d - 5} .6V${h - 0.6}`} stroke="#b4c1ca" strokeWidth=".7"/>
+          <path d={`M3.6 13V${h - 22}`} stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
         </>
       ) : (
         <>
