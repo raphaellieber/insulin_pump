@@ -1,0 +1,1136 @@
+{
+  "pump": "Tandem Mobi with Control-IQ+",
+  "retrieved": "2026-12-22",
+  "facts": [
+    {
+      "topic": "meal",
+      "fact": "A calculated meal dose is given only from the iPhone app: Bolus, enter carbohydrate grams, Next, Confirm, Deliver, then Face ID or passcode. The pump has no screen.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 131-136",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "The Hebrew leaflet shows the meal dose as about seven short steps in the app; the button names are in English.",
+      "source": "https://tandemisrael.co.il/wp-content/uploads/2026/08/TANDEM-MOBI-הנחיות-למתן-בולוס-במשאבת.pdf",
+      "where": "page 1",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "There is a built-in dose calculator. It uses the person's carbohydrate ratio, correction factor and insulin still active, and fills in the sensor glucose by itself when Control-IQ+ is on and a value with a trend arrow is available.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 131-132",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "The calculator does not use the trend arrow.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 131-132",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "If glucose is below 70 mg/dL the calculator offers to reduce the meal dose.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 131-132",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "There are 10 seconds to cancel after confirming, and a running dose can be stopped; insulin already delivered stays in.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 130-131, 139-140",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Single dose from 0.05 to 25 units. The personal maximum is 10 units unless changed in settings.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 104, 130",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Quick Bolus: a standard dose given by feel with the pump button. Each press adds a preset step (0.5, 1, 2 or 5 units; or 2, 5, 10 or 15 g carbohydrate), the pump repeats the count in beeps or vibrations, and a long press delivers. This allows a dose under clothing. It is off by default.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 138-139",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "Limited to 20 presses and to the personal maximum. No glucose value can be entered."
+    },
+    {
+      "topic": "meal",
+      "fact": "Quick Bolus is refused while certain low-glucose alerts or a button fault are active.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 139",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "Available, called Extended Bolus. Part is given now and the rest is spread evenly over a chosen time. The user sets the split; 0% now (everything later) is allowed.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 136-138",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "It works while Control-IQ+ is on. Longest duration 8 hours, shortest 15 minutes; the default is half now and half over 2 hours.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 136-138, 317, 381",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "Automatic corrections are held back for 60 minutes after the 'deliver now' part ends, not after the whole extended bolus. So automatic corrections can be given while the later part is still running.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 291",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "The last sentence is the direct consequence of the guide's rule; the guide does not spell it out."
+    },
+    {
+      "topic": "extended",
+      "fact": "The extended part keeps running even when Control-IQ+ has cut the background insulin to zero.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 287",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "Any correction included in the dose is always given in the 'now' part, never spread.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 136-138",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "Only one extended bolus at a time; a standard bolus can be added while its later part runs.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 136-138",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "The guide suggests it for high-fat meals such as pizza, or for slow stomach emptying.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 136",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "An extended bolus can be started only in the iPhone app; the pump button gives standard doses only.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 136-139",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "The Hebrew leaflet for Mobi confirms 15 minutes to 8 hours.",
+      "source": "https://tandemisrael.co.il/wp-content/uploads/2026/08/TANDEM-MOBI-הנחיות-למתן-בולוס-ממושך-במשאבת.pdf",
+      "where": "leaflet",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "Control-IQ+ predicts glucose 30 minutes ahead from the sensor and changes the background insulin about every 5 minutes. It reduces insulin below 112.5 mg/dL, stops it when under 70 is predicted, and increases it above 160.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 284-295",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "If 180 mg/dL or more is predicted it can give an automatic correction aimed at 110 mg/dL: at most once in 60 minutes, at most 6 units, and not within 60 minutes of any other bolus.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 291",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The automatic correction gives 60% of the calculated dose.",
+      "source": "https://www.tandemdiabetes.com/en-IL/products/insulin-pumps/tandem-mobi",
+      "where": "Control-IQ+ section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The user cannot change the target ranges.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 284-295",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "It does not replace meal doses: the user must still count carbohydrate and give a bolus for food. After a missed meal dose it only reacts to the rising glucose with more background insulin and the limited corrections.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 284-291",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "The second sentence follows from how the system is described; the guide gives no separate text on a missed dose."
+    },
+    {
+      "topic": "auto",
+      "fact": "An optional reminder can sound if no bolus was given during a chosen time window (up to four windows, off by default).",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 381",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "Without sensor readings for 20 minutes the pump goes back to the preset background rate. It returns to automation by itself when readings resume; nothing needs to be pressed.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 106, 221, 281",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "One passage says automation runs for the first 15 minutes and stops by 20; another says 20."
+    },
+    {
+      "topic": "auto",
+      "fact": "No automation while a new sensor starts up or after a sensor session has ended.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 106, 281",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "If more than half of the day's total insulin is given within 2 hours, the pump warns and automation pauses insulin for at least 5 minutes.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 312-314",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The pump does not beep or vibrate when it gives an automatic correction; it only shows on the screen.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 284-295",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "Sleep: tighter range of 112.5-120 mg/dL using background insulin only, with no automatic corrections. Can run on up to two schedules, for example weekdays and weekends, or be started by hand.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 293-294, 299-302",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "Exercise: higher range of 140-160 mg/dL, and insulin stops already when under 80 is predicted. Automatic corrections still work.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 294",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "The guide for Israel describes Exercise only as a switch turned on and off by hand, with no timer, so the user must remember to turn it off.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 303",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "Sleep and Exercise cannot run together. A sleep schedule waits until Exercise is turned off.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 294, 302-304",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "A temporary background rate of 0-250% for 15 minutes to 72 hours can be used while Control-IQ+ is on.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 113, 317, 380",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "Up to six personal profiles can be saved, for example for sick days or shift work.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 44",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "The examples are ours; the guide gives only the number."
+    },
+    {
+      "topic": "phone",
+      "fact": "A compatible iPhone is essential: the app is the pump's only display and control. The app is not available for Android in Israel.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 1, 25, 96",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The Israeli supplier's site also says iPhone only for now, on supported models; Android is planned.",
+      "source": "https://tandemisrael.co.il/mobi/",
+      "where": "app section and FAQ",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "Android support is expected in select countries in 2027; the countries are not named.",
+      "source": "https://finviz.com/news/395748/tandem-mobi-automated-insulin-delivery-system-now-available-in-twelve-international-markets",
+      "where": "company release of 28 Sep 2026, republished",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "The original release on businesswire.com could not be opened; this is a republished copy."
+    },
+    {
+      "topic": "phone",
+      "fact": "The app's language is English only.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 381",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "Without the phone the pump keeps giving the preset background insulin and any running dose, and Control-IQ+ keeps adjusting because the sensor talks directly to the pump.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 91-94",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "Without the phone a dose can be given only with the pump button, and only if Quick Bolus was switched on beforehand. Otherwise no dose can be given and another plan, such as a pen, is needed.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 28, 37, 93",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "Without the phone it is not possible to use the calculator, give an extended bolus, stop or resume insulin, change settings, change the cartridge, or read glucose and alert details from the pump app.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 91-94",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "To stop insulin when the phone is unavailable, disconnect the tubing from the body.",
+      "source": "https://tandemisrael.co.il/wp-content/uploads/2026/08/TANDEM-MOBI-טיפים-לקישוריות.pdf",
+      "where": "page 2",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "If an alarm has stopped insulin, it can be resumed only after the phone is connected again.",
+      "source": "https://tandemisrael.co.il/wp-content/uploads/2026/08/TANDEM-MOBI-טיפים-לקישוריות.pdf",
+      "where": "page 2",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The button on the pump: gives a Quick Bolus, shows the status lights, snoozes an alert with three quick presses, fills the tubing, pairs a phone, and turns the pump on or off on the charging pad.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 49, 54, 98, 101-102, 125",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "Quick Bolus and snooze work only if enabled beforehand."
+    },
+    {
+      "topic": "phone",
+      "fact": "Status lights: green for background insulin, blue for a bolus, yellow for an alert, red for an alarm, white for charging or stopped.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 50-51",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "A replacement iPhone can be paired at home using the charging pad and a six-digit code found under the cartridge.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 98-100",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The app must stay open in the background, with notifications on and Low Power Mode off. If it is force-closed the phone gives no alerts, but the pump still does.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 37, 42, 98",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "Phone and pump should be within about 1.5 metres of each other.",
+      "source": "https://tandemisrael.co.il/wp-content/uploads/2026/08/TANDEM-MOBI-טיפים-לקישוריות.pdf",
+      "where": "page 1",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The app can make the pump sound, which helps to find it.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 94",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "Family can follow glucose remotely through Dexcom's own Follow app, up to 10 people. It shows sensor glucose; it is not a pump app.",
+      "source": "https://www.dexcom.com/he-il/compare-cgm-systems",
+      "where": "comparison table",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The last part is our description: Dexcom's page mentions only glucose sharing."
+    },
+    {
+      "topic": "follow",
+      "fact": "For Dexcom sharing, the user's phone must be within 10 metres of the G7 sensor. The follower can be anywhere with internet.",
+      "source": "https://www.tandemdiabetes.com/en-IL/products/insulin-pumps/tandem-mobi",
+      "where": "footnotes",
+      "israel": true,
+      "version": null,
+      "certain": false,
+      "note": "The page states the 10 metres for the user's phone. The second sentence is inferred from Follow being an internet service."
+    },
+    {
+      "topic": "follow",
+      "fact": "The app uploads pump data about once an hour to Tandem Source, where the clinic can see it without a visit.",
+      "source": "https://tandemisrael.co.il/faq/",
+      "where": "Tandem Source section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The FAQ describes this for the t:slim app; the Mobi guide describes the same upload."
+    },
+    {
+      "topic": "follow",
+      "fact": "Tandem Source is not live and cannot change settings or control the pump from afar.",
+      "source": "https://tandemisrael.co.il/faq/",
+      "where": "Tandem Source section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "A parent cannot give a dose from a distance. A caregiver can give one only on the single phone paired with the pump, close to the pump.",
+      "source": "https://www.tandemdiabetes.com/support-center/software-and-apps/tconnect-mobile-app/article/caregiver-access-bolus-delivery-via-mobile-app",
+      "where": "whole article",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US support page. The Israeli guides agree that the pump pairs with one phone over Bluetooth."
+    },
+    {
+      "topic": "follow",
+      "fact": "A child under 13 needs a parent or guardian account for Tandem Source.",
+      "source": "https://tandemisrael.co.il/faq/",
+      "where": "Tandem Source section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Maccabi's supply table lists for Tandem: TruSteel, AutoSoft 90 6/60 and 9/60, and AutoSoft 30 13/60.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "consumables table",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The '60' most likely means 60 cm tubing; the page does not explain it. Other lengths are not listed."
+    },
+    {
+      "topic": "wear",
+      "fact": "Three ways to wear it: in a pocket, in a case with a clip, or stuck to the body with an adhesive sleeve. It always has tubing.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 48, 200",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "The adhesive sleeve is single use, for up to 3 days. It cannot be removed and stuck back.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7vDUReXtcoq4ovqzRXfeET/fcaa2fd5073321da769d880c922316d9/Instructions-Use-Adhesive-Sleeve-Tandem-Mobi-Digital-AW1017648.pdf",
+      "where": "p. 4-5",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "The sleeve is not for sensitive or irritated skin or for people allergic to acrylics. The infusion set is inserted and connected first, then the sleeve; hard-to-reach places may need another person.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7vDUReXtcoq4ovqzRXfeET/fcaa2fd5073321da769d880c922316d9/Instructions-Use-Adhesive-Sleeve-Tandem-Mobi-Digital-AW1017648.pdf",
+      "where": "p. 4-5",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "The sleeve is sold separately in Israel.",
+      "source": "https://tandemisrael.co.il/faq/",
+      "where": "where to attach the pump",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "A very short tube of 5 inches (about 13 cm) is made for wearing Mobi on the body with the sleeve.",
+      "source": "https://www.tandemdiabetes.com/products/infusion-sets/autosoft-xc/5-inch-tubing",
+      "where": "whole page",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US page. We found no confirmation that this set is supplied in Israel or by Maccabi."
+    },
+    {
+      "topic": "wear",
+      "fact": "The pump should not sit more than 30.5 cm above the infusion site.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 40",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Keep magnets away from the pump, including magnetic phone cases and wireless chargers.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 35, 200",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Infusion sites: abdomen, upper buttocks, hips, upper arms, upper thighs; at least 5 cm from the navel and at least 7.6 cm from the sensor.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 116",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Pump and sensor should be on the same side of the body and within 6 metres; the body and water weaken the signal.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 204-205, 221",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Sunscreen and insect repellent should be kept off the pump.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 35",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "The cartridge is filled straight from the vial with a supplied adapter and fill rod, with no separate syringe. The app leads through the steps and the pump button fills the tubing.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 119-127",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "A cartridge change needs the connected iPhone. If the connection drops midway, insulin stays stopped until the change is finished.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 91-94, 119-127",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "Filling the tubing uses about 5 units (short) to 30 units (long), and up to 15 units in the cartridge cannot be used. With a 200-unit cartridge this matters more for people on high doses.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 119, 378",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "The last sentence is our reading."
+    },
+    {
+      "topic": "change",
+      "fact": "The infusion set should not be changed just before bed, unless glucose can be checked 1-2 hours later.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 33, 116",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "AutoSoft 90 has a built-in automatic inserter and a soft cannula. It is replaced every 2-3 days, and the used inserter goes into a sharps container.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/1trtGp754BjF8QgPePbJsW/eb83a91d8092b31eb8c83d23cf5613b0/instructions-for-use-tlock-infusion-set-autosoft90-aw1000184.pdf",
+      "where": "English section, p. 8-9",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "Maker's international instructions, linked from the en-IL documents page."
+    },
+    {
+      "topic": "change",
+      "fact": "TruSteel is a steel needle set.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6x0jVPKXcMxb3CdWURal6m/98210f62c58edc525c3636c249ace5a9/instructions-for-use-tlock-infusion-set-trusteel-aw1000232.pdf",
+      "where": "English section",
+      "israel": false,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "TruSteel and VariSoft are inserted by hand; AutoSoft 90, AutoSoft 30 and AutoSoft XC have an automatic inserter.",
+      "source": "https://www.tandemdiabetes.com/support-center/pumps-and-supplies/infusion-sets/article/infusion-set-overview",
+      "where": "whole article",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US support page."
+    },
+    {
+      "topic": "water",
+      "fact": "Rated IP28: 2.4 metres for 2 hours, when new and with a cartridge in. Protection can weaken with knocks over time.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 40, 200, 376",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "'IPX8' and 'IP28' share the same water digit."
+    },
+    {
+      "topic": "water",
+      "fact": "Despite the rating the maker says to take it off for swimming, diving, surfing, hot tubs and saunas.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 200",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "The Israeli supplier recommends disconnecting for showers and swimming.",
+      "source": "https://tandemisrael.co.il/faq/",
+      "where": "water resistance",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "The guide gives no maximum time off the pump. If it is off for 30 minutes or more, insulin should be suspended, because otherwise Control-IQ+ keeps dosing into the air. Check glucose and ask the care team how to replace missed insulin.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 41, 144, 201, 281",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "After suspending, insulin must be resumed by hand in the app; the pump sounds a reminder after 15 minutes.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 144, 181",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "The maker advises against vibration-only alerts at night, because they may not wake the user.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 39",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "The urgent low alert at 55 mg/dL cannot be turned off or changed. In vibrate mode it vibrates first and beeps after 5 minutes.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 212-213",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "The adjustable high and low alerts can be changed or turned off. Defaults are 200 and 80 mg/dL.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 218-219",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "While the phone is disconnected, the urgent low alert repeats every 5 seconds until glucose rises above 55 or it is acknowledged.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 94, 213",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "If enabled beforehand, three quick presses on the button silence an alert for 10, 20 or 30 minutes.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 101-102",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "Check before bed that there is enough insulin in the cartridge for the night.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 39",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "The guide says it can be worn for running, cycling, hiking and strength training.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 200",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "It can be taken off for short periods for contact sports, bathing and intimacy.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 200-201",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "Disconnect for extreme amusement rides and for flying in unpressurised or aerobatic aircraft.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 40",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "The whole pump is laid on a wireless pad. It keeps giving insulin and need not be disconnected, but it must lie on the pad, so the user stays next to it.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 52-54",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "The last clause is our reading."
+    },
+    {
+      "topic": "power",
+      "fact": "The case or adhesive sleeve has to come off before charging, and no metal objects may be on the pad.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 34, 52-54",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "Because the sleeve cannot be reused, someone wearing it needs to plan charging, for example at the sleeve change. This is our inference."
+    },
+    {
+      "topic": "power",
+      "fact": "There is no USB port on the pump.",
+      "source": "https://tandemisrael.co.il/faq/",
+      "where": "charging",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "There is no replaceable or spare battery. 10-15 minutes of charging a day, for example during a shower, is the maker's advice.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 54",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "The shower example is ours."
+    },
+    {
+      "topic": "power",
+      "fact": "A warning comes at 20%. Below 5% insulin continues for about 30 minutes and then the pump turns off.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 160-161, 183",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "The pump must not go through the baggage X-ray or a full-body scanner; ask for another check. Walking through a metal detector is fine.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 41, 201-202",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Must be taken off and left outside the room for MRI. Also removed for X-ray, CT and PET.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 35-36",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "With the phone in airplane mode, Bluetooth must stay on for the app to reach the pump.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 202",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "If the phone cannot connect during a flight, a dose can be given only with Quick Bolus, if enabled.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 202",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Use between 5 and 37 °C; insulin can freeze or spoil outside that range.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 40, 376",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Tested up to 4,206 metres.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 376",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Carry in hand luggage: spare sets and cartridges, a meter, a pen or syringes with rapid and long-acting insulin, fast sugar, glucagon, a doctor's letter and prescriptions.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 29, 202",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Ask the local support for a loan pump before travelling abroad.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 202",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Maccabi supplies this system with the Dexcom G7; approval for the G7 is attached to the pump request.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "entitlement and ordering sections",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "In Israel the G7 is worn for 10 days, plus 12 hours of grace to replace it, and starts up in 30 minutes.",
+      "source": "https://www.dexcom.com/he-il/compare-cgm-systems",
+      "where": "comparison table",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "The G7 goes on the back of the upper arm or the abdomen; also the upper buttocks at ages 2-6.",
+      "source": "https://www.dexcom.com/he-il/faqs/what-is-the-difference-between-dexcom-g6-and-dexcom-g7",
+      "where": "whole page",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "A finger check is needed during start-up and when symptoms do not match the reading.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 209, 281",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "The sensor sends directly to the pump. Dexcom's phone app can run alongside, but its separate receiver cannot.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 27, 212",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Alerts are set separately in the pump and in the Dexcom app, so both may sound.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 27, 212",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "'Both may sound' is our reading."
+    },
+    {
+      "topic": "sensor",
+      "fact": "Sensor glucose can appear directly on an Apple Watch from the G7 without the phone. Tandem's page does not say that a dose can be given from the watch.",
+      "source": "https://www.tandemdiabetes.com/support-center/cgm-sensors/dexcom-g7/article/tandem-pumps-and-dexcom-g7-direct-to-watch",
+      "where": "whole article",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US page; availability in Israel not checked."
+    },
+    {
+      "topic": "kids",
+      "fact": "Smallest dose 0.05 units; smallest background rate 0.1 units per hour.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 130, 380",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "When a caregiver manages treatment, the maker recommends turning off Quick Bolus. But then no dose is possible if the phone is not there.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 28, 37",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true,
+      "note": "A key point for children at school: the paired iPhone must be near the child. The school remark is our inference."
+    },
+    {
+      "topic": "kids",
+      "fact": "There is no screen to lock; access is protected by the iPhone's own lock. Only someone able to make treatment decisions should be able to unlock it.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 28, 37",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "Tubing and charging cable are a strangulation risk and small parts a choking risk; in children the set may come off more often.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 28, 34",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Padagis support: 03-5773800, by phone or WhatsApp, Sunday-Thursday 08:00-16:00.",
+      "source": "https://tandemisrael.co.il/",
+      "where": "contact section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "For faults only, an on-call line outside those hours, every day of the year: 053-3515989.",
+      "source": "https://tandemisrael.co.il/",
+      "where": "contact section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "At a Maccabi diabetes institute, a supplier representative teaches use of the pump together with a staff member, with a further meeting for the next set change.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "pump delivery section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Maccabi's page mentions a 30-day trial period in which the pump can be returned.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "good to know section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "If the pump fails, support helps by phone and if needed sends a replacement of the same model to the diabetes institute or clinic.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "good to know section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Cost at Maccabi for type 1 with a hybrid system: free up to 18; from 18, NIS 50 a month for sensor supplies.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "cost section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Expected service life is four years.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 377",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Practical training is required before starting.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 32",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "The Israeli home page says Mobi is available to members of Clalit and Maccabi and through the Ministry of Defense.",
+      "source": "https://tandemisrael.co.il/",
+      "where": "home page banner",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The supplier's Mobi page omits Maccabi, but Maccabi's own page lists Mobi."
+    },
+    {
+      "topic": "learn",
+      "fact": "Pump software updates can be done at home through the app. The record of active insulin is reset to zero by the update.",
+      "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
+      "where": "guide p. 54-55",
+      "israel": true,
+      "version": "Mobi, Control-IQ+ 7.9",
+      "certain": true
+    }
+  ],
+  "corrections": [
+    "tubing note 'adhesive sleeve (sold separately)' is right for Israel per the supplier, but the guide's box contents (p. 48) list a sleeve, so one may come in the box.",
+    "The pump's button is described in src/lib/pumps.ts as giving a fixed dose set in advance. More exactly, each press adds a preset step and the user chooses the number of presses; it is off by default (guide p. 138-139).",
+    "Maccabi availability: confirmed on Maccabi's page https://www.maccabi4u.co.il/eligibilites/3286/, although the supplier's Mobi page still names only Clalit and the Ministry of Defense."
+  ],
+  "missing": [
+    "Maximum time disconnected: neither guide gives one.",
+    "Rough time in minutes for a cartridge and set change.",
+    "Israeli warranty terms.",
+    "List of phone models supported in Israel (Tandem's compatibility page is an interactive US tool).",
+    "Whether tubing lengths other than about 60 cm are supplied by Maccabi.",
+    "Advice on lying on the pump at night: no statement found.",
+    "Whether the 5-inch tubing is supplied in Israel.",
+    "Whether Maccabi's quota covers Mobi cartridges: its table names only the 'TANDEM CONTROL IQ X2 CARTRIDGE'.",
+    "Price of extra adhesive sleeves in Israel.",
+    "Date for Android in Israel."
+  ]
+}

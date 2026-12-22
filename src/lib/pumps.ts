@@ -14,7 +14,7 @@ const TANDEM_IL = "https://tandemisrael.co.il/";
 const MOBI_GUIDE = "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf";
 const OMNIPOD_US = "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf";
 const OMNIPOD_IL = "https://www.omnipod.com/he-il";
-const OMNIPOD_FAQ = "https://www.omnipod.com/en-gb/hcp/products/omnipod-5/faqs/smart-adjust";
+const GEFFEN_SMART = "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/";
 const GEFFEN = "https://geffenmedical.co.il/omnipod";
 const GEFFEN_CONTROLLER = "https://geffenmedical.co.il/omnipod5/controller/";
 const GEFFEN_SAFETY = "https://geffenmedical.co.il/omnipod5/omnipod5-safety/";
@@ -35,8 +35,8 @@ export const PUMPS: Pump[] = [
       size: { text: "\u206639 × 52 × 14.5\u2069 מ״מ, 26 גרם בלי אינסולין", source: OMNIPOD_US },
       reservoir: { text: "עד 200 יחידות. בכל מילוי צריך להכניס לפחות 85 יחידות", source: GEFFEN_SAFETY },
       tubing: { text: "בלי צינורית. מודבקת על העור, ומחליפים את כולה אחרי 3 ימים לכל היותר", source: GEFFEN },
-      control: { text: "בשלט נפרד (בקר) שמקבלים עם המשאבה. בישראל עדיין אי אפשר להפעיל אותה מהטלפון", source: GEFFEN_CONTROLLER },
-      automation: { text: "מתאימה את האינסולין כל 5 דקות. אפשר לבחור יעד סוכר בין 110 ל־150", source: OMNIPOD_FAQ },
+      control: { text: "בשלט נפרד (בקר) שמקבלים עם המשאבה. בישראל עדיין אי אפשר להפעיל אותה מהטלפון. עם Dexcom G7 צריך גם טלפון מתאים, בשביל החיישן", source: GEFFEN_CONTROLLER },
+      automation: { text: "מתאימה את האינסולין כל 5 דקות. אפשר לבחור יעד סוכר בין 110 ל־150", source: GEFFEN_SMART },
       water: { text: "נשארת על הגוף במקלחת, בבריכה ובים. השלט עצמו לא עמיד במים", source: OMNIPOD_IL },
       power: { text: "את המשאבה לא צריך להטעין, רק את השלט", source: OMNIPOD_US },
       age: { text: "מגיל שנתיים", source: MACCABI },
@@ -79,9 +79,9 @@ export const PUMPS: Pump[] = [
       size: { text: "\u206651.3 × 37.3 × 14.2\u2069 מ״מ, 30 גרם כשהיא מלאה", source: MOBI_GUIDE },
       reservoir: { text: "עד 200 יחידות", source: MOBI_GUIDE },
       tubing: { text: "עם צינורית קצרה או ארוכה. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל יומיים או שלושה", source: MOBI_GUIDE },
-      control: { text: "מאייפון בלבד. על המשאבה אין מסך, רק כפתור שנותן מנה קבועה שהגדרתם מראש", source: MOBI_GUIDE },
+      control: { text: "מאייפון בלבד. על המשאבה אין מסך, רק כפתור. אם הגדרתם מראש, אפשר לתת בו מנה מהירה גם בלי הטלפון", source: MOBI_GUIDE },
       automation: { text: "מתאימה את האינסולין ונותנת תיקון אוטומטי, לכל היותר פעם בשעה. טווח היעד קבוע, ויש מצב שינה ומצב פעילות", source: MOBI_GUIDE },
-      water: { text: "צריך לנתק לפני שחייה. עמידה רק בטבילה קצרה במים", source: MOBI_GUIDE },
+      water: { text: "המשאבה עמידה במים, ובכל זאת צריך לנתק אותה לפני שחייה", source: MOBI_GUIDE },
       power: { text: "טעינה אלחוטית. טעינה אחת מספיקה ל־3 עד 5 ימים", source: MOBI_GUIDE },
       age: { text: "מגיל שנתיים", source: MACCABI },
       pregnancy: { text: "לפי המדריך לישראל, המערכת לא נבדקה בנשים בהיריון", source: MOBI_GUIDE, verify: "צריך לבדוק אם יש מדריך חדש יותר" },

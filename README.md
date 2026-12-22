@@ -21,6 +21,7 @@ The first start creates a local database in `.data/` with invented patients. Sta
 | What | Where |
 |---|---|
 | Pump facts, with a source for each | `src/lib/pumps.ts`, full notes in `research/pump-facts.json` |
+| Daily life with each pump | `src/lib/guides/`, full notes in `research/guide-*.json`; drawings in `src/components/pump-scene.tsx` |
 | Matching rules | `src/lib/matching.ts`, readable by staff at `/staff/rules` |
 | Questionnaire | `src/lib/questions.ts` |
 | Lesson text and everyday topics | `src/lib/lesson.ts` |

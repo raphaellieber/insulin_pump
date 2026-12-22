@@ -105,7 +105,6 @@
 }
 .lineup a:hover svg { transform: translateY(-4px); }
 @media (max-width: 767px) {
-  .lineup li:first-child { width: calc(50% - .25rem); justify-self: center; }
   .lineup li { font-size: .9rem; }
   .lineup li p:last-child:not(.link) { font-size: .775rem; }
 }
@@ -156,6 +155,7 @@
 .lesson .turn { transform-box: fill-box; transform-origin: center; animation: turn 4s linear infinite; }
 .lesson .grow { transform-box: fill-box; transform-origin: bottom; animation: grow 0.9s ease-out both; }
 .lesson .rise { animation: rise 0.7s ease-out both; }
+.lesson .sway { animation: sway 5s ease-in-out infinite; }
 .lesson .draw { stroke-dasharray: 1; animation: draw 4s ease-in-out both; }
 .lesson[data-playing="false"] * { animation-play-state: paused; }
 /* Before the first play, show each drawing finished rather than frozen at its first frame. */
@@ -168,3 +168,4 @@
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sway { 50% { transform: translateX(26px); } }

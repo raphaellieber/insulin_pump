@@ -1,0 +1,1317 @@
+{
+  "pump": "Omnipod 5",
+  "retrieved": "2026-12-22",
+  "facts": [
+    {
+      "topic": "meal",
+      "fact": "Every meal and snack still needs a dose started by the user. The system adjusts background insulin only; it is a hybrid closed loop, not an artificial pancreas.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-about-omnipod-5/",
+      "where": "Q on artificial pancreas and AID/HCL",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Steps on the Controller touch screen: tap the bolus button, enter carbohydrate grams or choose a saved food, tap USE SENSOR to bring in the glucose value and trend, tap CONFIRM, review, tap START. Wait for the 'Delivering Bolus' screen and green progress bar before leaving.",
+      "source": "https://www.omnipod.com/sites/default/files/caregiver_guide_omnipod_5_sensor_agnostic_intl_english.pdf",
+      "where": "pp. 8-9",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "International caregiver guide (English, 2026, INS-OHS-11-2023-00131 V5.0); not an Israel edition."
+    },
+    {
+      "topic": "meal",
+      "fact": "The built-in SmartBolus calculator takes carbs, current glucose, glucose trend and insulin still active, and suggests a dose.",
+      "source": "https://geffenmedical.co.il/omnipod5/managing-glucose-levels/",
+      "where": "Bolus section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Up to 50 personal foods or meal sizes can be saved with their carbohydrate amount and picked from a list when dosing.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-about-omnipod-5/",
+      "where": "Custom Foods question",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Advice for people who run high after eating: give the dose 15-20 minutes before the meal, after agreeing it with the care team.",
+      "source": "https://geffenmedical.co.il/omnipod5/troubleshooting/",
+      "where": "Q3",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "For a second helping or snack, enter only the extra carbs and not the glucose value again, to avoid stacking insulin.",
+      "source": "https://www.omnipod.com/sites/default/files/caregiver_guide_omnipod_5_sensor_agnostic_intl_english.pdf",
+      "where": "p. 8 tip",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "International caregiver guide (English, 2026, INS-OHS-11-2023-00131 V5.0); not an Israel edition."
+    },
+    {
+      "topic": "meal",
+      "fact": "The Pod itself has no screen; meal doses, corrections, Activity and Pod changes are all done on the Controller. A dose can therefore be given without touching or uncovering the Pod.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/FINALFINAL%20HEB%20-%20DTC-Print-DL-SlimJIm-21-01-2026.pdf",
+      "where": "Control by handheld device section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The second sentence is our inference from the first. The supplier calls the control discreet on its Omnipod 5 page."
+    },
+    {
+      "topic": "meal",
+      "fact": "Doses are set in steps of 0.05 units. The largest single dose is 30 units, and a lower personal maximum can be set.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "SmartBolus settings table, p. 28 and bolus specifications, p. 32",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. The 0.05 step is also stated on the Geffen SmartAdjust and children's pages."
+    },
+    {
+      "topic": "extended",
+      "fact": "Called Extended Bolus. It works in Manual Mode only and is not available while automation is on.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "p. 28 table and note on p. 29",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. The UK, Australian and other international technical guides say the same (seen as search excerpts), so it very likely holds in Israel; no Israeli text was read."
+    },
+    {
+      "topic": "extended",
+      "fact": "In Manual Mode the user splits the meal dose: part now, the rest spread over a period they choose. The feature is an on/off setting.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "p. 28",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. The now/later split was seen as an excerpt of the US user guide."
+    },
+    {
+      "topic": "extended",
+      "fact": "Automated Mode cannot be started while an extended bolus or temporary basal is running; it must be cancelled first.",
+      "source": "https://www.omnipod.com/sites/default/files/Omnipod-5_Tech-Guide-SoC_United-Kindgom_English.pdf",
+      "where": "Switching modes",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Read only as an excerpt returned by a web search of the maker's PDF, not in the document itself. Check against the Israeli technical guide."
+    },
+    {
+      "topic": "auto",
+      "fact": "Every 5 minutes the Pod takes the sensor value and trend, predicts glucose 60 minutes ahead, and raises, lowers or pauses insulin towards the user's target.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q1",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The target can be set from 110 to 150 mg/dL, with up to 8 different targets across the day.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q10",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The US version also offers 100 mg/dL on Pods with software 10.1 or later. No Israeli source offers 100."
+    },
+    {
+      "topic": "auto",
+      "fact": "There is no separate automatic correction bolus. The Pod may give micro-doses every 5 minutes; the user gives a correction bolus when the calculator suggests one.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q11",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "If a meal dose is missed the system raises insulin when glucose climbs, but it can take time to come back to target.",
+      "source": "https://geffenmedical.co.il/omnipod5/troubleshooting/",
+      "where": "Q3",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "Skipping doses also misleads the system: it reads the missing insulin as a lower need, because it learns from the total daily insulin.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Why bolus? section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The system re-learns at each Pod change, using total daily insulin from recent Pods. The first Pod starts from the programmed basal profile.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q4-Q5",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The target is the only setting that directly changes automated delivery. Changing basal rates affects Manual Mode only.",
+      "source": "https://geffenmedical.co.il/omnipod5/managing-glucose-levels/",
+      "where": "Low glucose and settings",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "Insulin pauses automatically when the last sensor reading is below 60 mg/dL.",
+      "source": "https://geffenmedical.co.il/omnipod5/managing-glucose-levels/",
+      "where": "Low glucose",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "If no sensor values reach the Pod for 20 minutes, the screen shows 'Automated Mode: Limited'. Insulin continues at the lower of two rates, checked every 5 minutes: the learned automatic rate or the manual basal rate. It no longer reacts to glucose.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Missing sensor values section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "If sensor values are still missing after 60 minutes, both the Pod and the Controller sound an alert.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Missing sensor values section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The system returns to full automation by itself once sensor values return or sensor warm-up ends.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q7",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "If insulin was already paused when the sensor signal was lost, the pause lasts up to 40 more minutes, one hour in total, before low-rate delivery resumes.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q7",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The system can alarm when glucose does not respond as expected after a long stretch of maximum or paused insulin. On older Pods ('Automated Delivery Restriction') the user must go to Manual Mode for 5 minutes and then switch automation back on.",
+      "source": "https://www.omnipod.com/en-au/hcp/products/omnipod-5/faqs/check-blood-glucose-feature",
+      "where": "Q1-Q2",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Newer Pods replace this with a 'Check Blood Glucose' alarm that does not need the switch. Rollout by market is expected Q3 2026 to Q2 2027. Which version is supplied in Israel is unknown."
+    },
+    {
+      "topic": "auto",
+      "fact": "The pump can be used without a sensor, but then only in Manual Mode with programmed basal rates.",
+      "source": "https://geffenmedical.co.il/omnipod5/glucose-monitoring/",
+      "where": "Q2",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "The Activity feature lowers insulin and sets the target to 150 mg/dL for a chosen number of hours, up to 24. It suits exercise, but also sick days or a sleepover.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Activity section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "Suggested start is before the activity, for example 1-2 hours ahead, agreed with the care team.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Activity section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Geffen's web page on managing glucose says 30-60 minutes. The leaflet of December 2025 and the 2026 caregiver guide say 1-2 hours."
+    },
+    {
+      "topic": "modes",
+      "fact": "Activity can also be switched on in Automated: Limited mode, where it may reduce basal insulin.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q6",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "No dedicated sleep mode was found in the material read. A different target can be set for night hours, since up to 8 daily target segments are allowed.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q10",
+      "israel": true,
+      "version": null,
+      "certain": false,
+      "note": "Absence of a sleep mode is our reading of the sources, not a statement by the maker."
+    },
+    {
+      "topic": "modes",
+      "fact": "Temporary basal rates exist in Manual Mode only, for short changes such as exercise or illness.",
+      "source": "https://geffenmedical.co.il/omnipod5/managing-glucose-levels/",
+      "where": "Temporary basal",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "A temporary basal lasts from 30 minutes to 12 hours.",
+      "source": "https://www.omnipod.com/sites/default/files/Omnipod-5_Tech-Guide-SoC_United-Kindgom_English.pdf",
+      "where": "Temp basal section",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Read only as an excerpt returned by a web search of the maker's PDF, not in the document itself. Check against the Israeli technical guide."
+    },
+    {
+      "topic": "phone",
+      "fact": "In Israel the pump connects only to the dedicated Controller. There is no Omnipod 5 phone app to run it, on iPhone or Android.",
+      "source": "https://geffenmedical.co.il/omnipod5/controller/",
+      "where": "Q1",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Stated by the Israeli supplier for Europe and Israel. The phone app in the US does not apply here. A 'simulator' app in the app stores is for demonstration only."
+    },
+    {
+      "topic": "phone",
+      "fact": "If the Controller is out of range or left at home, insulin continues, in Automated or Manual Mode. The user cannot give a dose, start Activity, change the Pod or see glucose and messages on it until it is back.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Keep the Controller near you section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The leaflet lists these as reasons to stay near the Controller. That a dose is impossible without it follows from it being the only control device in Israel."
+    },
+    {
+      "topic": "phone",
+      "fact": "Normal working distance between Controller and Pod is about 1.5 m.",
+      "source": "https://geffenmedical.co.il/omnipod5/line-of-sight/",
+      "where": "Distance figure",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The distance may stretch to about 15 m in good conditions, but this should not be relied on.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Controller specifications, p. 24",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "phone",
+      "fact": "If the Controller battery gets critically low it switches itself off, with no low-battery hazard alarm. The user then cannot change insulin delivery. The Pod still sounds its own alarms.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Controller-specific precautions, pp. 56-57",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "phone",
+      "fact": "If the Controller is damaged, contact customer service and have a backup, such as insulin injections, agreed with the care team. Check glucose often.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "p. 50",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "phone",
+      "fact": "The Pod can work with only one control device at a time. Moving to a different device means entering all settings again and changing the Pod.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "p. 56",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "US guide, 2026. Israeli guide not opened. Written about switching between Controller and phone; whether it applies in full to a replacement Controller in Israel should be asked of Geffen."
+    },
+    {
+      "topic": "phone",
+      "fact": "The Controller has its own SIM with mobile data at no charge to the user, and can also use Wi-Fi. Optional software updates need Wi-Fi.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-about-omnipod-5/",
+      "where": "Q11",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "During a software update the Controller cannot be used, not even for a dose, while basal insulin continues. Battery must be above 15%. The update can be postponed.",
+      "source": "https://geffenmedical.co.il/omnipod5/software-updates/",
+      "where": "Q1-Q2",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "With Dexcom G7 a compatible smartphone running the Dexcom app is still required; the Dexcom receiver cannot be used with this system.",
+      "source": "https://geffenmedical.co.il/omnipod5/glucose-monitoring/",
+      "where": "Q3 and Q8",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "With Libre 2 Plus no phone is needed. The sensor is started only from the Controller, and its values and alerts appear there.",
+      "source": "https://geffenmedical.co.il/omnipod5/librelinkup/",
+      "where": "Q11 and Q16",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The Controller is phone-sized: about 144 x 68 x 12 mm and 165 g. It is an extra item to carry.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Controller specifications, p. 24",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "follow",
+      "fact": "With Libre 2 Plus, family can see glucose in the LibreLinkUp app, in Israel too, after the user links the Omnipod and LibreView accounts.",
+      "source": "https://geffenmedical.co.il/omnipod5/librelinkup/",
+      "where": "Q1-Q4",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "LibreLinkUp followers get glucose and alerts based on it, but not the pump's own alarms. Data arrives every 5 minutes with a slight further delay.",
+      "source": "https://geffenmedical.co.il/omnipod5/librelinkup/",
+      "where": "Q13-Q14",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "Scanning the Libre 2 Plus sensor with the LibreLink phone app can stop data reaching followers for the rest of that sensor's life.",
+      "source": "https://geffenmedical.co.il/omnipod5/librelinkup/",
+      "where": "Q18",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "With Dexcom G7, up to 10 people can follow glucose through Dexcom Follow. The wearer's phone must be within 6 m and online.",
+      "source": "https://www.dexcom.com/he-IL/dexcom-g7-cgm-system",
+      "where": "Follow section and footnotes",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Dexcom's own feature; the page does not mention Omnipod."
+    },
+    {
+      "topic": "follow",
+      "fact": "Omnipod Discover is a free, optional data service approved for Israel. The Controller uploads data wirelessly and the user can share it with a clinic using a clinic code.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-data-management/",
+      "where": "Q1-Q8, Q22-Q23",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "No remote dosing by a parent was found in any source. Doses are given on the Controller, which must be near the Pod.",
+      "source": "https://geffenmedical.co.il/omnipod5/kids-and-teens/",
+      "where": "Setup and use",
+      "israel": true,
+      "version": null,
+      "certain": false,
+      "note": "Absence of the feature is our reading, not a statement by the maker."
+    },
+    {
+      "topic": "wear",
+      "fact": "The Pod is stuck directly to the skin with no tubing: 39 x 52 x 14.5 mm and 26 g without insulin.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Pod specifications, p. 25",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. Already in the site data."
+    },
+    {
+      "topic": "wear",
+      "fact": "Pod sites: back of the arm, abdomen, thigh, upper buttock and, for adults only, lower back. Upright on arm and leg; sideways on back, abdomen and buttock; a slight angle is fine.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Placement diagrams",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "The Pod and sensor should be on the same side of the body, close and in line of sight, so the body does not block the signal.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "What can be done? section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "'Same side' is not absolute. The maker's own examples include the opposite arm with an arm sensor, and the opposite side of the abdomen with an abdominal sensor.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Placement examples by sensor site",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Best worded as 'preferably the same side, always in line of sight'."
+    },
+    {
+      "topic": "wear",
+      "fact": "Minimum gap between Pod and sensor: 8 cm for Dexcom, 2.5 cm for Libre 2 Plus.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_uk-en_06-25.pdf",
+      "where": "Sensor placement",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "The Israeli leaflet gives 'at least 2.5 cm or 8 cm, depending on the sensor' without naming which. The UK technical guide (June 2025) names them; read as a search excerpt."
+    },
+    {
+      "topic": "wear",
+      "fact": "Choose a new place each time, at least 2.5 cm from the last one and about 5 cm from the navel, away from scars, moles, tattoos, skin folds, belts and bag straps.",
+      "source": "https://geffenmedical.co.il/omnipod5/skin-care-diabetes-devices/",
+      "where": "Choosing a site",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "The Pod is described as small enough to wear under clothing. It can still catch on trousers or a bag, so finding good spots takes some trial.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/learning-center/pod-therapy/real-life-with-omnipod",
+      "where": "Clothing answer",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "UK maker's page: one wearer's experience. The under-clothing claim is also on Geffen's children's page."
+    },
+    {
+      "topic": "wear",
+      "fact": "A free demonstration Pod, same size and weight with no needle or insulin, can be ordered from Geffen to try on the body.",
+      "source": "https://geffenmedical.co.il/omnipod5/is-omnipod-right-for-me/",
+      "where": "Next steps",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Not suitable for people allergic to acrylic adhesive or with fragile, easily damaged skin.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Pod warnings, p. 49",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "wear",
+      "fact": "The Pod cannot be taken off and put back on. Any early removal means a new Pod and a new fill.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Pod precautions, p. 59 (never reuse a Pod)",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. The conclusion is drawn from the single-use rule."
+    },
+    {
+      "topic": "change",
+      "fact": "A Pod lasts up to 72 hours or until its insulin runs out, whichever is first.",
+      "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+      "where": "Pod section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The page gives a 48-72 hour range or 200 units."
+    },
+    {
+      "topic": "change",
+      "fact": "Main steps: deactivate and remove the old Pod, draw rapid-acting insulin from a vial into the supplied syringe, fill the new Pod until it beeps twice, place it beside the Controller, stick it on clean skin and tap START.",
+      "source": "https://www.omnipod.com/sites/default/files/caregiver_guide_omnipod_5_sensor_agnostic_intl_english.pdf",
+      "where": "pp. 12-14",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "International caregiver guide (English, 2026, INS-OHS-11-2023-00131 V5.0); not an Israel edition."
+    },
+    {
+      "topic": "change",
+      "fact": "The needle insertion is automatic. A pink mark on the Pod shows that the soft tube went in.",
+      "source": "https://www.omnipod.com/sites/default/files/caregiver_guide_omnipod_5_sensor_agnostic_intl_english.pdf",
+      "where": "p. 14",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "International caregiver guide (English, 2026, INS-OHS-11-2023-00131 V5.0); not an Israel edition."
+    },
+    {
+      "topic": "change",
+      "fact": "At least 85 units must be put in for the Pod to work, and at most 200. For a small child or low daily dose, a good part may be thrown away every three days.",
+      "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+      "where": "Pod section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Second sentence is our arithmetic: 85 units over 3 days is about 28 units a day."
+    },
+    {
+      "topic": "change",
+      "fact": "Priming is automatic during activation, with the Pod touching the Controller. The user does not prime by hand.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Controller specifications, p. 24",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. That it is automatic was seen in excerpts of the US and UK guides. No figure for insulin used in priming was found."
+    },
+    {
+      "topic": "change",
+      "fact": "A filled Pod that is not activated within two hours becomes unusable.",
+      "source": "https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide-1-0.pdf",
+      "where": "Pod activation",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Read only as an excerpt returned by a web search of the maker's PDF, not in the document itself. Check against the Israeli technical guide. An older Omnipod guide says 60 minutes, for a different model."
+    },
+    {
+      "topic": "change",
+      "fact": "About 90 minutes after activation, a reminder asks the user to check glucose and the site.",
+      "source": "https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide-1-0.pdf",
+      "where": "Pod activation",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Read only as an excerpt returned by a web search of the maker's PDF, not in the document itself. Check against the Israeli technical guide."
+    },
+    {
+      "topic": "change",
+      "fact": "At 72 hours the Pod does not stop at once. It starts an expiry alarm: a tone every hour from 72 hours, then every 5 minutes after 79 hours. Around 80 hours it stops giving insulin.",
+      "source": "https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide-1-0.pdf",
+      "where": "Pod Expired advisory and hazard alarms",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Read only as an excerpt returned by a web search of the maker's PDF, not in the document itself. Check against the Israeli technical guide. The hourly tone from 72 hours also appeared in a UK guide excerpt. The 80-hour service life was read directly in the 2026 US safety guide, p. 25. Insulin itself is approved for only 72 hours in the Pod, so the extra hours are not planned wear time."
+    },
+    {
+      "topic": "change",
+      "fact": "If ignored, the expiry, low-insulin and shut-off alarms turn into hazard alarms, and insulin delivery stops.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Alarm precautions, p. 60",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. The Israeli supplier's safety page also says these can become hazard alarms."
+    },
+    {
+      "topic": "change",
+      "fact": "The whole Pod, with its built-in battery, is thrown away at each change, along with the syringe and any insulin left. Used Pods are biohazardous waste.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Pod warnings, p. 49 and precautions, p. 59",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. That insulin left inside is lost is our inference."
+    },
+    {
+      "topic": "change",
+      "fact": "Never put on a new Pod before deactivating and removing the old one; the old one may go on giving insulin.",
+      "source": "https://www.omnipod.com/sites/default/files/caregiver_guide_omnipod_5_sensor_agnostic_intl_english.pdf",
+      "where": "p. 12 caution",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "International caregiver guide (English, 2026, INS-OHS-11-2023-00131 V5.0); not an Israel edition."
+    },
+    {
+      "topic": "change",
+      "fact": "Pods come in two versions, one for Dexcom G7 and one for Libre 2 Plus, same size and performance. The box must match the sensor.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-about-omnipod-5/",
+      "where": "Q4-Q5",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "Maccabi supplies up to 4 packs of 10 Pods a quarter to adults and 5 packs to under-18s.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Consumables table (row for the Libre 2 Plus Pod)",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Page updated 9 July 2026."
+    },
+    {
+      "topic": "change",
+      "fact": "A blocked tube triggers an alarm only after about 3-5 units have failed to go in. At very low rates this can take many hours, so an unexplained high should be checked.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Blockage detection, pp. 37-38",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. Typical time: 33 minutes after a 5-unit dose, 3 hours at 1 unit/hour, 51 hours at 0.05 units/hour."
+    },
+    {
+      "topic": "water",
+      "fact": "The Pod stays on in the shower, pool and sea: IP28, up to 7.6 m for up to 60 minutes.",
+      "source": "https://geffenmedical.co.il/omnipod5/kids-and-teens/",
+      "where": "Water resistance",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "The Controller is not waterproof and must stay out of the water, so no dose can be given while swimming.",
+      "source": "https://geffenmedical.co.il/omnipod5/kids-and-teens/",
+      "where": "Water resistance",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Second half is our inference."
+    },
+    {
+      "topic": "water",
+      "fact": "Sensor readings can drop out while swimming. The system then goes to Limited mode and keeps giving insulin.",
+      "source": "https://geffenmedical.co.il/omnipod5/line-of-sight/",
+      "where": "Limited mode section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "Take the Pod off before a hot tub, whirlpool or sauna. Heat can harm the insulin.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Pod warnings, p. 50",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. On Geffen's safety page this appears for the other Omnipod models, not in the Omnipod 5 section."
+    },
+    {
+      "topic": "water",
+      "fact": "There is no short disconnection as with tubed pumps. Taking the Pod off ends it, and a new one should be activated promptly.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Alarm precautions, p. 60, and single-use rule, p. 59",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. No maximum time without a Pod was found."
+    },
+    {
+      "topic": "water",
+      "fact": "After sticking on a new Pod, avoid soaking, showering or swimming for at least two hours.",
+      "source": "https://geffenmedical.co.il/omnipod5/skin-care-diabetes-devices/",
+      "where": "Preparing the skin",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "General advice for devices with adhesive."
+    },
+    {
+      "topic": "water",
+      "fact": "The sensor has its own water limit, which is lower for Libre 2 Plus: 1 m for up to 30 minutes. Dexcom G7: 2.4 m for up to 24 hours.",
+      "source": "https://geffenmedical.co.il/freestyle-libre/freestyle-libre-faq/",
+      "where": "Water question",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Dexcom figure from https://www.dexcom.com/he-IL/dexcom-g7-cgm-system"
+    },
+    {
+      "topic": "sleep",
+      "fact": "Lying on the Pod or sensor can block the signal at night and cause a temporary loss of readings; insulin continues in Limited mode.",
+      "source": "https://geffenmedical.co.il/omnipod5/line-of-sight/",
+      "where": "Limited mode section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "A maker's page advises against placing the Pod where you usually lie, for example the outer leg for a side sleeper.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/learning-center/pod-therapy/real-life-with-omnipod",
+      "where": "Sleep answer",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "UK page, one wearer's advice."
+    },
+    {
+      "topic": "sleep",
+      "fact": "The Pod only beeps; it does not vibrate. The Controller can sound and vibrate.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Specifications, pp. 24-25",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "sleep",
+      "fact": "A Pod alarm can be silenced for good only by taking the Pod off. Setting the Controller to silent does not silence the Pod.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Alarm precautions, pp. 60-61",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "sleep",
+      "fact": "The Urgent Low alarm sounds and vibrates every 15 minutes until acknowledged. Acknowledging it gives 30 minutes of quiet, and it returns if glucose is still low.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_uk-en_06-25.pdf",
+      "where": "Urgent Low advisory alarm",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Read only as an excerpt returned by a web search of the maker's PDF, not in the document itself. Check against the Israeli technical guide."
+    },
+    {
+      "topic": "sleep",
+      "fact": "Reminders for Pod expiry and low insulin are always on; only their timing can be changed.",
+      "source": "https://www.omnipod.com/sites/default/files/caregiver_guide_omnipod_5_sensor_agnostic_intl_english.pdf",
+      "where": "p. 12 Pod status screen",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "International caregiver guide (English, 2026, INS-OHS-11-2023-00131 V5.0); not an Israel edition. Taken from the screen picture ('ALWAYS ON', 'Remind 4 hours before'). That the timing is adjustable is our reading."
+    },
+    {
+      "topic": "sleep",
+      "fact": "Keep the Controller within hearing, about 1.5 m, including at night.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Keep the Controller near you section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "No tube to catch and nothing to disconnect; the Pod stays on and insulin continues during sport.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/learning-center/pod-therapy/real-life-with-omnipod",
+      "where": "Sport answer",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "UK page, a wearer who runs, cycles, swims and goes to the gym."
+    },
+    {
+      "topic": "sport",
+      "fact": "Let a new Pod stick for a few hours before a sweaty workout. A barrier wipe or extra tape can help hold it.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/learning-center/pod-therapy/real-life-with-omnipod",
+      "where": "Sport answer",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "Geffen's skin-care page also lists barrier wipes and overlay tapes, not endorsed by the maker."
+    },
+    {
+      "topic": "sport",
+      "fact": "After a hard knock to the Pod or Controller, do not go on using it if damage is suspected.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "General precautions, p. 53",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "sport",
+      "fact": "A maker's page says sex with the Pod on is fine.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/learning-center/pod-therapy/real-life-with-omnipod",
+      "where": "Intimacy answer",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "UK page; written about Omnipod DASH, whose Pod is worn the same way."
+    },
+    {
+      "topic": "sport",
+      "fact": "Glucose should be checked more often on amusement-park rides, where sudden pressure and gravity changes can affect delivery.",
+      "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+      "where": "Omnipod 5 section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "The Pod has nothing to charge. Only the Controller is charged, with the cable and adapter supplied.",
+      "source": "https://geffenmedical.co.il/omnipod5/troubleshooting/",
+      "where": "Q4",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The first sentence follows from the disposable Pod; see the US specifications."
+    },
+    {
+      "topic": "power",
+      "fact": "A full Controller charge lasts about 36 hours in typical use, so in practice it is charged daily.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Controller specifications, p. 24",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. 'Daily' is our conclusion."
+    },
+    {
+      "topic": "power",
+      "fact": "Charge on a hard, clear surface, not on bedding, and unplug when full.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "p. 57",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "travel",
+      "fact": "Before MRI, CT, X-ray or diathermy: take off the Pod and the sensor, and leave the Controller outside the room. Plan for a spare Pod afterwards.",
+      "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+      "where": "Omnipod 5 section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The spare Pod is our conclusion: a removed Pod cannot be reused."
+    },
+    {
+      "topic": "travel",
+      "fact": "The Pod is marked MR unsafe.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Symbols glossary, p. 39",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "travel",
+      "fact": "Airport: the maker's pages disagree. The Australian Omnipod 5 advice is not to send the Pod or Controller through baggage X-ray or body scanners, because they were not tested, and to ask for a pat-down, metal detector or hand wand.",
+      "source": "https://www.omnipod.com/en-au/current-podders/travel",
+      "where": "Airport scanners, Omnipod 5",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "The UK technical guide (June 2025) says the same (search excerpt). No Israeli statement was found."
+    },
+    {
+      "topic": "travel",
+      "fact": "Airport, the other version: the maker's UK travel page says Pods and Controllers can pass safely through airport X-ray machines, and that sensors may not.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/pod-uni/travelling-with-omnipod",
+      "where": "Airport section",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "The cautious wording for the site is to ask for a manual check. Confirm with Geffen."
+    },
+    {
+      "topic": "travel",
+      "fact": "The Libre sensor should not go through full-body scanners; ask for another kind of check. Walking through security with it is allowed.",
+      "source": "https://geffenmedical.co.il/freestyle-libre/freestyle-libre-faq/",
+      "where": "Airport question",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "The Pod is safe at normal cabin pressure, but pressure changes can affect delivery, so check glucose more often on a flight.",
+      "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+      "where": "Omnipod 5 section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "In flight mode the Controller keeps Bluetooth on, so it still talks to the Pod.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/pod-uni/travelling-with-omnipod",
+      "where": "Flight mode",
+      "israel": false,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "The Controller alerts when it detects a new time zone. The clock should be updated, because manual basal rates and dose settings follow the time of day.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/pod-uni/travelling-with-omnipod",
+      "where": "Time zones",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "Geffen's Omnipod 5 safety page also warns about time zones."
+    },
+    {
+      "topic": "travel",
+      "fact": "Carry all supplies and insulin in hand luggage, two to three times what is expected, with a medical letter.",
+      "source": "https://www.omnipod.com/en-gb/diabetes-hub/pod-uni/travelling-with-omnipod",
+      "where": "Packing",
+      "israel": false,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Working temperature for the Pod and Controller is 5-40 C. Unused Pods are stored at 0-30 C. Do not leave them in long direct sun or in a hot car.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Specifications, pp. 24-25 and Pod warnings, p. 50",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. The hot-car wording is ours; Geffen's page gives it for Omnipod DASH."
+    },
+    {
+      "topic": "travel",
+      "fact": "Always carry a kit for changing a Pod, and a way to inject insulin if the Pod stops.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "General and insulin warnings, pp. 45 and 47",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "travel",
+      "fact": "Do not use above about 3,000 m or in a hyperbaric chamber.",
+      "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
+      "where": "Pressure warnings",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "In Israel the system works with Dexcom G7 or FreeStyle Libre 2 Plus. Dexcom One does not work with it.",
+      "source": "https://geffenmedical.co.il/omnipod5/glucose-monitoring/",
+      "where": "Q4, Q6, Q7",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Maccabi lists both combinations, from age 2. The maker's Hebrew home page still lists the older G6 as well."
+    },
+    {
+      "topic": "sensor",
+      "fact": "The sensor is a separate product with its own prescription. Maccabi asks for a sensor approval with the pump request.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Required documents",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Separate prescription: https://geffenmedical.co.il/omnipod5/omnipod5-prep-omnipod/"
+    },
+    {
+      "topic": "sensor",
+      "fact": "Dexcom G7 warm-up is up to 30 minutes, with a 12-hour grace period at the end of wear.",
+      "source": "https://www.dexcom.com/he-IL/dexcom-g7-cgm-system",
+      "where": "Main features",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Dexcom G7 is worn for up to 10 days.",
+      "source": "https://www.dexcom.com/en-sg/dexcom-g7-cgm-system",
+      "where": "Main features",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Dexcom's Singapore page. The Israeli Dexcom pages read do not state the number of days; confirm for the product sold in Israel."
+    },
+    {
+      "topic": "sensor",
+      "fact": "Libre 2 Plus is worn for up to 15 days, only on the back of the upper arm.",
+      "source": "https://geffenmedical.co.il/freestyle-libre/freestyle-libre-faq/",
+      "where": "Libre 2 Plus and placement questions",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Libre 2 Plus needs a 60-minute warm-up.",
+      "source": "https://www.freestyle.abbott/content/dam/adc/webu/en-us/documents/get-started-guide-FSL2-Plus.pdf",
+      "where": "Getting started",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "US Abbott guide, search excerpt. The Israeli page gives no time."
+    },
+    {
+      "topic": "sensor",
+      "fact": "In the first 12 hours of a Libre 2 Plus sensor, use a fingerstick before treatment decisions.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Sensor precautions, p. 61",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "sensor",
+      "fact": "After that, fingersticks are needed only when symptoms do not match the reading. No meter comes with the pump or links to it; values are typed in.",
+      "source": "https://geffenmedical.co.il/omnipod5/glucose-monitoring/",
+      "where": "Q1",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Fingerstick rule: https://geffenmedical.co.il/omnipod/omnipod-5/ (footnote)."
+    },
+    {
+      "topic": "sensor",
+      "fact": "Libre 2 Plus readings can run falsely high with more than 1000 mg of vitamin C a day, and Dexcom readings with hydroxyurea. Falsely high readings can lead to too much insulin.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Sensor warnings, p. 52",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened. Geffen also says people taking hydroxyurea should not use the system."
+    },
+    {
+      "topic": "sensor",
+      "fact": "Changing sensor brand is possible with the care team's approval, but only at a Pod change and with the other type of Pod.",
+      "source": "https://geffenmedical.co.il/omnipod5/changing-sensors/",
+      "where": "Switching steps",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "Approved from age 2, for people who need at least 5 units a day.",
+      "source": "https://geffenmedical.co.il/omnipod/omnipod-5/",
+      "where": "Indications and warnings",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "Basal and bolus doses go in steps of 0.05 units, and in Manual Mode the basal rate can be set to zero.",
+      "source": "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/",
+      "where": "Q9",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "The Controller is locked with a 4-digit PIN.",
+      "source": "https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide-1-0.pdf",
+      "where": "Controller setup",
+      "israel": false,
+      "version": null,
+      "certain": false,
+      "note": "Read only as an excerpt returned by a web search of the maker's PDF, not in the document itself. Check against the Israeli technical guide. The 2026 US safety guide confirms a Controller PIN and says not to share it. No separate child lock was found."
+    },
+    {
+      "topic": "kids",
+      "fact": "Another adult, such as a grandparent, babysitter or school nurse, can be taught to give a meal dose on the Controller. The maker has a caregiver guide.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/FINALFINAL%20HEB%20-%20DTC-Print-DL-SlimJIm-21-01-2026.pdf",
+      "where": "Meal calculation section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Guide linked from Geffen's Omnipod 5 resources page."
+    },
+    {
+      "topic": "kids",
+      "fact": "The Controller has to be near the child, so it goes to nursery or school with them. A parent elsewhere cannot give a dose.",
+      "source": "https://geffenmedical.co.il/omnipod5/kids-and-teens/",
+      "where": "Setup and use",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Our conclusion from the 1.5 m working distance and the Controller being the only control device."
+    },
+    {
+      "topic": "kids",
+      "fact": "Small parts of the Pod are a choking hazard for small children.",
+      "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+      "where": "Pod warnings, p. 49",
+      "israel": false,
+      "version": null,
+      "certain": true,
+      "note": "US guide, 2026. Israeli guide not opened."
+    },
+    {
+      "topic": "learn",
+      "fact": "Training is required before starting. In Maccabi, the supplier's representative teaches the pump; bring the disposable supplies to the first meeting.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Training section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Requirement also at https://geffenmedical.co.il/omnipod5/omnipod5-prep-omnipod/"
+    },
+    {
+      "topic": "learn",
+      "fact": "Before training, the user opens an online Omnipod account and accepts the required consents. A parent opens it in the child's name.",
+      "source": "https://geffenmedical.co.il/omnipod5/omnipod5-prep-omnipod/",
+      "where": "Step 1",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Support in Israel: Geffen Medical, 03-6900300 by phone or WhatsApp. Phones are open Sunday-Thursday 8:30-18:00, Friday and holiday eves 8:30-12:15.",
+      "source": "https://geffenmedical.co.il/contact/",
+      "where": "Phone support hours",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Also 8:30-14:00 on intermediate holiday days. No 24-hour line for Israel was found."
+    },
+    {
+      "topic": "learn",
+      "fact": "If the pump or sensor fails, the supplier's support line helps by phone and a replacement of the same model is provided if needed.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Technical support section",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Maccabi wording for all pumps."
+    },
+    {
+      "topic": "learn",
+      "fact": "Controller warranty is 4 years from purchase. A faulty Pod can be claimed if reported within 72 hours of activation and within 18 months of manufacture.",
+      "source": "https://www.omnipod.com/he-il/omnipod-5-limited-express-warranty-coverage",
+      "where": "Coverage periods",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Maker's warranty page in the Israel section; the exact Pod conditions should be confirmed with Geffen."
+    },
+    {
+      "topic": "learn",
+      "fact": "High readings after starting are a known complaint. The maker's advice: dose for every meal and snack, give suggested corrections, and review dose settings with the team.",
+      "source": "https://geffenmedical.co.il/omnipod5/troubleshooting/",
+      "where": "Q3",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Another known complaint is lost contact between Pod and Controller. The fix is to move, retry and restart the Controller; replacing the Pod is a last resort.",
+      "source": "https://geffenmedical.co.il/omnipod5/troubleshooting/",
+      "where": "Q1",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Repeated 'Limited' mode usually means poor placement; the next Pod or sensor should be moved into line of sight.",
+      "source": "https://geffenmedical.co.il/wp-content/uploads/2026/01/Line-of-sight.pdf",
+      "where": "Missing sensor values section",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "The maker recalled some Pod lots in May 2026 because insulin could leak near the skin. The Israeli notice lists lots of the older Omnipod Eros only, not Omnipod 5.",
+      "source": "https://www.omnipod.com/en-il/fsn-5-26",
+      "where": "Affected product and lots",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "A separate correction in March 2026 covered Omnipod 5 Pods distributed in the US only. For the clinical team; it may not belong on a patient page."
+    },
+    {
+      "topic": "learn",
+      "fact": "Wetness or a smell of insulin at the site can mean a leak, even with no alarm. Check glucose and change the Pod.",
+      "source": "https://www.omnipod.com/en-il/fsn-5-26",
+      "where": "Problem description",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Signs are from the notice. The advice to change the Pod is general for suspected leaks, from the caregiver guide, p. 11."
+    },
+    {
+      "topic": "learn",
+      "fact": "Not suitable for people who cannot see or hear the alarms well enough to respond.",
+      "source": "https://geffenmedical.co.il/omnipod/omnipod-5/",
+      "where": "Warnings",
+      "israel": true,
+      "version": null,
+      "certain": true
+    }
+  ],
+  "corrections": [
+    "No error found in the main Omnipod 5 facts on the site: both sensors, target 110-150, 85-200 units, controller only, age 2, IP28 and the pregnancy warning all hold.",
+    "pump-facts.json, phoneBolus: the note says no Israel-specific statement was found. There is one now: Geffen says that in Europe and Israel the pump connects only to the dedicated Controller. https://geffenmedical.co.il/omnipod5/controller/ Confidence can be raised to high.",
+    "src/lib/pumps.ts, needsPhone: null is incomplete. No phone is needed with Libre 2 Plus, but with Dexcom G7 a compatible smartphone with the Dexcom app is required, because the Dexcom receiver cannot be used. https://geffenmedical.co.il/omnipod5/glucose-monitoring/",
+    "pump-facts.json, insulins: the list is out of date. Geffen's Omnipod 5 FAQ now also names Trurapi / Insulin aspart Sanofi and Kirsty, besides NovoRapid, Humalog and Admelog / Insulin lispro Sanofi. https://geffenmedical.co.il/omnipod5/faq-about-omnipod-5/",
+    "pump-facts.json, sensors: Dexcom G6 is still on the maker's Hebrew home page, but Geffen's FAQ says that in Israel the system currently works with G7 and Libre 2 Plus. The site's list is right. https://geffenmedical.co.il/omnipod5/glucose-monitoring/",
+    "src/lib/pumps.ts, automation: the source is a UK FAQ. An Israeli source now gives the same 110-150 range: https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/"
+  ],
+  "missing": [
+    "The Israeli user guide and technical guide themselves (omnipod-5_user-guide_il-*.pdf and omnipod-5_technical-user-guide_il-*.pdf) could not be opened: they are over the fetch tool's size limit, and downloading them needs the user's permission. Every fact marked israel=false should be checked against them.",
+    "Longest duration of an extended bolus on Omnipod 5. The 8-hour figure found belongs to older Omnipod models.",
+    "Israeli wording for extended bolus being Manual Mode only.",
+    "Israeli wording for the Pod expiry alarm times (72, 79 and 80 hours).",
+    "Israeli rule for airport scanners. The maker's own sites conflict.",
+    "How much insulin priming uses, and how long a Pod change takes.",
+    "Longest safe time without a Pod.",
+    "What happens to settings and learned insulin needs when a lost Controller is replaced in Israel, and how fast a replacement arrives.",
+    "Software version supplied in Israel, and whether the newer 'Check Blood Glucose' alarm has arrived.",
+    "Which Controller alerts can be turned off at night, beyond the excerpts above.",
+    "Contact sport: no maker's guidance found. Intimacy: only a UK page about Omnipod DASH.",
+    "What happens to automation if the phone with the Dexcom app is away. The sensor is described as sending directly to the Pod, but no source states the result.",
+    "Whether a parent can dose remotely: nothing found that offers it, and no explicit statement that it is impossible.",
+    "After-hours support in Israel."
+  ]
+}

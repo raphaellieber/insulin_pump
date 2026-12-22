@@ -1,0 +1,1049 @@
+{
+  "pump": "MiniMed 780G with Simplera Sync",
+  "retrieved": "2026-12-22",
+  "facts": [
+    {
+      "topic": "meal",
+      "fact": "In SmartGuard: press the shortcut (or menu) button, choose Bolus, enter grams of carbohydrate, check the dose the pump proposes from the sensor value minus active insulin, then choose Deliver Bolus. All of it is done on the pump.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 68, 197-202",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Carbohydrates still have to be entered and a dose given for meals while SmartGuard is on.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 186",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "In SmartGuard the user cannot change the proposed bolus amount by hand. The pump itself may raise it, or lower it even to zero if it predicts a low.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 55, 186, 200-202",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "In Manual mode there is a dose calculator (Bolus Wizard) that uses a fingerstick value, not the sensor value, for corrections; a dose in units can also be typed in directly.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 92-102",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Largest single bolus is 25 units. Delivery speed is 1.5 units a minute (standard) or 15 units a minute (quick).",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 341",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "Easy Bolus gives a dose with one button, counted by beeps or vibrations while the screen is asleep. It works only in Manual mode, so there is no such discreet dose in SmartGuard.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 257, 270-273",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true,
+      "note": "The guide says to confirm the dose on the screen."
+    },
+    {
+      "topic": "meal",
+      "fact": "If a meal dose was forgotten and up to 30 minutes have passed since the meal: enter half the carbohydrates eaten and deliver the calculated dose. After 30 minutes: enter no carbohydrates, enter the current glucose, and take a correction only if the pump recommends one.",
+      "source": "https://www.professional.minimed.com/content/dam/minimed-professional/documents/minimed-780g/bolusing-in-smartguard-technology.pdf.coredownload.inline.pdf",
+      "where": "Occasionally miss a bolus",
+      "israel": false,
+      "version": "US professional sheet, 2026",
+      "certain": true,
+      "note": "US maker advice only. Not in the international guide or on the Israeli page; the clinical team must approve it before use."
+    },
+    {
+      "topic": "meal",
+      "fact": "If unsure how much will be eaten: dose before the meal for the amount that is certain, then dose for the rest while eating. Do not enter carbohydrates that are not eaten.",
+      "source": "https://www.professional.minimed.com/content/dam/minimed-professional/documents/minimed-780g/bolusing-in-smartguard-technology.pdf.coredownload.inline.pdf",
+      "where": "Unsure of carbs; Entering fake carbs",
+      "israel": false,
+      "version": "US professional sheet, 2026",
+      "certain": true,
+      "note": "US maker advice; needs clinical approval."
+    },
+    {
+      "topic": "meal",
+      "fact": "The maker's training guide says to give meal insulin 10-20 minutes before eating.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2024-09/mm780g_simplera_sync_system_training_guide.pdf",
+      "where": "p. 27, 32, 38",
+      "israel": false,
+      "version": "UK training guide 2024",
+      "certain": true,
+      "note": "General pump advice; the clinic decides timing."
+    },
+    {
+      "topic": "meal",
+      "fact": "The pump can remind about a missed meal bolus in up to eight daily time windows set by the user.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 237",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "meal",
+      "fact": "The pump does not know about insulin given by pen or syringe. After an injection, its dose calculator and SmartGuard should not be used for a period set by the clinician.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 28, 197",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "Two extended doses exist: Square Wave spreads the dose evenly over 30 minutes to 8 hours; Dual Wave gives part now and spreads the rest.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 262-270",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "Square Wave and Dual Wave work only in Manual mode. They are NOT available while SmartGuard is on.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 55, 257",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "The mg/dL international guide for the 780G with Simplera Sync says the same: Square, Dual, Easy, Manual and Preset boluses are only available in Manual mode.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-02/ifu_mm780g_sy_mg_m018856c023doc1_b_final_web.pdf",
+      "where": "Additional bolus features, opening paragraph",
+      "israel": false,
+      "version": "M018856C023, dated 2024-03 (posted 2026-02)",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "Both are off by default and must be switched on in Delivery Settings.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 262-270, 347",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "The guide suggests them for slow stomach emptying, high-fat meals and long snacking.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 262, 266",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "SmartGuard cannot start while a bolus is still being delivered, so an extended dose has to finish or be stopped first.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 192, 206",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "extended",
+      "fact": "The maker says SmartGuard's adjustments every 5 minutes help remove the need for an extended dose with high-carbohydrate, high-fat meals.",
+      "source": "https://www.professional.minimed.com/content/dam/minimed-professional/documents/minimed-780g/bolusing-in-smartguard-technology.pdf.coredownload.inline.pdf",
+      "where": "High carb, high fat foods",
+      "israel": false,
+      "version": "US professional sheet, 2026",
+      "certain": true,
+      "note": "Maker's position, not independent evidence. A patient who relies on extended doses should discuss this with the clinic."
+    },
+    {
+      "topic": "auto",
+      "fact": "In SmartGuard the pump sets background insulin from sensor values and can add correction doses as often as every 5 minutes without asking.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 186-190",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "Automatic corrections aim at 6.7 mmol/L (120 mg/dL), whichever of the three targets is chosen for background insulin.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 186-190",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true,
+      "note": "mg/dL converted from the guide's mmol/L."
+    },
+    {
+      "topic": "auto",
+      "fact": "SmartGuard cannot be used on day one. It needs 48 hours of pump use counted from the first midnight, plus settings and a new fingerstick value.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 187-189",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The maker says meal detection strengthens automatic corrections when it recognises a glucose rise, including after a missed meal dose.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "Meal detection description",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "Maker claim. It is help after a rise, not a replacement for the meal dose."
+    },
+    {
+      "topic": "auto",
+      "fact": "If sensor values stop, the pump gives a steady amount based on past delivery for up to 4 hours, showing the time left, then leaves SmartGuard for Manual mode.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 204-205",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "SmartGuard also stops if it or the sensor is turned off, or if all insulin was suspended by hand and not resumed for 4 hours.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 205-206, 333",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "After leaving SmartGuard the pre-set Manual basal starts by itself, with an alert that cannot be silenced. If insulin was suspended, it stays suspended until the user resumes it.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 205-206, 333-334",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true,
+      "note": "Keep Manual settings up to date for this reason."
+    },
+    {
+      "topic": "auto",
+      "fact": "To return to SmartGuard: sensor working, no bolus or temporary basal running, any waiting time over, and a new fingerstick value entered.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 191-193, 206-207",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "There is a 5-hour wait before SmartGuard after a full pump reset or power loss, after insulin was suspended for 4 hours or more, or after a pump software update. After more than two weeks off, the wait is 48 hours.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 190",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "The pump may ask for a fingerstick when it has been at minimum delivery for 3-6 hours, at maximum for 7 hours, or doubts the sensor.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 205, 331-332",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "auto",
+      "fact": "Replacing a sensor need not end SmartGuard if the new sensor finishes warming up within 4 hours of the last reading.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 205",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "Temporary target for exercise: 8.3 mmol/L (150 mg/dL), from 30 minutes to 24 hours in half-hour steps. Automatic corrections stop while it runs.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 186, 203-204",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "The mg/dL guide confirms the temporary target is 150 mg/dL.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-02/ifu_mm780g_sy_mg_m018856c023doc1_b_final_web.pdf",
+      "where": "Setting a temp target",
+      "israel": false,
+      "version": "M018856C023, dated 2024-03 (posted 2026-02)",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "The maker's tip is to start the temporary target 1-2 hours before exercise. It ends by itself and can be cancelled early.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2024-09/mm780g_simplera_sync_system_training_guide.pdf",
+      "where": "p. 31",
+      "israel": false,
+      "version": "UK training guide 2024",
+      "certain": true,
+      "note": "US pages differ on when to stop: one says at the end of exercise, another 1-2 hours after. The clinic should set the rule."
+    },
+    {
+      "topic": "modes",
+      "fact": "Temporary basal (0-200% or a set rate, 30 minutes to 24 hours) exists only in Manual mode, and SmartGuard cannot start while it runs.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 89-90, 192-193",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "modes",
+      "fact": "'Sleep mode' only turns the screen off to save power; it does not change treatment.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 60",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true,
+      "note": "No separate night treatment mode was found in the guide."
+    },
+    {
+      "topic": "modes",
+      "fact": "Up to eight basal patterns can be stored for Manual mode, for example for work days or sick days.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 247-250",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The MiniMed Mobile app shows pump and sensor data and notifications. It is not intended to control any pump function, so no bolus and no setting changes from the phone.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/check-compatibility-app",
+      "where": "MiniMed Mobile description and disclaimer",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The Israeli App Store text says the same: https://apps.apple.com/il/app/minimed-mobile/id1464664725?l=he"
+    },
+    {
+      "topic": "phone",
+      "fact": "The phone is optional with Simplera Sync: the sensor connects straight to the pump, and values, doses and alarms are all on the pump. A lost or flat phone does not stop treatment.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 29, 47, 132-134, 145",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true,
+      "note": "The pump's independence is a reading of these pages together."
+    },
+    {
+      "topic": "phone",
+      "fact": "Decisions should be made from the pump, not the app. Some alerts appear only on the pump.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 29, 235",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "Alarms must be cleared on the pump itself. The app has to stay open or running in the background, and Do Not Disturb can silence it.",
+      "source": "https://www.minimed.com/content/dam/documents/en-us/MiniMed-Mobile-App-User-Guide.pdf.coredownload.inline.pdf",
+      "where": "Using the app; notification settings",
+      "israel": false,
+      "version": "M059372C001_2, 2024-10",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "Phone models have to be checked for compatibility on the maker's Israeli page.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/check-compatibility-app",
+      "where": "Compatibility checker",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The app uploads data to CareLink automatically. It needs a CareLink account, and works with one pump at a time.",
+      "source": "https://www.minimed.com/content/dam/documents/en-us/MiniMed-Mobile-App-User-Guide.pdf.coredownload.inline.pdf",
+      "where": "Overview; Intended use",
+      "israel": false,
+      "version": "M059372C001_2, 2024-10",
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The app is offered in the Israeli App Store, free, and can show data on an Apple Watch.",
+      "source": "https://apps.apple.com/il/app/minimed-mobile/id1464664725?l=he",
+      "where": "App description",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "phone",
+      "fact": "The app can install pump software updates. Installation can take up to 20 minutes with no insulin during it.",
+      "source": "https://www.minimed.com/content/dam/documents/en-us/MiniMed-Mobile-App-User-Guide.pdf.coredownload.inline.pdf",
+      "where": "p. 25-26",
+      "israel": false,
+      "version": "M059372C001_2, 2024-10",
+      "certain": true,
+      "note": "SmartGuard then needs 5 hours (international guide p. 145-146). Availability of updates in Israel was not confirmed."
+    },
+    {
+      "topic": "phone",
+      "fact": "On a critical pump error: disconnect and use another way to take insulin.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 241, 284",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "Up to five family members or carers can see glucose and pump data in the CareLink Connect app.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "CareLink Connect",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "CareLink Connect is for viewing only; a parent cannot dose or change the pump from afar.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/check-compatibility-app",
+      "where": "CareLink Connect description",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "One carer can follow up to five people.",
+      "source": "https://apps.apple.com/il/app/carelink-connect/id1467892577?l=he",
+      "where": "App description",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "follow",
+      "fact": "Live sharing works only while the patient's system keeps uploading to CareLink and the carer's app keeps receiving from it.",
+      "source": "https://apps.apple.com/il/app/carelink-connect/id1467892577?l=he",
+      "where": "App description",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "In practice the upload goes through the patient's phone and needs internet. If it stops, sharing stops but the pump keeps working."
+    },
+    {
+      "topic": "follow",
+      "fact": "The clinic can view CareLink reports remotely.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/software/carelink",
+      "where": "CareLink description",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "The pump has tubing and is worn clipped to a waistband or belt, in a pocket or under clothes.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "Wearing the pump",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Do not wear the pump more than 35.5 cm above the infusion site: this can cause too much insulin to be delivered.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 37",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Keep the pump away from magnets, including cases with magnetic clasps.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 40",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Pump and sensor communicate at up to 6 metres; keep them within 1.8 metres if there is interference.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 36, 339",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "The Israeli site offers several set types: Extended, Mio Advance (needle hidden in the inserter), Quick-set, Silhouette (angled) and Sure-T (thin steel needle).",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/insulin-delivery/infusion-sets",
+      "where": "Set types",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "wear",
+      "fact": "Maccabi's supply list includes tubing from 18 to 43 inches (about 46-109 cm) and several cannula lengths.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Supplies table",
+      "israel": true,
+      "version": "Page updated 2026-07-09",
+      "certain": true,
+      "note": "Extended sets appear as MMT-432A (6 mm) and MMT-442A (9 mm); a US device registry lists both with 80 cm tubing."
+    },
+    {
+      "topic": "change",
+      "fact": "A standard set and reservoir are changed every 2-3 days.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/insulin-delivery/infusion-sets",
+      "where": "Set descriptions",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "The Extended set lasts up to 7 days and must be used with the matching Extended reservoir.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/insulin-delivery/EWIS",
+      "where": "Extended set page",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "The Extended set IS on Maccabi's supply list: sets MMT-432A and MMT-442A, and reservoir MMT-342.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Supplies table",
+      "israel": true,
+      "version": "Page updated 2026-07-09",
+      "certain": true,
+      "note": "A pack of 10 is listed as covering two months."
+    },
+    {
+      "topic": "change",
+      "fact": "With the Extended set, the maker's Israeli page advises turning off the pump's set-change reminder to avoid confusion. The patient then has to track day 7 another way.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/insulin-delivery/EWIS",
+      "where": "Instructions for the Extended set",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "A 2020 international notice explains that the reminder goes up to 3 days only: https://www.medtronic-diabetes.com/sites/prd/files/shared/documents/2022-02/M011373C002DOC1_A_FINAL_WEB.pdf"
+    },
+    {
+      "topic": "change",
+      "fact": "Main steps: disconnect and remove the old set; rewind; fill the reservoir from a vial and clear bubbles; attach and fill the tubing; insert the new set with its one-press inserter; connect; fill the cannula.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2024-01/ewis_mm780g_qrg_change_set_and_reservoir.pdf",
+      "where": "Whole guide",
+      "israel": false,
+      "version": "M014956C001_1, 2021",
+      "certain": true,
+      "note": "English guide linked from the Israeli Extended set page."
+    },
+    {
+      "topic": "change",
+      "fact": "Always disconnect the tubing from the body while rewinding and filling, or insulin may be given by mistake. Check glucose 1-3 hours after a change.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 109-122",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "change",
+      "fact": "The reservoir or the set can be replaced alone.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 107",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "Rating: 2.4 metres for up to 30 minutes, when new and with reservoir and tubing in place. Even so, the maker's Israeli page recommends taking the pump off before swimming or bathing.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "FAQ on water",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The rating is protection against accidents, not advice to swim with it. A fall can weaken it."
+    },
+    {
+      "topic": "water",
+      "fact": "The maker's Israeli page says to disconnect for swimming, bathing or showering, preferably for no more than one hour, and to reconnect straight afterwards.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/about-diabetes/insulin-pump-therapy",
+      "where": "FAQ: shower, bath, swimming",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "Off for under an hour may need no extra insulin. For longer than an hour, ask the clinician about another way to take insulin.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 33",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "No insulin reaches the body while disconnected. If delivery is suspended, the pump reminds every 15 minutes, and after 4 hours SmartGuard is lost and needs a 5-hour wait.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 86, 190, 205-206",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "The Simplera Sync sensor stays on for showering and swimming: 2.4 metres for up to 30 minutes.",
+      "source": "https://www.minimed.com/content/dam/documents/user-guides/ca/sensor-simplera-sync-en-fr.pdf",
+      "where": "Bathing and swimming",
+      "israel": false,
+      "version": "Sensor guide, English/French edition",
+      "certain": true
+    },
+    {
+      "topic": "water",
+      "fact": "Sensor readings may not reach the pump in water.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "FAQ on water",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "Alerts can be sound, vibration or both. An alarm left unanswered for 10 minutes becomes a siren.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 72, 242, 339-340",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "Sensor alerts can be silenced for 30 minutes to 24 hours. Three still sound: low glucose alarm, high for 3 hours, and leaving SmartGuard.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 173-174",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "The low glucose alarm is fixed at under 54 mg/dL and cannot be turned off. The long high alert is above 250 mg/dL for more than 3 hours.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-02/ifu_mm780g_sy_mg_m018856c023doc1_b_final_web.pdf",
+      "where": "Low SG settings; Silencing alerts",
+      "israel": false,
+      "version": "M018856C023, dated 2024-03 (posted 2026-02)",
+      "certain": true
+    },
+    {
+      "topic": "sleep",
+      "fact": "At night the pump can lie beside the user, in a pocket or clipped to sleepwear, as long as it stays connected.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2024-09/mm780g_simplera_sync_system_training_guide.pdf",
+      "where": "p. 38",
+      "israel": false,
+      "version": "UK training guide 2024",
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "Before exercise the temporary target can be used. If the pump comes off, follow the one-hour guidance.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 33, 203-204",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "The maker's Israeli page says the pump can be worn during exercise, or disconnected for it.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/about-diabetes/insulin-pump-therapy",
+      "where": "FAQ on sport and daily life",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "An optional guard keeps the reservoir from turning or coming out during activity.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 48",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "After a knock or fall: check for cracks, run the self-test and watch glucose for 4 hours.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 41, 285",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sport",
+      "fact": "For intimacy, the pump may be disconnected or left on, as preferred.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2024-09/mm780g_simplera_sync_system_training_guide.pdf",
+      "where": "p. 38",
+      "israel": false,
+      "version": "UK training guide 2024",
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "Uses one replaceable AA battery; there is no daily charging.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "Battery",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "'Low battery' means up to 10 hours are left. 'Replace battery' means under 30 minutes. After that, insulin delivery stops.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 69, 314",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "No insulin is delivered while the battery is out. Fit the new one within 10 minutes; after a longer power loss the date and time may need re-entering and SmartGuard waits 5 hours.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 64, 190",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "Falls can shorten battery life. The maker advises always carrying a new spare battery.",
+      "source": "https://www.minimed.com/content/dam/documents/en-us/MiniMed-600-series-700-series-pump-systems-battery-status-alerts-alarms-letter.pdf.coredownload.inline.pdf",
+      "where": "Safety letter FA1435",
+      "israel": false,
+      "version": "US letter, July 2024; 600 and 700 series",
+      "certain": true
+    },
+    {
+      "topic": "power",
+      "fact": "If the pump and phone app often lose contact, both batteries drain faster. Keep them within 6 metres.",
+      "source": "https://www.minimed.com/content/dam/documents/en-us/MiniMed-Mobile-App-User-Guide.pdf.coredownload.inline.pdf",
+      "where": "p. 34",
+      "israel": false,
+      "version": "M059372C001_2, 2024-10",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Do not put the pump or sensor through an X-ray machine. Remove all parts before a full-body scanner, or ask for another type of check.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 40-41",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true,
+      "note": "A sensor that is removed cannot be reused, so asking for another check avoids losing it."
+    },
+    {
+      "topic": "travel",
+      "fact": "Walk-through metal detectors are fine, and airplane mode is not needed on the pump.",
+      "source": "https://www.minimed.com/en-us/support/product-support/780g/travel",
+      "where": "Travel page",
+      "israel": false,
+      "version": "US page",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Remove the pump AND sensor before entering an MRI, CT, X-ray or diathermy room.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 40",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Check glucose around take-off and landing, because pressure changes can alter delivery. Rarely, buttons stick for up to 45 minutes.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 37, 285",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Change the clock by hand in a new time zone.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 211",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Working range is 5-37°C. Insulin can freeze near 0°C and spoils above 37°C; in the cold, wear the pump close to the body.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 42",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "travel",
+      "fact": "Carry the medical card and a kit: glucose, meter and strips, ketone test, set, reservoir, AA batteries, syringe, insulin and glucagon, as agreed with the clinician.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 27, 41",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Maccabi supplies Simplera Sync with the 780G: 4 packs a quarter from age 18, 5 packs a quarter under 18, five sensors in a pack.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Supplies table (MMT-5120C1)",
+      "israel": true,
+      "version": "Page updated 2026-07-09",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "It is one disposable piece, with no separate transmitter to charge.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "Simplera Sync",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Replaced every 7 days.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "FAQ on sensor",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "The sensor guide gives a maximum life of 170 hours (7 days).",
+      "source": "https://www.minimed.com/content/dam/documents/user-guides/ca/sensor-simplera-sync-en-fr.pdf",
+      "where": "Sensor life of use",
+      "israel": false,
+      "version": "Sensor guide, English/French edition",
+      "certain": true,
+      "note": "The US label words it as 6 days plus a 24-hour grace period."
+    },
+    {
+      "topic": "sensor",
+      "fact": "Warm-up lasts 2 hours, during which there are no sensor values.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-02/ifu_mm780g_sy_mg_m018856c023doc1_b_final_web.pdf",
+      "where": "Pairing the pump and sensor",
+      "israel": false,
+      "version": "M018856C023, dated 2024-03 (posted 2026-02)",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "No routine calibration. Sensor values can be used for treatment decisions in SmartGuard.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 156-157, 195-197",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Fingersticks are still needed to start SmartGuard and to return to it, when the pump asks, when there is no reading, when symptoms do not match, and for corrections in Manual mode.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 156-157, 191-196, 206-207",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Placement: ages 2-17, back of the upper arm or upper buttock; age 18 and over, back of the upper arm. The abdomen was not evaluated.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-06/premiers_pas_avec_le_capteur_simplera_sync.pdf",
+      "where": "Insertion sites",
+      "israel": false,
+      "version": "Belgian French sheet, 2025-2026",
+      "certain": true
+    },
+    {
+      "topic": "sensor",
+      "fact": "Paracetamol can make readings falsely high; use a meter for decisions. With SmartGuard on, the guide says to set a temporary target for up to 8 hours or as the clinician advises. People taking hydroxyurea should not use the sensor.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 38-39, 197",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "For type 1 diabetes from age 2.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "Who it is for",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "Smallest delivery step is 0.025 units.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 62",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "A lock (Block mode) stops a child giving a bolus or changing settings, while automatic insulin continues. Suspending and resuming insulin is still possible when locked.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 207, 212-213",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true,
+      "note": "So the lock does not replace supervision."
+    },
+    {
+      "topic": "kids",
+      "fact": "At school, someone must enter meals and snacks on the pump itself: parents can watch from afar but not dose.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/check-compatibility-app",
+      "where": "CareLink Connect and MiniMed Mobile descriptions",
+      "israel": true,
+      "version": null,
+      "certain": true,
+      "note": "The school consequence is inferred from the view-only apps and pump-only bolus."
+    },
+    {
+      "topic": "kids",
+      "fact": "Maccabi also lists the smaller 1.8 mL (180-unit) reservoir.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Supplies table (MMT-326A)",
+      "israel": true,
+      "version": "Page updated 2026-07-09",
+      "certain": true
+    },
+    {
+      "topic": "kids",
+      "fact": "Small parts are a choking hazard for young children.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 39",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "In Israel the supplier's representative trains the patient together with a clinician, at the Maccabi, hospital or private clinic that treats them. Clinic staff program the pump.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Training and conditions",
+      "israel": true,
+      "version": "Page updated 2026-07-09",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "If the pump is faulty, the supplier can provide a replacement of the same model, sent to the clinic. Maccabi's page also refers to returning a pump during a 30-day trial.",
+      "source": "https://www.maccabi4u.co.il/eligibilites/3286/",
+      "where": "Conditions",
+      "israel": true,
+      "version": "Page updated 2026-07-09",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Warranty is 4 years.",
+      "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+      "where": "Warranty",
+      "israel": true,
+      "version": null,
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "Israeli support: product support 09-9724489, 8:00-17:00; helpline on weekends and holidays 1-800-611-888.",
+      "source": "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-02/ifu_mm780g_sy_mg_m018856c023doc1_b_final_web.pdf",
+      "where": "Contacts, Israel",
+      "israel": true,
+      "version": "M018856C023, dated 2024-03 (posted 2026-02)",
+      "certain": false,
+      "note": "The maker's Israeli site gives the same numbers but describes round-the-clock support. Confirm the hours before publishing."
+    },
+    {
+      "topic": "learn",
+      "fact": "Not recommended for people who will not or cannot do fingersticks, keep in touch with the clinic, or see or hear the pump's alarms.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 30-31, 37",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "The pump cannot detect a leak from the set, so an unexplained high needs a check of the set and tubing.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 41",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    },
+    {
+      "topic": "learn",
+      "fact": "A fast improvement in glucose can worsen existing diabetic eye disease; an eye examination is advised.",
+      "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+      "where": "p. 37",
+      "israel": false,
+      "version": "International guide M078921C001_2, March 2026 (MMT-1885/1895)",
+      "certain": true
+    }
+  ],
+  "corrections": [
+    "phoneBolus: raise confidence to high. The maker's Israeli app page and Israeli App Store text explicitly say the app does not control any pump function (https://www.medtronic-diabetes.com/he-IL/check-compatibility-app).",
+    "reservoirUnits: the 180-unit (1.8 mL) reservoir is confirmed for Israel: Maccabi lists MMT-326A. The Extended set needs its own 300-unit reservoir (MMT-342).",
+    "fingerstick: 'needed when first entering SmartGuard' is incomplete. A new value is also needed each time the user returns after an exit (international guide p. 206-207).",
+    "autoCorrectionBolus: add that automatic corrections aim at 120 mg/dL whichever background target is chosen.",
+    "power: battery life in days is still unpublished, but warning times are known: up to 10 hours, then under 30 minutes.",
+    "sensors: Instinct is on the maker's Israeli page, but Maccabi's 780G entry requires Simplera Sync. Do not present Instinct as supplied by Maccabi.",
+    "minAgeYears / dailyInsulinMinUnits: 2 years and 6 units stand (Israeli page, March 2026 guide). The older mg/dL guide (2024) still says 7 years and 8 units, so the clinic should check the guide supplied with the pump."
+  ],
+  "missing": [
+    "How many days or weeks an AA battery lasts: no official figure found.",
+    "How long a set and reservoir change takes, and how much insulin is wasted.",
+    "The Hebrew user guide, and the software version supplied in Israel.",
+    "An Israeli source for late or missed meal doses; only US maker advice was found.",
+    "Whether lying on the sensor or pump affects it.",
+    "Whether a loaner pump for travel exists in Israel.",
+    "Whether pump software updates through the app are open in Israel.",
+    "Consistent support hours for Israel.",
+    "The full European Simplera Sync guide was too large to open; its content was checked through the English/French edition, the Belgian sheet and search excerpts."
+  ]
+}

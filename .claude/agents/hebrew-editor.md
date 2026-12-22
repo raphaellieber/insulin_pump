@@ -69,6 +69,12 @@ Terms already settled. Add to it as you decide more.
 | The team | צוות המרפאה, or "הצוות" once it is clear | צוות הסוכרת |
 | Follow-up after 30 days | ביקורת | בדיקה |
 | Rule that needs staff to settle something | מסומנת לבירור; צריך לברר | מסומנת לבדיקה |
+| Extended bolus | בולוס ממושך, explained as מנה שמתפזרת לאורך זמן. The one place where בולוס is right in patient text, because it is the name of the feature. Suppliers also write בולוס מושהה (Tandem) and בולוס מוארך (Omnipod) | מנה מושהית (השהיה is stopping insulin) |
+| Quick Bolus | מנה מהירה בכפתור | נתינה מהירה; בולוס מהיר |
+| Exercise and sleep settings | מצב פעילות; מצב שינה; for MiniMed יעד זמני | |
+| Fingerstick | בדיקת סוכר מהאצבע | דקירה |
+| Airport baggage X-ray | מכונת שיקוף; סורק גוף; בדיקה ידנית | רנטגן, which is the medical test |
+| Points against a pump | אולי פחות תתאים לכם אם | כדאי לחשוב על זה אם, which reads as advice to consider it |
 
 Style settled with the terms:
 

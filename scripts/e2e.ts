@@ -5,7 +5,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, type Page } from "playwright-core";
+import { SCENE_IDS, TOPICS } from "../src/lib/guide-types";
+import { GUIDES } from "../src/lib/guides";
 import { SCENES } from "../src/lib/lesson";
+import { PUMPS } from "../src/lib/pumps";
 
 const PORT = 3187;
 const BASE = `http://localhost:${PORT}`;
@@ -113,11 +116,37 @@ try {
   check("picker closes on Escape", await staff.getByRole("button", { name: "משאבות (3)" }).getAttribute("aria-expanded") === "false");
 
   // Public pages on a phone
-  for (const [route, name] of [["/", "home"], ["/learn", "learn"], ["/compare", "compare"], ["/pumps/omnipod-5", "pump"]] as const) {
+  for (const [route, name] of [["/", "home"], ["/learn", "learn"], ["/compare", "compare"]] as const) {
     await phone.goto(BASE + route);
     await noOverflow(phone, name);
     await phone.screenshot({ path: path.join(shots, `m-${name}.png`), fullPage: true });
   }
+  // Each pump's own page, side by side: every topic opens, and the story plays by itself without a voice.
+  await Promise.all(PUMPS.map(async (pump) => {
+    const guide = GUIDES[pump.id];
+    const context = await browser.newContext({ viewport: { width: 375, height: 760 }, isMobile: true, hasTouch: true, locale: "he-IL" });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.clock.install();
+    await page.goto(`${BASE}/pumps/${pump.id}`);
+    await page.screenshot({ path: path.join(shots, `m-${pump.id}.png`), fullPage: true });
+    check(`${pump.id}: both views in the size drawing`, await page.locator(".lineup svg").count() === 2);
+    const topics = page.locator("main details");
+    check(`${pump.id}: all topics`, await topics.count() === Object.keys(TOPICS).length);
+    for (const topic of await topics.all()) await topic.locator("summary").click();
+    check(`${pump.id}: topics open`, await page.getByText(guide.topics.backup.more[0]!).isVisible());
+    await noOverflow(page, `${pump.id} with topics open`);
+
+    await page.locator(".lesson .btn-main").click();
+    for (const id of SCENE_IDS) {
+      await page.locator(".lesson h2", { hasText: guide.scenes[id].title }).waitFor();
+      await page.waitForTimeout(150); // lets the scene start its timer
+      await page.clock.fastForward(30_000);
+    }
+    await page.locator(".lesson[data-playing=false]").waitFor();
+    check(`${pump.id}: story ends on its last scene`, await page.locator(".lesson [aria-current=step]").getAttribute("title") === guide.scenes.power.title);
+    await context.close();
+  }));
   await phone.goto(`${BASE}/questionnaire`);
   await noOverflow(phone, "questionnaire entry");
   await phone.screenshot({ path: path.join(shots, "m-entry.png"), fullPage: true });
