@@ -4,6 +4,8 @@
 
 The source is the existing Hebrew narration by Noam (elevenlabs.io) in `public/audio/pump.mp3`. The soundtrack uses a pitch-preserving 1.065× tempo and original synthesized music and sound effects. The MP4 carries optional Hebrew captions from `he.srt`.
 
+For Hebrew retakes, stress the first syllable of קנולה (**KA**-nu-la) both times. The Eleven v3 cues `דרך KÁnula` and `את הַ־KÁnula` worked with Noam. Keep the standard Hebrew spelling on screen.
+
 ## Rebuild from the repository root
 
 Use the project's installed npm dependencies for the Rubik font, Python with an OpenGL 3.3 context and FFmpeg with libx264. In a Python virtual environment run
