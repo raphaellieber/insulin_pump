@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PumpShape } from "@/components/pump-shape";
+import { PumpPortrait } from "@/components/pump-shape";
 import { FACTS, type FactId } from "@/lib/pump-types";
 import { PUMPS, REVIEWED, SENSOR_PAIRING, findPump } from "@/lib/pumps";
 
@@ -24,7 +24,7 @@ export default async function PumpPage({ params }: Props) {
           <h1><bdi>{pump.name}</bdi></h1>
           <p className="text-lg text-soft">{pump.tagline}</p>
         </div>
-        <svg viewBox={`-6 -14 ${pump.mm.w + 14} ${pump.mm.h + 18}`} className="mx-auto max-h-44 w-full" aria-hidden="true"><PumpShape pump={pump} /></svg>
+        <div className="rounded-3xl bg-mint p-6"><PumpPortrait pump={pump} className="h-36 w-full drop-shadow-lg" /></div>
       </header>
       <section className="panel" aria-labelledby="sensors">
         <h2 id="sensors" className="mb-3">עם אילו חיישנים היא עובדת?</h2>

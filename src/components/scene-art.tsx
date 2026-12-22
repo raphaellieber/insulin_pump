@@ -1,5 +1,17 @@
 /** Drawings for the narrated lesson. Motion is CSS only and stops when the lesson is paused. */
-const INK = "#12302f", BRAND = "#0b6b63", MINT = "#dcefe8", SUN = "#f4b63f", LINE = "#d3dfdb";
+const INK = "#172e48", BRAND = "#007971", MINT = "#e0f3ef", SUN = "#ffbb43", LINE = "#cbddd8";
+
+function PumpDrawing() {
+  return (
+    <g>
+      <rect x="40" y="55" width="92" height="66" rx="9" fill={INK} />
+      <rect x="49" y="65" width="56" height="45" rx="4" fill={MINT} />
+      <path d="M54 94q8 -2 13 -10t12 0 10 2 10 -6" stroke={BRAND} strokeWidth="3" fill="none" strokeLinecap="round"/>
+      <path d="M54 103h45" stroke="#85c8bb" strokeWidth="2" strokeDasharray="8 2"/>
+      <circle cx="118" cy="88" r="6" stroke="#85c8bb" strokeWidth="2" fill="none"/>
+    </g>
+  );
+}
 
 function Torso() {
   return <path d="M70 200 V120 Q70 70 120 66 V52 A24 24 0 1 1 156 52 V66 Q206 70 206 120 V200 Z" fill="#fff" stroke={INK} strokeWidth="2.5" />;
@@ -11,20 +23,23 @@ export function SceneArt({ id }: { id: string }) {
       <rect width="360" height="200" fill={MINT} />
       {id === "body" && (
         <>
-          <line x1="30" x2="330" y1="165" y2="165" stroke={INK} strokeWidth="2" />
-          <path d="M30 165 V145 H330 V165 Z" fill={BRAND} opacity=".35" />
-          {[85, 180, 275].map((x, i) => (
+          <rect width="360" height="200" fill="#fff5e3" />
+          <path d="M0 48Q121 59 235 16T360 0V200H0Z" fill="#ffeabc" opacity=".45"/>
+          <image href="/meals.webp" x="25" y="10" width="310" height="103" />
+          <path d="M20 168H340" stroke={BRAND} strokeWidth="12" opacity=".25"/>
+          {[283, 180, 77].map((x, i) => (
             <g key={x}>
-              <path d={`M${x - 26} 146 Q${x - 10} 60 ${x} 60 Q${x + 12} 60 ${x + 30} 146 Z`} fill={BRAND} className="grow" style={{ animationDelay: `${i * 0.8}s` }} />
-              <circle cx={x} cy="34" r="13" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle cx={x} cy="34" r="7.5" fill={SUN} />
-              <path d={`M${x - 21} 22 v24 M${x - 24} 22 v7 q3 4 6 0 v-7 M${x + 21} 46 v-24 q-5 5 0 14`} fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+              <path d={`M${x - 35} 162 C${x - 11} 162 ${x - 16} 116 ${x} 116 S${x + 11} 162 ${x + 34} 162 Z`}
+                fill={BRAND} className="grow" style={{ animationDelay: `${i * 0.85}s` }}/>
+              <circle cx={x} cy="185" r="2" fill={INK}/>
             </g>
           ))}
+          <path d="M20 174H340" stroke={INK} strokeWidth="1.5" strokeLinecap="round"/>
         </>
       )}
       {id === "pump" && (
         <>
-          <rect x="40" y="55" width="92" height="66" rx="9" fill={INK} /><rect x="52" y="67" width="52" height="42" rx="3" fill={MINT} />
+          <PumpDrawing />
           <rect x="0" y="150" width="360" height="50" fill="#f3c9ae" /><rect x="0" y="150" width="360" height="7" fill="#e0ab8a" />
           <path d="M132 82 C200 70 210 120 252 136" fill="none" stroke="#fff" strokeWidth="7" />
           <path d="M132 82 C200 70 210 120 252 136" fill="none" stroke={BRAND} strokeWidth="3.5" className="flow" />
@@ -42,7 +57,7 @@ export function SceneArt({ id }: { id: string }) {
         <>
           <g transform="translate(-20 0)"><Torso /><ellipse cx="186" cy="112" rx="13" ry="10" fill="#fff" stroke={INK} strokeWidth="2.5" /></g>
           {[0, 1, 2].map((i) => <path key={i} d={`M${192 + i * 16} ${98 - i * 8} q ${12 + i * 3} ${14 + i * 8} 0 ${28 + i * 16}`} fill="none" stroke={BRAND} strokeWidth="3.5" className="wave" style={{ animationDelay: `${i * 0.35}s` }} />)}
-          <rect x="260" y="78" width="80" height="60" rx="8" fill={INK} /><rect x="270" y="88" width="48" height="40" rx="3" fill={MINT} /><path d="M274 116 q8 -18 18 -8 t22 -6" fill="none" stroke={BRAND} strokeWidth="2.5" />
+          <g transform="translate(221 26) scale(.92)"><PumpDrawing /></g>
         </>
       )}
       {id === "loop" && (
