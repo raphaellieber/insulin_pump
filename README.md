@@ -24,9 +24,11 @@ The first start creates a local database in `.data/` with invented patients. Sta
 | Matching rules | `src/lib/matching.ts`, readable by staff at `/staff/rules` |
 | Questionnaire | `src/lib/questions.ts` |
 | Lesson text and everyday topics | `src/lib/lesson.ts` |
-| Narration | `public/audio/<scene>.mp3`; replace a file with a real recording of the same name |
+| Hebrew narration | Noam (Easygoing & Conversational), ElevenLabs v3, one file per scene in `public/audio/<scene>.mp3` |
 
-`npm run narration` rebuilds the stand-in narration with the Hebrew Windows voice.
+When a scene's text changes, replace its matching MP3 and check it against the on-screen text. Keep the elevenlabs.io credit in the lesson title and audio metadata.
+
+On Windows, `npm run narration` creates local speech previews in `test-results/windows-narration/` and leaves the published recordings untouched.
 
 ## Online
 

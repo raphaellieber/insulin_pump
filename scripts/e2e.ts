@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, type Page } from "playwright-core";
+import { SCENES } from "../src/lib/lesson";
 
 const PORT = 3187;
 const BASE = `http://localhost:${PORT}`;
@@ -62,6 +63,22 @@ try {
   check("last chapter selected", await phone.getByText("חלק 7 מתוך 7").isVisible());
   await phone.getByRole("button", { name: "הקודם" }).click();
   check("previous chapter selected", await phone.getByText("חלק 6 מתוך 7").isVisible());
+
+  // Decode each real recording and let the player advance through the whole lesson.
+  await chapters.first().click();
+  await phone.locator(".lesson audio").evaluate((audio: HTMLAudioElement) => {
+    audio.muted = true;
+    audio.defaultPlaybackRate = audio.playbackRate = 8;
+  });
+  await phone.locator(".lesson .btn-main").click();
+  for (const scene of SCENES) {
+    await phone.waitForFunction((src) => {
+      const audio = document.querySelector<HTMLAudioElement>(".lesson audio");
+      return audio?.currentSrc.endsWith(src) && !audio.paused && audio.currentTime > 0;
+    }, `/audio/${scene.id}.mp3`);
+  }
+  await phone.waitForFunction(() => document.querySelector<HTMLAudioElement>(".lesson audio")?.ended);
+  check("narration finishes on the last chapter", await chapters.last().getAttribute("aria-current") === "step");
 
   await phone.locator('main a[href="/compare"]').click();
   await phone.waitForURL("**/compare");

@@ -4,14 +4,14 @@ import { LessonPlayer } from "@/components/lesson-player";
 import { Icon } from "@/components/icon";
 import { TOPICS } from "@/lib/lesson";
 
-export const metadata: Metadata = { title: "איך משאבת אינסולין עובדת" };
+export const metadata: Metadata = { title: "איך משאבת אינסולין עובדת? | elevenlabs.io" };
 
 export default function Learn() {
   return (
     <div className="wrap grid items-start gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
       <div className="grid gap-3 lg:col-span-2">
         <h1>איך משאבת אינסולין עובדת?</h1>
-        <p className="text-lg text-soft">סרטון של קצת יותר מדקה, עם קריינות ועם טקסט על המסך.</p>
+        <p className="text-soft">סרטון של כדקה עם טקסט על המסך וקריינות ממוחשבת בקול של נועם · <bdi>elevenlabs.io</bdi></p>
       </div>
       <LessonPlayer />
       <section aria-labelledby="daily" className="grid gap-4">
