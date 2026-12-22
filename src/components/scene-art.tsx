@@ -48,7 +48,7 @@ export function SceneArt({ id }: { id: string }) {
       {id === "loop" && (
         <>
           <rect x="24" y="72" width="312" height="52" fill="#fff" opacity=".8" />
-          <text x="330" y="66" fontSize="12" fill={INK} textAnchor="start" direction="rtl">טווח המטרה</text>
+          <text x="330" y="66" fontSize="12" fill={INK} textAnchor="start" direction="rtl">טווח היעד</text>
           <path d="M24 98 C60 98 70 40 104 44 S150 118 186 110 S236 78 262 96 S310 100 336 98" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" className="draw" pathLength="1" />
           {[[58, 14], [92, 34], [126, 30], [160, 12], [194, 7], [228, 13], [262, 17], [296, 14]].map(([x, h], i) => (
             <rect key={x} x={x} y={184 - h!} width="16" height={h} rx="3" fill={BRAND} className="grow" style={{ animationDelay: `${0.3 + i * 0.35}s` }} />

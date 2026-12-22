@@ -49,7 +49,7 @@ export function LessonPlayer() {
           <button type="button" className="btn btn-quiet" onClick={() => go(index + 1)} disabled={last}>הבא</button>
           <span className="ms-auto text-sm text-soft">חלק {index + 1} מתוך {SCENES.length}</span>
         </div>
-        {problem && <p role="alert" className="text-alert">הקול לא נפתח. אפשר לקרוא את הטקסט ולעבור בין החלקים.</p>}
+        {problem && <p role="alert" className="text-alert">לא הצלחנו להפעיל את הקול. אפשר לקרוא את הטקסט ולעבור בין החלקים.</p>}
       </div>
     </section>
   );

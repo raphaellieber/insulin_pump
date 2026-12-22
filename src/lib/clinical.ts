@@ -4,15 +4,15 @@ import { z } from "zod";
 export const CRITERIA = {
   hypo: "אירועים חוזרים של היפוגליקמיה עם תסמינים נוירולוגיים",
   dka: "אירועים חוזרים של קטואצידוזיס והיפוגליקמיה שהצריכו אשפוז",
-  hba1c: "המוגלובין מסוכרר (HbA1c) של 7.5 ומעלה",
-  unbalanced: "חוסר איזון למרות מיצוי חלופות, כולל 3 זריקות אינסולין ביום או יותר",
+  hba1c: "המוגלובין מסוכרר (HbA1c) 7.5 ומעלה",
+  unbalanced: "חוסר איזון למרות מיצוי חלופות הטיפול, כולל 3 זריקות אינסולין ביום או יותר",
   pregnancy: "היריון מתוכנן או קיים (סוכרת סוג 1)",
   resistance: "סוכרת סוג 2: תנגודת קשה לאינסולין וחוסר איזון",
 } as const;
 export type CriterionId = keyof typeof CRITERIA;
 
-export const DIABETES_TYPES = { type1: "סוג 1", type2: "סוג 2", other: "אחר" } as const;
-export const PREGNANCY = { no: "לא רלוונטי", planning: "מתוכנן היריון", pregnant: "בהיריון" } as const;
+export const DIABETES_TYPES = { type1: "סוג 1", type2: "סוג 2", other: "סוג אחר" } as const;
+export const PREGNANCY = { no: "לא רלוונטי", planning: "היריון מתוכנן", pregnant: "בהיריון" } as const;
 
 const optionalNumber = (min: number, max: number) =>
   z.preprocess((v) => (v === "" || v == null ? null : Number(v)), z.number().min(min).max(max).nullable());

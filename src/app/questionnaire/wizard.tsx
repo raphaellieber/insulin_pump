@@ -45,16 +45,16 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
       <div className="wrap grid max-w-xl gap-6">
         <h1>שלום {firstName}</h1>
         <div className="grid gap-3 text-lg">
-          <p>השאלון עוזר לצוות להבין מה חשוב לכם במשאבה. אין תשובות נכונות או לא נכונות, ואפשר לשנות הכול עד השליחה.</p>
-          <p>13 שאלות קצרות. התשובות נשמרות תוך כדי, ואפשר לעצור ולהמשיך אחר כך.</p>
+          <p>השאלון יעזור לצוות להבין מה חשוב לכם במשאבה. אין תשובות נכונות או לא נכונות, ואפשר לשנות כל תשובה עד השליחה.</p>
+          <p>יש בו 13 שאלות קצרות. התשובות נשמרות תוך כדי המילוי, כך שאפשר לעצור ולהמשיך אחר כך.</p>
         </div>
         <div className="panel grid gap-2">
           <p className="font-medium">עוד לא ראיתם איך משאבה עובדת?</p>
-          <p>כדאי להתחיל בסרטון של דקה. יהיה קל יותר לענות.</p>
-          <Link href="/learn" className="link justify-self-start py-1">לסרטון, ואז חזרה לכאן</Link>
+          <p>כדאי לצפות קודם בסרטון קצר, של כדקה. אחריו יהיה לכם קל יותר לענות.</p>
+          <Link href="/learn" className="link justify-self-start py-1">לסרטון (ואחר כך חזרו לכאן)</Link>
         </div>
         <button type="button" className="btn btn-main justify-self-start" onClick={() => setStep(first === -1 ? REVIEW : first)}>
-          {resume ? "להמשיך מאיפה שעצרתי" : "מתחילים"}
+          {resume ? "המשך מהמקום שבו עצרתי" : "מתחילים"}
         </button>
       </div>
     );
@@ -75,7 +75,7 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
             </li>
           ))}
         </ul>
-        {missing.length > 0 && <p role="alert" className="text-alert">נשארו {missing.length} שאלות בלי תשובה. הן מסומנות באדום.</p>}
+        {missing.length > 0 && <p role="alert" className="text-alert">יש שאלות שעוד לא עניתם עליהן ({missing.length}). הן מסומנות באדום.</p>}
         <button type="button" className="btn btn-main" onClick={submit} disabled={pending}>{pending ? "שולחים…" : "שליחה לצוות המרפאה"}</button>
       </div>
     );
@@ -85,17 +85,17 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
     <div className="wrap grid max-w-xl gap-6">
       <div className="grid gap-2">
         <p className="text-sm text-soft">שאלה {step + 1} מתוך {QUESTIONS.length}</p>
-        <progress value={step + 1} max={QUESTIONS.length} className="bar" aria-label="התקדמות" />
+        <progress value={step + 1} max={QUESTIONS.length} className="bar" aria-label="התקדמות בשאלון" />
       </div>
       <div className="grid gap-2">
         <h1 ref={heading} tabIndex={-1} id="question" className="!text-2xl outline-none sm:!text-3xl">{q.title}</h1>
         {q.help && <p className="text-soft">{q.help}</p>}
       </div>
       <Field q={q} value={answers[q.id]} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
-      {failed && <p role="alert" className="text-alert">התשובה לא נשמרה. כדאי לבדוק את החיבור לאינטרנט וללחוץ שוב. אם זה חוזר, אפשר לפתוח מחדש את הקישור.</p>}
+      {failed && <p role="alert" className="text-alert">התשובה לא נשמרה. בדקו את החיבור לאינטרנט ונסו שוב. אם זה קורה שוב, פתחו מחדש את הקישור.</p>}
       <div className="flex gap-3">
-        <button type="button" className="btn btn-quiet" onClick={() => setStep(step - 1)}>הקודם</button>
-        <button type="button" className="btn btn-main flex-1" onClick={next} disabled={pending || (!q.text && !answers[q.id]?.length)}>{pending ? "שומרים…" : "הבא"}</button>
+        <button type="button" className="btn btn-quiet" onClick={() => setStep(step - 1)}>חזרה</button>
+        <button type="button" className="btn btn-main flex-1" onClick={next} disabled={pending || (!q.text && !answers[q.id]?.length)}>{pending ? "שומרים…" : "המשך"}</button>
       </div>
     </div>
   );

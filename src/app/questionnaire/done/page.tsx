@@ -19,11 +19,11 @@ export default async function Done() {
     <div className="wrap grid max-w-xl gap-6">
       <div className="grid gap-3">
         <h1>תודה, השאלון נשלח</h1>
-        <p className="text-lg">צוות המרפאה יעבור על התשובות ויתאם איתכם שיחה. את המשאבה בוחרים יחד, אחרי שמסתכלים גם על המצב הרפואי.</p>
-        <p>שאלות? {clinic?.name}, <a href={`tel:${clinic?.phone}`} className="link"><bdi>{clinic?.phone}</bdi></a></p>
+        <p className="text-lg">צוות המרפאה יעבור על התשובות ויתאם איתכם שיחה. את המשאבה תבחרו יחד, לפי מה שחשוב לכם ולפי המצב הרפואי.</p>
+        <p>יש לכם שאלות? {clinic?.name}, <a href={`tel:${clinic?.phone}`} className="link"><bdi>{clinic?.phone}</bdi></a></p>
       </div>
       <section className="panel" aria-labelledby="mine">
-        <h2 id="mine" className="mb-2">מה עניתם</h2>
+        <h2 id="mine" className="mb-2">התשובות שלכם</h2>
         <dl className="divide-y divide-line">
           {QUESTIONS.map((q) => (
             <div key={q.id} className="py-2.5"><dt className="text-sm text-soft">{q.title}</dt><dd className="font-medium whitespace-pre-wrap">{answerLabel(q, patient.answers[q.id])}</dd></div>
@@ -31,7 +31,7 @@ export default async function Done() {
         </dl>
       </section>
       <div className="no-print flex flex-wrap gap-3">
-        <PrintButton label="הדפסה לפגישה" />
+        <PrintButton label="הדפסת התשובות" />
         <Link href="/compare" className="btn btn-quiet">להשוואה בין המשאבות</Link>
         <form action={leave}><button className="btn btn-quiet">יציאה</button></form>
       </div>

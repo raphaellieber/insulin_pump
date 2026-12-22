@@ -36,7 +36,7 @@ export function SizeLineup({ pumps }: { pumps: Pump[] }) {
           </li>
         ))}
       </ul>
-      <figcaption className="mt-4 text-sm text-soft">האיורים סכמטיים, אבל המידות נכונות זו ביחס לזו.</figcaption>
+      <figcaption className="mt-4 text-sm text-soft">האיורים סכמטיים, אבל היחס בין הגדלים מדויק.</figcaption>
     </figure>
   );
 }

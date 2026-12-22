@@ -23,9 +23,9 @@ export function OpenForm({ token }: { token: string }) {
         <button className="btn btn-main" disabled={pending}>{pending ? "בודקים…" : "המשך"}</button>
       </form>
       <div className="grid gap-2">
-        <p>רוצים להמשיך אחר כך, מהבית? הקישור פעיל 14 יום.</p>
-        <button type="button" className="btn btn-quiet justify-self-start" onClick={share}>שליחת הקישור לעצמי</button>
-        <p role="status" className="text-sm text-soft">{copied ? "הקישור הועתק. אפשר להדביק אותו בהודעה לעצמכם." : ""}</p>
+        <p>מעדיפים להמשיך אחר כך, מהבית? הקישור בתוקף ל־14 יום.</p>
+        <button type="button" className="btn btn-quiet justify-self-start" onClick={share}>שליחת הקישור אליי</button>
+        <p role="status" className="text-sm text-soft">{copied ? "הקישור הועתק. עכשיו אפשר להדביק אותו בהודעה לעצמכם." : ""}</p>
       </div>
     </>
   );

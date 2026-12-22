@@ -20,15 +20,15 @@ export default async function StaffHome() {
       id: p.id, name: `${p.firstName} ${p.lastName}`, clinicId: p.clinicId, clinic: p.clinic,
       responsible: p.responsible, mine: p.responsibleId === me.id, step: currentStep(p.events.map((e) => e.type)),
       updated: formatDay(p.events.at(-1)?.at ?? p.createdAt), pump: findPump(p.chosenPump)?.short ?? null,
-      flag: flag === "submitted" ? "שאלון ממתין לשיחה" : flag === "stale" ? "אין התקדמות כמה ימים, כדאי להזכיר"
-        : flag === "trial" ? (left == null ? "עברו 30 יום, כדאי לבדוק איך הולך" : `תקופת הניסיון מסתיימת בעוד ${left} ימים`) : null,
+      flag: flag === "submitted" ? "השאלון התקבל, צריך לתאם שיחה" : flag === "stale" ? "אין התקדמות כמה ימים, כדאי לשלוח תזכורת"
+        : flag === "trial" ? (left == null ? "עברו 30 יום, צריך לקבוע ביקורת" : `ימים עד סוף תקופת הניסיון: ${left}`) : null,
     };
   });
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1>מטופלים</h1>
-        <Link href="/staff/patients/new" className="btn btn-main">הוספת מטופל או מטופלת</Link>
+        <Link href="/staff/patients/new" className="btn btn-main">פתיחת תיק חדש</Link>
       </div>
       <PatientList rows={rows} clinics={clinics.map(({ id, name }) => ({ id, name }))} />
     </div>

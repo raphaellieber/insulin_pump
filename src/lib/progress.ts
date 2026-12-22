@@ -1,15 +1,15 @@
 /** Steps a patient goes through, in order. The first five are recorded by the site itself. */
 export const STEPS = [
-  { type: "created", label: "נוסף למערכת" },
-  { type: "sent", label: "קישור נשלח" },
-  { type: "opened", label: "קישור נפתח" },
-  { type: "started", label: "התחיל למלא" },
-  { type: "submitted", label: "שאלון הוגש" },
-  { type: "discussed", label: "נערכה שיחה", manual: true },
+  { type: "created", label: "התיק נפתח" },
+  { type: "sent", label: "הקישור נשלח" },
+  { type: "opened", label: "הקישור נפתח" },
+  { type: "started", label: "השאלון במילוי" },
+  { type: "submitted", label: "השאלון התקבל" },
+  { type: "discussed", label: "התקיימה שיחה", manual: true },
   { type: "chosen", label: "נבחרה משאבה" },
-  { type: "ordered", label: "הוזמנה", manual: true },
-  { type: "connected", label: "חובר למשאבה", manual: true },
-  { type: "day30", label: "בדיקת 30 יום", manual: true },
+  { type: "ordered", label: "המשאבה הוזמנה", manual: true },
+  { type: "connected", label: "המשאבה חוברה", manual: true },
+  { type: "day30", label: "ביקורת אחרי 30 יום", manual: true },
 ] as const satisfies readonly { type: string; label: string; manual?: boolean }[];
 
 export type StepType = (typeof STEPS)[number]["type"];

@@ -27,7 +27,7 @@ export default async function PumpPage({ params }: Props) {
         <svg viewBox={`-6 -14 ${pump.mm.w + 14} ${pump.mm.h + 18}`} className="mx-auto max-h-44 w-full" aria-hidden="true"><PumpShape pump={pump} /></svg>
       </header>
       <section className="panel" aria-labelledby="sensors">
-        <h2 id="sensors" className="mb-3">עם איזה חיישן היא עובדת?</h2>
+        <h2 id="sensors" className="mb-3">עם אילו חיישנים היא עובדת?</h2>
         <ul className="flex flex-wrap gap-2">
           {SENSOR_PAIRING[pump.id].map((s) => <li key={s} className="tag !text-base"><bdi>{s}</bdi></li>)}
         </ul>
@@ -40,13 +40,13 @@ export default async function PumpPage({ params }: Props) {
             <dd>
               {pump.facts[f].text}
               {pump.facts[f].verify && <span className="tag tag-warn ms-2">{pump.facts[f].verify}</span>}{" "}
-              <a href={pump.facts[f].source} className="link text-sm" target="_blank" rel="noreferrer">מקור<span className="sr-only"> עבור {FACTS[f]}</span></a>
+              <a href={pump.facts[f].source} className="link text-sm" target="_blank" rel="noreferrer">מקור<span className="sr-only">: {FACTS[f]}</span></a>
             </dd>
           </div>
         ))}
       </dl>
       <p className="text-sm text-soft">
-        ספק בישראל: {pump.supplier.name}, <bdi>{pump.supplier.phone}</bdi>. הנתונים נאספו ב־{REVIEWED} וממתינים לאישור הצוות הרפואי.
+        הספק בישראל: {pump.supplier.name}, <bdi>{pump.supplier.phone}</bdi>. הנתונים נאספו ב־{REVIEWED}. הצוות הרפואי עדיין לא אישר אותם.
       </p>
     </article>
   );

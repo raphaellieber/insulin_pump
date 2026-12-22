@@ -16,27 +16,27 @@ export const QUESTIONS: Question[] = [
   {
     id: "filledBy",
     title: "מי ממלא את השאלון?",
-    help: "אם ממלאים עבור ילד או ילדה, כדאי לענות יחד ככל האפשר.",
+    help: "ממלאים בשביל ילד או ילדה? השאלות הן על מי שישתמש במשאבה, וכדאי לענות יחד ככל האפשר.",
     options: [
       { value: "self", label: "מי שישתמש במשאבה" },
       { value: "parent", label: "הורה" },
-      { value: "together", label: "ממלאים יחד" },
+      { value: "together", label: "ביחד" },
     ],
   },
   {
     id: "tubing",
-    title: "צינורית או בלי צינורית?",
-    help: "חלק מהמשאבות מחוברות לגוף בצינורית דקה. אחרות נדבקות ישירות לעור ואין להן צינורית.",
+    title: "עם צינורית או בלי?",
+    help: "חלק מהמשאבות מתחברות לגוף בצינורית דקה. אחרות מודבקות ישירות על העור, בלי צינורית.",
     options: [
       { value: "tubeless", label: "עדיף בלי צינורית" },
-      { value: "detachable", label: "עדיף משאבה שאפשר לנתק ולהניח בצד", hint: "למשל במקלחת, בספורט מגע או ברגעים אינטימיים" },
+      { value: "detachable", label: "עדיפה משאבה שאפשר לנתק ולהניח בצד", hint: "למשל במקלחת, בספורט מגע או ברגעים אינטימיים" },
       { value: "any", label: "לא משנה" },
-      { value: "unsure", label: "עוד לא ברור", hint: "נדבר על זה בפגישה" },
+      { value: "unsure", label: "עוד לא החלטתי", hint: "נדבר על זה בפגישה" },
     ],
   },
   {
     id: "size",
-    title: "כמה חשוב שהמשאבה תהיה קטנה ולא בולטת?",
+    title: "כמה חשוב לכם שהמשאבה תהיה קטנה ולא בולטת?",
     options: [
       { value: "very", label: "חשוב מאוד" },
       { value: "somewhat", label: "די חשוב" },
@@ -45,55 +45,55 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "control",
-    title: "איך הכי נוח להפעיל את המשאבה?",
-    help: "למשל כדי לתת אינסולין לפני ארוחה.",
+    title: "איך הכי נוח לכם להפעיל את המשאבה?",
+    help: "למשל, כדי לתת אינסולין לפני ארוחה.",
     options: [
       { value: "phone", label: "מהטלפון" },
-      { value: "pump", label: "מהמשאבה עצמה, על מסך או בכפתורים" },
+      { value: "pump", label: "מהמשאבה עצמה, במסך או בכפתורים" },
       { value: "any", label: "לא משנה" },
     ],
   },
   {
     id: "phone",
-    title: "איזה טלפון יש?",
+    title: "איזה טלפון יש לכם?",
     options: [
       { value: "iphone", label: "אייפון" },
       { value: "android", label: "אנדרואיד", hint: "למשל סמסונג או שיאומי" },
-      { value: "none", label: "אין טלפון חכם" },
+      { value: "none", label: "אין לי טלפון חכם" },
     ],
   },
   {
     id: "water",
-    title: "כמה פעמים נכנסים לבריכה או לים?",
+    title: "כל כמה זמן אתם נכנסים לבריכה או לים?",
     options: [
-      { value: "often", label: "כל שבוע או יותר" },
+      { value: "often", label: "לפחות פעם בשבוע" },
       { value: "sometimes", label: "מדי פעם" },
       { value: "rarely", label: "כמעט אף פעם" },
     ],
   },
   {
     id: "sensor",
-    title: "באיזה חיישן סוכר משתמשים היום?",
+    title: "באיזה חיישן סוכר (סנסור) אתם משתמשים היום?",
     options: [
       { value: "dexcom", label: "דקסקום" },
       { value: "libre", label: "ליברה" },
       { value: "medtronic", label: "חיישן של מינימד / מדטרוניק" },
-      { value: "none", label: "אין חיישן" },
+      { value: "none", label: "אין לי חיישן" },
     ],
   },
   {
     id: "keepSensor",
-    title: "כמה חשוב להישאר עם אותו סוג חיישן?",
-    help: "כל משאבה עובדת עם חיישנים מסוימים, ולפעמים צריך להחליף.",
+    title: "כמה חשוב לכם להישאר עם אותו סוג חיישן?",
+    help: "כל משאבה עובדת רק עם חיישנים מסוימים, ולפעמים צריך לעבור לחיישן אחר.",
     options: [
-      { value: "important", label: "חשוב להישאר" },
-      { value: "open", label: "אפשר להחליף" },
-      { value: "na", label: "אין חיישן היום" },
+      { value: "important", label: "חשוב לי להישאר איתו" },
+      { value: "open", label: "אין לי בעיה להחליף" },
+      { value: "na", label: "אין לי חיישן היום" },
     ],
   },
   {
     id: "power",
-    title: "מה עדיף, להטעין או להחליף סוללה?",
+    title: "מה עדיף לכם, להטעין או להחליף סוללה?",
     options: [
       { value: "charge", label: "להטעין, כמו טלפון" },
       { value: "battery", label: "להחליף סוללה רגילה" },
@@ -102,18 +102,18 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "handling",
-    title: "האם משהו מאלה מקשה ביום־יום?",
+    title: "האם משהו מאלה קשה לכם ביום־יום?",
     help: "אפשר לסמן יותר מתשובה אחת.",
     multiple: true,
     options: [
-      { value: "vision", label: "לקרוא טקסט קטן על מסך" },
-      { value: "hands", label: "להשתמש בחלקים קטנים" },
+      { value: "vision", label: "לקרוא אותיות קטנות על מסך" },
+      { value: "hands", label: "להתעסק עם חלקים קטנים" },
       { value: "none", label: "שום דבר מאלה" },
     ],
   },
   {
     id: "skin",
-    title: "האם העור רגיש למדבקות או לפלסטרים?",
+    title: "האם העור שלכם רגיש למדבקות או לפלסטרים?",
     options: [
       { value: "yes", label: "כן, יש גירוי או פריחה" },
       { value: "little", label: "קצת" },
@@ -122,22 +122,22 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "concerns",
-    title: "מה הכי מטריד לגבי משאבה?",
-    help: "אפשר לסמן יותר מתשובה אחת. נעבור על זה יחד בפגישה.",
+    title: "מה הכי מטריד אתכם בקשר למשאבה?",
+    help: "אפשר לסמן יותר מתשובה אחת. נדבר על זה בפגישה.",
     multiple: true,
     options: [
       { value: "attached", label: "להיות מחוברים למכשיר כל הזמן" },
-      { value: "alarms", label: "התראות ורעש, בעיקר בלילה" },
-      { value: "failure", label: "מה קורה אם יש תקלה" },
-      { value: "learning", label: "ללמוד להשתמש בזה" },
-      { value: "visible", label: "שאנשים יראו" },
+      { value: "alarms", label: "צפצופים והתראות, בעיקר בלילה" },
+      { value: "failure", label: "מה יקרה אם תהיה תקלה" },
+      { value: "learning", label: "ללמוד איך להשתמש בה" },
+      { value: "visible", label: "שיראו את המשאבה" },
       { value: "none", label: "שום דבר מיוחד" },
     ],
   },
   {
     id: "questions",
     title: "מה תרצו לשאול בפגישה?",
-    help: "לא חובה. צוות המרפאה יקרא את זה לקראת הפגישה ולא מיד, ולכן אין לכתוב כאן דברים דחופים.",
+    help: "לא חובה לענות. צוות המרפאה יקרא את זה לקראת הפגישה ולא מיד, לכן אל תכתבו כאן דברים דחופים.",
     text: true,
     options: [],
   },
@@ -162,7 +162,7 @@ export function cleanAnswer(id: string, value: unknown): string | string[] | nul
 export const missingAnswers = (answers: Answers) => QUESTIONS.filter((q) => !q.text && !answers[q.id]);
 
 export function answerLabel(q: Question, value: string | string[] | undefined): string {
-  if (value == null || value.length === 0) return "לא נענתה";
+  if (value == null || value.length === 0) return "אין תשובה";
   if (q.text) return String(value);
   const values = Array.isArray(value) ? value : [value];
   return values.map((v) => q.options.find((o) => o.value === v)?.label ?? v).join(", ");

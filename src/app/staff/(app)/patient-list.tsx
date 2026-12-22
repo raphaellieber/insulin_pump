@@ -17,22 +17,22 @@ export function PatientList({ rows, clinics }: { rows: Row[]; clinics: { id: str
     .filter((r) => (!text || r.name.includes(text.trim())) && (!clinic || r.clinicId === clinic) && (!step || r.step === step) && (!mine || r.mine))
     .sort((a, b) => Number(!!b.flag) - Number(!!a.flag));
 
-  if (!rows.length) return <p className="panel">עוד אין כאן מטופלים. אפשר להתחיל בהוספה.</p>;
+  if (!rows.length) return <p className="panel">עדיין אין כאן מטופלים. אפשר להתחיל בפתיחת תיק חדש.</p>;
   return (
     <div className="grid gap-4">
       <div className="grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
         <label className="field"><span>חיפוש לפי שם</span><input value={text} onChange={(e) => setText(e.target.value)} type="search" /></label>
         {clinics.length > 1 && (
           <label className="field"><span>מרפאה</span>
-            <select value={clinic} onChange={(e) => setClinic(e.target.value)}><option value="">כולן</option>{clinics.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+            <select value={clinic} onChange={(e) => setClinic(e.target.value)}><option value="">כל המרפאות</option>{clinics.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
           </label>
         )}
         <label className="field"><span>שלב</span>
-          <select value={step} onChange={(e) => setStep(e.target.value)}><option value="">כולם</option>{STEPS.map((s) => <option key={s.type} value={s.type}>{s.label}</option>)}</select>
+          <select value={step} onChange={(e) => setStep(e.target.value)}><option value="">כל השלבים</option>{STEPS.map((s) => <option key={s.type} value={s.type}>{s.label}</option>)}</select>
         </label>
-        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />רק שלי</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />רק באחריותי</label>
       </div>
-      <p role="status" className="text-sm text-soft">{shown.length} מתוך {rows.length}</p>
+      <p role="status" className="text-sm text-soft">מוצגים {shown.length} מתוך {rows.length}</p>
       <ul className="panel divide-y divide-line !p-0">
         {shown.map((r) => (
           <li key={r.id}>
@@ -47,12 +47,12 @@ export function PatientList({ rows, clinics }: { rows: Row[]; clinics: { id: str
               </span>
               <span className="flex flex-wrap items-center gap-2 sm:grid sm:justify-items-end">
                 {r.flag && <span className="tag tag-warn">{r.flag}</span>}
-                <span className="text-sm text-soft">עודכן {r.updated}</span>
+                <span className="text-sm text-soft">עודכן ב־{r.updated}</span>
               </span>
             </Link>
           </li>
         ))}
-        {!shown.length && <li className="p-4">אין תוצאות לסינון הזה.</li>}
+        {!shown.length && <li className="p-4">לא נמצאו מטופלים שמתאימים לסינון.</li>}
       </ul>
     </div>
   );

@@ -10,7 +10,7 @@ export function SendPanel({ patientId, hasPhone, hasEmail }: { patientId: string
   const send = (channel: "qr" | "sms" | "email") => start(async () => setSent(await sendLink(patientId, channel)));
   return (
     <section className="panel no-print grid gap-4" aria-labelledby="send">
-      <div><h2 id="send">שליחת הקישור לשאלון</h2><p className="text-soft">כל קישור פעיל 14 יום ונפתח עם תאריך הלידה.</p></div>
+      <div><h2 id="send">שליחת הקישור לשאלון</h2><p className="text-soft">הקישור בתוקף ל־14 יום, ופותחים אותו עם תאריך הלידה.</p></div>
       <div className="flex flex-wrap gap-3">
         <button className="btn btn-main" disabled={pending} onClick={() => send("qr")}>הצגת קוד QR</button>
         <button className="btn btn-quiet" disabled={pending || !hasPhone} onClick={() => send("sms")}>הדמיית SMS</button>
@@ -22,8 +22,8 @@ export function SendPanel({ patientId, hasPhone, hasEmail }: { patientId: string
           <div className="grid justify-items-start gap-3 rounded-xl bg-paper p-4">
             {sent.qr
               // eslint-disable-next-line @next/next/no-img-element
-              ? <><img src={sent.qr} alt="קוד QR לפתיחת השאלון" className="w-64 max-w-full rounded-lg" /><p>סורקים עם מצלמת הטלפון.</p></>
-              : <><p className="text-sm text-soft">כך תיראה ההודעה אל <bdi>{sent.to}</bdi>. בהדגמה היא לא נשלחת.</p><p className="whitespace-pre-wrap break-words">{sent.body}</p></>}
+              ? <><img src={sent.qr} alt="קוד QR לפתיחת השאלון" className="w-64 max-w-full rounded-lg" /><p>סרקו את הקוד עם מצלמת הטלפון.</p></>
+              : <><p className="text-sm text-soft">כך תיראה ההודעה אל <bdi>{sent.to}</bdi>. באתר ההדגמה היא לא נשלחת.</p><p className="whitespace-pre-wrap break-words">{sent.body}</p></>}
             <a className="link break-all text-sm" dir="ltr" href={sent.url} target="_blank" rel="noreferrer">{sent.url}</a>
           </div>
         )}
@@ -48,10 +48,10 @@ export function ChooseForm({ patientId, options, chosen, reason }: { patientId: 
   return (
     <form action={action} key={`${chosen}|${reason}`} className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-        <label className="field"><span>המשאבה שנבחרה</span>
-          <select name="pump" defaultValue={chosen ?? ""}><option value="" disabled>בחירה</option>{options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+        <label className="field"><span>משאבה</span>
+          <select name="pump" defaultValue={chosen ?? ""}><option value="" disabled>בחרו</option>{options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
         </label>
-        <label className="field"><span>למה דווקא היא?</span><input name="reason" maxLength={500} defaultValue={reason ?? ""} /></label>
+        <label className="field"><span>למה בחרתם בה?</span><input name="reason" maxLength={500} defaultValue={reason ?? ""} /></label>
       </div>
       <Result state={state} />
       <button className="btn btn-main justify-self-start" disabled={pending}>{pending ? "שומרים…" : chosen ? "עדכון הבחירה" : "שמירת הבחירה"}</button>

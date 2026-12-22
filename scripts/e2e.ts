@@ -51,13 +51,13 @@ try {
     await phone.screenshot({ path: path.join(shots, `m-${name}.png`), fullPage: true });
   }
   await phone.goto(`${BASE}/questionnaire`);
-  check("questionnaire is closed without a link", await phone.getByText("צריך להיכנס דרך הקישור").isVisible());
+  check("questionnaire is closed without a link", await phone.getByText("כדי להיכנס לשאלון צריך קישור").isVisible());
 
   // Staff login and limits
   await staff.goto(`${BASE}/staff`);
   check("staff area asks for a login", staff.url().endsWith("/staff/login"));
   await signIn(staff, "dana", "wrong-password");
-  await staff.waitForSelector("text=אינם נכונים");
+  await staff.waitForSelector("text=שגויים");
   check("a wrong password is refused", staff.url().endsWith("/staff/login"));
   await signIn(staff, "dana");
   await staff.waitForURL(`${BASE}/staff`);
@@ -95,7 +95,7 @@ try {
   await phone.goto(link!);
   await birth(phone, "01", "01", "1980");
   await phone.click("form button");
-  await phone.waitForSelector("text=אינו תואם");
+  await phone.waitForSelector("text=לא תואם");
   check("a wrong birth date is refused", true);
   await birth(phone, "09", "05", "1990");
   await phone.click("form button");
@@ -105,21 +105,21 @@ try {
   for (const [i, value] of picks.entries()) {
     await phone.waitForSelector(`text=שאלה ${i + 1} מתוך`);
     const input = phone.locator(["none", "alarms"].includes(value) && [9, 11].includes(i) ? "[role=group] input" : "[role=radiogroup] input");
-    const labels = { self: "מי שישתמש", tubeless: "עדיף בלי", very: "חשוב מאוד", any: "לא משנה", android: "אנדרואיד", often: "כל שבוע", dexcom: "דקסקום", open: "אפשר להחליף", none: "שום דבר מאלה", no: "לא", alarms: "התראות ורעש" } as Record<string, string>;
+    const labels = { self: "מי שישתמש", tubeless: "עדיף בלי", very: "חשוב מאוד", any: "לא משנה", android: "אנדרואיד", often: "לפחות פעם בשבוע", dexcom: "דקסקום", open: "אין לי בעיה להחליף", none: "שום דבר מאלה", no: "לא", alarms: "צפצופים והתראות" } as Record<string, string>;
     await phone.locator("label.choice", { hasText: labels[value]! }).last().click();
     check(`question ${i + 1} accepts an answer`, (await input.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).checked).length)) === 1);
     if (i === 1) { await noOverflow(phone, "question"); await phone.screenshot({ path: path.join(shots, "m-question.png") }); }
     if (i === 5) {
       // Leaving halfway must not lose anything.
-      await phone.click("button:has-text('הבא')"); await phone.waitForSelector("text=שאלה 7 מתוך");
-      await phone.reload(); await phone.click("text=להמשיך מאיפה שעצרתי");
+      await phone.click("button:has-text('המשך')"); await phone.waitForSelector("text=שאלה 7 מתוך");
+      await phone.reload(); await phone.click("text=המשך מהמקום שבו עצרתי");
       check("continues where the patient stopped", await phone.getByText("שאלה 7 מתוך").isVisible());
       continue;
     }
-    await phone.click("button:has-text('הבא')");
+    await phone.click("button:has-text('המשך')");
   }
   await phone.fill("textarea", "אפשר לשחות עם זה?");
-  await phone.click("button:has-text('הבא')");
+  await phone.click("button:has-text('המשך')");
   await phone.waitForSelector("text=רגע לפני ששולחים");
   await phone.screenshot({ path: path.join(shots, "m-review.png"), fullPage: true });
   await phone.click("text=שליחה לצוות המרפאה");
@@ -140,11 +140,11 @@ try {
   const messages = (await staff.locator("details:has-text('הודעות ויומן גישה')").textContent()) ?? "";
   check("the staff email has no patient name", messages.includes("שאלון חדש ממתין לך") && !messages.includes("תמר"));
   check("the stored message hides the personal link", !messages.includes("/p/"));
-  await staff.click("text=סימון: נערכה שיחה");
-  await staff.waitForSelector("text=סימון: נערכה שיחה", { state: "detached" });
+  await staff.click("text=סימון כבוצע: התקיימה שיחה");
+  await staff.waitForSelector("text=סימון כבוצע: התקיימה שיחה", { state: "detached" });
   await staff.selectOption("[name=pump]", "omnipod-5"); await staff.fill("[name=reason]", "שוחה הרבה");
   await staff.click("text=שמירת הבחירה");
-  await staff.waitForSelector("text=סימון: הוזמנה");
+  await staff.waitForSelector("text=סימון כבוצע: המשאבה הוזמנה");
   check("choosing a pump moves the patient forward", true);
   await staff.screenshot({ path: path.join(shots, "d-patient.png"), fullPage: true });
 

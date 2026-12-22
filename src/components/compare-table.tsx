@@ -21,7 +21,7 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
         ))}
       </fieldset>
       <p className="md:hidden">
-        לעמוד המלא: {shown.map((p, i) => <span key={p.id}>{i > 0 && ", "}<Link href={`/pumps/${p.id}`} className="link inline-block py-1"><bdi>{p.short}</bdi></Link></span>)}
+        לפרטים על כל משאבה: {shown.map((p, i) => <span key={p.id}>{i > 0 && ", "}<Link href={`/pumps/${p.id}`} className="link inline-block py-1"><bdi>{p.short}</bdi></Link></span>)}
       </p>
       <table role="table" className="panel block w-full border-separate border-spacing-0 !p-0 md:table md:table-fixed">
         <caption className="sr-only">השוואה בין משאבות אינסולין</caption>

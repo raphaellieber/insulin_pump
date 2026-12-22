@@ -10,7 +10,7 @@ export default async function OpenLink({ params }: { params: Promise<{ token: st
     return (
       <div className="wrap grid max-w-lg gap-3">
         <h1>הקישור הזה כבר לא פעיל</h1>
-        <p>אולי עבר הזמן, או שהוזן תאריך לידה שגוי כמה פעמים. אפשר לבקש קישור חדש מצוות המרפאה.</p>
+        <p>ייתכן שפג התוקף שלו, או שתאריך הלידה הוזן לא נכון כמה פעמים. אפשר לבקש מצוות המרפאה קישור חדש.</p>
       </div>
     );
   }
@@ -18,7 +18,7 @@ export default async function OpenLink({ params }: { params: Promise<{ token: st
     <div className="wrap grid max-w-lg gap-6">
       <div className="grid gap-3">
         <h1>ברוכים הבאים</h1>
-        <p className="text-lg">כדי לשמור על הפרטיות, צריך להזין את תאריך הלידה של מי שהקישור נשלח עבורו.</p>
+        <p className="text-lg">כדי לשמור על הפרטיות שלכם, הזינו את תאריך הלידה. אם אתם ממלאים בשביל ילד או ילדה, הזינו את תאריך הלידה שלהם.</p>
       </div>
       <OpenForm token={token} />
     </div>

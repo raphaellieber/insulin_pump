@@ -10,7 +10,7 @@ export default function Learn() {
     <div className="wrap grid max-w-3xl gap-10">
       <div className="grid gap-3">
         <h1>איך משאבת אינסולין עובדת</h1>
-        <p className="text-lg text-soft">קצת יותר מדקה, עם קול ועם טקסט על המסך.</p>
+        <p className="text-lg text-soft">סרטון של קצת יותר מדקה, עם קריינות ועם טקסט על המסך.</p>
       </div>
       <LessonPlayer />
       <section aria-labelledby="daily">

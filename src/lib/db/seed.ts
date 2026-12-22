@@ -29,7 +29,7 @@ type SeedPatient = {
 const PATIENTS: SeedPatient[] = [
   { first: "נועה", last: "דוגמה", birth: "1994-03-12", clinic: 0, by: 0, step: "submitted", daysAgo: 3,
     clinical: { pregnancy: "planning", criteria: ["pregnancy"], dailyUnits: 38, weightKg: 61 },
-    answers: answers({ tubing: "unsure", size: "very", keepSensor: "important", questions: "איך המשאבה מתנהלת בזמן היריון?" }) },
+    answers: answers({ tubing: "unsure", size: "very", keepSensor: "important", questions: "איך משתמשים במשאבה בהיריון?" }) },
   { first: "איתי", last: "לדוגמה", birth: "2015-09-02", clinic: 0, by: 0, step: "submitted", daysAgo: 5,
     clinical: { dailyUnits: 18, weightKg: 34, criteria: ["hypo"] },
     answers: answers({ filledBy: "together", tubing: "tubeless", size: "very", phone: "android", water: "often", sensor: "libre", keepSensor: "important", concerns: ["attached", "visible"] }) },
@@ -37,13 +37,13 @@ const PATIENTS: SeedPatient[] = [
     clinical: { diabetesType: "type2", dailyUnits: 110, weightKg: 98, criteria: ["resistance"] },
     answers: answers({ control: "pump", phone: "android", water: "rarely", sensor: "libre", power: "battery", handling: ["vision"], concerns: ["learning"] }) },
   { first: "רונית", last: "הדגמה", birth: "1988-06-30", clinic: 0, by: 1, step: "connected", daysAgo: 48,
-    clinical: { dailyUnits: 46 }, answers: answers({ power: "any" }), chosen: ["tandem-tslim", "העדיפה מסך על המשאבה וכבר משתמשת בדקסקום"] },
+    clinical: { dailyUnits: 46 }, answers: answers({ power: "any" }), chosen: ["tandem-tslim", "מעדיפה מסך על המשאבה, וכבר משתמשת בדקסקום"] },
   { first: "דניאל", last: "בדוי", birth: "1999-01-17", clinic: 0, by: 0, step: "started", daysAgo: 2,
     answers: { filledBy: "self", tubing: "tubeless", size: "very" } },
   { first: "אסתר", last: "מבחן", birth: "1972-08-08", clinic: 1, by: 2, step: "sent", daysAgo: 6 },
   { first: "עומר", last: "דמיוני", birth: "2004-12-01", clinic: 1, by: 2, step: "chosen", daysAgo: 20,
     clinical: { dailyUnits: 62, weightKg: 81 }, answers: answers({ tubing: "tubeless", water: "often", phone: "android" }),
-    chosen: ["omnipod-5", "שוחה שלוש פעמים בשבוע ורצה בלי צינורית"] },
+    chosen: ["omnipod-5", "שוחה שלוש פעמים בשבוע ומעדיף משאבה בלי צינורית"] },
   { first: "מרים", last: "פלונית", birth: "1983-04-19", clinic: 2, by: 3, step: "created", daysAgo: 0 },
 ];
 

@@ -11,10 +11,10 @@ import { cleanAnswer, missingAnswers } from "@/lib/questions";
 export async function openLink(_: string | null, form: FormData): Promise<string | null> {
   const token = String(form.get("token") ?? "");
   const birthDate = birthDateFrom(form);
-  if (!birthDate) return "התאריך אינו תקין. כדאי לבדוק יום, חודש ושנה.";
+  if (!birthDate) return "התאריך לא תקין. בדקו את היום, החודש והשנה.";
   const invite = await findInvite(token);
   const result = await openWithBirthDate(token, birthDate);
-  if (result === "wrong") return "התאריך אינו תואם למה שרשום במרפאה. אפשר לנסות שוב.";
+  if (result === "wrong") return "התאריך לא תואם למה שרשום במרפאה. בדקו ונסו שוב.";
   if (result === "closed" || !invite) redirect(`/p/${encodeURIComponent(token)}`);
   await recordStep(invite.patientId, "opened");
   redirect("/questionnaire");
@@ -51,7 +51,7 @@ export async function submitAnswers(): Promise<{ missing: string[] }> {
       // Deliberately without the patient's name or answers: those stay behind the staff login.
       if (owner) await db.insert(outbox).values({
         patientId: patient.id, channel: "email", recipient: owner.email, subject: "שאלון חדש ממתין לך",
-        body: `התקבל שאלון חדש ב${owner.clinic}. כדי לקרוא אותו יש להיכנס לאזור הצוות באתר.`,
+        body: `התקבל שאלון חדש ב${owner.clinic}. אפשר לקרוא אותו באזור הצוות באתר.`,
       });
     }
   }

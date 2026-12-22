@@ -17,7 +17,7 @@ import { requireStaff, signIn, signOut } from "@/lib/staff-auth";
 export async function login(_: string | null, form: FormData): Promise<string | null> {
   const result = await signIn(String(form.get("username") ?? ""), String(form.get("password") ?? ""));
   if (result === "locked") return "יותר מדי ניסיונות. אפשר לנסות שוב בעוד 15 דקות.";
-  if (result === "wrong") return "שם המשתמש או הסיסמה אינם נכונים.";
+  if (result === "wrong") return "שם המשתמש או הסיסמה שגויים.";
   redirect("/staff");
 }
 
@@ -37,7 +37,7 @@ const clinicalFrom = (form: FormData) =>
     criteria: form.getAll("criteria"),
   });
 
-const CLINICAL_ERROR = "כדאי לבדוק את הנתונים הרפואיים: מנה יומית בין 1 ל־400 יחידות, ומשקל בין 5 ל־350 ק״ג.";
+const CLINICAL_ERROR = "בדקו את הנתונים הרפואיים: המינון היומי צריך להיות בין 1 ל־400 יחידות, והמשקל בין 5 ל־350 ק״ג.";
 
 const detailsSchema = z.object({
   firstName: z.string().trim().min(1).max(60),
@@ -49,15 +49,15 @@ const detailsSchema = z.object({
 export async function addPatient(_: string | null, form: FormData): Promise<string | null> {
   const me = await requireStaff();
   const details = detailsSchema.safeParse(Object.fromEntries(["firstName", "lastName", "phone", "email"].map((k) => [k, String(form.get(k) ?? "").trim()])));
-  if (!details.success) return "כדאי לבדוק את השם, הטלפון והאימייל.";
+  if (!details.success) return "בדקו את השם, הטלפון והאימייל.";
   const birthDate = birthDateFrom(form);
-  if (!birthDate) return "תאריך הלידה אינו תקין.";
+  if (!birthDate) return "תאריך הלידה לא תקין.";
   const clinical = clinicalFrom(form);
   if (!clinical.success) return CLINICAL_ERROR;
   if (form.get("consent") !== "on") return "צריך לאשר שהתקבלה הסכמה לשמירת הפרטים.";
   // The clinic follows from the person in charge, so nobody can file a patient into a clinic they cannot see.
   const owner = (await assignableStaff(me)).find((s) => s.id === form.get("responsibleId"));
-  if (!owner?.clinicId) return "צריך לבחור מי אחראי על הטיפול.";
+  if (!owner?.clinicId) return "צריך לבחור באחריות מי התיק.";
 
   const { phone, email, ...names } = details.data;
   const [row] = await (await getDb()).insert(patients).values({
@@ -65,7 +65,7 @@ export async function addPatient(_: string | null, form: FormData): Promise<stri
     clinical: clinical.data, clinicId: owner.clinicId, responsibleId: owner.id,
   }).returning({ id: patients.id });
   await recordStep(row!.id, "created", { staffId: me.id });
-  await audit(me.id, row!.id, "הוספה למערכת");
+  await audit(me.id, row!.id, "פתיחת תיק");
   redirect(`/staff/patients/${row!.id}`);
 }
 
@@ -90,15 +90,15 @@ export type Sent = { channel: "qr" | "sms" | "email"; url: string; qr?: string; 
 
 export async function sendLink(patientId: string, channel: "qr" | "sms" | "email"): Promise<Sent> {
   const { me, patient, clinic } = await allowed(patientId);
-  if (!["qr", "sms", "email"].includes(channel)) return { error: "דרך השליחה אינה מוכרת." };
-  if (patient.submittedAt) return { error: "השאלון כבר הוגש." };
+  if (!["qr", "sms", "email"].includes(channel)) return { error: "אמצעי השליחה לא מוכר." };
+  if (patient.submittedAt) return { error: "השאלון כבר התקבל." };
   const to = channel === "sms" ? patient.phone : channel === "email" ? patient.email : null;
-  if (channel !== "qr" && !to) return { error: channel === "sms" ? "לא נשמר מספר טלפון." : "לא נשמרה כתובת אימייל." };
+  if (channel !== "qr" && !to) return { error: channel === "sms" ? "אין בתיק מספר טלפון." : "אין בתיק כתובת אימייל." };
 
   const url = await createInvite(patientId, channel);
   // Neutral on purpose: a message seen by someone else should not reveal a medical condition.
   const text = (link: string) =>
-    `שלום, הודעה מ${clinic.name}. זה הקישור שדיברנו עליו: ${link}\nאין מענה להודעות כאן. לשאלות: ${clinic.phone}`;
+    `שלום, כאן ${clinic.name}. זה הקישור שדיברנו עליו: ${link}\nאי אפשר להשיב להודעה הזאת. לשאלות: ${clinic.phone}`;
   if (channel !== "qr") {
     await (await getDb()).insert(outbox).values({
       patientId, channel, recipient: to!, subject: channel === "email" ? "קישור מהמרפאה" : null, body: text("[קישור אישי]"),
@@ -128,7 +128,7 @@ export async function choosePump(patientId: string, _: string | null, form: Form
   const pump = findPump(String(form.get("pump") ?? ""));
   const reason = String(form.get("reason") ?? "").trim().slice(0, 500);
   if (!pump) return "צריך לבחור משאבה.";
-  if (!reason) return "כדאי לכתוב בקצרה למה נבחרה, כדי שנוכל ללמוד מזה.";
+  if (!reason) return "כתבו בקצרה למה נבחרה המשאבה, כדי שנוכל ללמוד מזה.";
   await (await getDb()).update(patients).set({ chosenPump: pump.id, chosenReason: reason }).where(eq(patients.id, patientId));
   await recordStep(patientId, "chosen", { staffId: me.id, detail: pump.short });
   await audit(me.id, patientId, `בחירת משאבה: ${pump.short}`);

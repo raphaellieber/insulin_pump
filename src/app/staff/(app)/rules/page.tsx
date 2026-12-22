@@ -9,7 +9,7 @@ const GROUPS: { id: Rule["group"]; title: string }[] = [
   { id: "clinical", title: "נתונים רפואיים" },
   { id: "preference", title: "העדפות" },
 ];
-const SOURCE = { maccabi: "דף הזכאות של מכבי", maker: "חומרי היצרן", draft: "טיוטה שלנו, לאישור" } as const;
+const SOURCE = { maccabi: "דף הזכאות של מכבי", maker: "חומרי היצרן", draft: "הצעה שלנו, ממתינה לאישור" } as const;
 
 export default async function Rules() {
   await requireStaff();
@@ -17,7 +17,7 @@ export default async function Rules() {
     <div className="grid max-w-3xl gap-8">
       <div className="grid gap-3">
         <h1>כללי ההתאמה</h1>
-        <p className="text-lg text-soft">אלה כל הכללים שקובעים את סדר המשאבות. {RULES_VERSION}, וממתין לאישור הצוות הרפואי. אם כלל לא נראה נכון, כדאי לרשום מה לשנות.</p>
+        <p className="text-lg text-soft">אלה כל הכללים שקובעים את סדר המשאבות. הגרסה הנוכחית ({RULES_VERSION}) עדיין לא אושרה על ידי הצוות הרפואי. אם כלל מסוים לא נראה לכם נכון, רשמו מה צריך לשנות.</p>
       </div>
       {GROUPS.map((g) => (
         <section key={g.id} aria-labelledby={g.id}>

@@ -10,15 +10,15 @@ export function ClinicalFields({ value }: { value?: ClinicalFacts }) {
         <label className="field"><span>היריון</span>
           <select name="pregnancy" defaultValue={value?.pregnancy ?? "no"}>{Object.entries(PREGNANCY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </label>
-        <label className="field"><span>מנת אינסולין יומית כוללת (יחידות)</span><input name="dailyUnits" type="number" inputMode="decimal" min="1" max="400" step="any" defaultValue={value?.dailyUnits ?? ""} /></label>
+        <label className="field"><span>מינון אינסולין יומי כולל (יחידות)</span><input name="dailyUnits" type="number" inputMode="decimal" min="1" max="400" step="any" defaultValue={value?.dailyUnits ?? ""} /></label>
         <label className="field"><span>משקל (ק״ג)</span><input name="weightKg" type="number" inputMode="decimal" min="5" max="350" step="any" defaultValue={value?.weightKg ?? ""} /></label>
       </div>
       <div className="grid gap-2">
-        <label className="flex items-start gap-3 py-1"><input type="checkbox" name="rapidInsulin6m" defaultChecked={value?.rapidInsulin6m} className="mt-1" />משתמשים באינסולין קצר טווח לפחות 6 חודשים</label>
-        <label className="flex items-start gap-3 py-1"><input type="checkbox" name="regularCgm" defaultChecked={value?.regularCgm} className="mt-1" />משתמשים בחיישן סוכר באופן קבוע (לא אישור זמני להיריון)</label>
+        <label className="flex items-start gap-3 py-1"><input type="checkbox" name="rapidInsulin6m" defaultChecked={value?.rapidInsulin6m} className="mt-1" />שימוש באינסולין קצר טווח במשך 6 חודשים לפחות</label>
+        <label className="flex items-start gap-3 py-1"><input type="checkbox" name="regularCgm" defaultChecked={value?.regularCgm} className="mt-1" />שימוש קבוע בחיישן סוכר (לא באישור זמני לתקופת ההיריון)</label>
       </div>
       <fieldset className="grid gap-2">
-        <legend className="mb-1 font-medium">קריטריונים לזכאות במכבי</legend>
+        <legend className="mb-1 font-medium">תנאי הזכאות למשאבה במכבי</legend>
         {Object.entries(CRITERIA).map(([k, v]) => (
           <label key={k} className="flex items-start gap-3 py-1"><input type="checkbox" name="criteria" value={k} defaultChecked={value?.criteria.includes(k as never)} className="mt-1" />{v}</label>
         ))}

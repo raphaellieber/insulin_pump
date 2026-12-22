@@ -51,7 +51,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           {next && (
             <form action={markStep.bind(null, patient.id)}>
               <input type="hidden" name="step" value={next.type} />
-              <button className="btn btn-quiet">סימון: {next.label}</button>
+              <button className="btn btn-quiet">סימון כבוצע: {next.label}</button>
             </form>
           )}
         </div>
@@ -66,40 +66,40 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             );
           })}
         </ol>
-        {left != null && <p className="mt-4"><span className="tag tag-warn">נשארו {left} ימים להחזרה במסגרת הניסיון</span></p>}
+        {left != null && <p className="mt-4"><span className="tag tag-warn">ימים שנשארו להחזרת המשאבה בתקופת הניסיון: {left}</span></p>}
       </section>
 
       {!patient.submittedAt && <SendPanel patientId={patient.id} hasPhone={!!patient.phone} hasEmail={!!patient.email} />}
 
       <section aria-labelledby="matches" className="grid gap-4">
         <div>
-          <h2 id="matches">התאמה בין המשאבות</h2>
+          <h2 id="matches">התאמת המשאבות</h2>
           <p className="text-soft">
-            {patient.submittedAt ? "הסדר מבוסס על הנתונים הרפואיים ועל התשובות." : "השאלון עוד לא הוגש, ולכן זו תמונה חלקית."} זו הצעה לשיחה ולא החלטה. כללים: {RULES_VERSION}, טרם אושרו.
+            {patient.submittedAt ? "הסדר נקבע לפי הנתונים הרפואיים והתשובות בשאלון." : "השאלון עדיין לא התקבל, ולכן התמונה חלקית."} זו הצעה לשיחה, לא החלטה. הכללים ({RULES_VERSION}) עדיין לא אושרו.
           </p>
         </div>
         <ul className="grid gap-4 md:grid-cols-2">{matches.map((m) => <MatchCard key={m.pump.id} match={m} />)}</ul>
         {points.length > 0 && (
-          <div className="panel"><h3 className="mb-2 text-lg">כדאי לדבר על</h3><ul className="list-disc space-y-1 ps-5">{points.map((p) => <li key={p}>{p}</li>)}</ul></div>
+          <div className="panel"><h3 className="mb-2 text-lg">נושאים לשיחה</h3><ul className="list-disc space-y-1 ps-5">{points.map((p) => <li key={p}>{p}</li>)}</ul></div>
         )}
       </section>
 
       <section className="panel" aria-labelledby="choice">
-        <h2 id="choice" className="mb-3">הבחירה</h2>
+        <h2 id="choice" className="mb-3">בחירת המשאבה</h2>
         {patient.chosenPump && <p className="mb-4 text-lg"><strong><bdi>{findPump(patient.chosenPump)?.short}</bdi></strong>. {patient.chosenReason}</p>}
         <div className="no-print"><ChooseForm patientId={patient.id} options={matches.map((m) => ({ id: m.pump.id, name: m.pump.short }))} chosen={patient.chosenPump} reason={patient.chosenReason} /></div>
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="panel" aria-labelledby="answers">
-          <h2 id="answers" className="mb-2">תשובות השאלון</h2>
+          <h2 id="answers" className="mb-2">התשובות בשאלון</h2>
           <dl className="divide-y divide-line">
             {QUESTIONS.map((q) => <div key={q.id} className="py-2"><dt className="text-sm text-soft">{q.title}</dt><dd className="font-medium whitespace-pre-wrap">{answerLabel(q, patient.answers[q.id])}</dd></div>)}
           </dl>
         </section>
         <section className="panel" aria-labelledby="clinical">
           <h2 id="clinical" className="mb-3">נתונים רפואיים</h2>
-          <p className="mb-3">סוכרת {DIABETES_TYPES[c.diabetesType]}. {c.dailyUnits ? `${c.dailyUnits} יחידות ביום` : "מנה יומית לא הוזנה"}. {c.weightKg ? `${c.weightKg} ק״ג` : "משקל לא הוזן"}. {c.pregnancy !== "no" && `${PREGNANCY[c.pregnancy]}.`}</p>
+          <p className="mb-3">סוכרת {DIABETES_TYPES[c.diabetesType]}. {c.dailyUnits ? `${c.dailyUnits} יחידות ביום` : "לא הוזן מינון יומי"}. {c.weightKg ? `${c.weightKg} ק״ג` : "לא הוזן משקל"}. {c.pregnancy !== "no" && `${PREGNANCY[c.pregnancy]}.`}</p>
           <details className="no-print"><summary className="link cursor-pointer py-1">עריכה</summary><div className="pt-4"><ClinicalForm patientId={patient.id} value={c} /></div></details>
         </section>
       </div>
@@ -115,12 +115,12 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             </ul>
           </div>
           <div>
-            <h3 className="mb-2">מי צפה או שינה</h3>
+            <h3 className="mb-2">צפיות ושינויים</h3>
             <ul className="grid gap-1 text-sm">{log.map((a, i) => <li key={i}>{formatDayTime(a.at)}: {a.by}, {a.action}</li>)}</ul>
           </div>
         </div>
       </details>
-      <p className="no-print text-sm text-soft">שלב אחרון שנרשם: {stepLabel(events.at(-1)?.type ?? "created")}</p>
+      <p className="no-print text-sm text-soft">השלב האחרון שנרשם: {stepLabel(events.at(-1)?.type ?? "created")}</p>
     </div>
   );
 }
@@ -145,7 +145,7 @@ function MatchCard({ match: { pump, level, findings } }: { match: Match }) {
           <ul className="grid gap-1">{s.items.map((f) => <li key={f.rule}>{f.text}</li>)}</ul>
         </div>
       ))}
-      {!sections.length && <p className="text-soft">אין ממצאים מיוחדים.</p>}
+      {!sections.length && <p className="text-soft">אין הערות.</p>}
     </li>
   );
 }

@@ -36,12 +36,12 @@ export type Pump = {
 export const FACTS = {
   sensor: "חיישנים מתאימים",
   size: "גודל ומשקל",
-  reservoir: "כמות אינסולין",
+  reservoir: "מיכל האינסולין",
   tubing: "צינורית וחיבור לגוף",
   control: "איך מפעילים",
-  automation: "התאמה אוטומטית",
-  water: "מים",
-  power: "חשמל",
+  automation: "מצב אוטומטי",
+  water: "שחייה ומים",
+  power: "סוללה וטעינה",
   age: "גיל",
   pregnancy: "היריון",
 } as const;
