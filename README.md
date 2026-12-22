@@ -32,7 +32,7 @@ The first start creates a local database in `.data/` with invented patients. Sta
 
 Set these on the host:
 
-- `DATABASE_URL`: a PostgreSQL database. Without it only the public pages work. The build applies migrations and adds the demo data to an empty database.
+- `DATABASE_URL`: a PostgreSQL database (`POSTGRES_URL` also works). On Supabase use the **Transaction pooler** address. Without it only the public pages work. The build applies migrations and adds the demo data to an empty database.
 - `DEMO_PASSWORD`: replaces the demo password. Read only when the demo data is first added.
 - `DEMO_DATA=off`: never adds demo data. Use this for any real database.
 - `APP_URL`: the public address used in links and QR codes, if it differs from the Vercel address.

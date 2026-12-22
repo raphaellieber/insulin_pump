@@ -2,17 +2,22 @@ import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzl
 import type { Answers } from "../questions";
 import type { ClinicalFacts } from "../clinical";
 
+/*
+ * Row level security is on for every table and no policy grants access, so services that publish a
+ * database over the web (Supabase does) show nothing. The site connects as the tables' owner, which
+ * is not restricted by it; who sees what is decided in src/lib/patients.ts.
+ */
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
 const at = (name: string) => timestamp(name, { withTimezone: true });
 
-export const regions = pgTable("regions", { id: id(), name: text("name").notNull() });
+export const regions = pgTable("regions", { id: id(), name: text("name").notNull() }).enableRLS();
 
 export const clinics = pgTable("clinics", {
   id: id(),
   regionId: text("region_id").notNull().references(() => regions.id),
   name: text("name").notNull(),
   phone: text("phone").notNull(),
-});
+}).enableRLS();
 
 export const staff = pgTable("staff", {
   id: id(),
@@ -28,13 +33,13 @@ export const staff = pgTable("staff", {
   active: boolean("active").notNull().default(true),
   failedLogins: integer("failed_logins").notNull().default(0),
   lockedUntil: at("locked_until"),
-});
+}).enableRLS();
 
 export const staffSessions = pgTable("staff_sessions", {
   tokenHash: text("token_hash").primaryKey(),
   staffId: text("staff_id").notNull().references(() => staff.id, { onDelete: "cascade" }),
   expiresAt: at("expires_at").notNull(),
-});
+}).enableRLS();
 
 export const patients = pgTable(
   "patients",
@@ -55,7 +60,7 @@ export const patients = pgTable(
     createdAt: at("created_at").notNull().defaultNow(),
   },
   (t) => [index("patients_clinic").on(t.clinicId)],
-);
+).enableRLS();
 
 export const invites = pgTable(
   "invites",
@@ -69,13 +74,13 @@ export const invites = pgTable(
     createdAt: at("created_at").notNull().defaultNow(),
   },
   (t) => [index("invites_patient").on(t.patientId)],
-);
+).enableRLS();
 
 export const patientSessions = pgTable("patient_sessions", {
   tokenHash: text("token_hash").primaryKey(),
   patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
   expiresAt: at("expires_at").notNull(),
-});
+}).enableRLS();
 
 /** One row per step a patient has reached; the progress view reads these. */
 export const events = pgTable(
@@ -89,7 +94,7 @@ export const events = pgTable(
     at: at("at").notNull().defaultNow(),
   },
   (t) => [index("events_patient").on(t.patientId)],
-);
+).enableRLS();
 
 /** Who looked at or changed which patient. Written by the server, never edited in the app. */
 export const auditLog = pgTable(
@@ -102,7 +107,7 @@ export const auditLog = pgTable(
     at: at("at").notNull().defaultNow(),
   },
   (t) => [index("audit_patient").on(t.patientId)],
-);
+).enableRLS();
 
 /** Messages the prototype would have sent. Nothing here leaves the server. */
 export const outbox = pgTable("outbox", {
@@ -113,4 +118,4 @@ export const outbox = pgTable("outbox", {
   subject: text("subject"),
   body: text("body").notNull(),
   createdAt: at("created_at").notNull().defaultNow(),
-});
+}).enableRLS();
