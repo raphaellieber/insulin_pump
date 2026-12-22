@@ -44,6 +44,34 @@ try {
   const phone = await phoneContext.newPage();
   for (const p of [staff, phone]) { p.setDefaultTimeout(10_000); p.on("pageerror", (e) => errors.push(e.message)); }
 
+  // Check the illustrated guide on desktop and via the collapsed phone navigation.
+  await staff.goto(BASE);
+  await noOverflow(staff, "desktop home");
+  await staff.locator("main img").first().evaluate((img: HTMLImageElement) => img.decode());
+  await staff.screenshot({ path: path.join(shots, "d-home.png"), fullPage: true });
+  await staff.locator(".lineup a").first().click();
+  await staff.waitForURL("**/pumps/omnipod-5");
+
+  await phone.goto(BASE);
+  await phone.getByRole("button", { name: "פתיחת התפריט" }).click();
+  await phone.getByRole("link", { name: "איך זה עובד", exact: true }).click();
+  await phone.waitForURL("**/learn");
+  check("menu closes after navigation", await phone.getByRole("button", { name: "פתיחת התפריט" }).isVisible());
+  const chapters = phone.locator(".lesson [role=group] button");
+  await chapters.last().click();
+  check("last chapter selected", await phone.getByText("חלק 7 מתוך 7").isVisible());
+  await phone.getByRole("button", { name: "הקודם" }).click();
+  check("previous chapter selected", await phone.getByText("חלק 6 מתוך 7").isVisible());
+
+  await phone.locator('main a[href="/compare"]').click();
+  await phone.waitForURL("**/compare");
+  const models = phone.getByRole("checkbox");
+  for (let i = 0; i < 3; i++) await models.nth(i).uncheck();
+  check("at least one model stays selected", await models.last().isDisabled());
+  check("comparison hides unselected models", await phone.getByRole("row").first().getByRole("cell").count() === 1);
+  await models.first().check();
+  check("models can be restored", await phone.getByRole("row").first().getByRole("cell").count() === 2);
+
   // Public pages on a phone
   for (const [route, name] of [["/", "home"], ["/learn", "learn"], ["/compare", "compare"], ["/pumps/omnipod-5", "pump"]] as const) {
     await phone.goto(BASE + route);

@@ -8,11 +8,14 @@ export const metadata: Metadata = { title: "השוואה בין משאבות א�
 export default function Compare() {
   return (
     <div className="wrap grid gap-10">
-      <div className="grid max-w-2xl gap-3">
-        <h1>השוואה בין המשאבות</h1>
-        <p className="text-lg text-soft">
-          ארבע מערכות היברידיות שבהסכם עם מכבי. לכל משאבה יש עמוד משלה, עם פרטים ומקורות.
-        </p>
+      <div className="flex items-center justify-between gap-4">
+        <div className="grid max-w-2xl gap-3">
+          <h1>השוואה בין המשאבות</h1>
+          <p className="text-lg text-soft">
+            ארבע מערכות היברידיות שבהסכם עם מכבי. לכל משאבה יש עמוד משלה, עם פרטים ומקורות.
+          </p>
+        </div>
+        <span className="spot spot-pumps hidden sm:block" aria-hidden="true"/>
       </div>
       <CompareTable pumps={PUMPS} />
       <section aria-labelledby="scale" className="panel">

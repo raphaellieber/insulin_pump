@@ -12,6 +12,7 @@ export default async function Questionnaire() {
   if (!patient) {
     return (
       <div className="wrap grid max-w-xl gap-6">
+        <span className="spot block spot-clipboard" aria-hidden="true" />
         <h1>איך תרצו למלא את השאלון?</h1>
         <section className="panel grid gap-2">
           <h2>קיבלתם קישור מהמרפאה?</h2>

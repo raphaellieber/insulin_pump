@@ -51,6 +51,7 @@ export function Wizard({ saved, save, submit, firstName, open }: Props) {
     const first = QUESTIONS.findIndex((item) => !answers[item.id]);
     return (
       <div className="wrap grid max-w-xl gap-6">
+        <span className="spot block spot-clipboard" aria-hidden="true" />
         <h1>{open ? "שאלון לקראת בחירת משאבה" : `שלום ${firstName}`}</h1>
         <div className="grid gap-3 text-lg">
           <p>{open ? "השאלון יעזור לכם ולצוות המרפאה" : "השאלון יעזור לצוות"} להבין מה חשוב לכם במשאבה. אין תשובות נכונות או לא נכונות, {open ? "ואפשר לחזור ולשנות כל תשובה" : "ואפשר לשנות כל תשובה עד השליחה"}.</p>
@@ -93,7 +94,7 @@ export function Wizard({ saved, save, submit, firstName, open }: Props) {
   return (
     <div className="wrap grid max-w-xl gap-6">
       <div className="grid gap-2">
-        <p className="text-sm text-soft">שאלה {step + 1} מתוך {QUESTIONS.length}</p>
+        <p className="text-base font-medium text-brand">שאלה {step + 1} מתוך {QUESTIONS.length}</p>
         <progress value={step + 1} max={QUESTIONS.length} className="bar" aria-label="התקדמות בשאלון" />
       </div>
       <div className="grid gap-2">
