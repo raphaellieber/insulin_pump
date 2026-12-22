@@ -140,8 +140,12 @@ try {
     await page.locator(".lesson .btn-main").click();
     for (const id of SCENE_IDS) {
       await page.locator(".lesson h2", { hasText: guide.scenes[id].title }).waitFor();
-      await page.waitForTimeout(150); // lets the scene start its timer
-      await page.clock.fastForward(30_000);
+      await page.waitForTimeout(150); // lets the scene start its timer or recording
+      const audio = page.locator(".lesson audio");
+      if (await audio.count()) {
+        check(`${pump.id}: ${id} has a playable recording`, await audio.evaluate((el: HTMLAudioElement, src) => el.src.endsWith(src) && !el.error && !el.paused, `/audio/${pump.id}/${id}.mp3`));
+        await audio.dispatchEvent("ended");
+      } else await page.clock.fastForward(30_000);
     }
     await page.locator(".lesson[data-playing=false]").waitFor();
     check(`${pump.id}: story ends on its last scene`, await page.locator(".lesson [aria-current=step]").getAttribute("title") === guide.scenes.power.title);

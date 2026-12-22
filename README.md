@@ -28,6 +28,8 @@ The first start creates a local database in `.data/` with invented patients. Sta
 | Lesson text and everyday topics | `src/lib/lesson.ts` |
 | Hebrew narration | Noam (Easygoing & Conversational), ElevenLabs v3, one file per scene in `public/audio/<scene>.mp3` |
 
+The pump pages work the same way: scene texts are `scenes` in `src/lib/guides/<pump>.ts`, recordings go in `public/audio/<pump>/<scene>.mp3` (`omnipod-5`, `tandem-tslim`, `tandem-mobi`, `minimed-780g`; scenes `wear`, `meal`, `auto`, `water`, `sleep`, `change`, `power`). A pump gets its voice, and the credit line, at the next build after all seven files exist. Until then its animation is silent.
+
 When a scene's text changes, replace its matching MP3 and check it against the on-screen text. Keep the elevenlabs.io credit in the lesson title and audio metadata.
 
 On Windows, `npm run narration` creates local speech previews in `test-results/windows-narration/` and leaves the published recordings untouched.

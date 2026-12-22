@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +12,9 @@ import { PUMPS, REVIEWED, SENSOR_PAIRING, findPump } from "@/lib/pumps";
 
 type Props = { params: Promise<{ id: string }> };
 
+/** The voice is used once all of a pump's scenes are recorded. Checked when the page is built. */
+const isVoiced = (id: string) => SCENE_IDS.every((scene) => existsSync(path.join(process.cwd(), "public", "audio", id, `${scene}.mp3`)));
+
 export const dynamicParams = false;
 export const generateStaticParams = () => PUMPS.map((p) => ({ id: p.id }));
 
@@ -20,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PumpPage({ params }: Props) {
   const pump = findPump((await params).id) ?? notFound();
   const guide = GUIDES[pump.id];
+  const voiced = isVoiced(pump.id);
   return (
     <article className="wrap grid max-w-5xl gap-10">
       <header className="grid items-center gap-6 sm:grid-cols-[1fr_14rem]">
@@ -32,7 +38,10 @@ export default async function PumpPage({ params }: Props) {
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <PumpStory pump={pump} scenes={SCENE_IDS.map((id) => ({ id, ...guide.scenes[id] }))} />
+        <div className="grid gap-2">
+          <PumpStory pump={pump} voiced={voiced} scenes={SCENE_IDS.map((id) => ({ id, ...guide.scenes[id] }))} />
+          {voiced && <p className="text-sm text-soft">קריינות ממוחשבת בקול של נועם · <bdi>elevenlabs.io</bdi></p>}
+        </div>
         <div className="grid gap-6">
           <Points title="אולי תתאים לכם אם" items={guide.fits} />
           <Points title="אולי פחות תתאים לכם אם" items={guide.consider} />
