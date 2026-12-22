@@ -71,7 +71,7 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
       <div className="no-print md:hidden">{choices}</div>
       <table role="table" className="panel block w-full overflow-clip border-separate border-spacing-0 !p-0 md:table md:table-fixed">
         <caption className="sr-only">השוואה בין משאבות אינסולין</caption>
-        <thead role="rowgroup" className="sticky top-0 z-10 hidden bg-surface shadow-[0_2px_0_#b6dcd5,0_6px_12px_#172e480d] md:table-header-group print:static print:shadow-none">
+        <thead role="rowgroup" className="sticky top-(--nav-height) z-10 hidden bg-surface shadow-[0_2px_0_#b6dcd5,0_6px_12px_#172e480d] md:table-header-group print:static print:shadow-none">
           <tr role="row">
             <td className="w-36 p-3"><PumpPicker count={shown.length}>{choices}</PumpPicker></td>
             {shown.map((p) => (
@@ -87,7 +87,7 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
         <tbody role="rowgroup" className="block md:table-row-group">
           {(Object.keys(FACTS) as FactId[]).map((f) => (
             <tr role="row" key={f} className="block border-t border-line px-4 pb-4 even:bg-[#f7fafb] first:border-t-0 md:table-row md:p-0">
-              <th role="rowheader" scope="row" className="sticky top-0 z-10 -mx-4 mb-1 block bg-mint px-4 py-2.5 text-start text-lg font-semibold text-brand-deep md:static md:m-0 md:table-cell md:border-t md:border-line md:bg-transparent md:p-4 md:align-top md:text-base print:static">{FACTS[f]}</th>
+              <th role="rowheader" scope="row" className="sticky top-(--nav-height) z-10 -mx-4 mb-1 block bg-mint px-4 py-2.5 text-start text-lg font-semibold text-brand-deep md:static md:m-0 md:table-cell md:border-t md:border-line md:bg-transparent md:p-4 md:align-top md:text-base print:static">{FACTS[f]}</th>
               {shown.map((p) => (
                 <td role="cell" key={p.id} className="block py-1.5 md:table-cell md:border-t md:border-line md:p-4 md:align-top">
                   <span className="font-medium md:hidden"><Link className="link" href={`/pumps/${p.id}`}><bdi>{p.short}</bdi></Link>: </span>

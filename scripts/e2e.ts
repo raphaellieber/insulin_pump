@@ -76,11 +76,13 @@ try {
   for (const page of [staff, phone]) {
     await page.goto(BASE + "/compare");
     await page.locator("tbody tr").nth(3).evaluate((row) =>
-      window.scrollBy({ top: row.getBoundingClientRect().top + 60, behavior: "instant" }));
+      window.scrollBy({ top: row.getBoundingClientRect().top, behavior: "instant" }));
     const header = page === staff ? page.getByRole("columnheader").first() : page.getByRole("rowheader").nth(3);
     const pinned = await header.evaluate((el) => {
       const rect = el.getBoundingClientRect();
-      return Math.abs(rect.top) <= 1 && el.contains(document.elementFromPoint(rect.x + 10, rect.y + 10));
+      const nav = document.querySelector(".site-header")!.getBoundingClientRect();
+      return Math.abs(nav.top) <= 1 && Math.abs(rect.top - nav.bottom) <= 1
+        && el.contains(document.elementFromPoint(rect.x + 10, rect.y + 10));
     });
     check(page === staff ? "pump names stay visible" : "current topic stays visible", pinned);
     await page.screenshot({ path: path.join(shots, page === staff ? "d-sticky.png" : "m-sticky.png") });
@@ -241,6 +243,12 @@ try {
     await staff.goto(url); await noOverflow(staff, `staff ${name}`);
     await staff.screenshot({ path: path.join(shots, `m-staff-${name}.png`), fullPage: true });
   }
+
+  await staff.evaluate(() => window.scrollTo({ top: 450, behavior: "instant" }));
+  check("staff links stay below the main navigation", await staff.locator(".staff-nav").evaluate((nav) => {
+    const header = document.querySelector(".site-header")!.getBoundingClientRect();
+    return Math.abs(header.top) <= 1 && Math.abs(nav.getBoundingClientRect().top - header.bottom) <= 1;
+  }));
 
   // A link locks after five wrong birth dates
   const esther = await region.goto(BASE + other).then(async () => { await region.click("text=הצגת קוד QR"); return region.locator("a[href*='/p/']").getAttribute("href"); });

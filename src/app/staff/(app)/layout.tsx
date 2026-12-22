@@ -6,7 +6,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const me = await requireStaff();
   return (
     <div className="wrap grid gap-8">
-      <nav aria-label="אזור הצוות" className="no-print flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line pb-3">
+      <nav aria-label="אזור הצוות" className="staff-nav no-print flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line py-1">
         <Link href="/staff" className="py-2 font-medium hover:underline">מטופלים</Link>
         <Link href="/staff/rules" className="py-2 font-medium hover:underline">כללי ההתאמה</Link>
         <span className="ms-auto text-sm text-soft">{me.name}, {me.title}</span>
