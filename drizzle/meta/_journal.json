@@ -15,6 +15,13 @@
       "when": 1797933203908,
       "tag": "0001_lock_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797938433499,
+      "tag": "0002_feedback",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,7 @@
     "db:reset": "node scripts/reset-db.mjs",
     "vercel-build": "tsx scripts/setup-db.ts && next build",
     "narration": "tsx scripts/make-narration.ts",
+    "feedback": "tsx scripts/read-feedback.ts",
     "e2e": "tsx scripts/e2e.ts"
   },
   "dependencies": {

@@ -33,7 +33,7 @@ async function signIn(page: Page, username: string, pass = password) {
   await page.goto(`${BASE}/staff/login`);
   await page.fill("[name=username]", username);
   await page.fill("[name=password]", pass);
-  await page.click("form button");
+  await page.click("main form button");
 }
 async function birth(page: Page, d: string, m: string, y: string) {
   await page.selectOption("[name=day]", d); await page.selectOption("[name=month]", m); await page.selectOption("[name=year]", y);
@@ -147,6 +147,21 @@ try {
     check(`${pump.id}: story ends on its last scene`, await page.locator(".lesson [aria-current=step]").getAttribute("title") === guide.scenes.power.title);
     await context.close();
   }));
+  // A comment about the site, from the box at the end of every page
+  await phone.goto(`${BASE}/compare`);
+  const box = phone.locator("aside details");
+  await box.locator("summary").click();
+  await noOverflow(phone, "comment box");
+  await box.scrollIntoViewIfNeeded();
+  await phone.screenshot({ path: path.join(shots, "m-feedback.png") });
+  await box.locator("textarea").fill("הערה לדוגמה");
+  await box.getByRole("button", { name: "שליחה" }).click();
+  check("a comment is saved", await box.getByRole("status").waitFor().then(() => true, () => false));
+  await box.getByRole("button", { name: "הערה נוספת" }).click();
+  check("another comment can be written", await box.locator("textarea").inputValue() === "");
+  await phone.goto(`${BASE}/learn`);
+  check("the comment box is on another page, closed", await box.count() === 1 && await box.getAttribute("open") === null);
+
   await phone.goto(`${BASE}/questionnaire`);
   await noOverflow(phone, "questionnaire entry");
   await phone.screenshot({ path: path.join(shots, "m-entry.png"), fullPage: true });
@@ -169,7 +184,7 @@ try {
       check("open questionnaire: continues after a reload", await phone.getByText("שאלה 7 מתוך").isVisible());
     }
   }
-  await phone.fill("textarea", "שאלה לדוגמה");
+  await phone.fill("main textarea", "שאלה לדוגמה");
   await phone.click("button:has-text('המשך')");
   await phone.waitForSelector("li:has-text('שאלה לדוגמה')");
   await phone.locator("main button.btn-main").click();
@@ -229,11 +244,11 @@ try {
   // Patient, on a phone
   await phone.goto(link!);
   await birth(phone, "01", "01", "1980");
-  await phone.click("form button");
+  await phone.click("main form button");
   await phone.waitForSelector("text=לא תואם");
   check("a wrong birth date is refused", true);
   await birth(phone, "09", "05", "1990");
-  await phone.click("form button");
+  await phone.click("main form button");
   await phone.waitForURL("**/questionnaire");
   await phone.click("button:has-text('מתחילים')");
   const picks = ["self", "tubeless", "very", "any", "android", "often", "dexcom", "open", "any", "none", "no", "alarms"];
@@ -253,7 +268,7 @@ try {
     }
     await phone.click("button:has-text('המשך')");
   }
-  await phone.fill("textarea", "אפשר לשחות עם זה?");
+  await phone.fill("main textarea", "אפשר לשחות עם זה?");
   await phone.click("button:has-text('המשך')");
   await phone.waitForSelector("text=רגע לפני ששולחים");
   await phone.screenshot({ path: path.join(shots, "m-review.png"), fullPage: true });
@@ -302,7 +317,7 @@ try {
   await guesser.goto(esther!);
   for (let i = 1; i <= 5; i++) {
     await birth(guesser, `0${i}`, "01", "1980");
-    await Promise.all([guesser.waitForResponse((r) => r.request().method() === "POST"), guesser.click("form button")]);
+    await Promise.all([guesser.waitForResponse((r) => r.request().method() === "POST"), guesser.click("main form button")]);
     await guesser.waitForTimeout(300);
   }
   await guesser.goto(esther!);

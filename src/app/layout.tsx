@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Feedback } from "@/components/feedback";
 import { Navigation } from "@/components/navigation";
 import { Icon } from "@/components/icon";
 import "./globals.css";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </p>
         <header className="site-header no-print"><Navigation /></header>
         <main id="main" className="flex-1">{children}</main>
+        <Feedback />
         <footer className="no-print border-t border-line bg-mint py-7 text-sm text-soft">
           <div className="wrap text-center">
             המידע באתר כללי ואינו תחליף לייעוץ רפואי. את המשאבה בוחרים יחד עם צוות המרפאה. במקרה חירום חייגו 101, מד״א.

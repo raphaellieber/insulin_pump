@@ -119,3 +119,12 @@ export const outbox = pgTable("outbox", {
   body: text("body").notNull(),
   createdAt: at("created_at").notNull().defaultNow(),
 }).enableRLS();
+
+/** Comments on the site itself from pilot users. Read with `npm run feedback`. */
+export const feedback = pgTable("feedback", {
+  id: id(),
+  /** From pageLabel(): never a patient's personal link or file. */
+  page: text("page").notNull(),
+  text: text("text").notNull(),
+  createdAt: at("created_at").notNull().defaultNow(),
+}).enableRLS();

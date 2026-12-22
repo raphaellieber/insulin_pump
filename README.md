@@ -14,6 +14,7 @@ The first start creates a local database in `.data/` with invented patients. Sta
 ## Check it
 
 - `npm run check`: types, rule tests and a production build
+- `npm run feedback`: prints the comments pilot users left on the site
 - `npm run e2e`: walks through the whole process in Microsoft Edge (set `BROWSER=chrome` for Chrome), after a build
 
 ## Where things are

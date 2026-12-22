@@ -186,7 +186,7 @@ export function SizeLineup({ pumps }: { pumps: Pump[] }) {
           </li>
         ))}
       </ul>
-      <figcaption className="mt-6 text-sm text-soft">כל מכשיר מצויר מלפנים ומהצד. האיורים סכמטיים, אבל היחס בין הגדלים מדויק. המידות במילימטרים.</figcaption>
+      <figcaption className="mt-6 text-sm text-soft">כל משאבה מצוירת מלפנים ומהצד. האיורים לא מראים כל פרט, אבל היחס בין הגדלים מדויק. המידות במילימטרים.</figcaption>
     </figure>
   );
 }

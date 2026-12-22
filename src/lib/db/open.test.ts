@@ -22,6 +22,6 @@ it("leaves other databases, and lookalike names, fully checked", () => {
 
 it("locks every table", () => {
   const tables = Object.values(schema) as PgTable[];
-  expect(tables.length).toBe(10);
+  expect(tables.length).toBe(11);
   expect(tables.filter((t) => !getTableConfig(t).enableRLS)).toEqual([]);
 });
