@@ -2,12 +2,20 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { QUESTIONS, answerLabel, type Answers, type Question } from "@/lib/questions";
-import { saveAnswer, submitAnswers } from "./actions";
 
 const START = -1;
 const REVIEW = QUESTIONS.length;
 
-export function Wizard({ firstName, saved }: { firstName: string; saved: Answers }) {
+type Props = {
+  saved: Answers;
+  save: (id: string, value: string | string[]) => Promise<{ ok: boolean }>;
+  submit: () => Promise<{ missing: string[] }>;
+  firstName?: string;
+  /** Filled in without a personal link, so nothing reaches the clinic by itself. */
+  open?: boolean;
+};
+
+export function Wizard({ saved, save, submit, firstName, open }: Props) {
   const [answers, setAnswers] = useState<Answers>(saved);
   const [step, setStep] = useState(START);
   const [failed, setFailed] = useState(false);
@@ -26,15 +34,15 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
     const value = answers[q.id];
     if (value == null) return setStep(step + 1);
     start(async () => {
-      const { ok } = await saveAnswer(q.id, value).catch(() => ({ ok: false }));
+      const { ok } = await save(q.id, value).catch(() => ({ ok: false }));
       setFailed(!ok);
       if (ok) setStep(step + 1);
     });
   }
 
-  function submit() {
+  function finish() {
     start(async () => {
-      const result = await submitAnswers();
+      const result = await submit();
       setMissing(result?.missing ?? []);
     });
   }
@@ -43,10 +51,10 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
     const first = QUESTIONS.findIndex((item) => !answers[item.id]);
     return (
       <div className="wrap grid max-w-xl gap-6">
-        <h1>שלום {firstName}</h1>
+        <h1>{open ? "שאלון לקראת בחירת משאבה" : `שלום ${firstName}`}</h1>
         <div className="grid gap-3 text-lg">
-          <p>השאלון יעזור לצוות להבין מה חשוב לכם במשאבה. אין תשובות נכונות או לא נכונות, ואפשר לשנות כל תשובה עד השליחה.</p>
-          <p>יש בו 13 שאלות קצרות. התשובות נשמרות תוך כדי המילוי, כך שאפשר לעצור ולהמשיך אחר כך.</p>
+          <p>{open ? "השאלון יעזור לכם ולצוות המרפאה" : "השאלון יעזור לצוות"} להבין מה חשוב לכם במשאבה. אין תשובות נכונות או לא נכונות, {open ? "ואפשר לחזור ולשנות כל תשובה" : "ואפשר לשנות כל תשובה עד השליחה"}.</p>
+          <p>יש בו 13 שאלות קצרות. {open ? "לא צריך לכתוב שם או פרטים מזהים. התשובות נשמרות רק במכשיר שלכם, וכשתסגרו את הדף הן יימחקו. הן לא מגיעות למרפאה מעצמן: בסוף תצטרכו לשלוח אותן לצוות, או להדפיס ולהביא לפגישה." : "התשובות נשמרות תוך כדי המילוי, כך שאפשר לעצור ולהמשיך אחר כך."}</p>
         </div>
         <div className="panel grid gap-2">
           <p className="font-medium">עוד לא ראיתם איך משאבה עובדת?</p>
@@ -63,7 +71,7 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
   if (!q) {
     return (
       <div className="wrap grid max-w-xl gap-6">
-        <h1 ref={heading} tabIndex={-1} className="outline-none">רגע לפני ששולחים</h1>
+        <h1 ref={heading} tabIndex={-1} className="outline-none">{open ? "רגע לפני שמסיימים" : "רגע לפני ששולחים"}</h1>
         <ul className="panel divide-y divide-line !py-0">
           {QUESTIONS.map((item, i) => (
             <li key={item.id} className="flex items-start justify-between gap-4 py-3">
@@ -76,11 +84,12 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
           ))}
         </ul>
         {missing.length > 0 && <p role="alert" className="text-alert">יש שאלות שעוד לא עניתם עליהן ({missing.length}). הן מסומנות באדום.</p>}
-        <button type="button" className="btn btn-main" onClick={submit} disabled={pending}>{pending ? "שולחים…" : "שליחה לצוות המרפאה"}</button>
+        <button type="button" className="btn btn-main" onClick={finish} disabled={pending}>{open ? "סיום" : pending ? "שולחים…" : "שליחה לצוות המרפאה"}</button>
       </div>
     );
   }
 
+  const help = (open && q.openHelp) || q.help;
   return (
     <div className="wrap grid max-w-xl gap-6">
       <div className="grid gap-2">
@@ -89,7 +98,7 @@ export function Wizard({ firstName, saved }: { firstName: string; saved: Answers
       </div>
       <div className="grid gap-2">
         <h1 ref={heading} tabIndex={-1} id="question" className="!text-2xl outline-none sm:!text-3xl">{q.title}</h1>
-        {q.help && <p className="text-soft">{q.help}</p>}
+        {help && <p className="text-soft">{help}</p>}
       </div>
       <Field q={q} value={answers[q.id]} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
       {failed && <p role="alert" className="text-alert">התשובה לא נשמרה. בדקו את החיבור לאינטרנט ונסו שוב. אם זה קורה שוב, פתחו מחדש את הקישור.</p>}

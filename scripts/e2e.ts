@@ -51,7 +51,45 @@ try {
     await phone.screenshot({ path: path.join(shots, `m-${name}.png`), fullPage: true });
   }
   await phone.goto(`${BASE}/questionnaire`);
-  check("questionnaire is closed without a link", await phone.getByText("כדי להיכנס לשאלון צריך קישור").isVisible());
+  await noOverflow(phone, "questionnaire entry");
+  await phone.screenshot({ path: path.join(shots, "m-entry.png"), fullPage: true });
+
+  // Without a link: works, and sends nothing to the server
+  const posts: string[] = [];
+  phone.on("request", (r) => { if (r.method() !== "GET") posts.push(r.url()); });
+  await phone.click("a[href='/questionnaire/open']");
+  await phone.waitForURL("**/questionnaire/open");
+  await phone.waitForSelector("button:has-text('מתחילים')");
+  await phone.screenshot({ path: path.join(shots, "m-open-start.png"), fullPage: true });
+  await phone.click("button:has-text('מתחילים')");
+  for (let i = 1; i <= 12; i++) {
+    await phone.waitForSelector(`text=שאלה ${i} מתוך`);
+    await phone.locator("label.choice").first().click();
+    await phone.click("button:has-text('המשך')");
+    if (i === 6) {
+      await phone.waitForSelector("text=שאלה 7 מתוך");
+      await phone.reload(); await phone.click("text=המשך מהמקום שבו עצרתי");
+      check("open questionnaire: continues after a reload", await phone.getByText("שאלה 7 מתוך").isVisible());
+    }
+  }
+  await phone.fill("textarea", "שאלה לדוגמה");
+  await phone.click("button:has-text('המשך')");
+  await phone.waitForSelector("li:has-text('שאלה לדוגמה')");
+  await phone.locator("main button.btn-main").click();
+  await phone.waitForSelector("dd:has-text('שאלה לדוגמה')");
+  await phone.waitForTimeout(1000); // smooth scrolling
+  check("open questionnaire: the last screen opens at its heading", await phone.evaluate("(() => { const r = document.querySelector('h1').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"));
+  await noOverflow(phone, "open questionnaire result");
+  await phone.screenshot({ path: path.join(shots, "m-open-done.png"), fullPage: true });
+  // As a string: the script runner would otherwise add a helper that the page does not have.
+  await phone.evaluate(`Object.defineProperty(navigator, "share", { configurable: true, value: async (d) => { document.title = d.text; } })`);
+  await phone.locator("main button.btn-main").click();
+  await phone.waitForFunction(() => document.title.includes("שאלה לדוגמה"));
+  check("open questionnaire: the answers can be shared", true);
+  check("open questionnaire: nothing is sent to the server", posts.length === 0);
+  await phone.locator("main button").last().click();
+  await phone.waitForSelector("button:has-text('מתחילים')");
+  check("open questionnaire: the answers can be deleted", !(await phone.evaluate(() => sessionStorage.getItem("open-questionnaire")))?.includes("filledBy"));
 
   // Staff login and limits
   await staff.goto(`${BASE}/staff`);

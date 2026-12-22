@@ -4,6 +4,8 @@ export type Question = {
   id: string;
   title: string;
   help?: string;
+  /** Replaces help in the open questionnaire, where nothing is sent to the clinic. */
+  openHelp?: string;
   options: Option[];
   multiple?: boolean;
   /** Free text, shown instead of options. */
@@ -138,6 +140,7 @@ export const QUESTIONS: Question[] = [
     id: "questions",
     title: "מה תרצו לשאול בפגישה?",
     help: "לא חובה לענות. צוות המרפאה יקרא את זה לקראת הפגישה ולא מיד, לכן אל תכתבו כאן דברים דחופים.",
+    openHelp: "לא חובה לענות. השאלות יופיעו בסוף יחד עם התשובות, ותוכלו להביא אותן לפגישה. הצוות לא רואה מה שכתבתם כאן, לכן אל תכתבו דברים דחופים.",
     text: true,
     options: [],
   },
@@ -167,3 +170,7 @@ export function answerLabel(q: Question, value: string | string[] | undefined): 
   const values = Array.isArray(value) ? value : [value];
   return values.map((v) => q.options.find((o) => o.value === v)?.label ?? v).join(", ");
 }
+
+/** Plain text that a person can send to the clinic themselves. */
+export const answersText = (answers: Answers) =>
+  ["התשובות שלי לשאלון לקראת בחירת משאבה", ...QUESTIONS.map((q) => `${q.title}\n${answerLabel(q, answers[q.id])}`)].join("\n\n");

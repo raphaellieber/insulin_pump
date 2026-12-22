@@ -5,7 +5,7 @@ import { PUMPS } from "@/lib/pumps";
 const STEPS = [
   { title: "לומדים איך זה עובד", text: "סרטון קצר עם קריינות ותשובות לשאלות מחיי היום־יום.", href: "/learn", link: "לסרטון" },
   { title: "משווים", text: "ארבע משאבות זו לצד זו: גודל, חיישן, מים, טלפון ועוד.", href: "/compare", link: "להשוואה" },
-  { title: "עונים על השאלון", text: "13 שאלות קצרות. את הקישור תקבלו מצוות המרפאה, ואליו יגיעו גם התשובות." },
+  { title: "עונים על השאלון", text: "13 שאלות קצרות. אפשר לענות דרך הקישור שקיבלתם מהמרפאה, או כאן באתר, גם בלי קישור.", href: "/questionnaire", link: "לשאלון" },
 ];
 
 export default function Home() {
@@ -32,7 +32,7 @@ export default function Home() {
             <li key={s.title} className="border-t-4 border-brand pt-4">
               <h3 className="text-lg">{i + 1}. {s.title}</h3>
               <p className="mt-1 text-soft">{s.text}</p>
-              {s.href && <Link href={s.href} className="link mt-2 inline-block py-1">{s.link}</Link>}
+              <Link href={s.href} className="link mt-2 inline-block py-1">{s.link}</Link>
             </li>
           ))}
         </ol>
