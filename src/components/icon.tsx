@@ -3,6 +3,7 @@ const icons = {
   staff: <><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1"/></>,
   play: <><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" strokeWidth="1"/></>,
   pause: <><circle cx="12" cy="12" r="9.5"/><path d="M10 9v6m4-6v6"/></>,
+  filters: <><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></>,
   compare: <path d="M3 8h18l-5-5M21 16H3l5 5"/>,
   left: <path d="M21 12H3m7-7-7 7 7 7"/>,
   right: <path d="M3 12h18m-7-7 7 7-7 7"/>,

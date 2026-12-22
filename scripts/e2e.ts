@@ -72,6 +72,27 @@ try {
   await models.first().check();
   check("models can be restored", await phone.getByRole("row").first().getByRole("cell").count() === 2);
 
+  // Keep the model names (desktop) or current topic (stacked mobile rows) in view.
+  for (const page of [staff, phone]) {
+    await page.goto(BASE + "/compare");
+    await page.locator("tbody tr").nth(3).evaluate((row) =>
+      window.scrollBy({ top: row.getBoundingClientRect().top + 60, behavior: "instant" }));
+    const header = page === staff ? page.getByRole("columnheader").first() : page.getByRole("rowheader").nth(3);
+    const pinned = await header.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return Math.abs(rect.top) <= 1 && el.contains(document.elementFromPoint(rect.x + 10, rect.y + 10));
+    });
+    check(page === staff ? "pump names stay visible" : "current topic stays visible", pinned);
+    await page.screenshot({ path: path.join(shots, page === staff ? "d-sticky.png" : "m-sticky.png") });
+  }
+
+  const picker = staff.getByRole("button", { name: "משאבות (4)" });
+  await picker.click();
+  await staff.getByRole("checkbox").first().uncheck();
+  check("pinned picker filters columns", await staff.getByRole("columnheader").count() === 3);
+  await staff.keyboard.press("Escape");
+  check("picker closes on Escape", await staff.getByRole("button", { name: "משאבות (3)" }).getAttribute("aria-expanded") === "false");
+
   // Public pages on a phone
   for (const [route, name] of [["/", "home"], ["/learn", "learn"], ["/compare", "compare"], ["/pumps/omnipod-5", "pump"]] as const) {
     await phone.goto(BASE + route);
