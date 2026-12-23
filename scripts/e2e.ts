@@ -158,9 +158,9 @@ try {
   await noOverflow(phone, "comment box");
   await box.scrollIntoViewIfNeeded();
   await phone.screenshot({ path: path.join(shots, "m-feedback.png") });
-  await box.locator("textarea").fill("הערה לדוגמה");
+  await box.locator("textarea").fill("הערה לדוגמה ".repeat(1666)); // close to the 20,000 character limit
   await box.getByRole("button", { name: "שליחה" }).click();
-  check("a comment is saved", await box.getByRole("status").waitFor().then(() => true, () => false));
+  check("a long comment is saved", await box.getByRole("status").waitFor().then(() => true, () => false));
   await box.getByRole("button", { name: "הערה נוספת" }).click();
   check("another comment can be written", await box.locator("textarea").inputValue() === "");
   await phone.goto(`${BASE}/learn`);

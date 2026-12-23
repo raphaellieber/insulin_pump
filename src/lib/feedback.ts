@@ -1,4 +1,4 @@
-export const MAX_LENGTH = 2000;
+export const MAX_LENGTH = 20_000;
 
 /** The page a comment is about, without the parts of an address that identify a patient. */
 export function pageLabel(path: string): string {
