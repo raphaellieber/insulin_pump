@@ -1,9 +1,10 @@
 "use client";
 import { DeviceConsole } from "./console";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import type { Pump, PumpId } from "@/lib/pump-types";
 import { practice, tasks, type Task } from "@/lib/practice";
+import { Icon } from "@/components/icon";
 import { PumpScene } from "@/components/pump-scene";
 import { PumpPortrait } from "@/components/pump-shape";
 
@@ -11,8 +12,13 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   const [free, setFree] = useState(false);
   const [model, setModel] = useState(initial);
   const [task, setTask] = useState<Task>("meal");
+  useEffect(() => {
+    const topic = window.location.hash.slice(1);
+    if (Object.hasOwn(tasks, topic)) setTask(topic as Task);
+  }, []);
   const [index, setIndex] = useState(0);
   const [hint, setHint] = useState(false);
+  const [moving, setMoving] = useState(true);
   const [guided, setGuided] = useState(true);
   const pump = pumps.find((p) => p.id === model)!;
   const { device, scenarios } = practice(pump);
@@ -26,6 +32,14 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   if ((index + task.length) % 2 === 0) actions.reverse();
   return (
     <div className="grid gap-5">
+      <Link className="action-link justify-self-start" href={"/pumps/" + pump.id}>
+        <Icon name="right" size={18} /> חזרה למדריך · <bdi>{pump.short}</bdi>
+      </Link>
+      <h1>איך זה עובד ביום־יום?</h1>
+      <p className="max-w-3xl text-lg text-soft">
+        בחרו משאבה ותרגלו על המסך או בכפתורים שלה. כל הנתונים בדויים. אין חיבור למכשיר, חישוב מינונים או העברת אינסולין. התרגול לא
+        מחליף הדרכה.
+      </p>
       <div className="practice-models grid grid-cols-2 gap-2 md:grid-cols-4">
         {pumps.map((p) => (
           <button
@@ -35,6 +49,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
             aria-pressed={p.id === model}
             onClick={() => {
               setModel(p.id);
+              window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "" : "#" + task));
               go();
             }}
           >
@@ -71,6 +86,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
                 className={"btn " + (task === k ? "btn-main" : "btn-quiet")}
                 onClick={() => {
                   setTask(k);
+                  window.history.replaceState(null, "", "#" + k);
                   go();
                 }}
               >
@@ -78,75 +94,84 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
               </button>
             ))}
           </div>
-          <div className="panel grid items-center gap-5 md:grid-cols-2">
-            <div className="grid gap-3">
-              <h2>
-                <bdi>{pump.short}</bdi> · {tasks[task]}
-              </h2>
-              <div className="lesson overflow-hidden rounded-2xl bg-paper" data-started="false" data-playing="false">
-                <PumpScene key={task + model} pump={pump} id={task === "sport" ? "auto" : task} />
-              </div>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={guided} onChange={(e) => setGuided(e.target.checked)} />
-                הצגת רמזים תוך כדי תרגול
-              </label>
-              <Link className="link" href={"/pumps/" + model}>
-                למדריך של <bdi>{pump.short}</bdi>
-              </Link>
-            </div>
-            <div className="rounded-[2rem] border-[7px] border-[#203849] bg-[#112c3e] p-5 text-white shadow-md">
-              <div className="mb-4 flex items-center justify-between text-sm text-[#aceadc]">
-                <bdi>{device}</bdi>
-                <span>{current ? "שלב " + (index + 1) + " מתוך " + steps.length : "התרגול הושלם"}</span>
-              </div>
-              <div aria-live="polite" aria-atomic className="mb-4">
-                <p className="text-lg font-medium">{current?.cue ?? summary}</p>
-                {current && (hint || guided) && (
-                  <p className="mt-3 text-[#ffd585]">
-                    {hint ? "נסו שוב. " : ""}
-                    {current.hint}
-                  </p>
-                )}
-              </div>
-              <div className="grid gap-3">
-                {actions.map((a) => (
-                  <button
-                    className="rounded-xl bg-white px-3 py-3 font-medium text-[#142f45] hover:bg-[#c5f2ec]"
-                    key={a}
-                    onClick={() => (a === current?.action ? go(index + 1) : setHint(true))}
-                  >
-                    {a}
+          {["meal", "auto", "sport", "sleep"].includes(task) ? (
+            <DeviceConsole key={model + task} pump={pump} task={task} />
+          ) : (
+            <>
+              <div className="panel grid items-center gap-5 md:grid-cols-2">
+                <div className="grid gap-3">
+                  <h2>
+                    <bdi>{pump.short}</bdi> · {tasks[task]}
+                  </h2>
+                  <div className="lesson overflow-hidden rounded-2xl bg-paper" data-started="true" data-playing={moving}>
+                    <PumpScene key={task + model} pump={pump} id={task} />
+                  </div>
+                  <button className="link min-h-11 justify-self-start" onClick={() => setMoving(!moving)}>
+                    {moving ? "עצירת ההנפשה" : "המשך ההנפשה"}
                   </button>
-                ))}
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={guided} onChange={(e) => setGuided(e.target.checked)} />
+                    הצגת רמזים תוך כדי תרגול
+                  </label>
+                  <Link className="link" href={"/pumps/" + model}>
+                    למדריך של <bdi>{pump.short}</bdi>
+                  </Link>
+                </div>
+                <div className="rounded-[2rem] border-[7px] border-[#203849] bg-[#112c3e] p-5 text-white shadow-md">
+                  <div className="mb-4 flex items-center justify-between text-sm text-[#aceadc]">
+                    <bdi>{device}</bdi>
+                    <span>{current ? "שלב " + (index + 1) + " מתוך " + steps.length : "התרגול הושלם"}</span>
+                  </div>
+                  <div aria-live="polite" aria-atomic className="mb-4">
+                    <p className="text-lg font-medium">{current?.cue ?? summary}</p>
+                    {current && (hint || guided) && (
+                      <p className="mt-3 text-[#ffd585]">
+                        {hint ? "נסו שוב. " : ""}
+                        {current.hint}
+                      </p>
+                    )}
+                  </div>
+                  <div className="grid gap-3">
+                    {actions.map((a) => (
+                      <button
+                        className="rounded-xl bg-white px-3 py-3 font-medium text-[#142f45] hover:bg-[#c5f2ec]"
+                        key={a}
+                        onClick={() => (a === current?.action ? go(index + 1) : setHint(true))}
+                      >
+                        {a}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex flex-wrap justify-between gap-2">
+                    {index > 0 && (
+                      <button className="p-2 underline" onClick={() => go(index - 1)}>
+                        חזרה
+                      </button>
+                    )}
+                    {current && !guided && (
+                      <button className="p-2 underline" onClick={() => setHint(true)}>
+                        רמז
+                      </button>
+                    )}
+                    <button className="p-2 underline" onClick={() => go()}>
+                      מהתחלה
+                    </button>
+                  </div>
+                </div>
               </div>
-              <div className="mt-4 flex flex-wrap justify-between gap-2">
-                {index > 0 && (
-                  <button className="p-2 underline" onClick={() => go(index - 1)}>
-                    חזרה
-                  </button>
-                )}
-                {current && !guided && (
-                  <button className="p-2 underline" onClick={() => setHint(true)}>
-                    רמז
-                  </button>
-                )}
-                <button className="p-2 underline" onClick={() => go()}>
-                  מהתחלה
-                </button>
-              </div>
-            </div>
-          </div>
-          <details className="panel">
-            <summary className="font-semibold">כל שלבי התרגול בטקסט</summary>
-            <ol className="my-3 list-decimal space-y-2 ps-5">
-              {steps.map((x) => (
-                <li key={x.action}>
-                  {x.cue} <strong>{x.action}</strong>
-                </li>
-              ))}
-            </ol>
-            <p>{summary}</p>
-          </details>
+              <details className="panel">
+                <summary className="font-semibold">כל שלבי התרגול בטקסט</summary>
+                <ol className="my-3 list-decimal space-y-2 ps-5">
+                  {steps.map((x) => (
+                    <li key={x.action}>
+                      {x.cue} <strong>{x.action}</strong>
+                    </li>
+                  ))}
+                </ol>
+                <p>{summary}</p>
+              </details>
+            </>
+          )}
         </>
       )}
     </div>

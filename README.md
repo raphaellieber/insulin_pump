@@ -40,6 +40,21 @@ When a scene's text changes, replace its matching MP3 and check it against the o
 
 On Windows, `npm run narration` creates local speech previews in `test-results/windows-narration/` and leaves the published recordings untouched.
 
+## Device practice and animated chapters
+
+The public practice routes use only fictional examples. They never pair with a device, read real glucose, calculate a dose or transmit a command. The meal example accepts a preset value. The MiniMed exercise starts close to that value to keep the number of presses manageable. The review screen ends the rehearsal. Authentication, clinical settings, alarms and delivery confirmations are outside the simulation.
+
+- The screen state and guidance are in `src/lib/instrument.ts`. The instrument controls are in `src/components/instrument.tsx` and `src/app/instrument.css`. The physical profiles are drawn in `pump-shape.tsx`.
+- The meal and automation scenes in `screen-story.tsx` reuse the instrument view and advance with the narration. The remaining daily-life scenes use `pump-scene.tsx`. Direct links support a chapter fragment, for example `/pumps/tandem-mobi/practice#sleep`.
+- Compare behavior with the exact version available locally before clinical review. The mockups use selected screens from the following references. They are original illustrations and omit some menu items. Time, battery, readings and graphs are illustrative. The example for signal loss jumps ahead in time.
+
+| Model | Interface reference |
+|---|---|
+| Omnipod 5 | [Israeli technical guide](https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf), chapters 3 and 17 |
+| MiniMed 780G | [Guardian 4 US guide](https://www.minimed.com/content/dam/documents/en-us/MiniMed-780G-system-user-guide-with-Guardian-4-sensor.pdf.coredownload.inline.pdf), pump basics and SmartGuard |
+| t:slim X2 | [7.10.4](https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf), chapters 3, 8 and 31 |
+| Tandem Mobi | [7.9 Israel](https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf), chapters 3, 4 and 8 |
+
 ## Online
 
 Set these on the host:

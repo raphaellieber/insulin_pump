@@ -1,198 +1,240 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { InstrumentView } from "@/components/instrument";
+import { PumpPortrait } from "@/components/pump-shape";
 import type { Pump } from "@/lib/pump-types";
 import { systems } from "@/lib/systems";
+import { practice, tasks, type Task } from "@/lib/practice";
+import { achieved, keyName, meter, modeTitle, route, sample, setSignal, type Instrument, type Key } from "@/lib/instrument";
 
-const modes = { regular: "שגרה", activity: "פעילות", sleep: "לילה" } as const;
-type Mode = keyof typeof modes;
-const stages = ["יש קשר", "אין נתונים", "נתונים חוזרים"];
-
-// A qualitative device state explorer. No dosing, patient data or physiological prediction.
-export function DeviceConsole({ pump: p }: { pump: Pump }) {
-  const [mode, setMode] = useState<Mode>("regular");
-  const [stage, setStage] = useState(0);
-  const [phone, setPhone] = useState(true);
-  const [meal, setMeal] = useState(0);
-  const [choice, setChoice] = useState("");
-  const s = systems[p.id];
+const labels: Record<string, string> = {
+  home: "מסך הבית",
+  graph: "גרף החיישן",
+  bolus: "בולוס",
+  carbs: "שדה הפחמימות",
+  review: "סקירת הארוחה",
+  accept: "אישור הפחמימות",
+  confirm: "סיום ההדגמה",
+  menu: "התפריט",
+  activity: "Activity או Actions",
+  exercise: "פעילות",
+  sleep: "שינה",
+  basal: "לשונית אינסולין",
+  start: "הפעלה",
+  back: "חזרה",
+  phone: "חיבור האייפון",
+  disconnect: "אין נתונים",
+  reconnect: "נתונים חוזרים",
+};
+function instruction(s: Instrument, next: string, task: Task) {
+  const mini = s.id === "minimed-780g";
+  if (s.screen === "lock") return "פתחו את הנעילה לפי הסדר 1, 2, 3.";
+  if (next === "disconnect" || next === "reconnect") return "בבקרת החיישן שמתחת להסבר בחרו באפשרות ״" + labels[next] + "״.";
+  if (mini) {
+    const action = keyName[next as Key] || labels[next];
+    if (s.screen === "bolus" && s.cursor === 0) return "לחצו במרכז כדי לערוך את שורת הפחמימות בדוגמה.";
+    if (s.screen === "carbs") return "הדוגמה מתחילה ב־33 גרם. הגיעו ל־36 בעזרת החץ למעלה ולחצו על הכפתור המרכזי.";
+    if (s.screen === "menu")
+      return (
+        "בתפריט חפשו את " +
+        (task === "meal" ? "סמל בקבוקון האינסולין" : "המגן של SmartGuard") +
+        ". הכפתור הבא הוא ״" +
+        action +
+        "״."
+      );
+    return "לחצו על כפתור ״" + action + "״ במשאבה. " + (next === "select" ? "זה הכפתור העגול במרכז." : "");
+  }
+  if (next === "bolus" && !s.id.startsWith("omnipod")) return "לחצו על Bolus בתחתית המסך.";
+  if (next === "review")
+    return s.id === "tandem-tslim"
+      ? "לחצו על סימן האישור הכחול."
+      : s.id === "tandem-mobi"
+        ? "לחצו על Next כדי לסקור את הארוחה."
+        : "לחצו על אישור בתחתית המסך כדי לעבור לסקירה.";
+  if (next === "activity") return s.id === "tandem-mobi" ? "פתחו את Actions בתחתית האפליקציה." : "בחרו Activity בתפריט Options.";
+  if (next === "graph" && s.id === "tandem-tslim" && s.screen !== "home") return "חזרו למסך הראשי ולחצו על הגרף.";
+  return "לחצו על " + (labels[next] || next) + ".";
+}
+const manual = {
+  "omnipod-5": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf",
+  "minimed-780g":
+    "https://www.minimed.com/content/dam/documents/en-us/MiniMed-780G-system-user-guide-with-Guardian-4-sensor.pdf.coredownload.inline.pdf",
+  "tandem-mobi": systems["tandem-mobi"].source,
+  "tandem-tslim": systems["tandem-tslim"].source,
+};
+export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
+  const [s, update] = useState(() => meter(p.id));
+  const [coach, show] = useState(true);
+  const [lit, light] = useState(false);
+  const { scenarios, device } = practice(p),
+    sys = systems[p.id];
   const mini = p.id === "minimed-780g",
-    pod = p.tubeless,
-    mobi = !!p.needsPhone;
-  const detached = mobi && !phone;
-  const screen = pod ? "שלט ה־Pod" : mini ? "מסך המשאבה" : mobi ? "אפליקציית Mobi" : "מסך המגע";
-  const noSignal = stage === 1;
-  const modeName =
-    mode === "regular"
-      ? "מצב רגיל"
-      : mode === "activity"
+    mobi = p.id === "tandem-mobi",
+    slim = p.id === "tandem-tslim";
+  const completed = achieved(s, task);
+  const next = completed ? "" : route(s, task);
+  const goal =
+    task === "meal"
+      ? "פתחו את מחשבון הארוחה ובדקו את מסך הסיכום. בדוגמה יש " + sample + " גרם פחמימות."
+      : task === "sport"
         ? mini
-          ? "יעד זמני"
-          : "מצב פעילות"
-        : s.extended
-          ? "מצב שינה"
-          : pod
-            ? "יעד לילה"
-            : "מצב רגיל בלילה";
+          ? "מצאו את היעד הזמני ב־SmartGuard והפעילו אותו בדוגמה."
+          : "מצאו את מצב הפעילות והפעילו אותו בתרגול."
+        : task === "sleep"
+          ? p.tubeless
+            ? "אין מצב שינה נפרד. בדקו מה מופיע בלשונית האינסולין."
+            : mini
+              ? "אין מצב שינה נפרד. פתחו את תפריט SmartGuard."
+              : "מצאו את מצב השינה והפעילו אותו בתרגול."
+          : "פתחו את הגרף ונסו להפסיק ולהחזיר את נתוני החיישן.";
+  const help = mini
+    ? "המסך אינו מסך מגע. לחצו על הכפתור המרכזי לתפריט, נווטו בחצים ואשרו במרכז. כפתור היהלום פותח את הגרף."
+    : slim
+      ? "געו במסך. הכפתור שמעליו נועל אותו. לפתיחה לחצו 1, 2, 3. הסמל מימין מחזיר למסך הבית."
+      : mobi
+        ? "עברו בין הלשוניות בתחתית האייפון. נסו גם את כפתור המשאבה שמתחתיו."
+        : "בשלט אפשר לעבור בין לשוניות, לפתוח גרף ולהיכנס למחשבון דרך הכפתור הסגול.";
+  const msg =
+    s.signal === "missing"
+      ? sys.lost
+      : s.signal === "recovered" && s.mode === "regular"
+        ? sys.recovery
+        : s.mode === "regular"
+          ? sys.regular
+          : s.mode === "exercise"
+            ? sys.activity
+            : sys.sleep;
+  const showConnection = !task || task === "auto";
   return (
-    <section className="panel grid items-center gap-6 md:grid-cols-2">
-      <div className="grid gap-4">
-        <h2>נסו לשנות את המצב</h2>
-        <p>בחרו מה קורה עכשיו ובדקו מה משתנה במערכת. אפשר לנסות גם כשאין קשר עם הטלפון.</p>
-        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-mint p-1">
-          {(Object.keys(modes) as Mode[]).map((k) => (
-            <button
-              className="rounded-xl px-1 py-3 font-medium aria-pressed:bg-brand aria-pressed:text-white"
-              key={k}
-              aria-pressed={k === mode}
-              onClick={() => {
-                setMode(k);
-                setMeal(0);
-              }}
-            >
-              {modes[k]}
-            </button>
-          ))}
-        </div>
-        <div>
-          <p className="mb-2 font-medium">קשר בין המשאבה לחיישן</p>
-          <div className="grid grid-cols-3 gap-2">
-            {stages.map((s, i) => (
-              <button
-                key={s}
-                aria-pressed={stage === i}
-                onClick={() => {
-                  setStage(i);
-                  setMeal(0);
-                }}
-                className="rounded-xl border border-line p-2 text-sm aria-pressed:border-brand aria-pressed:bg-mint"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={phone}
-            onChange={(e) => {
-              setPhone(e.target.checked);
-              setMeal(0);
-            }}
-          />
-          הטלפון זמין
-        </label>
-        <p role="status" className="rounded-xl bg-paper p-4">
-          {stage === 1 ? s.lost : stage === 2 ? s.recovery : mode === "regular" ? s.regular + ". " + s.correction : s[mode]}
-        </p>
-        {!phone && (
-          <p>
-            {mobi
-              ? "בלי האייפון אין גישה למחשבון באפליקציה. אם הוגדרה מראש מנה מהירה בכפתור, היא עובדת בצעדים קבועים."
-              : pod
-                ? "מחשבון הארוחה נמצא בשלט. דרישות הטלפון תלויות בחיישן שבחרתם."
-                : "המחשבון זמין במשאבה. החיבור בין המשאבה לחיישן נפרד מהחיבור לטלפון."}
-          </p>
-        )}
-      </div>
-      <div className="mx-auto grid w-full max-w-sm justify-items-center gap-3">
-        <div
-          className={
-            "grid min-h-72 w-full content-between gap-4 rounded-[2.4rem] border-[10px] border-[#293e51] bg-[#0c263c] p-5 text-white shadow-lg " +
-            (mini ? "!max-w-72" : "")
-          }
-        >
-          <div className="flex justify-between gap-2 text-sm">
-            <bdi>{screen}</bdi>
-            <span>הדגמה</span>
-          </div>
-          <div aria-live="polite" className="grid gap-3 text-center">
-            {detached ? (
-              <p>אין חיבור לאייפון</p>
-            ) : meal === 0 ? (
+    <section className="lab" aria-label="הדמיית המכשיר">
+      <div className="lab-copy">
+        <div className="brief">
+          <h2>
+            <bdi>{p.short}</bdi>
+            {task ? " · " + tasks[task] : ""}
+          </h2>
+          <div className="mt-2" aria-live="polite">
+            {completed && task ? (
+              <div className="note">
+                <strong>התרגול הושלם</strong>
+                <p>{scenarios[task].summary}</p>
+              </div>
+            ) : (
               <>
-                <span className="font-semibold text-[#a9ede0]">{modeName}</span>
-                <svg viewBox="0 0 230 74" className="mx-auto w-full" aria-hidden>
-                  <rect x="0" y="15" width="230" height="42" fill="#244b59" rx="5" />
-                  <path d="M2 42 Q21 22 38 36 T78 36 T115 44" stroke="#a9ede0" fill="none" strokeWidth="3" />
-                  {stage !== 0 && <path d="M116 44H166" stroke="#f8c55d" strokeDasharray="3 6" strokeWidth="2" />}
-                  {!noSignal && (
-                    <path
-                      d={stage === 0 ? "M115 44 Q147 50 165 32 T227 25" : "M166 32 Q195 15 227 25"}
-                      stroke="#a9ede0"
-                      fill="none"
-                      strokeWidth="3"
-                    />
-                  )}
-                  {!noSignal && <circle cx="226" cy="25" r="4" fill="#f8c55d" />}
-                </svg>
-                <p>
-                  {noSignal
-                    ? pod
-                      ? "Limited · מצב מוגבל"
-                      : mini
-                        ? "בדיקת מצב SmartGuard"
-                        : "ההתאמה האוטומטית נפסקה"
-                    : stage === 2
-                      ? "נתוני החיישן חזרו"
-                      : "מתקבלים נתוני חיישן"}
-                </p>
+                <p>{task ? goal : help}</p>
+                {task && coach && next && <p className="tip mt-3">{instruction(s, next, task)}</p>}
+                {!task && ["bolus", "carbs", "review"].includes(s.screen) && (
+                  <p className="tip mt-3">בדוגמה מזינים רק 36 גרם פחמימות. מסך הסיכום אינו מציג מינון.</p>
+                )}
+                {!task && s.screen === "done" && <p className="note mt-3">התרגול הסתיים. לא חושב מינון ולא ניתן אינסולין.</p>}
               </>
-            ) : meal === 1 ? (
-              <>
-                <strong>בחירת ארוחה לדוגמה</strong>
-                {["ארוחת בוקר", "ארוחת ערב"].map((label) => (
+            )}
+            {s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
+          </div>
+        </div>
+        {showConnection && (
+          <>
+            <div>
+              <h3 className="mb-2">קשר בין החיישן למשאבה</h3>
+              <div className="signal">
+                {(["online", "missing", "recovered"] as const).map((k, i) => (
                   <button
-                    className="rounded-xl bg-white p-3 text-[#123448]"
-                    key={label}
-                    onClick={() => {
-                      setChoice(label);
-                      setMeal(2);
-                    }}
+                    key={k}
+                    aria-pressed={s.signal === k}
+                    data-signal={k}
+                    className={coach && ((next === "disconnect" && i === 1) || (next === "reconnect" && i === 2)) ? "target" : ""}
+                    disabled={!!task && ((i === 1 && next !== "disconnect") || (i === 2 && next !== "reconnect"))}
+                    onClick={() => update({ ...setSignal(s, k), screen: s.screen === "graph" ? "graph" : "home" })}
                   >
-                    {label}
+                    {["יש קשר", "אין נתונים", "נתונים חוזרים"][i]}
                   </button>
                 ))}
-              </>
-            ) : meal === 2 ? (
-              <>
-                <strong>{choice}</strong>
-                <p>כמות הפחמימות לדוגמה הוזנה. כאן בודקים את הצעת המחשבון לפני האישור.</p>
-              </>
-            ) : (
-              <p>התרגול הסתיים. לא חושב מינון ולא ניתן אינסולין.</p>
-            )}
-          </div>
-          {!detached && (
-            <div className="grid gap-2">
-              {stage === 0 && meal !== 1 && (
-                <button
-                  className="rounded-xl bg-[#b1ebde] p-3 font-semibold text-[#102c42]"
-                  onClick={() => setMeal(meal === 0 ? 1 : meal === 2 ? 3 : 0)}
-                >
-                  {meal === 0 ? "מחשבון ארוחה לדוגמה" : meal === 2 ? "אישור בתרגול בלבד" : "חזרה למסך הראשי"}
-                </button>
-              )}
-              {(meal === 1 || meal === 2) && (
-                <button className="underline" onClick={() => setMeal(0)}>
-                  ביטול
-                </button>
-              )}
+              </div>
             </div>
-          )}
+            <p role="status" className="note">
+              <strong>{s.signal === "missing" ? "הפסקה ממושכת בדוגמה" : modeTitle(s)}</strong>
+              <br />
+              {msg}
+            </p>
+          </>
+        )}
+        {task ? (
+          <label>
+            <input type="checkbox" checked={coach} onChange={(e) => show(e.target.checked)} />
+            הצגת רמזים והדגשת הכפתור הבא
+          </label>
+        ) : (
+          <>
+            <label>
+              <input
+                type="checkbox"
+                checked={s.phone}
+                onChange={(e) => update({ ...s, phone: e.target.checked, screen: "home", digits: "", notice: "" })}
+              />
+              הטלפון זמין
+            </label>
+            {!s.phone && (
+              <p>
+                {mobi
+                  ? "המחשבון באייפון לא זמין. הכפתור והנוריות נשארים על המשאבה."
+                  : p.tubeless
+                    ? "השלט וה־Pod נפרדים מהטלפון. דרישות הטלפון תלויות בחיישן."
+                    : "המחשבון זמין במשאבה. החיבור לחיישן נפרד מהחיבור לטלפון."}
+              </p>
+            )}
+          </>
+        )}
+        {task && (
+          <details className="text-sm">
+            <summary className="py-2 font-medium text-brand-deep">איך מפעילים את המכשיר ומה בודקים?</summary>
+            <p>{help}</p>
+            <ol className="mt-2 grid list-decimal gap-2 ps-5">
+              {scenarios[task].steps.map((step) => (
+                <li key={step.action}>{step.hint}</li>
+              ))}
+            </ol>
+          </details>
+        )}
+        <p className="text-sm text-soft">
+          מסכים מקוצרים עם נתונים בדויים. שלבי הזדהות, בדיקות בטיחות וחלק מהתפריטים הושמטו. אין חישוב מינון או מתן אינסולין.
+          התצוגה עשויה להשתנות לפי גרסה ושפה.
+        </p>
+        <div className="lab-tools">
+          <button
+            className="btn btn-quiet"
+            onClick={() => {
+              update(meter(p.id));
+              light(false);
+            }}
+          >
+            איפוס ההדגמה
+          </button>
+          <Link className="link" href={"/pumps/" + p.id}>
+            למדריך
+          </Link>
+          <a className="link" href={manual[p.id]} target="_blank" rel="noreferrer">
+            מדריך היצרן
+          </a>
         </div>
-        <p className="text-center text-sm text-soft">התרשים להמחשה בלבד. צורת המסך והלחצנים במכשיר שונה.</p>
-        <button
-          className="link"
-          onClick={() => {
-            setStage(0);
-            setMode("regular");
-            setMeal(0);
-            setPhone(true);
-          }}
-        >
-          איפוס ההדגמה
-        </button>
+      </div>
+      <div className="bench">
+        <small>{device} · הדגמה בלבד</small>
+        <InstrumentView state={s} update={update} hint={coach ? next : ""} />
+        {(mobi || p.tubeless) && (
+          <div className="paired">
+            {mobi ? (
+              <button aria-label="בדיקת נוריות המשאבה" data-lit={lit} aria-pressed={lit} onClick={() => light(!lit)}>
+                <PumpPortrait className="peer" pump={p} />
+              </button>
+            ) : (
+              <PumpPortrait className="peer" pump={p} />
+            )}
+            <span aria-live="polite">
+              {mobi ? (lit ? "נוריות ירוקות לסירוגין · דוגמת בזאל" : "לחצו על המשאבה לבדיקת הנוריות") : "ה־Pod שעל הגוף"}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

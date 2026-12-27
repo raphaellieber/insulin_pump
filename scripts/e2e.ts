@@ -8,7 +8,7 @@ import { chromium, type Page } from "playwright-core";
 import { SCENE_IDS, TOPICS } from "../src/lib/guide-types";
 import { GUIDES } from "../src/lib/guides";
 import { SCENES } from "../src/lib/lesson";
-import { practice } from "../src/lib/practice";
+import { tasks } from "../src/lib/practice";
 import { PUMPS } from "../src/lib/pumps";
 
 const PORT = 3187;
@@ -84,10 +84,13 @@ try {
   for (const width of [320, 768, 820, 1041, 1440]) {
     await staff.setViewportSize({ width, height: 900 });
     await noOverflow(staff, "home " + width);
-    check("home heading fits " + width, await staff.locator("h1").evaluate((heading) => {
-      const { left, right } = heading.getBoundingClientRect();
-      return left >= 0 && right <= window.innerWidth;
-    }));
+    check(
+      "home heading fits " + width,
+      await staff.locator("h1").evaluate((heading) => {
+        const { left, right } = heading.getBoundingClientRect();
+        return left >= 0 && right <= window.innerWidth;
+      }),
+    );
   }
   await staff.setViewportSize({ width: 1280, height: 900 });
   await staff.locator("main a[href='/pumps']").first().click();
@@ -205,6 +208,12 @@ try {
       for (const id of SCENE_IDS) {
         await page.locator(".lesson h2", { hasText: guide.scenes[id].title }).waitFor();
         await page.waitForTimeout(150); // lets the scene start its timer or recording
+        if (id === "meal" || id === "auto") {
+          check(
+            pump.id + " " + id + " uses its own controls",
+            (await page.locator('.screen-film [data-pump="' + pump.id + '"]').count()) === 1,
+          );
+        }
         const audio = page.locator(".lesson audio");
         if (await audio.count()) {
           check(
@@ -268,17 +277,70 @@ try {
   for (const p of PUMPS) {
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
     await noOverflow(phone, "practice " + p.id);
-    for (const step of practice(p).scenarios.meal.steps)
-      await phone.getByRole("button", { name: step.action, exact: true }).click();
-    await phone.getByText("התרגול הושלם").waitFor();
-    check("practice finished " + p.id, true);
+    const mini = p.id === "minimed-780g";
+    const bench = phone.locator(".bench");
+    const hit = async (key: string) => {
+      const button = bench.locator(mini ? ".key-" + key : '[data-control="' + key + '"]');
+      await button.click();
+    };
+    const meal = mini
+      ? ["select", "select", "select", "select", "up", "up", "up", "select", "select", "select"]
+      : ["bolus", "carbs", "3", "6", "accept", "review", "confirm"];
+    const flows = {
+      meal,
+      sport: mini
+        ? ["select", "up", "select", "select", "select"]
+        : p.tubeless
+          ? ["menu", "exercise", "start"]
+          : p.needsPhone
+            ? ["activity", "exercise", "start"]
+            : ["menu", "activity", "exercise", "start"],
+      sleep: mini
+        ? ["select", "up", "select"]
+        : p.tubeless
+          ? ["basal"]
+          : p.needsPhone
+            ? ["activity", "sleep", "start"]
+            : ["menu", "activity", "sleep", "start"],
+      auto: ["graph"],
+    };
+    for (const task of ["meal", "sport", "sleep", "auto"] as const) {
+      await phone.getByRole("button", { name: tasks[task], exact: true }).click();
+      for (const key of flows[task]) {
+        const target = bench.locator('button[data-glow="true"]');
+        if ((await target.count()) !== 1) throw Error(p.id + " " + task + " missing cue for " + key);
+        await hit(key);
+      }
+      if (task === "auto") {
+        await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
+        await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
+      }
+      await phone.locator(".brief").getByText("התרגול הושלם").waitFor();
+      check("device controls " + p.id + " " + task, true);
+    }
+    for (const topic of ["water", "wear", "change", "power"] as const) {
+      await phone.getByRole("button", { name: tasks[topic], exact: true }).click();
+      check(p.id + " equipment scene " + topic, (await phone.locator(".lesson svg").count()) > 0);
+    }
     await phone.getByRole("button", { name: "התנסות חופשית" }).click();
-    await phone.getByRole("button", { name: "מחשבון ארוחה לדוגמה" }).click();
-    await phone.getByRole("button", { name: "ארוחת בוקר" }).click();
-    await phone.getByRole("button", { name: "אישור בתרגול בלבד" }).click();
+    if (p.id === "tandem-tslim") {
+      for (const key of ["lock", "1", "2", "3"]) await hit(key);
+    }
+    if (p.needsPhone) {
+      await phone.getByLabel("הטלפון זמין").uncheck();
+      check("no app controls when phone absent", !(await bench.locator('[data-control="bolus"]').count()));
+      await phone.getByRole("button", { name: "בדיקת נוריות המשאבה" }).click();
+      check(
+        "Mobi has two status lights",
+        (await bench.locator("[data-lit=true] .light-a,[data-lit=true] .light-b").count()) === 2,
+      );
+      await phone.getByLabel("הטלפון זמין").check();
+    }
+    for (const key of meal) await hit(key);
     await phone.getByText("התרגול הסתיים.", { exact: false }).waitFor();
     await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
     await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
+    await bench.screenshot({ path: path.join(shots, p.id + "-practice.png") });
     await noOverflow(phone, "free practice " + p.id);
   }
   await phone.screenshot({ path: path.join(shots, "m-practice.png"), fullPage: true });

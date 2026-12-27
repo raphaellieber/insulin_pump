@@ -173,7 +173,7 @@ details.panel[open] > summary { color:var(--color-brand-deep); }
   .staff-nav { position:static; }
 }
 
-.practice button { min-height:44px; }
+:where(.practice) button { min-height:44px; }
 .practice-models button { border-radius:1rem; gap:.7rem; padding:.8rem; }
 .practice-models button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--color-brand); color:var(--color-brand-deep); }
 .practice-models button:hover { border-color:var(--color-brand); }
