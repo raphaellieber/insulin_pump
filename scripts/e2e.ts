@@ -81,11 +81,29 @@ try {
     .first()
     .evaluate((img: HTMLImageElement) => img.decode());
   await staff.screenshot({ path: path.join(shots, "d-home.png"), fullPage: true });
+  for (const width of [320, 768, 820, 1041, 1440]) {
+    await staff.setViewportSize({ width, height: 900 });
+    await noOverflow(staff, "home " + width);
+    check("home heading fits " + width, await staff.locator("h1").evaluate((heading) => {
+      const { left, right } = heading.getBoundingClientRect();
+      return left >= 0 && right <= window.innerWidth;
+    }));
+  }
+  await staff.setViewportSize({ width: 1280, height: 900 });
+  await staff.locator("main a[href='/pumps']").first().click();
+  await staff.waitForURL("**/pumps");
+  check("directory offers all practice links", (await staff.locator("main a[href$='/practice']").count()) === PUMPS.length);
+  await noOverflow(staff, "directory");
+  await staff.goBack();
   await staff.locator(".lineup a").first().click();
   await staff.waitForURL("**/pumps/omnipod-5");
 
   await phone.goto(BASE);
-  await phone.getByRole("button", { name: "פתיחת התפריט" }).click();
+  const toggleMenu = phone.getByRole("button", { name: "פתיחת התפריט" });
+  await toggleMenu.click();
+  await phone.keyboard.press("Escape");
+  check("menu returns focus on Escape", await toggleMenu.evaluate((button) => document.activeElement === button));
+  await toggleMenu.click();
   await phone.getByRole("link", { name: "איך זה עובד", exact: true }).click();
   await phone.waitForURL("**/learn");
   check("menu closes after navigation", await phone.getByRole("button", { name: "פתיחת התפריט" }).isVisible());

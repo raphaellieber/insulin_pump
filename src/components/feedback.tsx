@@ -10,7 +10,7 @@ export function Feedback() {
   const path = usePathname();
   const [round, setRound] = useState(0);
   return (
-    <aside aria-label="הערות על האתר" className="no-print wrap pb-10">
+    <aside aria-label="הערות על האתר" className="no-print wrap feedback-box">
       <FeedbackForm key={`${path} ${round}`} path={path} open={round > 0} again={() => setRound(round + 1)} />
     </aside>
   );
@@ -22,7 +22,7 @@ function FeedbackForm({ path, open, again }: { path: string; open: boolean; agai
   return (
     <details open={open} className="group mx-auto max-w-2xl rounded-2xl border border-sun bg-sun-pale">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
-        יש לכם הערה על העמוד הזה?
+        <Icon name="message" /> יש לכם הערה על העמוד הזה?
         <span aria-hidden="true" className="text-2xl leading-none transition-transform group-open:rotate-45">+</span>
       </summary>
       <div className="grid gap-3 px-4 pb-4">

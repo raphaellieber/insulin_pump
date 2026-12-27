@@ -19,8 +19,8 @@ export function PatientList({ rows, clinics }: { rows: Row[]; clinics: { id: str
 
   if (!rows.length) return <p className="panel">עדיין אין כאן מטופלים. אפשר להתחיל בפתיחת תיק חדש.</p>;
   return (
-    <div className="grid gap-4">
-      <div className="grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
+    <div className="grid gap-4 registry">
+      <div className="panel grid items-end gap-4 md:grid-flow-col md:auto-cols-fr">
         <label className="field"><span>חיפוש לפי שם</span><input value={text} onChange={(e) => setText(e.target.value)} type="search" /></label>
         {clinics.length > 1 && (
           <label className="field"><span>מרפאה</span>
@@ -36,7 +36,7 @@ export function PatientList({ rows, clinics }: { rows: Row[]; clinics: { id: str
       <ul className="panel divide-y divide-line !p-0">
         {shown.map((r) => (
           <li key={r.id}>
-            <Link href={`/staff/patients/${r.id}`} className="grid gap-x-6 gap-y-2 p-4 hover:bg-paper sm:grid-cols-[1.3fr_1.5fr_15rem] sm:items-center">
+            <Link href={`/staff/patients/${r.id}`} className="grid gap-x-6 gap-y-2 p-5 hover:bg-paper md:grid-cols-[1.3fr_1.5fr_15rem] md:items-center">
               <span>
                 <span className="block text-lg font-medium">{r.name}</span>
                 <span className="text-sm text-soft">{r.clinic}, באחריות {r.responsible}</span>
@@ -45,7 +45,7 @@ export function PatientList({ rows, clinics }: { rows: Row[]; clinics: { id: str
                 <Steps at={stepIndex(r.step)} />
                 <span className="mt-1 block text-sm">{stepLabel(r.step)}{r.pump && <>: <bdi>{r.pump}</bdi></>}</span>
               </span>
-              <span className="flex flex-wrap items-center gap-2 sm:grid sm:justify-items-end">
+              <span className="flex flex-wrap items-center gap-2 md:grid md:justify-items-end">
                 {r.flag && <span className="tag tag-warn">{r.flag}</span>}
                 <span className="text-sm text-soft">עודכן ב־{r.updated}</span>
               </span>

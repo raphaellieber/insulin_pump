@@ -65,7 +65,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
   if (step === START) {
     const first = QUESTIONS.findIndex((item) => !stored[item.id]);
     return (
-      <div className="wrap grid max-w-xl gap-6">
+      <div className="wrap grid max-w-xl gap-6 welcome">
         <span className="spot block spot-clipboard" aria-hidden="true" />
         <h1>שלום {firstName}</h1>
         <div className="grid gap-3 text-lg">
@@ -89,7 +89,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
 
   if (!q) {
     return (
-      <div className="wrap grid max-w-xl gap-6">
+      <div className="wrap grid max-w-xl gap-6 review">
         <h1 ref={heading} tabIndex={-1} className="outline-none">
           רגע לפני ששולחים
         </h1>
@@ -104,7 +104,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
               </div>
               <button
                 type="button"
-                className="link shrink-0 py-1"
+                className="link min-h-11 shrink-0 px-2"
                 disabled={pending}
                 onClick={() => {
                   setEditing(true);
@@ -144,7 +144,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
 
   const help = q.help;
   return (
-    <div className="wrap grid max-w-xl gap-6">
+    <div className="wrap grid max-w-xl gap-6 survey">
       <div className="grid gap-2">
         <p className="text-base font-medium text-brand">
           שאלה {step + 1} מתוך {QUESTIONS.length}

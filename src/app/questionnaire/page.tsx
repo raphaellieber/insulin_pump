@@ -13,8 +13,9 @@ export default async function Questionnaire() {
   if (patient.submittedAt) redirect("/questionnaire/done");
   return (
     <>
-      <form className="wrap flex justify-end" action={leave}>
-        <button className="link">יציאה</button>
+      <form className="wrap survey-head flex items-center justify-between" action={leave}>
+        <strong>שאלון התאמה אישי</strong>
+        <button className="link min-h-11">יציאה</button>
       </form>
       <Wizard
         revision={patient.revision}

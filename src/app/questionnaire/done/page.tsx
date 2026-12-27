@@ -21,7 +21,7 @@ export default async function Done() {
   const [result] = await resultHistory(patient.id);
   const [clinic] = await (await getDb()).select().from(clinics).where(eq(clinics.id, patient.clinicId));
   return (
-    <div className="wrap grid max-w-xl gap-6">
+    <div className="wrap grid max-w-5xl gap-6 receipt">
       <div className="grid gap-3">
         <span className="grid size-16 place-items-center rounded-full bg-mint text-brand"><Icon name="check" size={34}/></span>
         <h1>תודה, השאלון נשלח</h1>

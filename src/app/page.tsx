@@ -1,3 +1,4 @@
+import { SectionTitle, Sunrise } from "@/components/coast";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
@@ -8,7 +9,7 @@ import styles from "./home.module.css";
 const STEPS = [
   { title: "לומדים איך זה עובד", text: "סרטון קצר עם קריינות ותשובות לשאלות מחיי היום־יום.", art: "video", href: "/learn", link: "לסרטון" },
   { title: "משווים משאבות", text: "ארבע משאבות זו לצד זו לפי גודל, חיישן, עמידות במים ועוד.", art: "pumps", href: "/compare", link: "להשוואה" },
-  { title: "עונים על השאלון", text: "עם שם משתמש מהמרפאה תוכלו לענות על השאלון ולראות איך כל משאבה מתאימה לכם.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
+  { title: "עונים על השאלון", text: "נכנסים עם שם משתמש מהמרפאה ובודקים מה מתאים לכם.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
 ];
 
 export default function Home() {
@@ -17,35 +18,40 @@ export default function Home() {
       <section className={styles.hero}>
         <div className="wrap">
           <div className={styles.intro}>
-            <h1>איזו משאבת אינסולין<br/> מתאימה <span>לחיים שלכם?
-              <svg viewBox="0 0 324 18" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 13Q132 -8 315 7Q329 10 319 12Q172 5 4 17Z" fill="#ffb939"/>
-                <path d="M11 17Q189 1 309 15" fill="none" stroke="#ffb939" strokeWidth="2"/>
+            <div className="kicker"><Sunrise />בוחרים יחד עם צוות המרפאה</div>
+            <h1>איזו משאבת אינסולין<br />מתאימה <span>לחיים שלכם?
+              <svg viewBox="0 0 346 22" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+                <path d="M2 15C65 0 233-5 331 10L346 16C246 7 107 9 5 22Z" />
+                <path d="M73 19Q216 1 333 21Q210 11 73 19" />
               </svg>
             </span></h1>
-            <p>משאבה מחליפים רק פעם בכמה שנים, ולכן כדאי לבחור בנחת. כאן תוכלו להכיר את האפשרויות ולהבין מה חשוב לכם, עוד לפני הפגישה עם הצוות.</p>
+            <p>הכירו את ארבע המשאבות, נסו אותן במצבים מחיי היום־יום וגלו מה חשוב לכם לפני הפגישה במרפאה.</p>
             <div className={styles.actions}>
-              <Link href="/learn" className="btn btn-main"><Icon name="play" size={23}/>איך משאבה עובדת</Link>
-              <Link href="/pumps" className="btn btn-quiet">מידע על המשאבות</Link>
-              <Link href="/compare" className="btn btn-quiet"><Icon name="compare"/>השוואת משאבות</Link>
+              <Link href="/pumps" className="btn btn-main">להיכרות עם המשאבות <Icon name="left" /></Link>
+              <Link href="/learn" className={styles.watch}><Icon name="play" size={31} />איך משאבה עובדת?</Link>
             </div>
           </div>
         </div>
-        <Image className={styles.coast} src="/coast.webp" width={1536} height={1024} alt=""
-          sizes="(max-width: 800px) 110vw, 64vw" preload />
-        <svg className={styles.wave} viewBox="0 0 1440 51" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 9C380 84 750 -22 1090 13Q1300 34 1440 6V51H0Z" fill="white"/>
+        <div className={styles.art}>
+          <Image src="/sunlight.webp" alt="" fill sizes="(max-width: 800px) 100vw, 60vw" preload />
+          <svg className={styles.sweep} viewBox="0 0 300 600" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M131 -2C-65 223 290 341 6 603H303V-2Z" fill="currentColor" />
+            <path d="M108 -4C-86 228 268 338 -20 606" stroke="#fff8df" strokeWidth="2" fill="none" />
+          </svg>
+        </div>
+        <svg className={styles.wave} viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 18C310 109 590 -14 897 20S1210 76 1440 16V71H0Z" fill="white" />
         </svg>
       </section>
 
       <div className="wrap">
         <section aria-labelledby="steps" className={styles.steps}>
-          <h2 id="steps">שלושה צעדים לפני הפגישה</h2>
+          <SectionTitle><h2 id="steps">שלושה צעדים לבחירה</h2></SectionTitle>
           <ol>
             {STEPS.map((s, i) => (
               <li key={s.art}>
                 <Link href={s.href}>
-                  <span className={styles.number}>{i + 1}</span>
+                  <span className={styles.number}>שלב {i + 1}</span>
                   <span className={`spot block spot-${s.art}`} aria-hidden="true" />
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
@@ -59,9 +65,9 @@ export default function Home() {
           </ol>
         </section>
         <section aria-labelledby="sizes" className={styles.sizes}>
-          <h2 id="sizes">מה הגודל של כל משאבה?</h2>
+          <div><SectionTitle><h2 id="sizes">מה הגודל של כל משאבה?</h2></SectionTitle><p>כרטיס אשראי ליד כל הדגמים עוזר לדמיין את הגודל שלהם בכיס או על הגוף.</p></div>
           <SizeLineup pumps={PUMPS} />
-          <Link href="/compare" className="btn btn-quiet">להשוואה המלאה <Icon name="left"/></Link>
+          <Link href="/compare" className="btn btn-main">להשוואה המלאה <Icon name="left"/></Link>
         </section>
       </div>
     </div>

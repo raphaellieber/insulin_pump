@@ -1,3 +1,4 @@
+import { PageIntro } from "@/components/coast";
 import { Paused } from "@/components/paused";
 import { allRecorded } from "@/lib/recording";
 import recordings from "@/lib/recordings.json";
@@ -13,8 +14,9 @@ export default function Learn() {
   if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
     <div className="wrap grid items-start gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
-      <div className="grid gap-3 lg:col-span-2">
-        <h1>איך משאבת אינסולין עובדת?</h1>
+      <div className="flex items-center justify-between lg:col-span-2">
+        <PageIntro label="סרטון היכרות"><h1>איך משאבת אינסולין עובדת?</h1></PageIntro>
+        <span className="spot spot-video hidden sm:block" aria-hidden="true"/>
       </div>
       <LessonPlayer voiced={allRecorded(SCENES,"",recordings)} />
       <section aria-labelledby="daily" className="grid gap-4">

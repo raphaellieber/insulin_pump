@@ -26,7 +26,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   if ((index + task.length) % 2 === 0) actions.reverse();
   return (
     <div className="grid gap-5">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+      <div className="practice-models grid grid-cols-2 gap-2 md:grid-cols-4">
         {pumps.map((p) => (
           <button
             type="button"
@@ -63,7 +63,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
         <DeviceConsole key={model} pump={pump} />
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="practice-topics flex flex-wrap gap-2">
             {(Object.keys(tasks) as Task[]).map((k) => (
               <button
                 key={k}

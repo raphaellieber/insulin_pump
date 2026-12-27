@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/staff-auth";
 import { PUMPS, findPump } from "@/lib/pumps";
 import { systems } from "@/lib/systems";
 import { cases, chapter, topics, references, type Topic } from "@/lib/staff-knowledge";
-import { PumpPortrait } from "@/components/pump-shape";
+import { DeviceArt } from "@/components/device-art";
 import { EVIDENCE_VERSION } from "@/lib/report";
 
 const base = "/staff/knowledge";
@@ -36,7 +36,7 @@ export default async function Knowledge({
     ["cases", "מקרים מהמרפאה"],
   ];
   return (
-    <article className="grid gap-6">
+    <article className="grid gap-6 knowledge">
       <header className="grid gap-2">
         <h1>{selected?.short ?? "מרכז ידע לצוות"}</h1>
         <p className="text-soft">
@@ -46,7 +46,7 @@ export default async function Knowledge({
       </header>
       <nav className="flex flex-wrap gap-2 no-print">
         {nav.map(([k, n]) => (
-          <Link key={k} className={section === k ? "btn btn-main" : "btn btn-quiet"} href={base + (k ? "/" + k : "")}>
+          <Link key={k} aria-current={section === k ? "page" : undefined} className={section === k ? "btn btn-main" : "btn btn-quiet"} href={base + (k ? "/" + k : "")}>
             {n}
           </Link>
         ))}
@@ -54,8 +54,8 @@ export default async function Knowledge({
       {!section && (
         <div className="grid gap-4 md:grid-cols-2">
           {PUMPS.map((p) => (
-            <Link href={base + "/" + p.id} className="panel flex items-center gap-4 hover:border-brand" key={p.id}>
-              <PumpPortrait pump={p} className="h-24 w-20" />
+            <Link href={base + "/" + p.id} className="panel knowledge-card flex items-center gap-4 hover:border-brand" key={p.id}>
+              <DeviceArt pump={p} />
               <div>
                 <h2>
                   <bdi>{p.short}</bdi>
@@ -156,7 +156,7 @@ export default async function Knowledge({
             const s = systems[p.id],
               data = chapter(p.id);
             return (
-              <section key={p.id} className="panel grid gap-4">
+              <section key={p.id} className="panel grid gap-4 clinical-sheet" data-device={p.id}>
                 <div>
                   <h2>
                     <bdi>

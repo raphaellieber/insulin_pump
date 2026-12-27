@@ -1,3 +1,4 @@
+import { Access } from "@/components/access";
 import { Paused } from "@/components/paused";
 import type { Metadata } from "next";
 import { findInvite } from "@/lib/invites";
@@ -17,12 +18,12 @@ export default async function OpenLink({ params }: { params: Promise<{ token: st
     );
   }
   return (
-    <div className="wrap grid max-w-lg gap-6">
+    <Access>
       <div className="grid gap-3">
         <h1>ברוכים הבאים</h1>
         <p className="text-lg">בחרו סיסמה לחשבון האישי. הקישור תקף לשעה ואפשר להשתמש בו פעם אחת בלבד.</p>
       </div>
       <Credentials token={token} />
-    </div>
+    </Access>
   );
 }

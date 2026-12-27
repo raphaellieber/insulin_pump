@@ -1,3 +1,5 @@
+import { DeviceArt } from "@/components/device-art";
+import { Icon } from "@/components/icon";
 import { Paused } from "@/components/paused";
 import { allRecorded } from "@/lib/recording";
 import recordings from "@/lib/recordings.json";
@@ -28,15 +30,15 @@ export default async function PumpPage({ params }: Props) {
   const scenes = SCENE_IDS.map(id=>({id,...guide.scenes[id]}));
   const voiced = allRecorded(scenes,pump.id+"/",recordings);
   return (
-    <article className="wrap grid max-w-5xl gap-10">
-      <header className="grid items-center gap-6 sm:grid-cols-[1fr_14rem]">
+    <article className="wrap grid max-w-6xl gap-10 guide">
+      <header className="guide-hero">
         <div className="grid gap-3">
-          <Link href="/compare" className="link justify-self-start">להשוואה בין המשאבות</Link>
-          <h1>{pump.name}</h1>
+          <Link href="/compare" className="action-link justify-self-start"><Icon name="compare" size={18} />להשוואה בין המשאבות</Link>
+          <h1>{pump.name.split(" עם ").map((part, index) => <span key={part}>{index > 0 && " עם "}<bdi>{part}</bdi></span>)}</h1>
           <p className="text-lg text-soft">{pump.tagline}</p>
-          <div className="flex flex-wrap items-center gap-4"><Link className="btn btn-main" href={"/pumps/"+pump.id+"/practice"}>להתנסות במשאבה</Link><Link className="link" href="/pumps">לכל המשאבות</Link></div>
+          <div className="flex flex-wrap items-center gap-4"><Link className="btn btn-main" href={"/pumps/"+pump.id+"/practice"}>להתנסות במשאבה<Icon name="left" size={18} /></Link><Link className="link" href="/pumps">לכל המשאבות</Link></div>
         </div>
-        <div className="rounded-3xl bg-mint p-6"><PumpPortrait pump={pump} className="h-36 w-full drop-shadow-lg" /></div>
+        <DeviceArt pump={pump} />
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -44,7 +46,7 @@ export default async function PumpPage({ params }: Props) {
           <PumpStory pump={pump} voiced={voiced} scenes={scenes} />
           {voiced && <p className="text-sm text-soft">קריינות ממוחשבת בקול של נועם · <bdi>elevenlabs.io</bdi></p>}
         </div>
-        <div className="grid gap-6">
+        <div className="grid gap-5 guide-points">
           <Points title="אולי תתאים לכם אם" items={guide.fits} />
           <Points title="אולי פחות תתאים לכם אם" items={guide.consider} />
         </div>

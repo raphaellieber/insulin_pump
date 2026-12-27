@@ -10,7 +10,7 @@ export function Results({ report, staff = false }: { report: Report; staff?: boo
   const first = fits[0];
   const tied = first && fits[1]?.rank === 1;
   return (
-    <section className="grid min-w-0 gap-4" aria-label="תוצאות ההתאמה">
+    <section className="grid min-w-0 gap-4 result-list" aria-label="תוצאות ההתאמה">
       <div className="rounded-3xl bg-mint p-5 sm:p-7">
         <p className="text-sm text-brand-deep">
           הדגמה בלבד · {new Date(report.evaluated).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })} · {report.version}
@@ -37,7 +37,7 @@ export function Results({ report, staff = false }: { report: Report; staff?: boo
             (f) => f.kind === "plus" && !e.findings.some((g) => g.kind === "plus" && g.rule === f.rule),
           );
           return (
-            <li key={e.id} className="panel grid content-start gap-3 break-inside-avoid">
+            <li key={e.id} data-rank={e.rank} className="panel grid content-start gap-3 break-inside-avoid">
               <div className="flex items-center gap-4">
                 <PumpPortrait pump={pump} className="h-16 w-16 shrink-0" />
                 <div>

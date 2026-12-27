@@ -1,15 +1,20 @@
+import Link from "next/link";
+import Image from "next/image";
+import mark from "./icon.svg";
+import "./globals.css";
+import "./surfaces.css";
 import type { Metadata, Viewport } from "next";
 import { Feedback } from "@/components/feedback";
 import { Navigation } from "@/components/navigation";
 import { Icon } from "@/components/icon";
-import "./globals.css";
+
 
 export const metadata: Metadata = {
   title: { default: "בוחרים משאבת אינסולין", template: "%s | בוחרים משאבת אינסולין" },
   description: "מידע, השוואה ושאלון שיעזרו לכם לבחור משאבת אינסולין יחד עם צוות המרפאה.",
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: "#fffaf1" };
+export const viewport: Viewport = { themeColor: "#073f44" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,9 +28,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site-header no-print"><Navigation /></header>
         <main id="main" className="flex-1">{children}</main>
         <Feedback />
-        <footer className="no-print border-t border-line bg-mint py-7 text-sm text-soft">
-          <div className="wrap text-center">
-            המידע באתר כללי ואינו תחליף לייעוץ רפואי. את המשאבה בוחרים יחד עם צוות המרפאה. במקרה חירום חייגו 101, מד״א.
+        <footer className="no-print site-foot">
+          <div className="wrap">
+            <Link href="/" className="wordmark"><Image src={mark} width={36} height={36} alt="" />בוחרים משאבה</Link>
+            <nav aria-label="קישורים בתחתית העמוד">
+              <Link href="/learn">סרטון היכרות</Link><Link href="/pumps">המשאבות</Link><Link href="/compare">השוואה</Link><Link href="/questionnaire">כניסת מטופלים</Link><Link href="/staff">כניסת צוות</Link>
+            </nav>
+            <p>
+            המידע באתר כללי ואינו תחליף לייעוץ רפואי. את המשאבה בוחרים יחד עם צוות המרפאה. במקרה חירום חייגו 101, מד״א.</p>
           </div>
         </footer>
       </body>

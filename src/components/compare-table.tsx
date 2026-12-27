@@ -130,6 +130,7 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
               <th
                 role="columnheader"
                 scope="col"
+                  data-device={p.id}
                 key={p.id}
                 className="px-2 py-3 text-start text-sm font-semibold lg:px-4 lg:text-base xl:text-lg"
               >

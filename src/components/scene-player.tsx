@@ -68,7 +68,7 @@ export function ScenePlayer({ label, scenes, art, audio: recording }: {
       <div className="grid gap-3 px-4 pb-5 sm:px-6">
         <div role="group" aria-label="מעבר בין חלקי הסרטון" className="flex gap-1">
           {scenes.map((part, i) => (
-            <button type="button" key={part.id} className="group flex h-9 flex-1 items-center"
+            <button type="button" key={part.id} className="group flex h-11 flex-1 items-center"
               title={part.title} aria-label={part.title} aria-current={i === index ? "step" : undefined}
               onClick={() => go(i)}>
               <span className={`h-1.5 w-full rounded-full group-hover:bg-sun ${i <= index ? "bg-brand" : "bg-line"}`} />
@@ -88,7 +88,7 @@ export function ScenePlayer({ label, scenes, art, audio: recording }: {
           <h2>{scene.title}</h2>
           <p className="mt-2 text-soft sm:text-lg">{scene.text}</p>
         </div>
-        {recording && <button type="button" className="link justify-self-start" aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?"הפעלת קול":"השתקה"}</button>}
+        {recording && <button type="button" className="link min-h-11 justify-self-start" aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?"הפעלת קול":"השתקה"}</button>}
         <details className="border-t border-line pt-3">
           <summary className="font-medium text-brand-deep">התמליל המלא</summary>
           {scenes.map((part,i)=><div key={part.id} className="mt-3"><button className="link" onClick={()=>go(i)} type="button">{part.title}</button><p>{part.text}</p></div>)}

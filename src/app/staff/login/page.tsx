@@ -1,3 +1,4 @@
+import { Access } from "@/components/access";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { databaseUrl } from "@/lib/db/open";
@@ -18,12 +19,12 @@ export default async function Login() {
   }
   if (await currentStaff()) redirect("/staff");
   return (
-    <div className="wrap grid max-w-md gap-6">
+    <Access staff>
       <h1>כניסת צוות</h1>
       <LoginForm />
       {process.env.NODE_ENV === "development" && (
         <p className="text-sm text-soft">בגרסת ההדגמה המקומית, שמות המשתמש והסיסמה נמצאים בקובץ <bdi>src/lib/db/seed.ts</bdi>.</p>
       )}
-    </div>
+    </Access>
   );
 }

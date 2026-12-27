@@ -8,11 +8,11 @@ import mark from "@/app/icon.svg";
 import { Icon } from "./icon";
 
 const pages = [
-  ["/", "דף הבית"],
-  ["/learn", "איך זה עובד"],
-  ["/pumps", "המשאבות"],
-  ["/questionnaire","כניסת מטופלים"],
-  ["/compare", "השוואת משאבות"],
+  ["/", "דף הבית", "home"],
+  ["/learn", "איך זה עובד", "play"],
+  ["/pumps", "המשאבות", "pump"],
+  ["/compare", "השוואת משאבות", "compare"],
+  ["/questionnaire", "כניסת מטופלים", "staff"],
 ] as const;
 
 export function Navigation() {
@@ -37,13 +37,15 @@ export function Navigation() {
         <Icon name={open ? "close" : "menu"} size={25} />
       </button>
       <div id="pages" className="pages" data-open={open}>
-        {pages.map(([href, label]) => (
+        {pages.map(([href, label, icon]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}
-            aria-current={path === href || (href==="/pumps" && path.startsWith("/pumps/")) ? "page" : undefined}>{label}</Link>
+            aria-current={path === href || (href === "/questionnaire" && /^\/(questionnaire|patient|p)\//.test(path)) || (href==="/pumps" && path.startsWith("/pumps/")) ? "page" : undefined}>
+            <Icon name={icon} size={21} />{label}<Icon name="left" size={18} />
+          </Link>
         ))}
       </div>
       <Link className="staff-link" href="/staff" onClick={() => setOpen(false)}>
-        <Icon name="staff" size={18}/>כניסת צוות
+        <Icon name="stethoscope" size={19}/>כניסת צוות
       </Link>
     </nav>
   );

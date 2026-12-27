@@ -1,45 +1,39 @@
 import { Paused } from "@/components/paused";
 import Link from "next/link";
 import { PUMPS } from "@/lib/pumps";
-import { PumpPortrait, SizeLineup } from "@/components/pump-shape";
+import { PageIntro, SectionTitle } from "@/components/coast";
+import { DeviceArt } from "@/components/device-art";
+import { Icon } from "@/components/icon";
+import { SizeLineup } from "@/components/pump-shape";
 export const metadata = { title: "מידע על המשאבות" };
 export default function Directory() {
   if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
     <div className="wrap grid gap-8">
-      <header className="grid gap-3">
-        <h1>מידע על המשאבות</h1>
-        <p className="text-lg text-soft">בחרו משאבה להיכרות קצרה עם חיי היום־יום איתה, או נסו בעצמכם איך היא פועלת.</p>
+      <header className="directory-header">
+        <PageIntro label="מדריכי המשאבות">
+          <h1>הכירו את המשאבות</h1>
+          <p>בחרו דגם כדי לראות איך הוא משתלב בחיי היום־יום, או נסו אותו בעצמכם בתרגול מאויר.</p>
+        </PageIntro>
+        <Link href="/compare" className="btn btn-quiet"><Icon name="compare" />להשוואת משאבות</Link>
       </header>
-      <div className="grid gap-5 md:grid-cols-2">
-        {PUMPS.map((p, i) => (
-          <article key={p.id} className="panel grid grid-cols-[5rem_1fr] items-center gap-4 sm:grid-cols-[9rem_1fr]">
-            <Link
-              href={"/pumps/" + p.id}
-              aria-label={p.short}
-              className={"grid place-items-center self-stretch rounded-2xl p-3 " + (i % 3 === 0 ? "bg-mint" : "bg-paper")}
-            >
-              <PumpPortrait pump={p} className="h-32 w-full drop-shadow-md" />
+      <div className="model-grid">
+        {PUMPS.map((p) => (
+          <article key={p.id} className="model">
+            <Link href={"/pumps/" + p.id} className="model-cover">
+              <DeviceArt pump={p} />
+              <h2><bdi>{p.short}</bdi></h2>
             </Link>
-            <div className="grid gap-3">
-              <h2 className="!text-xl">
-                <bdi>{p.short}</bdi>
-              </h2>
-              <p>{p.tagline}</p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link className="btn btn-main" href={"/pumps/" + p.id}>
-                  להיכרות
-                </Link>
-                <Link className="link" href={"/pumps/" + p.id + "/practice"}>
-                  להתנסות
-                </Link>
-              </div>
+            <p>{p.tagline}</p>
+            <div className="model-tools">
+              <Link className="action-link" href={"/pumps/" + p.id}>להיכרות <Icon name="left" size={18}/></Link>
+              <Link className="btn btn-quiet" href={"/pumps/" + p.id + "/practice"}>להתנסות</Link>
             </div>
           </article>
         ))}
       </div>
-      <section className="panel grid gap-5">
-        <h2>הגדלים זה לצד זה</h2>
+      <section className="panel grid gap-5 scale-panel">
+        <SectionTitle><h2>הגדלים זה לצד זה</h2></SectionTitle>
         <SizeLineup pumps={PUMPS} />
         <Link className="btn btn-quiet justify-self-center" href="/compare">
           השוואת משאבות
