@@ -29,6 +29,7 @@ export default function Directory() {
               <Link className="action-link" href={"/pumps/" + p.id}>להיכרות <Icon name="left" size={18}/></Link>
               <Link className="btn btn-quiet" href={"/pumps/" + p.id + "/practice"}>להתנסות</Link>
             </div>
+            <Link className="model-simulator" href={"/pumps/" + p.id + "/practice#free"}><Icon name="play" size={18} />סימולטור · <bdi>{p.short}</bdi></Link>
           </article>
         ))}
       </div>

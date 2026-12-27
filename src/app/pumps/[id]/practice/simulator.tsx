@@ -89,7 +89,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
         </button>
       </div>
       {free ? (
-        <DeviceConsole key={model} pump={pump} />
+        <DeviceConsole pump={pump} />
       ) : (
         <>
           <div className="practice-topics flex flex-wrap gap-2">

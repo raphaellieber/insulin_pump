@@ -36,7 +36,7 @@ export default async function PumpPage({ params }: Props) {
           <Link href="/compare" className="action-link justify-self-start"><Icon name="compare" size={18} />להשוואה בין המשאבות</Link>
           <h1>{pump.name.split(" עם ").map((part, index) => <span key={part}>{index > 0 && " עם "}<bdi>{part}</bdi></span>)}</h1>
           <p className="text-lg text-soft">{pump.tagline}</p>
-          <div className="flex flex-wrap items-center gap-4"><Link className="btn btn-main" href={"/pumps/"+pump.id+"/practice"}>להתנסות במשאבה<Icon name="left" size={18} /></Link><Link className="link" href="/pumps">לכל המשאבות</Link></div>
+          <div className="flex flex-wrap items-center gap-4"><Link className="btn btn-main" href={"/pumps/"+pump.id+"/practice"}>להתנסות במשאבה<Icon name="left" size={18} /></Link><Link className="btn btn-quiet" href={"/pumps/"+pump.id+"/practice#free"}>לסימולטור</Link><Link className="link" href="/pumps">לכל המשאבות</Link></div>
         </div>
         <DeviceArt pump={pump} />
       </header>

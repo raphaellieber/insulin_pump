@@ -4,6 +4,7 @@ import mark from "./icon.svg";
 import "./globals.css";
 import "./surfaces.css";
 import "./instrument.css";
+import "./live.css";
 import type { Metadata, Viewport } from "next";
 import { Feedback } from "@/components/feedback";
 import { Navigation } from "@/components/navigation";

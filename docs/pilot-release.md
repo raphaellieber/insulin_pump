@@ -2,6 +2,17 @@
 
 For fictional records only. This release implements the three journeys in the [plan](implementation-plan.md). The clinical material, preference weights and eligibility logic are drafts. There is no authorization for treatment use. The [register](feedback-register.md) preserves the requests and unresolved questions.
 
+## Live pump simulators
+
+Open **סימולטור** from a pump card or choose **התנסות חופשית** in practice. Free practice keeps separate state for each model while you switch between them. Leaving free practice or reloading clears the session. The clock runs on the visible model only. The guided lessons retain their fixed meal example and coach.
+
+- [MiniMed 780G](https://insulinpump.vercel.app/pumps/minimed-780g/practice#free) uses a physical rocker. Try the nine tiles, status, graph and temporary target. The [menu map](https://www.minimed.com/content/dam/documents/en-us/MM780G-Simplified-Menu-Map.pdf.coredownload.inline.pdf) and [user guide](https://www.minimed.com/content/dam/documents/en-us/MiniMed-780G-system-user-guide.pdf.coredownload.inline.pdf) informed the navigation.
+- [Omnipod 5](https://insulinpump.vercel.app/pumps/omnipod-5/practice#free) uses the Hebrew controller. Compare the menus in automated and manual modes, view the Pod tab, and try a simulated replacement. See the [Omnipod 5 guide](https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide.pdf).
+- [Tandem t:slim X2](https://insulinpump.vercel.app/pumps/tandem-tslim/practice#free) has a lock, touch keypad, paged Options menu, profiles, activity modes and history. See the [t:slim X2 guide](https://www.tandemdiabetes.com/docs/default-source/user-guide/user-guide-tslimx2-control-iq-7-10-mgdl-usa-aw-1018609.pdf).
+- [Tandem Mobi](https://insulinpump.vercel.app/pumps/tandem-mobi/practice#free) has an app and a separate pump button. Try disconnecting the phone and inspecting the lights. See the [Mobi guide](https://www.tandemdiabetes.com/docs/default-source/user-guide/technical-user-guide-tandem-mobi-control-iq-7-9-mgdl-en-us-aw1014938.pdf). Both Tandem examples have an optional Quick Bolus button rehearsal that counts taps only.
+
+Use the clock controls to advance through a missing signal, an alert or the end of an activity. Graphs play scripted samples. Meal entries select the same trace regardless of grams. Battery, supplies, alert behavior and timing are illustrative. Sound and vibration for key presses start off and depend on browser support. The simulator has no device connection, patient record integration, dose calculation, insulin delivery or physiological model. It covers selected workflows. Firmware-specific menus, clinical programming, setup, safety interlocks and alarm sequences require manufacturer training and review.
+
 ## Switching views
 
 Use **מטופלים / צוות** in the header on desktop or mobile. The [staff preview](https://insulinpump.vercel.app/pilot/staff) presents the public system information by clinical topic. The switch pairs model guides, practice and comparison with the corresponding staff pages. Sign in once for the full staff library and workspace. Switching views preserves each account's session. Sign out before handing the device to anyone else.

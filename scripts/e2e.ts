@@ -296,6 +296,7 @@ try {
   await phone.waitForURL("**/staff/login");
   await phone.goto(BASE + "/pumps");
   await noOverflow(phone, "pump directory");
+  check("directory links directly to each live simulator", (await phone.locator("a.model-simulator").count()) === PUMPS.length);
   for (const p of PUMPS) {
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
     await noOverflow(phone, "practice " + p.id);
@@ -363,6 +364,77 @@ try {
     await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
     await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
     await bench.screenshot({ path: path.join(shots, p.id + "-practice.png") });
+    await phone.getByRole("button", { name: "עצירת השעון" }).click();
+    const play = phone.locator(".telemetry");
+    const t = await play.locator("time").innerText();
+    await phone.locator('[data-scene="low"]').click();
+    await play.locator('[data-minutes="30"]').click();
+    check(
+      "dynamic readings and alerts " + p.id,
+      (await play.locator("time").innerText()) !== t && (await phone.locator(".event-log").innerText()).includes("ערך נמוך"),
+    );
+    await bench.locator(".bench-alert").click();
+    await hit("graph");
+    if (mini) {
+      await hit("up");
+      await hit("left");
+      check("780G graph zooms with the rocker", (await bench.locator(".mini-graph").innerText()).includes("6 hr"));
+    } else {
+      await hit("graph");
+      const slider = bench.locator("input[type=range]");
+      await slider.press("ArrowLeft");
+      check(
+        "touch graph lets you inspect old readings " + p.id,
+        Number(await slider.inputValue()) === Number(await slider.getAttribute("max")) - 1,
+      );
+    }
+    await hit("back");
+    if (mini) {
+      await hit("up");
+      check("780G status shortcut", (await bench.locator(".mini-list").innerText()).includes("Battery"));
+      await hit("back");
+    } else {
+      await hit(p.needsPhone ? "activity" : "menu");
+      if (p.id === "tandem-tslim") {
+        await hit("page");
+        await hit("history");
+        await hit("log");
+        await hit("page");
+        check(
+          "t:slim paged menu has the meal history",
+          (await bench.locator(".device-list").innerText()).includes("ארוחה לדוגמה · 36"),
+        );
+        await hit("back");
+        await hit("back");
+        await hit("page");
+      }
+      await hit("load");
+      await hit("replace");
+      await hit("new");
+      check(
+        "replacement updates supply " + p.id,
+        (await phone.locator(".event-supplies meter").last().getAttribute("value")) === "100",
+      );
+    }
+    if (p.id.startsWith("tandem")) {
+      if (p.needsPhone) await hit("status");
+      else {
+        await hit("menu");
+        await hit("pump");
+      }
+      await hit("quick");
+      const hardware = p.needsPhone ? "lamp" : "lock";
+      await bench.locator('[data-control="' + hardware + '"]').click({ delay: 800 });
+      await hit(hardware);
+      check(
+        "Tandem long press starts a click-only rehearsal " + p.id,
+        (await bench.locator(".quick-rehearsal strong").innerText()).includes("1"),
+      );
+      await bench.getByRole("button", { name: "סיום תרגול", exact: true }).click();
+    }
+    await phone.getByRole("button", { name: "איפוס ההדגמה" }).click();
+    check("reset clears " + p.id, (await phone.locator(".event-log li").count()) === 1);
+
     await noOverflow(phone, "free practice " + p.id);
     await phone.goto(BASE + "/pumps/" + p.id + "/practice#sleep");
     await phone.locator(".practice-topics button[aria-pressed=true]", { hasText: tasks.sleep }).waitFor();

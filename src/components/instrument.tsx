@@ -12,22 +12,34 @@ import {
   nextSpan,
   sample,
   setMode,
+  validCarbs,
   type Instrument,
   type Key,
   type Screen,
 } from "@/lib/instrument";
 
+import { menuFor, openPanel, type Panel } from "@/lib/device-menu";
+import { PumpKey } from "./pump-key";
+import { timeLabel, trend, value } from "@/lib/simulation";
+
 type Props = { state: Instrument; update: (next: Instrument) => void; hint?: string; lit?: boolean; onLight?: () => void };
 type Tap = (name: string, label: ReactNode, action: () => void, cls?: string, title?: string) => ReactNode;
-const trace = [
-  56, 54, 50, 46, 43, 40, 38, 37, 35, 33, 31, 30, 31, 33, 35, 38, 42, 46, 50, 53, 54, 55, 54, 53, 51, 47, 44, 42, 41, 41, 40, 39,
-  38, 38, 39, 39, 39,
-];
 function Graph({ state: s, blue = false }: { state: Instrument; blue?: boolean }) {
   const stop = s.signal === "missing",
     dark = s.id === "minimed-780g" || s.id === "tandem-tslim";
-  const points = trace.map((v, i) => [i * 6 + 1, v + (s.span === 3 ? 0 : Math.sin(((i - 36) * s.span) / 12) * 10)] as const);
-  const ranges = s.signal === "online" ? [points] : stop ? [points.slice(0, 23)] : [points.slice(0, 23), points.slice(31)];
+  const series = s.readings.slice(-s.span * 12 - 1);
+  const x = (i: number) => 2 + (216 * i) / (series.length - 1);
+  const y = (v: number) => 66 - ((v - 70) * 42) / 110;
+  const ranges: [number, number][][] = [[]];
+  series.forEach((v, i) => {
+    if (
+      v === null ||
+      (stop && !s.live && i >= series.length * 0.6) ||
+      (!s.live && s.signal === "recovered" && i > series.length * 0.6 && i < series.length * 0.85)
+    ) {
+      if (ranges.at(-1)!.length) ranges.push([]);
+    } else ranges.at(-1)!.push([x(i), y(v)]);
+  });
   return (
     <svg className="trace" viewBox="0 0 220 88" preserveAspectRatio="none" aria-hidden="true">
       <rect width="220" height="88" fill={dark ? "#101416" : "#f4f7fc"} />
@@ -40,17 +52,18 @@ function Graph({ state: s, blue = false }: { state: Instrument; blue?: boolean }
         <g key={i} fill={blue ? "#3dbbfe" : dark ? "white" : "#34445a"}>
           <polyline
             points={r.map((x) => x.join(",")).join(" ")}
-            stroke="currentColor"
+            stroke={blue ? "#3dbbfe" : dark ? "white" : "#34445a"}
             strokeWidth="1"
             fill="none"
             opacity=".58"
           />
           {r.map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r={dark ? 1.6 : 1.9} />
+            <circle key={x} cx={x} cy={y} r={s.span > 6 ? 0.85 : dark ? 1.6 : 1.9} />
           ))}
         </g>
       ))}
-      {!stop && <circle cx="217" cy="39" r="3" fill={blue ? "#50bbff" : "#43b569"} className="live-dot" />}
+      {s.offset > 0 && <path d={"M" + x(series.length - 1 - s.offset) + " 0v88"} stroke="#f6a420" strokeWidth="1.5" />}
+      {!stop && <circle cx="218" cy={y(value(s) ?? 124)} r="3" fill={blue ? "#50bbff" : "#43b569"} className="live-dot" />}
       {stop && (
         <text x="178" y="49" fontSize="19" textAnchor="middle" fill={dark ? "#ffca54" : "#884400"}>
           ···
@@ -59,11 +72,13 @@ function Graph({ state: s, blue = false }: { state: Instrument; blue?: boolean }
     </svg>
   );
 }
-const battery = (
-  <span className="battery-icon" role="img" aria-label="סוללה 80%">
-    <i />
-  </span>
-);
+function Battery({ s }: { s: Instrument }) {
+  return (
+    <span className="battery-icon" role="img" aria-label={"סוללה " + s.battery + "%"}>
+      <i style={{ width: s.battery + "%" }} />
+    </span>
+  );
+}
 const menuIcons = [
   "M3 4h18M3 20h18M3 12h5l2-4 4 8 2-4h5",
   "M12 2l9 3v6c0 5-5 9-9 11-4-2-9-6-9-11V5Z",
@@ -79,6 +94,25 @@ function MiniScreen({ state: s }: { state: Instrument }) {
   const { screen, cursor } = s,
     rows = miniItems(s);
   const missing = s.signal === "missing";
+  if (screen === "panel") {
+    const panel = menuFor(s);
+    const start = Math.max(0, cursor - 2);
+    return (
+      <div className="mini-page mini-list">
+        <b>
+          {panel.title}{" "}
+          <small>
+            {cursor + 1}/{panel.rows.length}
+          </small>
+        </b>
+        {panel.rows.slice(start, start + 3).map((item, i) => (
+          <span key={item.key} data-selected={start + i === cursor} dir="auto">
+            {item.label}
+          </span>
+        ))}
+      </div>
+    );
+  }
   if (screen === "menu")
     return (
       <div className="mini-menu">
@@ -104,22 +138,43 @@ function MiniScreen({ state: s }: { state: Instrument }) {
       <div className="mini-graph">
         <b>SG · {s.span} hr</b>
         <Graph state={s} blue />
-        <small>{missing ? "No data" : "124 mg/dL"}</small>
+        <small>
+          {timeLabel(s.minute - s.offset * 5)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
+        </small>
       </div>
     );
   if (screen === "home")
     return (
       <div className="mini-home">
         <div className="mini-top">
-          {battery}
-          <span>▣ ◉</span>
-          <time>12:30</time>
+          <Battery s={s} />
+          <span>{s.unread ? "! " + s.unread : "▣ ◉"}</span>
+          <time>{timeLabel(s.minute)}</time>
         </div>
-        <div className="shield">
-          <strong>{missing ? "—" : "124"}</strong>
+        <div className="shield" data-manual={s.manual || s.suspended}>
+          <strong>
+            {value(s) ?? "—"}
+            <small>{s.live && trend(s)}</small>
+          </strong>
           <small>mg/dL</small>
         </div>
-        <small>{missing ? "Check SmartGuard" : s.mode === "exercise" ? "Temp Target · 1:00" : "Active Insulin    — U"}</small>
+        <small>
+          {s.live
+            ? s.suspended
+              ? "Suspended"
+              : s.manual
+                ? "Manual"
+                : missing
+                  ? "Check SmartGuard"
+                  : s.until
+                    ? "Temp Target · " + timeLabel(s.until - s.minute)
+                    : "SmartGuard · " + s.supply + "%"
+            : missing
+              ? "Check SmartGuard"
+              : s.mode === "exercise"
+                ? "Temp Target · 1:00"
+                : "Active Insulin    — U"}
+        </small>
       </div>
     );
   const headings: Partial<Record<Screen, string>> = {
@@ -144,12 +199,12 @@ function MiniScreen({ state: s }: { state: Instrument }) {
       {screen === "carbs" && (
         <>
           <span data-selected>▲　{s.digits || 0} g　▼</span>
-          <small>Demo · {sample} g</small>
+          <small>{s.live ? "Demo · grams" : "Demo · " + sample + " g"}</small>
         </>
       )}
       {screen === "review" && (
         <>
-          <span>Carbs　{sample} g</span>
+          <span>Carbs　{s.digits} g</span>
           <span data-selected>Finish demo</span>
         </>
       )}
@@ -195,7 +250,7 @@ function Mini({ state: s, update, hint }: Props) {
       }}
     >
       <div className="mini-neck" />
-      <div className="mini-glass" aria-live="polite">
+      <div className="mini-glass" style={{ filter: "brightness(" + s.brightness + "%)" }} aria-live={s.live ? "off" : "polite"}>
         <MiniScreen state={s} />
       </div>
       <div className="mini-pad">
@@ -229,10 +284,39 @@ function Touch({ state: s, update, hint }: Props) {
     mobi = !slim && !pod;
   const screen = s.screen,
     missing = s.signal === "missing",
-    reading = missing ? "—" : "124 →";
-  const mode =
-    s.mode === "exercise" ? (pod ? "פעילות" : "Exercise") : s.mode === "sleep" ? "Sleep" : pod ? "אוטומטי" : "Control-IQ+";
-  const nav = (screen: Screen) => () => update(go(s, screen));
+    reading = missing ? "—" : value(s) + " " + trend(s);
+  const mode = s.suspended
+    ? pod
+      ? "מושהה"
+      : "Stopped"
+    : s.manual
+      ? pod
+        ? "ידני"
+        : "Manual"
+      : s.lost >= 20
+        ? pod
+          ? "אוטומטי מוגבל"
+          : "Profile"
+        : s.mode === "exercise"
+          ? pod
+            ? "פעילות"
+            : "Exercise"
+          : s.mode === "sleep"
+            ? "Sleep"
+            : pod
+              ? "אוטומטי"
+              : "Control-IQ+";
+  const panel = (name: Panel) => () => update(openPanel(s, name));
+  const nav = (screen: Screen) => () => {
+    if (s.live) {
+      if (screen === "menu") return panel("options")();
+      if (screen === "activity" && mobi) return panel("actions")();
+      if (screen === "notifications") return panel("alerts")();
+      if (screen === "status") return panel("settings")();
+      if (screen === "bolus" && s.suspended) return update({ ...s, notice: "יש לחדש את ההדגמה לפני פתיחת המחשבון." });
+    }
+    update(go(s, screen));
+  };
   const tap: Tap = (name, label, act, cls = "", title) => (
     <button
       key={name}
@@ -258,12 +342,12 @@ function Touch({ state: s, update, hint }: Props) {
     <>
       <Graph state={s} />
       <span>
-        {s.span} hr　·　{missing ? "—" : "12:30"}
+        {s.span} hr　·　{timeLabel(s.minute)}
       </span>
     </>,
-    screen === "graph" ? () => update({ ...s, span: nextSpan(s.span) }) : nav("graph"),
+    screen === "graph" ? () => update({ ...s, offset: 0, span: nextSpan(s.span) }) : nav("graph"),
     "graph-btn",
-    "גרף החיישן " + s.span + " hr · " + (missing ? "—" : "12:30"),
+    "גרף החיישן " + s.span + " hr · " + timeLabel(s.minute),
   );
   const home = tap("home", pod ? "בית" : "Dashboard", nav("home"));
   const bolus = tap(
@@ -288,9 +372,9 @@ function Touch({ state: s, update, hint }: Props) {
   );
   const bar = (
     <div className="instrument-bar">
-      {battery}
-      <span>12:30</span>
-      <span>{missing ? "—" : "▂▄▆"}　▰</span>
+      <Battery s={s} />
+      <span>{timeLabel(s.minute)}</span>
+      <span>{s.unread ? "! " + s.unread : missing ? "—" : "▂▄▆"}　▰</span>
     </div>
   );
   const options = (k: "exercise" | "sleep") =>
@@ -306,7 +390,7 @@ function Touch({ state: s, update, hint }: Props) {
   const next = tap(
     "review",
     pod ? "אישור" : slim ? "✓" : "Next",
-    () => (s.digits === sample ? update(go(s, "review")) : update({ ...s, notice: "בחרו תחילה בפחמימות של ארוחת הדוגמה." })),
+    () => (validCarbs(s) ? update(go(s, "review")) : update({ ...s, notice: "בחרו תחילה בפחמימות של ארוחת הדוגמה." })),
     "forward",
     pod ? "אישור · סקירת הארוחה" : mobi ? "Next · סקירת הארוחה" : "סקירת הארוחה",
   );
@@ -318,6 +402,46 @@ function Touch({ state: s, update, hint }: Props) {
           האייפון לא זמין
         </div>
       );
+    if (screen === "panel") {
+      const menu = menuFor(s);
+      const pages = slim && menu.rows.length > 4;
+      const first = pages ? Math.min(s.cursor, Math.floor((menu.rows.length - 1) / 4) * 4) : 0;
+      return (
+        <>
+          <div className="controls">
+            {cancel}
+            <b>{menu.title}</b>
+            {pages &&
+              tap(
+                "page",
+                first + 4 < menu.rows.length ? "▼" : "▲",
+                () => update({ ...s, cursor: first + 4 < menu.rows.length ? first + 4 : 0 }),
+                "page-arrow",
+                first + 4 < menu.rows.length ? "העמוד הבא" : "לעמוד הראשון",
+              )}
+          </div>
+          <div key={s.panel + first} className="device-list" dir={pod ? "rtl" : "ltr"}>
+            {menu.rows.slice(first, pages ? first + 4 : undefined).map(({ key, label, run }) =>
+              run ? (
+                tap(
+                  key,
+                  <>
+                    {label}
+                    <span>{pod ? "‹" : "›"}</span>
+                  </>,
+                  () => update(run()),
+                  "row",
+                )
+              ) : (
+                <div key={key} dir="auto">
+                  {label}
+                </div>
+              ),
+            )}
+          </div>
+        </>
+      );
+    }
     if (screen === "lock")
       return (
         <>
@@ -348,7 +472,8 @@ function Touch({ state: s, update, hint }: Props) {
             </strong>
           </div>
           <div className="slim-info">
-            IOB　— U <span>{missing ? "CGM —" : mode}</span>
+            {s.live ? tap("status", "▰ " + s.supply + "%", panel("status")) : "IOB　— U"}{" "}
+            <span>{missing && !s.live ? "CGM —" : mode}</span>
           </div>
           <div className="slim-actions">
             {tap("menu", "⚙ OPTIONS", nav("menu"))}
@@ -361,7 +486,8 @@ function Touch({ state: s, update, hint }: Props) {
         <>
           <div className="pod-top">
             {tap("menu", "☰", nav("menu"), "", "תפריט")}
-            <b>{missing ? "אוטומטי · מוגבל" : mode}</b>◉
+            <b>{missing && !s.live ? "אוטומטי · מוגבל" : mode}</b>
+            {s.live ? tap("alerts", s.unread || "◉", panel("alerts"), "", "התראות") : "◉"}
           </div>
           <div className="pod-tabs" dir="rtl">
             {tap("home", "לוח בקרה", nav("home"), screen === "home" ? "current" : "")}
@@ -378,12 +504,15 @@ function Touch({ state: s, update, hint }: Props) {
             ) : screen === "pod" ? (
               <>
                 <b>מידע על ה־Pod</b>
-                <small>Pod פעיל · הדגמה</small>
+                <small>
+                  Pod פעיל · {s.supply}% · {Math.floor((s.minute - s.replacedAt) / 60)} h
+                </small>
+                {s.live && tap("load", "ניהול Pod", panel("load"))}
               </>
             ) : (
               <>
                 <b>אינסולין</b>
-                <small>אירועים אחרונים</small>
+                {s.live ? tap("history", "אירועים אחרונים", panel("history")) : <small>אירועים אחרונים</small>}
                 <div className="basal-demo" />
               </>
             )}
@@ -399,10 +528,22 @@ function Touch({ state: s, update, hint }: Props) {
               </>,
               nav("graph"),
             )}
-            <span>
-              בולוס אחרון
-              <br />—
-            </span>
+            {s.live ? (
+              tap(
+                "last",
+                <span>
+                  ארוחה אחרונה
+                  <br />
+                  {s.lastMeal === null ? "—" : timeLabel(s.lastMeal)}
+                </span>,
+                panel("log"),
+              )
+            ) : (
+              <span>
+                בולוס אחרון
+                <br />—
+              </span>
+            )}
           </div>
           {bolus}
         </>
@@ -424,14 +565,15 @@ function Touch({ state: s, update, hint }: Props) {
           {graph}
           <div className="mobi-status">
             <b>Current Status</b>
-            <span>Battery　80%</span>
-            <span>Profile　Demo</span>
+            <span>Battery　{s.battery}%</span>
+            <span>Profile　Demo {s.profile + 1}</span>
+            {s.live && tap("history", "History　›", panel("history"))}
           </div>
           <div className="mobi-tabs">
             {home}
             {bolus}
             {tap("activity", "Actions", nav("activity"))}
-            {tap("notifications", "Alerts", nav("notifications"))}
+            {tap("notifications", "Alerts" + (s.unread ? " " + s.unread : ""), nav("notifications"))}
             {tap("status", "Settings", nav("status"))}
           </div>
         </>
@@ -444,7 +586,25 @@ function Touch({ state: s, update, hint }: Props) {
             <b>{pod ? "גרף החיישן" : "CGM Graph"}</b>
           </div>
           {graph}
-          <strong>{reading} mg/dL</strong>
+          {s.live ? (
+            <div className="inspect-graph">
+              <input
+                type="range"
+                min={0}
+                max={s.span * 12}
+                dir="ltr"
+                value={s.span * 12 - s.offset}
+                onChange={(e) => update({ ...s, offset: s.span * 12 - Number(e.target.value) })}
+                aria-label="בחירת זמן בגרף"
+                aria-valuetext={timeLabel(s.minute - 5 * s.offset)}
+              />
+              <strong>
+                {timeLabel(s.minute - 5 * s.offset)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
+              </strong>
+            </div>
+          ) : (
+            <strong>{reading} mg/dL</strong>
+          )}
         </>
       );
     if (screen === "menu" || screen === "activity")
@@ -454,7 +614,9 @@ function Touch({ state: s, update, hint }: Props) {
             {cancel}
             <b>{pod ? "תפריט" : mobi ? "Actions" : screen === "menu" ? "Options" : "Activity"}</b>
           </div>
-          {slim && screen === "menu" ? (
+          {s.live && (s.suspended || s.manual) ? (
+            <p dir="rtl">מצב פעילות זמין בהדגמה במצב אוטומטי.</p>
+          ) : slim && screen === "menu" ? (
             tap("activity", "Activity　›", nav("activity"), "row")
           ) : (
             <>
@@ -473,7 +635,13 @@ function Touch({ state: s, update, hint }: Props) {
             {cancel}
             <b>{pod ? "פעילות" : screen === "exercise" ? "Exercise" : "Sleep"}</b>
           </div>
-          {screen === "exercise" && <span>{pod ? "שעה אחת · הדגמה" : mobi ? "Demo · Exercise" : "Timer　Off"}</span>}
+          {screen === "exercise" && s.live && s.mode !== "exercise"
+            ? tap("duration", (pod ? "משך הפעילות" : "Duration") + " · " + timeLabel(s.duration), panel("duration"), "row")
+            : screen === "exercise" && (
+                <span>
+                  {s.live ? timeLabel(s.until - s.minute) : pod ? "שעה אחת · הדגמה" : mobi ? "Demo · Exercise" : "Timer　Off"}
+                </span>
+              )}
           {tap(
             "start",
             s.mode === screen ? (pod ? "סיום" : "STOP") : pod ? "הפעלה" : mobi ? "Enable" : "START",
@@ -524,7 +692,7 @@ function Touch({ state: s, update, hint }: Props) {
               "row",
             )}
             <span>
-              סוכר <bdi>{missing ? "—" : "124 mg/dL"}</bdi>
+              סוכר <bdi>{missing ? "—" : value(s) + " mg/dL"}</bdi>
             </span>
             <span>
               אינסולין פעיל <bdi>— U</bdi>
@@ -556,7 +724,7 @@ function Touch({ state: s, update, hint }: Props) {
             )}
             <span>
               {pod ? "סוכר" : "GLUCOSE"}
-              <strong>{missing ? "—" : "124"}</strong>
+              <strong>{missing ? "—" : value(s)}</strong>
             </span>
           </div>
           <small dir="rtl">הדגמה בלבד · אין חישוב מינון</small>
@@ -571,7 +739,7 @@ function Touch({ state: s, update, hint }: Props) {
             {tap(
               "accept",
               "✓",
-              () => (s.digits === sample ? update(go(s, "bolus")) : update({ ...s, notice: "השלימו את המספר לדוגמה." })),
+              () => (validCarbs(s) ? update(go(s, "bolus")) : update({ ...s, notice: "השלימו את המספר לדוגמה." })),
               "forward",
               "אישור פחמימות",
             )}
@@ -591,13 +759,13 @@ function Touch({ state: s, update, hint }: Props) {
           </div>
           <div className="review-values" dir={pod ? "rtl" : "ltr"}>
             <span>
-              {pod ? "פחמימות" : "Carbs"} <bdi>{sample} g</bdi>
+              {pod ? "פחמימות" : "Carbs"} <bdi>{s.digits} g</bdi>
             </span>
             {!slim && (
               <>
                 <span>
                   {pod ? "סוכר" : "Glucose"}
-                  <bdi>{missing ? "—" : "124 mg/dL"}</bdi>
+                  <bdi>{missing ? "—" : value(s) + " mg/dL"}</bdi>
                 </span>
                 <span>
                   {pod ? "סך הכול" : "Total Bolus"} <bdi>— U</bdi>
@@ -621,13 +789,24 @@ function Touch({ state: s, update, hint }: Props) {
     <div className={"hardware " + (slim ? "slim-body" : pod ? "pod-body" : "mobi-body")}>
       {slim && (
         <>
-          {tap("lock", "", nav("lock"), "power-toggle", "נעילת המסך")}
-          {tap("home-key", "", nav("home"), "home-key", "מסך הבית")}
+          <PumpKey state={s} onChange={update} onTap={nav("lock")} />
+          {tap(
+            "home-key",
+            "",
+            screen === "lock" ? () => update({ ...s, notice: "לפתיחה לחצו 1, 2, 3." }) : nav("home"),
+            "home-key",
+            "מסך הבית",
+          )}
         </>
       )}
-      <div className="touch-glass" data-screen={screen}>
+      <div
+        className="touch-glass"
+        inert={s.quickTaps !== null}
+        style={{ filter: "brightness(" + s.brightness + "%)" }}
+        data-screen={screen}
+      >
         {(!mobi || s.phone) && (!slim || screen === "home" || screen === "lock") && bar}
-        <div key={screen} className="touch-view" aria-live="polite">
+        <div key={screen} className="touch-view" aria-live={s.live ? "off" : "polite"}>
           {content()}
         </div>
       </div>

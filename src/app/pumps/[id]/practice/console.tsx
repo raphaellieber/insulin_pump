@@ -1,6 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { SimulationControls, DeviceEvents } from "@/components/simulation-controls";
+import { advance, record, status } from "@/lib/simulation";
+import { PumpKey } from "@/components/pump-key";
 import { InstrumentView } from "@/components/instrument";
 import { PumpPortrait } from "@/components/pump-shape";
 import type { Pump } from "@/lib/pump-types";
@@ -64,9 +67,47 @@ const manual = {
   "tandem-tslim": systems["tandem-tslim"].source,
 };
 export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
-  const [s, update] = useState(() => meter(p.id));
+  const [states, setStates] = useState<Partial<Record<Pump["id"], Instrument>>>(() => ({ [p.id]: meter(p.id, !task) }));
+  const s = states[p.id] ?? meter(p.id, !task);
+  const audio = useRef<AudioContext | null>(null);
+  useEffect(
+    () => () => {
+      void audio.current?.close();
+      audio.current = null;
+    },
+    [],
+  );
+  // Short, opt-in key feedback, independent of medical alarm sounds.
+  function press(next: Instrument) {
+    update(next);
+    if (next.vibration) navigator.vibrate?.(22);
+    if (!next.sound || !window.AudioContext) return;
+    const context = (audio.current ??= new AudioContext());
+    const tone = context.createOscillator(),
+      gain = context.createGain();
+    tone.frequency.value = 560;
+    gain.gain.setValueAtTime(0.045, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.055);
+    tone.connect(gain).connect(context.destination);
+    tone.start();
+    tone.stop(context.currentTime + 0.06);
+  }
+  function update(next: Instrument) {
+    setStates((prev) => ({ ...prev, [next.id]: next }));
+  }
+  useEffect(() => {
+    if (task || !s.speed) return;
+    const id = p.id;
+    const handle = window.setInterval(() => {
+      if (!document.hidden) setStates((prev) => ({ ...prev, [id]: advance(prev[id] ?? meter(id, true)) }));
+    }, 6000 / s.speed);
+    return () => window.clearInterval(handle);
+  }, [p.id, s.speed, task]);
   const [coach, show] = useState(true);
   const [lit, light] = useState(false);
+  useEffect(() => {
+    light(false);
+  }, [p.id]);
   const { scenarios, device } = practice(p),
     sys = systems[p.id];
   const mini = p.id === "minimed-780g",
@@ -107,12 +148,12 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
             : sys.sleep;
   const showConnection = !task || task === "auto";
   return (
-    <section className="lab" aria-label="הדמיית המכשיר">
+    <section className={task ? "lab" : "lab live-lab"} aria-label="הדמיית המכשיר">
       <div className="lab-copy">
         <div className="brief">
           <h2>
             <bdi>{p.short}</bdi>
-            {task ? " · " + tasks[task] : ""}
+            {task ? " · " + tasks[task] : " · סימולטור"}
           </h2>
           <div className="mt-2" aria-live="polite">
             {completed && task ? (
@@ -125,14 +166,15 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
                 <p>{task ? goal : help}</p>
                 {task && coach && next && <p className="tip mt-3">{instruction(s, next, task)}</p>}
                 {!task && ["bolus", "carbs", "review"].includes(s.screen) && (
-                  <p className="tip mt-3">בדוגמה מזינים רק 36 גרם פחמימות. מסך הסיכום אינו מציג מינון.</p>
+                  <p className="tip mt-3">אפשר להזין כמות פחמימות בדויה. כל ארוחה תפעיל את אותו גרף לדוגמה, ללא חישוב מינון.</p>
                 )}
                 {!task && s.screen === "done" && <p className="note mt-3">התרגול הסתיים. לא חושב מינון ולא ניתן אינסולין.</p>}
               </>
             )}
-            {s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
+            {task && s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
           </div>
         </div>
+        {!task && <SimulationControls state={s} update={update} />}
         {showConnection && (
           <>
             <div>
@@ -152,12 +194,29 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
                 ))}
               </div>
             </div>
-            <p role="status" className="note">
-              <strong>{s.signal === "missing" ? "הפסקה ממושכת בדוגמה" : modeTitle(s)}</strong>
-              <br />
-              {msg}
-            </p>
+            {task && (
+              <p role="status" className="note">
+                <strong>{s.signal === "missing" ? "הפסקה ממושכת בדוגמה" : modeTitle(s)}</strong>
+                <br />
+                {msg}
+              </p>
+            )}
           </>
+        )}
+        {!task && (
+          <details className="system-reaction" open={s.signal === "missing" || s.mode !== "regular" || s.manual || s.suspended}>
+            <summary>
+              מה משתנה ב־<bdi>{sys.name}</bdi>?
+            </summary>
+            <p>
+              {s.suspended
+                ? "ההדגמה מושהית. השעון והחיישן ממשיכים לפעול."
+                : s.manual
+                  ? "מצב ידני בדוגמה. התאמה אוטומטית אינה פעילה."
+                  : msg}
+            </p>
+            {!s.suspended && !s.manual && s.signal !== "missing" && s.mode === "regular" && <p>{sys.correction}</p>}
+          </details>
         )}
         {task ? (
           <label>
@@ -170,7 +229,18 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
               <input
                 type="checkbox"
                 checked={s.phone}
-                onChange={(e) => update({ ...s, phone: e.target.checked, screen: "home", digits: "", notice: "" })}
+                onChange={(e) =>
+                  update(
+                    record(
+                      {
+                        ...s,
+                        phone: e.target.checked,
+                        ...(mobi ? { screen: "home" as const, stack: [], digits: "", notice: "" } : {}),
+                      },
+                      e.target.checked ? "חיבור טלפון" : "ניתוק טלפון",
+                    ),
+                  )
+                }
               />
               הטלפון זמין
             </label>
@@ -204,7 +274,7 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
           <button
             className="btn btn-quiet"
             onClick={() => {
-              update(meter(p.id));
+              update(meter(p.id, !task));
               light(false);
             }}
           >
@@ -220,22 +290,69 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
       </div>
       <div className="bench">
         <small>{device} · הדגמה בלבד</small>
-        <InstrumentView state={s} update={update} hint={coach ? next : ""} />
+        {!task && (
+          <div className="bench-state">
+            <span>
+              {status(s)}
+              {s.until > 0 && " · " + (s.until - s.minute) + " דק׳"}
+            </span>
+            <span>{s.signal === "missing" ? s.lost + " דק׳ ללא חיישן" : "חיישן מחובר"}</span>
+          </div>
+        )}
+        <InstrumentView state={s} update={press} hint={coach ? next : ""} />
+        {!task && s.notice && (
+          <p dir="rtl" role="status" className="bench-message">
+            {s.notice}
+          </p>
+        )}
+        {s.quickEnabled &&
+          !s.suspended &&
+          (s.quickTaps === null ? (
+            <button className="bench-message" onClick={() => update({ ...s, quickTaps: 0, notice: "" })}>
+              תרגול Quick Bolus · לחיצה ארוכה על כפתור המשאבה או לחיצה כאן
+            </button>
+          ) : (
+            <div className="quick-rehearsal" dir="rtl">
+              <bdi>Quick Bolus</bdi>
+              <p>לחצו על כפתור המשאבה. סופרים לחיצות בלבד, ללא מינון.</p>
+              <strong role="status">לחיצות בתרגול · {s.quickTaps}</strong>
+              <div>
+                <button className="btn btn-quiet" onClick={() => update({ ...s, quickTaps: null })}>
+                  ביטול
+                </button>
+                <button className="btn btn-main" onClick={() => update(record({ ...s, quickTaps: null }, "סיום תרגול לחיצות"))}>
+                  סיום תרגול
+                </button>
+              </div>
+            </div>
+          ))}
+        {!task && s.unread > 0 && (
+          <button type="button" className="bench-alert" onClick={() => update({ ...s, unread: 0 })}>
+            {s.log.find((e) => e.alert)?.text} · אישור ({s.unread})
+          </button>
+        )}
         {(mobi || p.tubeless) && (
           <div className="paired">
             {mobi ? (
-              <button aria-label="בדיקת נוריות המשאבה" data-lit={lit} aria-pressed={lit} onClick={() => light(!lit)}>
+              <PumpKey state={s} onChange={press} lit={lit} onTap={() => light(!lit)}>
                 <PumpPortrait className="peer" pump={p} />
-              </button>
+              </PumpKey>
             ) : (
               <PumpPortrait className="peer" pump={p} />
             )}
             <span aria-live="polite">
-              {mobi ? (lit ? "נוריות ירוקות לסירוגין · דוגמת בזאל" : "לחצו על המשאבה לבדיקת הנוריות") : "ה־Pod שעל הגוף"}
+              {mobi
+                ? lit
+                  ? s.suspended || s.unread
+                    ? "יש לבדוק את מצב ההדגמה"
+                    : "נוריות ירוקות לסירוגין · דוגמת בזאל"
+                  : "לחצו על המשאבה לבדיקת הנוריות"
+                : "ה־Pod שעל הגוף"}
             </span>
           </div>
         )}
       </div>
+      {!task && <DeviceEvents state={s} update={update} />}
     </section>
   );
 }

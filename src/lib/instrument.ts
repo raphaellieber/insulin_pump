@@ -1,7 +1,11 @@
 import type { PumpId } from "./pump-types";
 import type { Task } from "./practice";
 
+import { activity, connection, initialSimulation, logMeal, timeLabel, type Simulation } from "./simulation";
+import { closePanel, menuFor, openPanel, type Panel } from "./device-menu";
+
 export type Screen =
+  | "panel"
   | "home"
   | "menu"
   | "insulin"
@@ -22,7 +26,9 @@ export type Screen =
   | "more";
 export type Mode = "regular" | "exercise" | "sleep";
 export type Signal = "online" | "missing" | "recovered";
-export type Instrument = {
+export type Instrument = Simulation & {
+  stack: { screen: Screen; cursor: number; panel: Panel }[];
+  panel: Panel;
   id: PumpId;
   screen: Screen;
   cursor: number;
@@ -34,7 +40,10 @@ export type Instrument = {
   unlock: number;
   notice: string;
 };
-export const meter = (id: PumpId): Instrument => ({
+export const meter = (id: PumpId, live = false): Instrument => ({
+  ...initialSimulation(live),
+  stack: [],
+  panel: "options",
   id,
   screen: "home",
   cursor: 0,
@@ -73,8 +82,14 @@ export const sample = "36";
 export const modeTitle = (s: Instrument) =>
   s.mode === "regular" ? "שגרה" : s.mode === "sleep" ? "שינה" : s.id === "minimed-780g" ? "יעד זמני" : "פעילות";
 export function go(s: Instrument, screen: Screen): Instrument {
+  if (s.live && screen === "done") {
+    if (s.suspended) return { ...s, notice: "הפעולה מושהית בהדגמה." };
+    s = logMeal(s);
+  }
   return {
     ...s,
+    offset: 0,
+    stack: screen === "home" || screen === "lock" ? [] : s.stack,
     screen,
     cursor: screen === "menu" && s.id === "minimed-780g" ? 4 : 0,
     unlock: 0,
@@ -83,20 +98,33 @@ export function go(s: Instrument, screen: Screen): Instrument {
   };
 }
 export function setSignal(s: Instrument, signal: Signal) {
-  return { ...go(s, "home"), signal };
+  return s.live ? connection(go(s, "home"), signal) : { ...go(s, "home"), signal };
 }
 export function setMode(s: Instrument, mode: Mode) {
   if (mode === "sleep" && (s.id === "minimed-780g" || s.id === "omnipod-5")) return s;
-  return { ...go(s, "home"), mode };
+  return s.live ? activity(go(s, "home"), mode) : { ...go(s, "home"), mode };
 }
-// Never interpret an entry as a dose. Only the two digits in the exercise can be entered.
+export const validCarbs = (s: Instrument) => (s.live ? /^[1-9][0-9]{0,2}$/.test(s.digits) : s.digits === sample);
+// Only fictional food entries. Guided practice uses a fixed example.
 export function digit(s: Instrument, value: string): Instrument {
   if (s.screen !== "carbs") return s;
   if (value === "delete") return { ...s, digits: s.digits.slice(0, -1), notice: "" };
+  if (s.live) {
+    const digits = s.digits + value;
+    return /^[1-9][0-9]{0,2}$/.test(digits)
+      ? { ...s, digits, notice: "" }
+      : { ...s, notice: "הזינו מספר שלם חיובי עד שלוש ספרות." };
+  }
   if (value !== sample[s.digits.length]) return { ...s, notice: "בתרגול מזינים רק את המספר שמופיע בדוגמה." };
   return { ...s, digits: s.digits + value, notice: "" };
 }
 export function back(s: Instrument) {
+  if (s.screen === "panel") return closePanel(s);
+  if (s.live && s.screen === "bolus" && s.id === "minimed-780g" && !s.stack.length) return go(s, "home");
+  if (s.live && s.stack.length && ["graph", "bolus", "activity", "exercise", "sleep"].includes(s.screen)) {
+    if ((s.screen === "exercise" || s.screen === "sleep") && s.id === "tandem-tslim") return go(s, "activity");
+    return { ...go(s, "panel"), digits: "" };
+  }
   const mini = s.id === "minimed-780g",
     slim = s.id === "tandem-tslim";
   switch (s.screen) {
@@ -130,7 +158,11 @@ export function miniItems(s: Instrument): string[] {
     case "bolus":
       return [`Carbs             ${s.digits || "0"} g`, "Review · Demo"];
     case "exercise":
-      return [s.mode === "exercise" ? "Cancel Temp Target" : "Start · 1:00 hr"];
+      return s.mode === "exercise"
+        ? ["Cancel Temp Target"]
+        : s.live
+          ? ["Start · " + timeLabel(s.duration), "Duration"]
+          : ["Start · 1:00 hr"];
     default:
       return [];
   }
@@ -139,10 +171,34 @@ export function miniItems(s: Instrument): string[] {
 export function miniPress(s: Instrument, key: Key): Instrument {
   const { screen, cursor } = s;
   if (key === "back") return back(s);
-  if (key === "graph") return screen === "graph" ? { ...s, span: nextSpan(s.span, true) } : go(s, "graph");
+  if (key === "graph")
+    return screen === "graph" ? { ...s, offset: 0, span: nextSpan(s.span, true) } : go({ ...s, stack: [] }, "graph");
+  if (s.live && screen === "panel") {
+    const { rows } = menuFor(s);
+    if (key === "select") return rows[cursor]?.run?.() ?? s;
+    const dir = key === "up" || key === "left" ? -1 : 1;
+    return { ...s, notice: "", cursor: (cursor + dir + rows.length) % rows.length };
+  }
+  if (s.live && screen === "graph") {
+    if (key === "up" || key === "down") {
+      const spans = [3, 6, 12, 24];
+      return { ...s, offset: 0, span: spans[(spans.indexOf(s.span) + (key === "up" ? 1 : 3)) % 4]! };
+    }
+    if (key === "left" || key === "right")
+      return { ...s, offset: Math.max(0, Math.min(s.span * 12, s.offset + (key === "left" ? 1 : -1))) };
+  }
+  if (s.live && screen === "home") {
+    if (key === "up") return openPanel(s, "status");
+    if (key === "right") return openPanel(s, "summary");
+    if (key === "down") return s.suspended ? openPanel(s, "suspend") : go(s, "bolus");
+  }
   if (screen === "home") return key === "select" ? go(s, "menu") : s;
   if (screen === "menu") {
     if (key === "select") {
+      if (s.live) {
+        const panels: Panel[] = ["graphs", "guard", "sound", "load", "insulin", "bg", "status", "paired", "settings"];
+        return openPanel(s, panels[cursor]!);
+      }
       const item = miniGrid[cursor]!;
       if (item === "graph" || item === "guard" || item === "insulin" || item === "status") return go(s, item);
       return { ...go(s, "more"), cursor };
@@ -155,10 +211,10 @@ export function miniPress(s: Instrument, key: Key): Instrument {
   }
   if (screen === "carbs") {
     if (key === "up" || key === "down") {
-      const n = Math.min(36, Math.max(0, Number(s.digits) + (key === "up" ? 1 : -1)));
+      const n = Math.min(s.live ? 999 : 36, Math.max(0, Number(s.digits) + (key === "up" ? 1 : -1)));
       return { ...s, digits: n ? String(n) : "", notice: "" };
     }
-    if (key === "select" && s.digits === sample) return { ...go(s, "bolus"), cursor: 1 };
+    if (key === "select" && validCarbs(s)) return { ...go(s, "bolus"), cursor: 1 };
     return { ...s, notice: "השתמשו בחצים עד שיופיע ערך הדוגמה." };
   }
   const items = miniItems(s);
@@ -171,11 +227,12 @@ export function miniPress(s: Instrument, key: Key): Instrument {
     case "guard":
       return go(s, cursor ? "status" : "exercise");
     case "exercise":
+      if (s.live && cursor === 1) return openPanel(s, "duration");
       return setMode(s, s.mode === "exercise" ? "regular" : "exercise");
     case "bolus":
       return cursor === 0
         ? { ...go(s, "carbs"), digits: s.digits || "33" }
-        : s.digits === sample
+        : validCarbs(s)
           ? go(s, "review")
           : { ...s, notice: "בחרו תחילה בשורת הפחמימות." };
     case "review":
