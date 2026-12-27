@@ -1,4 +1,5 @@
 "use server";
+import { openPilot } from "@/lib/pilot";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { eq, desc, sql } from "drizzle-orm";
@@ -16,6 +17,7 @@ import { findPump } from "@/lib/pumps";
 import { requireStaff, signIn, signOut } from "@/lib/staff-auth";
 
 export async function login(_: string | null, form: FormData): Promise<string | null> {
+  if (openPilot()) redirect("/staff");
   const result = await signIn(String(form.get("username") ?? ""), String(form.get("password") ?? ""));
   if (result === "locked") return "יותר מדי ניסיונות. אפשר לנסות שוב בעוד 15 דקות.";
   if (result === "wrong") return "שם המשתמש או הסיסמה שגויים.";

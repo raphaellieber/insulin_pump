@@ -1,3 +1,4 @@
+import { openPilot } from "@/lib/pilot";
 import { Access } from "@/components/access";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "כניסת צוות" };
 export const dynamic = "force-dynamic";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
+  if (openPilot()) redirect("/staff");
   if (process.env.VERCEL && !databaseUrl()) {
     return (
       <div className="wrap grid max-w-md gap-3">

@@ -1,5 +1,6 @@
+import { openPilot } from "@/lib/pilot";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Wizard } from "@/app/questionnaire/wizard";
 import { PatientReceipt } from "@/components/patient-receipt";
 import { Paused } from "@/components/paused";
@@ -10,6 +11,7 @@ export const metadata = { title: "תצוגת מטופלים לצוות" };
 
 export default async function PatientPreview({ params }: { params: Promise<{ id: string }> }) {
   if (process.env.DEMO_DATA === "off") notFound();
+  if (openPilot()) redirect("/questionnaire");
   const me = await requireStaff();
   const found = await findPatient(me, (await params).id);
   if (!found) notFound();

@@ -10,6 +10,8 @@ type Props = {
   revision: number;
   firstName?: string;
   migrated?: boolean;
+  pilot?: boolean;
+  onReset?: () => void;
 } & (
   | { preview: true; save?: never; submit?: never }
   | {
@@ -19,7 +21,7 @@ type Props = {
     }
 );
 
-export function Wizard({ revision, saved, save, submit, firstName, migrated, preview }: Props) {
+export function Wizard({ revision, saved, save, submit, firstName, migrated, preview, pilot, onReset }: Props) {
   const current = useRef(revision);
   const [answers, setAnswers] = useState<Answers>(saved);
   const [step, setStep] = useState(START);
@@ -73,10 +75,17 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
     return (
       <div className="wrap grid max-w-xl gap-6 welcome">
         <span className="spot block spot-clipboard" aria-hidden="true" />
-        <h1>שלום {firstName}</h1>
+        <h1>{pilot ? "שאלון התאמה לדוגמה" : <>שלום {firstName}</>}</h1>
         <div className="grid gap-3 text-lg">
-          <p>עד 13 שאלות יעזרו לכם להשוות בין המשאבות לפי מה שחשוב לכם. אפשר לשנות כל תשובה עד השליחה.</p>
-          {!preview && <p>בכל לחיצה על ״המשך״ התשובה נשמרת, ואפשר לחזור לכאן מאוחר יותר.</p>}
+          <p>
+            עד 13 שאלות יעזרו לכם להשוות בין המשאבות לפי מה שחשוב לכם.{" "}
+            {pilot ? "אפשר לערוך את התשובות גם אחרי הצגת התוצאות." : "אפשר לשנות כל תשובה עד השליחה."}
+          </p>
+          {pilot ? (
+            <p>השתמשו בפרטים בדויים בלבד. התשובות נשמרות בלשונית הזו ואינן נשלחות למרפאה.</p>
+          ) : (
+            !preview && <p>בכל לחיצה על ״המשך״ התשובה נשמרת, ואפשר לחזור לכאן מאוחר יותר.</p>
+          )}
           {migrated && <p className="tag tag-warn">השאלון התעדכן. התשובות הקודמות שמורות במרפאה. אנא מלאו את הגרסה החדשה.</p>}
         </div>
         <div className="panel grid gap-2">
@@ -89,6 +98,11 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
         <button type="button" className="btn btn-main justify-self-start" onClick={() => setStep(first === -1 ? REVIEW : first)}>
           {resume ? "המשך מהמקום שבו עצרתי" : "מתחילים"}
         </button>
+        {resume && onReset && (
+          <button className="link justify-self-start" onClick={onReset}>
+            התחלה מחדש
+          </button>
+        )}
       </div>
     );
   }
@@ -97,7 +111,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
     return (
       <div className="wrap grid max-w-xl gap-6 review">
         <h1 ref={heading} tabIndex={-1} className="outline-none">
-          רגע לפני ששולחים
+          {pilot ? "בדיקת התשובות" : "רגע לפני ששולחים"}
         </h1>
         <ul className="panel divide-y divide-line !py-0">
           {QUESTIONS.map((item, i) => (
@@ -124,7 +138,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
         </ul>
         <details className="panel" open={extras} onToggle={(e) => setExtras(e.currentTarget.open)}>
           <summary className="cursor-pointer font-semibold">עוד דברים שחשוב לספר לצוות (לא חובה)</summary>
-          {!preview && <p>הפרטים האלה יישלחו רק כשתשלחו את השאלון.</p>}
+          {!preview && !pilot && <p>הפרטים האלה יישלחו רק כשתשלחו את השאלון.</p>}
           {EXTRAS.map((item) => (
             <section key={item.id} className="mt-5 grid gap-2">
               <h2 id={"question-" + item.id} className="!text-lg">
@@ -142,7 +156,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
           </p>
         )}
         <button type="button" className="btn btn-main" onClick={finish} disabled={pending || preview}>
-          {preview ? "השליחה מושבתת בהדגמה" : pending ? "שולחים…" : "שליחה לצוות המרפאה"}
+          {pilot ? "הצגת התוצאות" : preview ? "השליחה מושבתת בהדגמה" : pending ? "שולחים…" : "שליחה לצוות המרפאה"}
         </button>
       </div>
     );

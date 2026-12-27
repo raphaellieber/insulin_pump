@@ -1,3 +1,4 @@
+import { openPilot } from "@/lib/pilot";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageIntro } from "@/components/coast";
@@ -9,6 +10,7 @@ import { currentStaff } from "@/lib/staff-auth";
 import { systems } from "@/lib/systems";
 import { pilotStaff } from "@/lib/view-switch";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "תצוגת צוות להדגמה" };
 
 // The signed-out preview uses only the systems and facts in the public guides.
@@ -29,7 +31,7 @@ export default async function StaffPreview({ params }: { params: Promise<{ path?
   const compare = section === "compare";
   if (path.length > 1 || (!pump && !compare && section !== "" && section !== "pumps")) notFound();
   const destination = section === "" ? "/staff" : "/staff/knowledge" + (section === "pumps" ? "" : "/" + section);
-  if (await currentStaff()) redirect(destination);
+  if (openPilot() || await currentStaff()) redirect(destination);
   if (process.env.PAUSE_GUIDES === "1" || process.env.PAUSE_STAFF_LIBRARY === "1") return <Paused />;
 
   const links: [string, string][] = [

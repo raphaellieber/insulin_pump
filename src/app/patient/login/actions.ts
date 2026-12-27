@@ -1,9 +1,11 @@
 "use server";
+import { openPilot } from "@/lib/pilot";
 import { redirect } from "next/navigation";
 import { activate, patientLogin, currentPatient } from "@/lib/invites";
 import { recordStep } from "@/lib/patients";
 
 export async function authenticate(token: string | null, _: string | null, data: FormData) {
+  if (openPilot()) redirect("/questionnaire");
   const username = String(data.get("username") ?? "")
     .trim()
     .toLowerCase();

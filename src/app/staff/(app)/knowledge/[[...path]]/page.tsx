@@ -1,3 +1,4 @@
+import { openPilot } from "@/lib/pilot";
 import { Paused } from "@/components/paused";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ export default async function Knowledge({
   params: Promise<{ path?: string[] }>;
   searchParams: Promise<{ q?: string; model?: string; topic?: string }>;
 }) {
-  await requireStaff();
+  if (!openPilot()) await requireStaff();
   if (process.env.PAUSE_STAFF_LIBRARY === "1") return <Paused />;
   const path = (await params).path ?? [];
   const section = path[0] ?? "";

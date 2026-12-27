@@ -1,3 +1,4 @@
+import { openPilot } from "@/lib/pilot";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { RULES, RULES_VERSION, type Rule } from "@/lib/matching";
@@ -13,7 +14,7 @@ const GROUPS: { id: Rule["group"]; title: string }[] = [
 const SOURCE = { maccabi: "דף הזכאות של מכבי", maker: "חומרי היצרן", draft: "הצעה שלנו, ממתינה לאישור" } as const;
 
 export default async function Rules() {
-  await requireStaff();
+  if (!openPilot()) await requireStaff();
   return (
     <div className="grid max-w-3xl gap-8">
       <div className="grid gap-3">

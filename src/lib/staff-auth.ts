@@ -1,3 +1,4 @@
+import { openPilot } from "@/lib/pilot";
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
@@ -51,6 +52,7 @@ export async function signOut(): Promise<void> {
 }
 
 export const currentStaff = cache(async (): Promise<Staff | null> => {
+  if (openPilot()) return null;
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const db = await getDb();
@@ -66,5 +68,6 @@ export const currentStaff = cache(async (): Promise<Staff | null> => {
 });
 
 export async function requireStaff(): Promise<Staff> {
+  if (openPilot()) redirect("/staff");
   return (await currentStaff()) ?? redirect("/staff/login");
 }

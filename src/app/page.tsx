@@ -9,7 +9,7 @@ import styles from "./home.module.css";
 const STEPS = [
   { title: "לומדים איך זה עובד", text: "סרטון קצר עם קריינות ותשובות לשאלות מחיי היום־יום.", art: "video", href: "/learn", link: "לסרטון" },
   { title: "משווים משאבות", text: "ארבע משאבות זו לצד זו לפי גודל, חיישן, עמידות במים ועוד.", art: "pumps", href: "/compare", link: "להשוואה" },
-  { title: "עונים על השאלון", text: "נכנסים עם שם משתמש מהמרפאה ובודקים מה מתאים לכם.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
+  { title: "עונים על השאלון", text: "עונים על כמה שאלות ומגלים אילו משאבות מתאימות להעדפות שלכם.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
 ];
 
 export default function Home() {

@@ -25,7 +25,7 @@ const check = (name: string, ok: boolean) => {
 };
 
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
-  env: { ...process.env, DATA_DIR: data, DATABASE_URL: "", POSTGRES_URL: "", APP_URL: BASE },
+  env: { ...process.env, PILOT_LOGIN:"required", DATA_DIR: data, DATABASE_URL: "", POSTGRES_URL: "", APP_URL: BASE },
   stdio: ["ignore", "ignore", "inherit"],
 });
 const browser = await chromium.launch({ channel: process.env.BROWSER || "msedge" });

@@ -1,3 +1,5 @@
+import { openPilot } from "@/lib/pilot";
+import { PilotWorkspace } from "@/components/pilot-workspace";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDay } from "@/lib/dates";
@@ -10,6 +12,7 @@ import { PatientList, type Row } from "./patient-list";
 export const metadata: Metadata = { title: "מטופלים" };
 
 export default async function StaffHome() {
+  if(openPilot()) return <PilotWorkspace staff/>;
   const me = await requireStaff();
   const [patients, clinics] = await Promise.all([listPatients(me), visibleClinics(me)]);
   const rows: Row[] = patients.map((p) => {

@@ -13,13 +13,13 @@ const pages = [
   ["/learn", "איך זה עובד", "play"],
   ["/pumps", "המשאבות", "pump"],
   ["/compare", "השוואת משאבות", "compare"],
-  ["/questionnaire", "כניסת מטופלים", "staff"],
+  ["/questionnaire", "שאלון התאמה", "staff"],
 ] as const;
 
 const previewPages = [
   [pilotStaff, "מערכות אוטומטיות", "pump"],
   [pilotStaff + "/compare", "השוואה טכנית", "compare"],
-  ["/staff", "כניסת צוות", "stethoscope"],
+  ["/staff", "אזור הצוות", "stethoscope"],
 ] as const;
 
 export function Navigation({ pilot }: { pilot: boolean }) {
@@ -120,7 +120,7 @@ export function Navigation({ pilot }: { pilot: boolean }) {
       ) : (
         <Link className="staff-link" href="/staff" onClick={() => setOpen(false)}>
           <Icon name="stethoscope" size={19} />
-          כניסת צוות
+          אזור הצוות
         </Link>
       )}
     </nav>

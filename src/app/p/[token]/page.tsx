@@ -1,12 +1,16 @@
+import { openPilot } from "@/lib/pilot";
+import {redirect} from "next/navigation";
 import { Access } from "@/components/access";
 import { Paused } from "@/components/paused";
 import type { Metadata } from "next";
 import { findInvite } from "@/lib/invites";
 import { Credentials } from "../../patient/login/form";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "כניסה לשאלון" };
 
 export default async function OpenLink({ params }: { params: Promise<{ token: string }> }) {
+  if (openPilot()) redirect("/questionnaire");
   if (process.env.PAUSE_PATIENT_ACCESS === "1") return <Paused access />;
   const { token } = await params;
   if (!(await findInvite(token))) {

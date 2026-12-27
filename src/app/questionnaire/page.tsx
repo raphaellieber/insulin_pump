@@ -1,3 +1,5 @@
+import { openPilot } from "@/lib/pilot";
+import { PilotWorkspace } from "@/components/pilot-workspace";
 import type { Metadata } from "next";
 
 import { redirect } from "next/navigation";
@@ -5,9 +7,11 @@ import { currentPatient } from "@/lib/invites";
 import { saveAnswer, submitAnswers, leave } from "./actions";
 import { Wizard } from "./wizard";
 
+export const dynamic="force-dynamic";
 export const metadata: Metadata = { title: "שאלון" };
 
 export default async function Questionnaire() {
+  if(openPilot()) return <PilotWorkspace/>;
   const patient = await currentPatient();
   if (!patient) redirect("/patient/login");
   if (patient.submittedAt) redirect("/questionnaire/done");

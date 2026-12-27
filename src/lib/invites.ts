@@ -1,3 +1,4 @@
+import { openPilot } from "@/lib/pilot";
 import "server-only";
 import { cookies } from "next/headers";
 import { and, eq, gt, lt, isNotNull, sql } from "drizzle-orm";
@@ -130,7 +131,7 @@ export async function patientLogin(username: string, password: string) {
   return true;
 }
 export async function currentPatient() {
-  if (process.env.PAUSE_PATIENT_ACCESS === "1") return null;
+  if (openPilot() || process.env.PAUSE_PATIENT_ACCESS === "1") return null;
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const [row] = await (

@@ -1,9 +1,13 @@
+import { openPilot } from "@/lib/pilot";
+import {redirect} from "next/navigation";
 import { Access } from "@/components/access";
 import { Paused } from "@/components/paused";
 import Link from "next/link";
 import { Credentials } from "./form";
+export const dynamic = "force-dynamic";
 export const metadata = { title: "כניסה למטופלים" };
 export default async function Login({ searchParams }: { searchParams: Promise<{ activated?: string }> }) {
+  if (openPilot()) redirect("/questionnaire");
   if (process.env.PAUSE_PATIENT_ACCESS === "1") return <Paused access />;
   return (
     <Access>

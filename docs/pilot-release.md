@@ -13,13 +13,21 @@ Open **סימולטור** from a pump card or choose **התנסות חופשית
 
 Use the clock controls to advance through a missing signal, an alert or the end of an activity. Graphs play scripted samples. Meal entries select the same trace regardless of grams. Battery, supplies, alert behavior and timing are illustrative. Sound and vibration for key presses start off and depend on browser support. The simulator has no device connection, patient record integration, dose calculation, insulin delivery or physiological model. It covers selected workflows. Firmware-specific menus, clinical programming, setup, safety interlocks and alarm sequences require manufacturer training and review.
 
-## Switching views
+## Password-free pilot
+
+The default pilot opens the [questionnaire](https://insulinpump.vercel.app/questionnaire), [staff examples](https://insulinpump.vercel.app/staff), technical library and matching rules without an account. The old sign-in and activation routes redirect into the demo. Use fictional answers only. The demo calculates matches locally against an illustrative adult profile. Drafts and completed answers use session storage in this tab. If browser storage is disabled, they last only while the application stays loaded.
+
+Choose **צוות** after completing the questionnaire to inspect the same answers and scoring. A prepared example is also available. Choose **מטופלים** to return. Use **התחלה מחדש** to clear the answers before sharing this tab. Feedback stays separate from questionnaire answers.
+
+Clinic records and the server-side patient and staff workflows stay inaccessible during this pilot, even with an existing session cookie. Set `PILOT_LOGIN=required` and redeploy to restore those workflows and both sign-in screens. Setting `DEMO_DATA=off` also disables the password-free pilot and the preview switch. Run `npm run e2e` against the production build to check both access modes.
+
+## Switching views with accounts enabled
 
 Use **מטופלים / צוות** in the header on desktop or mobile. The [staff preview](https://insulinpump.vercel.app/pilot/staff) presents the public system information by clinical topic. The switch pairs model guides, practice and comparison with the corresponding staff pages. Sign in once for the full staff library and workspace. Switching views preserves each account's session. Sign out before handing the device to anyone else.
 
 From a staff record, choose **מטופלים** to try the questionnaire without saving or sending answers, or see the submitted patient summary. Choose **צוות** to return to that record. This preview checks staff access to the clinic and logs the view. It never signs anyone in as a patient. Set `DEMO_DATA=off` and rebuild to remove the switch and disable both previews.
 
-## Walk through the pilot
+## Walk through the account-based pilot
 
 1. Visit [the pump directory](https://insulinpump.vercel.app/pumps) signed out. Watch a chapter, read the transcript, try guided and free practice, then compare the models. Practice uses illustrated situations without a live device or dose calculation.
 2. Sign in through [the staff area](https://insulinpump.vercel.app/staff). Open a fictional record and issue a one-time link or QR. Provide the username separately. The link lasts an hour. SMS and email show previews only.

@@ -17,7 +17,7 @@
     "audio:index": "tsx scripts/index-audio.ts",
     "narration": "tsx scripts/make-narration.ts",
     "feedback": "tsx scripts/read-feedback.ts",
-    "e2e": "tsx scripts/e2e.ts"
+    "e2e": "tsx scripts/e2e-pilot.ts && tsx scripts/e2e.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

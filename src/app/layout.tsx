@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <Link href="/" className="wordmark"><Image src={mark} width={36} height={36} alt="" />בוחרים משאבה</Link>
             <nav aria-label="קישורים בתחתית העמוד">
-              <Link href="/learn">סרטון היכרות</Link><Link href="/pumps">המשאבות</Link><Link href="/compare">השוואה</Link><Link href="/questionnaire">כניסת מטופלים</Link><Link href="/staff">כניסת צוות</Link>
+              <Link href="/learn">סרטון היכרות</Link><Link href="/pumps">המשאבות</Link><Link href="/compare">השוואה</Link><Link href="/questionnaire">שאלון התאמה</Link><Link href="/staff">אזור הצוות</Link>
             </nav>
             <p>
             המידע באתר כללי ואינו תחליף לייעוץ רפואי. את המשאבה בוחרים יחד עם צוות המרפאה. במקרה חירום חייגו 101, מד״א.</p>

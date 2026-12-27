@@ -4,7 +4,7 @@ import type { Report } from "@/lib/report";
 import { PumpPortrait } from "./pump-shape";
 import { CompareTable } from "./compare-table";
 
-export function Results({ report, staff = false }: { report: Report; staff?: boolean }) {
+export function Results({ report, staff = false, pilot = false }: { report: Report; staff?: boolean; pilot?: boolean }) {
   const fits = report.entries.filter((e) => e.rank !== null);
   const top = fits.slice(0, 2).map((e) => findPump(e.id)!);
   const first = fits[0];
@@ -26,7 +26,10 @@ export function Results({ report, staff = false }: { report: Report; staff?: boo
             </>
           )}
         </h2>
-        <p>הסדר מבוסס על התשובות ועל הנתונים שהוזנו במרפאה. כללי ההתאמה עדיין לא אושרו. בוחרים יחד עם הצוות.</p>
+        <p>
+          הסדר מבוסס על התשובות ועל {pilot ? "נתוני הדוגמה" : "הנתונים שהוזנו במרפאה"}. כללי ההתאמה עדיין לא אושרו. בוחרים יחד עם
+          הצוות.
+        </p>
       </div>
       <ol className="grid gap-4 md:grid-cols-2">
         {report.entries.map((e, i) => {
