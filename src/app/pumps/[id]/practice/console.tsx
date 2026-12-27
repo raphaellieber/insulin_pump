@@ -2,14 +2,14 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { SimulationControls, DeviceEvents } from "@/components/simulation-controls";
-import { advance, record, status } from "@/lib/simulation";
+import { acknowledge, durationLabel, advance, record, status } from "@/lib/simulation";
 import { PumpKey } from "@/components/pump-key";
 import { InstrumentView } from "@/components/instrument";
 import { PumpPortrait } from "@/components/pump-shape";
 import type { Pump } from "@/lib/pump-types";
 import { systems } from "@/lib/systems";
 import { practice, tasks, type Task } from "@/lib/practice";
-import { achieved, keyName, meter, modeTitle, route, sample, setSignal, type Instrument, type Key } from "@/lib/instrument";
+import { go, achieved, keyName, meter, modeTitle, route, sample, setSignal, type Instrument, type Key } from "@/lib/instrument";
 
 const labels: Record<string, string> = {
   home: "מסך הבית",
@@ -66,7 +66,7 @@ const manual = {
   "tandem-mobi": systems["tandem-mobi"].source,
   "tandem-tslim": systems["tandem-tslim"].source,
 };
-export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
+export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?: Task; onExplore?: () => void }) {
   const [states, setStates] = useState<Partial<Record<Pump["id"], Instrument>>>(() => ({ [p.id]: meter(p.id, !task) }));
   const s = states[p.id] ?? meter(p.id, !task);
   const audio = useRef<AudioContext | null>(null);
@@ -130,7 +130,7 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
               : "מצאו את מצב השינה והפעילו אותו בתרגול."
           : "פתחו את הגרף ונסו להפסיק ולהחזיר את נתוני החיישן.";
   const help = mini
-    ? "המסך אינו מסך מגע. לחצו על הכפתור המרכזי לתפריט, נווטו בחצים ואשרו במרכז. כפתור היהלום פותח את הגרף."
+    ? "המסך אינו מסך מגע. לחצו על הכפתור המרכזי לתפריט, נווטו בחצים ואשרו במרכז. כפתור היהלום פותח וסוגר את הגרף. בהדמיה החופשית לחיצה של שתי שניות מכבה את המסך ולחיצה ארוכה על חזרה מובילה לבית."
     : slim
       ? "געו במסך. הכפתור שמעליו נועל אותו. לפתיחה לחצו 1, 2, 3. הסמל מימין מחזיר למסך הבית."
       : mobi
@@ -171,6 +171,11 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
                 {!task && s.screen === "done" && <p className="note mt-3">התרגול הסתיים. לא חושב מינון ולא ניתן אינסולין.</p>}
               </>
             )}
+            {onExplore && (s.screen === "more" || s.screen === "status" || (s.screen === "basal" && mini)) && (
+              <button className="link" type="button" onClick={onExplore}>
+                פתיחת התפריטים בסימולטור החופשי
+              </button>
+            )}
             {task && s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
           </div>
         </div>
@@ -187,7 +192,7 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
                     data-signal={k}
                     className={coach && ((next === "disconnect" && i === 1) || (next === "reconnect" && i === 2)) ? "target" : ""}
                     disabled={!!task && ((i === 1 && next !== "disconnect") || (i === 2 && next !== "reconnect"))}
-                    onClick={() => update({ ...setSignal(s, k), screen: s.screen === "graph" ? "graph" : "home" })}
+                    onClick={() => update(setSignal(s, k))}
                   >
                     {["יש קשר", "אין נתונים", "נתונים חוזרים"][i]}
                   </button>
@@ -233,9 +238,8 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
                   update(
                     record(
                       {
-                        ...s,
+                        ...(mobi ? go(s, "home") : s),
                         phone: e.target.checked,
-                        ...(mobi ? { screen: "home" as const, stack: [], digits: "", notice: "" } : {}),
                       },
                       e.target.checked ? "חיבור טלפון" : "ניתוק טלפון",
                     ),
@@ -294,12 +298,18 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
           <div className="bench-state">
             <span>
               {status(s)}
-              {s.until > 0 && " · " + (s.until - s.minute) + " דק׳"}
+              {(s.until || s.remindAt) > 0 && (
+                <>
+                  {" "}
+                  · {s.remindAt ? "תזכורת בעוד " : ""}
+                  <bdi>{durationLabel((s.until || s.remindAt) - s.minute)}</bdi>
+                </>
+              )}
             </span>
             <span>{s.signal === "missing" ? s.lost + " דק׳ ללא חיישן" : "חיישן מחובר"}</span>
           </div>
         )}
-        <InstrumentView state={s} update={press} hint={coach ? next : ""} />
+        <InstrumentView key={s.id} state={s} update={press} hint={coach ? next : ""} />
         {!task && s.notice && (
           <p dir="rtl" role="status" className="bench-message">
             {s.notice}
@@ -327,8 +337,8 @@ export function DeviceConsole({ pump: p, task }: { pump: Pump; task?: Task }) {
             </div>
           ))}
         {!task && s.unread > 0 && (
-          <button type="button" className="bench-alert" onClick={() => update({ ...s, unread: 0 })}>
-            {s.log.find((e) => e.alert)?.text} · אישור ({s.unread})
+          <button type="button" className="bench-alert" onClick={() => update(acknowledge(s))}>
+            {s.log.find((e) => e.pending)?.text} · אישור ({s.unread})
           </button>
         )}
         {(mobi || p.tubeless) && (

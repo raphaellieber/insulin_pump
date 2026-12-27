@@ -1,5 +1,6 @@
 "use client";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { ExerciseTimer, SleepSchedule } from "./pump-timers";
 import {
   back,
   digit,
@@ -8,6 +9,7 @@ import {
   keyName,
   keys,
   miniItems,
+  miniHold,
   miniPress,
   nextSpan,
   sample,
@@ -20,7 +22,7 @@ import {
 
 import { menuFor, openPanel, type Panel } from "@/lib/device-menu";
 import { PumpKey } from "./pump-key";
-import { timeLabel, trend, value } from "@/lib/simulation";
+import { durationLabel, rangeStats, timeLabel, trend, value } from "@/lib/simulation";
 
 type Props = { state: Instrument; update: (next: Instrument) => void; hint?: string; lit?: boolean; onLight?: () => void };
 type Tap = (name: string, label: ReactNode, action: () => void, cls?: string, title?: string) => ReactNode;
@@ -62,6 +64,20 @@ function Graph({ state: s, blue = false }: { state: Instrument; blue?: boolean }
           ))}
         </g>
       ))}
+      {s.mealTimes.map((minute, i) => {
+        const position = series.length - 1 - (s.minute - minute) / 5;
+        return position < 0 ? null : (
+          <path
+            key={i}
+            data-event="meal"
+            transform={`translate(${x(position)} 78)`}
+            d="M0 -5L4 0L0 5L-4 0Z"
+            fill={dark ? "#ffca54" : "#894e12"}
+          >
+            <title>ארוחה · {timeLabel(minute)}</title>
+          </path>
+        );
+      })}
       {s.offset > 0 && <path d={"M" + x(series.length - 1 - s.offset) + " 0v88"} stroke="#f6a420" strokeWidth="1.5" />}
       {!stop && <circle cx="218" cy={y(value(s) ?? 124)} r="3" fill={blue ? "#50bbff" : "#43b569"} className="live-dot" />}
       {stop && (
@@ -94,8 +110,29 @@ function MiniScreen({ state: s }: { state: Instrument }) {
   const { screen, cursor } = s,
     rows = miniItems(s);
   const missing = s.signal === "missing";
+  if (screen === "asleep") return <span className="sr-only">מסך כבוי</span>;
   if (screen === "panel") {
     const panel = menuFor(s);
+    if (s.panel === "duration") {
+      return (
+        <div className="mini-page">
+          <b>Duration</b>
+          <span data-selected>▲　{durationLabel((cursor + 1) * 30)}　▼</span>
+          <small>30 min – 24 hr</small>
+        </div>
+      );
+    }
+    if (s.panel === "summary") {
+      const stats = rangeStats(s, 24);
+      return (
+        <div className="mini-page mini-list">
+          <b>Time in Range · 24 hr</b>
+          <span>Above　{stats.above}</span>
+          <span data-selected>70–180　{stats.within}</span>
+          <span>Below　{stats.below}</span>
+        </div>
+      );
+    }
     const start = Math.max(0, cursor - 2);
     return (
       <div className="mini-page mini-list">
@@ -167,7 +204,7 @@ function MiniScreen({ state: s }: { state: Instrument }) {
                 : missing
                   ? "Check SmartGuard"
                   : s.until
-                    ? "Temp Target · " + timeLabel(s.until - s.minute)
+                    ? "Temp Target · " + durationLabel(s.until - s.minute)
                     : "SmartGuard · " + s.supply + "%"
             : missing
               ? "Check SmartGuard"
@@ -218,7 +255,7 @@ function MiniScreen({ state: s }: { state: Instrument }) {
       )}
       {(screen === "more" || screen === "basal") && (
         <small dir="rtl">
-          מחוץ לתרגול
+          זמין בסימולטור החופשי
           <br />
           לחצו חזרה
         </small>
@@ -228,6 +265,20 @@ function MiniScreen({ state: s }: { state: Instrument }) {
 }
 const keySymbols: Record<Key, string> = { up: "⌃", down: "⌄", left: "‹", right: "›", select: "◉", graph: "", back: "↰" };
 function Mini({ state: s, update, hint }: Props) {
+  const repeat = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const held = useRef(false);
+  const latest = useRef({ s, update });
+  useEffect(() => {
+    latest.current = { s, update };
+  });
+  function stop() {
+    if (repeat.current !== null) clearInterval(repeat.current);
+    repeat.current = null;
+    if (hold.current !== null) clearTimeout(hold.current);
+    hold.current = null;
+  }
+  useEffect(() => stop, []);
   const mapping: Record<string, Key> = {
     ArrowUp: "up",
     ArrowDown: "down",
@@ -250,7 +301,13 @@ function Mini({ state: s, update, hint }: Props) {
       }}
     >
       <div className="mini-neck" />
-      <div className="mini-glass" style={{ filter: "brightness(" + s.brightness + "%)" }} aria-live={s.live ? "off" : "polite"}>
+      {s.unread > 0 && <i className="mini-light" aria-hidden="true" />}
+      <div
+        className="mini-glass"
+        data-screen={s.screen}
+        style={{ filter: "brightness(" + s.brightness + "%)" }}
+        aria-live={s.live ? "off" : "polite"}
+      >
         <MiniScreen state={s} />
       </div>
       <div className="mini-pad">
@@ -262,7 +319,37 @@ function Mini({ state: s, update, hint }: Props) {
             title={keyName[k]}
             className={"key key-" + k}
             data-glow={hint === k}
-            onClick={() => update(miniPress(s, k))}
+            onPointerDown={(e) => {
+              held.current = false;
+              if (!s.live || s.screen === "asleep" || k === "select") return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              stop();
+              if (k === "graph" || k === "back") {
+                hold.current = setTimeout(
+                  () => {
+                    held.current = true;
+                    latest.current.update(miniHold(latest.current.s, k));
+                  },
+                  k === "graph" ? 2000 : 850,
+                );
+                return;
+              }
+              let steps = 0;
+              repeat.current = setInterval(() => {
+                if (++steps < 4) return;
+                held.current = true;
+                const { s: state, update: apply } = latest.current;
+                apply(miniPress(state, k));
+              }, 120);
+            }}
+            onPointerUp={stop}
+            onPointerCancel={stop}
+            onLostPointerCapture={stop}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={(e) => {
+              if (!held.current || e.detail === 0) update(miniPress(s, k));
+              held.current = false;
+            }}
           >
             {k === "graph" ? (
               <svg width="23" viewBox="0 0 24 24" aria-hidden="true">
@@ -278,6 +365,13 @@ function Mini({ state: s, update, hint }: Props) {
     </div>
   );
 }
+const tabPaths: Record<string, string> = {
+  home: "M3 20V4M3 20H22M6 14L11 8L15 12L21 5",
+  bolus: "M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13ZM8.5 15q0 3 3 3",
+  activity: "M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
+  notifications: "M4 17q2-2 2-7a6 6 0 1 1 12 0q0 5 2 7ZM10 20q2 3 4 0M12 2v2",
+  status: "M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+};
 function Touch({ state: s, update, hint }: Props) {
   const slim = s.id === "tandem-tslim",
     pod = s.id === "omnipod-5",
@@ -307,16 +401,19 @@ function Touch({ state: s, update, hint }: Props) {
               ? "אוטומטי"
               : "Control-IQ+";
   const panel = (name: Panel) => () => update(openPanel(s, name));
+  const rootTab = (name: Panel) => () => update(openPanel(go(s, "home"), name));
   const nav = (screen: Screen) => () => {
     if (s.live) {
       if (screen === "menu") return panel("options")();
-      if (screen === "activity" && mobi) return panel("actions")();
-      if (screen === "notifications") return panel("alerts")();
-      if (screen === "status") return panel("settings")();
+      if (screen === "activity" && mobi) return rootTab("actions")();
+      if (screen === "notifications") return rootTab("alerts")();
+      if (screen === "status") return rootTab("settings")();
       if (screen === "bolus" && s.suspended) return update({ ...s, notice: "יש לחדש את ההדגמה לפני פתיחת המחשבון." });
     }
-    update(go(s, screen));
+    update(go(mobi && screen === "bolus" ? go(s, "home") : s, screen));
   };
+  const dragStart = useRef<number | null>(null);
+  const didDrag = useRef(false);
   const tap: Tap = (name, label, act, cls = "", title) => (
     <button
       key={name}
@@ -325,17 +422,62 @@ function Touch({ state: s, update, hint }: Props) {
       className={cls}
       aria-label={title}
       data-glow={name === hint}
-      onClick={act}
+      onPointerDown={
+        name === "graph" && screen === "graph" && s.live
+          ? (e) => {
+              dragStart.current = e.clientX;
+              didDrag.current = false;
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }
+          : undefined
+      }
+      onPointerMove={
+        name === "graph" && screen === "graph" && s.live
+          ? (e) => {
+              if (dragStart.current === null || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+              if (!didDrag.current && Math.abs(e.clientX - dragStart.current) < 4) return;
+              didDrag.current = true;
+              const box = (e.currentTarget.querySelector(".trace") ?? e.currentTarget).getBoundingClientRect();
+              const x = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
+              update({ ...s, offset: Math.round((1 - x) * s.span * 12) });
+            }
+          : undefined
+      }
+      onLostPointerCapture={() => {
+        dragStart.current = null;
+      }}
+      onClick={(e) => {
+        if (name === "graph" && screen === "graph" && e.detail && didDrag.current) {
+          didDrag.current = false;
+          return;
+        }
+        act();
+      }}
     >
+      {mobi && (screen === "home" || screen === "panel") && tabPaths[name] && (
+        <svg
+          aria-hidden="true"
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.9}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={tabPaths[name]} />
+        </svg>
+      )}
       {label}
     </button>
   );
   const cancel = tap(
     "back",
-    pod ? "חזרה" : slim ? "←" : "Cancel",
+    pod ? "חזרה" : slim || screen === "panel" ? "←" : "Cancel",
     () => update(back(s)),
     "cancel",
-    mobi ? "Cancel · חזרה" : "חזרה",
+    mobi ? "חזרה" : "חזרה",
   );
   const graph = tap(
     "graph",
@@ -345,7 +487,7 @@ function Touch({ state: s, update, hint }: Props) {
         {s.span} hr　·　{timeLabel(s.minute)}
       </span>
     </>,
-    screen === "graph" ? () => update({ ...s, offset: 0, span: nextSpan(s.span) }) : nav("graph"),
+    screen === "graph" ? () => update({ ...s, offset: 0, span: nextSpan(s.span, pod) }) : nav("graph"),
     "graph-btn",
     "גרף החיישן " + s.span + " hr · " + timeLabel(s.minute),
   );
@@ -395,6 +537,22 @@ function Touch({ state: s, update, hint }: Props) {
     pod ? "אישור · סקירת הארוחה" : mobi ? "Next · סקירת הארוחה" : "סקירת הארוחה",
   );
   const dose = screen === "bolus";
+  const glucose = s.glucose ?? value(s);
+  const glucoseControl = pod ? (
+    <>
+      <b>סוכר</b>
+      <bdi>{glucose === null ? "—" : glucose + " mg/dL"}</bdi>
+    </>
+  ) : (
+    <>
+      GLUCOSE<strong>{glucose ?? "—"}</strong>
+    </>
+  );
+  const glucoseField = s.live ? (
+    tap("glucose", glucoseControl, panel("glucose"), pod ? "row" : "")
+  ) : (
+    <span>{glucoseControl}</span>
+  );
   const content = () => {
     if (mobi && !s.phone)
       return (
@@ -403,6 +561,8 @@ function Touch({ state: s, update, hint }: Props) {
         </div>
       );
     if (screen === "panel") {
+      if (s.panel === "schedule") return <SleepSchedule state={s} update={update} />;
+      if (s.panel === "duration" && slim) return <ExerciseTimer state={s} update={update} />;
       const menu = menuFor(s);
       const pages = slim && menu.rows.length > 4;
       const first = pages ? Math.min(s.cursor, Math.floor((menu.rows.length - 1) / 4) * 4) : 0;
@@ -421,8 +581,21 @@ function Touch({ state: s, update, hint }: Props) {
               )}
           </div>
           <div key={s.panel + first} className="device-list" dir={pod ? "rtl" : "ltr"}>
-            {menu.rows.slice(first, pages ? first + 4 : undefined).map(({ key, label, run }) =>
-              run ? (
+            {menu.rows.slice(first, pages ? first + 4 : undefined).map(({ key, label, run, checked }) =>
+              run && checked !== undefined ? (
+                <button
+                  type="button"
+                  className="row"
+                  key={key}
+                  data-control={key}
+                  role="switch"
+                  aria-checked={checked}
+                  onClick={() => update(run())}
+                >
+                  {label}
+                  <span className="device-switch" data-on={checked} />
+                </button>
+              ) : run ? (
                 tap(
                   key,
                   <>
@@ -473,6 +646,14 @@ function Touch({ state: s, update, hint }: Props) {
           </div>
           <div className="slim-info">
             {s.live ? tap("status", "▰ " + s.supply + "%", panel("status")) : "IOB　— U"}{" "}
+            {s.live &&
+              tap(
+                "span",
+                s.span + " hr",
+                () => update({ ...s, offset: 0, span: nextSpan(s.span) }),
+                "span-cycle",
+                "שינוי טווח הגרף · " + s.span + " hr",
+              )}
             <span>{missing && !s.live ? "CGM —" : mode}</span>
           </div>
           <div className="slim-actions">
@@ -491,7 +672,12 @@ function Touch({ state: s, update, hint }: Props) {
           </div>
           <div className="pod-tabs" dir="rtl">
             {tap("home", "לוח בקרה", nav("home"), screen === "home" ? "current" : "")}
-            {tap("basal", "אינסולין", nav("basal"), screen === "basal" ? "current" : "")}
+            {tap(
+              "basal",
+              s.mode === "exercise" ? "פעילות" : "אינסולין",
+              nav("basal"),
+              (screen === "basal" ? "current " : "") + (s.mode === "exercise" ? "pod-active" : ""),
+            )}
             {tap("pod", <bdi>Pod</bdi>, nav("pod"), screen === "pod" ? "current" : "")}
           </div>
           <div className="pod-box" dir="rtl">
@@ -508,6 +694,11 @@ function Touch({ state: s, update, hint }: Props) {
                   Pod פעיל · {s.supply}% · {Math.floor((s.minute - s.replacedAt) / 60)} h
                 </small>
                 {s.live && tap("load", "ניהול Pod", panel("load"))}
+              </>
+            ) : s.live && s.mode === "exercise" ? (
+              <>
+                <b>פעילות · נותרו {durationLabel(s.until - s.minute)}</b>
+                {tap("stop-activity", "סיום פעילות", nav("exercise"))}
               </>
             ) : (
               <>
@@ -564,17 +755,10 @@ function Touch({ state: s, update, hint }: Props) {
           <small>{missing ? "CGM unavailable" : mode}</small>
           {graph}
           <div className="mobi-status">
-            <b>Current Status</b>
+            {s.live ? tap("pump-status", <b>Current Status　›</b>, panel("status")) : <b>Current Status</b>}
             <span>Battery　{s.battery}%</span>
             <span>Profile　Demo {s.profile + 1}</span>
-            {s.live && tap("history", "History　›", panel("history"))}
-          </div>
-          <div className="mobi-tabs">
-            {home}
-            {bolus}
-            {tap("activity", "Actions", nav("activity"))}
-            {tap("notifications", "Alerts" + (s.unread ? " " + s.unread : ""), nav("notifications"))}
-            {tap("status", "Settings", nav("status"))}
+            {s.live && tap("summary", "Time in Range · " + s.span + " hr　" + rangeStats(s, s.span).within, panel("summary"))}
           </div>
         </>
       );
@@ -585,6 +769,20 @@ function Touch({ state: s, update, hint }: Props) {
             {cancel}
             <b>{pod ? "גרף החיישן" : "CGM Graph"}</b>
           </div>
+          {s.live && pod && (
+            <div className="pod-span">
+              {[3, 6, 12, 24].map((n) => (
+                <button
+                  key={n}
+                  data-control={"span-" + n}
+                  aria-pressed={s.span === n}
+                  onClick={() => update({ ...s, span: n, offset: 0 })}
+                >
+                  {n} hr
+                </button>
+              ))}
+            </div>
+          )}
           {graph}
           {s.live ? (
             <div className="inspect-graph">
@@ -622,6 +820,7 @@ function Touch({ state: s, update, hint }: Props) {
             <>
               {options("exercise")}
               {!pod && options("sleep")}
+              {s.live && slim && tap("schedule", "Sleep Schedules　›", panel("schedule"), "row")}
             </>
           )}
           {pod && tap("pod", "מידע על ה־Pod", nav("pod"), "row")}
@@ -635,17 +834,42 @@ function Touch({ state: s, update, hint }: Props) {
             {cancel}
             <b>{pod ? "פעילות" : screen === "exercise" ? "Exercise" : "Sleep"}</b>
           </div>
-          {screen === "exercise" && s.live && s.mode !== "exercise"
-            ? tap("duration", (pod ? "משך הפעילות" : "Duration") + " · " + timeLabel(s.duration), panel("duration"), "row")
-            : screen === "exercise" && (
-                <span>
-                  {s.live ? timeLabel(s.until - s.minute) : pod ? "שעה אחת · הדגמה" : mobi ? "Demo · Exercise" : "Timer　Off"}
-                </span>
-              )}
+          {screen === "exercise" && s.live && s.mode !== "exercise" ? (
+            <>
+              {slim &&
+                tap(
+                  "timer",
+                  <>
+                    Set a Timer <span className="device-switch" data-on={s.timerEnabled} />
+                  </>,
+                  () => update({ ...s, timerEnabled: !s.timerEnabled }),
+                  "row",
+                )}
+              {(!slim || s.timerEnabled) &&
+                tap("duration", (pod ? "משך הפעילות" : "Duration") + " · " + durationLabel(s.duration), panel("duration"), "row")}
+            </>
+          ) : (
+            screen === "exercise" && (
+              <span>
+                {s.live
+                  ? s.until
+                    ? durationLabel(s.until - s.minute)
+                    : "Timer　Off"
+                  : pod
+                    ? "שעה אחת · הדגמה"
+                    : mobi
+                      ? "Demo · Exercise"
+                      : "Timer　Off"}
+              </span>
+            )
+          )}
           {tap(
             "start",
-            s.mode === screen ? (pod ? "סיום" : "STOP") : pod ? "הפעלה" : mobi ? "Enable" : "START",
-            () => update(setMode(s, s.mode === screen ? "regular" : screen)),
+            s.mode === screen ? (pod ? "סיום" : "STOP") : pod ? (s.live ? "המשך" : "הפעלה") : mobi ? "Enable" : "START",
+            () =>
+              pod && s.live && s.mode !== screen
+                ? panel("activityConfirm")()
+                : update(setMode(s, s.mode === screen ? "regular" : screen)),
             "primary",
           )}
         </>
@@ -671,7 +895,7 @@ function Touch({ state: s, update, hint }: Props) {
             <b>{mobi ? "Settings" : "My Pump"}</b>
           </div>
           <strong>Demo</strong>
-          <p dir="rtl">שינוי הגדרות אינו חלק מההדגמה.</p>
+          <p dir="rtl">כדי לנסות את ההגדרות עברו לסימולטור החופשי.</p>
         </>
       );
     if (dose && pod)
@@ -691,9 +915,7 @@ function Touch({ state: s, update, hint }: Props) {
               nav("carbs"),
               "row",
             )}
-            <span>
-              סוכר <bdi>{missing ? "—" : value(s) + " mg/dL"}</bdi>
-            </span>
+            {glucoseField}
             <span>
               אינסולין פעיל <bdi>— U</bdi>
             </span>
@@ -722,10 +944,7 @@ function Touch({ state: s, update, hint }: Props) {
               </>,
               nav("carbs"),
             )}
-            <span>
-              {pod ? "סוכר" : "GLUCOSE"}
-              <strong>{missing ? "—" : value(s)}</strong>
-            </span>
+            {glucoseField}
           </div>
           <small dir="rtl">הדגמה בלבד · אין חישוב מינון</small>
         </>
@@ -761,11 +980,16 @@ function Touch({ state: s, update, hint }: Props) {
             <span>
               {pod ? "פחמימות" : "Carbs"} <bdi>{s.digits} g</bdi>
             </span>
+            {slim && s.live && (
+              <span>
+                Glucose <bdi>{glucose ?? "—"} mg/dL</bdi>
+              </span>
+            )}
             {!slim && (
               <>
                 <span>
                   {pod ? "סוכר" : "Glucose"}
-                  <bdi>{missing ? "—" : value(s) + " mg/dL"}</bdi>
+                  <bdi>{glucose === null ? "—" : glucose + " mg/dL"}</bdi>
                 </span>
                 <span>
                   {pod ? "סך הכול" : "Total Bolus"} <bdi>— U</bdi>
@@ -793,7 +1017,11 @@ function Touch({ state: s, update, hint }: Props) {
           {tap(
             "home-key",
             "",
-            screen === "lock" ? () => update({ ...s, notice: "לפתיחה לחצו 1, 2, 3." }) : nav("home"),
+            s.quickTaps !== null
+              ? () => update({ ...s, quickTaps: null, notice: "תרגול הלחיצות בוטל." })
+              : screen === "lock"
+                ? () => update({ ...s, notice: "לפתיחה לחצו 1, 2, 3." })
+                : nav("home"),
             "home-key",
             "מסך הבית",
           )}
@@ -806,9 +1034,23 @@ function Touch({ state: s, update, hint }: Props) {
         data-screen={screen}
       >
         {(!mobi || s.phone) && (!slim || screen === "home" || screen === "lock") && bar}
-        <div key={screen} className="touch-view" aria-live={s.live ? "off" : "polite"}>
+        <div
+          key={screen}
+          data-panel={screen === "panel" ? s.panel : undefined}
+          className="touch-view"
+          aria-live={s.live ? "off" : "polite"}
+        >
           {content()}
         </div>
+        {mobi && s.phone && (screen === "home" || screen === "panel") && (
+          <div className="mobi-tabs" data-tab={screen === "home" ? "home" : (s.stack[1]?.panel ?? s.panel)}>
+            {home}
+            {bolus}
+            {tap("activity", "Actions", nav("activity"))}
+            {tap("notifications", "Alerts" + (s.unread ? " " + s.unread : ""), nav("notifications"))}
+            {tap("status", "Settings", nav("status"))}
+          </div>
+        )}
       </div>
     </div>
   );

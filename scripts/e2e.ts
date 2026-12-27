@@ -25,7 +25,7 @@ const check = (name: string, ok: boolean) => {
 };
 
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
-  env: { ...process.env, PILOT_LOGIN:"required", DATA_DIR: data, DATABASE_URL: "", POSTGRES_URL: "", APP_URL: BASE },
+  env: { ...process.env, PILOT_LOGIN: "required", DATA_DIR: data, DATABASE_URL: "", POSTGRES_URL: "", APP_URL: BASE },
   stdio: ["ignore", "ignore", "inherit"],
 });
 const browser = await chromium.launch({ channel: process.env.BROWSER || "msedge" });
@@ -382,6 +382,18 @@ try {
     } else {
       await hit("graph");
       const slider = bench.locator("input[type=range]");
+      const bounds = await bench.locator(".graph-btn").boundingBox();
+      if (!bounds) throw Error("Graph has no bounds");
+      const y = bounds.y + bounds.height / 2;
+      await phone.mouse.move(bounds.x + bounds.width * 0.9, y);
+      await phone.mouse.down();
+      await phone.mouse.move(bounds.x + bounds.width * 0.25, y, { steps: 5 });
+      await phone.mouse.up();
+      check(
+        "scrub by dragging across graph " + p.id,
+        Number(await slider.inputValue()) < Number(await slider.getAttribute("max")) / 2,
+      );
+      await slider.press("End");
       await slider.press("ArrowLeft");
       check(
         "touch graph lets you inspect old readings " + p.id,
@@ -421,7 +433,10 @@ try {
       else {
         await hit("menu");
         await hit("pump");
+        await hit("profiles");
+        await hit("pumpSettings");
       }
+      if (p.needsPhone) await hit("pump");
       await hit("quick");
       const hardware = p.needsPhone ? "lamp" : "lock";
       await bench.locator('[data-control="' + hardware + '"]').click({ delay: 800 });
@@ -435,6 +450,101 @@ try {
     await phone.getByRole("button", { name: "איפוס ההדגמה" }).click();
     check("reset clears " + p.id, (await phone.locator(".event-log li").count()) === 1);
 
+    await phone.getByRole("button", { name: "עצירת השעון" }).click();
+    const sequence = async (...keys: string[]) => {
+      for (const key of keys) await hit(key);
+    };
+    const state = () => bench.locator(".bench-state").innerText();
+    if (!mini) {
+      await sequence("bolus", "glucose", "sample-118", "carbs", "3", "6", "accept", "carbs", "delete", "back", "review");
+      const review = await bench.locator(".review-values").innerText();
+      check("glucose samples and cancelled carb edits " + p.id, review.includes("118") && review.includes("36"));
+      await sequence("back", "back");
+      if (p.needsPhone) {
+        await sequence("bolus", "glucose", "sample-164");
+        await phone.getByLabel("הטלפון זמין").uncheck();
+        await phone.getByLabel("הטלפון זמין").check();
+        await hit("bolus");
+        check(
+          "Mobi reconnect clears unfinished sample",
+          !(await bench.locator("[data-control=glucose]").innerText()).includes("164"),
+        );
+        await hit("back");
+      }
+    }
+    if (mini) {
+      await sequence("select", "up", "select");
+      await bench.locator(".key-back").click({ delay: 1000 });
+      await bench.locator(".key-graph").click({ delay: 2150 });
+      check("780G physical sleep shortcut", await bench.locator(".mini-glass[data-screen=asleep]").isVisible());
+      await sequence("select", "graph", "graph");
+      check("780G wake and graph exit", await bench.locator(".mini-home").isVisible());
+      await hit("right");
+      check("780G time in range shows 24 hours", (await bench.locator(".mini-list").innerText()).includes("24 hr"));
+      await sequence("back", "select", "up", "select", "select", "down", "select", "up", "select", "up", "select");
+      check("780G sets a 90 minute target", (await state()).includes("01:30"));
+      await sequence("select", "up", "select", "select", "select");
+      check("780G cancels target", (await state()).includes("אוטומטי"));
+    } else if (p.tubeless) {
+      await sequence("menu", "exercise", "duration", "duration-1440", "start", "cancel", "start", "confirm");
+      check("Omnipod shows 24:00 on the activity tab", (await bench.locator(".pod-box").innerText()).includes("24:00"));
+      await sequence(
+        "stop-activity",
+        "back",
+        "stop-activity",
+        "start",
+        "menu",
+        "automation",
+        "toggle",
+        "menu",
+        "suspend",
+        "pauseDuration",
+        "toggle",
+      );
+      await play.locator('[data-minutes="30"]').click();
+      check("Omnipod pause has a countdown", (await state()).includes("00:30"));
+      await play.locator('[data-minutes="30"]').click();
+      check(
+        "Omnipod requires explicit resume",
+        (await state()).includes("מושהה") && (await bench.locator(".bench-alert").isVisible()),
+      );
+      await sequence("menu", "suspend", "toggle", "graph", "span-12");
+      check("Omnipod graph uses a 12 hour window", (await bench.locator("input[type=range]").getAttribute("max")) === "144");
+    } else {
+      if (p.needsPhone) await hit("activity");
+      else await sequence("menu", "activity");
+      await sequence("schedule", "enabled", "save", "exercise");
+      if (p.needsPhone) {
+        check(
+          "Mobi exercise is a switch",
+          (await bench.locator("[data-control=exercise]").getAttribute("aria-checked")) === "true",
+        );
+        await sequence("sleep", "sleep", "home");
+        await phone.locator("[data-signal=missing]").click();
+        await play.locator('[data-minutes="30"]').click();
+        await sequence("notifications", "item-0");
+        check(
+          "Mobi dismisses just one notification",
+          (await bench.locator("[data-control=item-0]").isVisible()) && !(await bench.locator("[data-control=item-1]").count()),
+        );
+        await sequence("read", "pastAlerts", "home");
+      } else {
+        await sequence("timer", "duration", "2", "9");
+        check("t:slim timer rejects 29 minutes", await bench.locator("[data-control=save]").isDisabled());
+        await sequence("delete", "delete", "1", "3", "0", "save", "start");
+        check("t:slim confirms timer", (await state()).includes("01:30"));
+        await sequence("span", "lock", "1");
+        await phone.locator("[data-signal=missing]").click();
+        await sequence("2", "3");
+        check(
+          "t:slim preserves graph span across interrupted unlock",
+          (await bench.locator("[data-control=span]").innerText()) === "6 hr",
+        );
+      }
+      await phone.locator("[data-signal=recovered]").click();
+      await phone.locator("[data-scene=night]").click();
+      check("scheduled sleep starts on " + p.id, (await state()).includes("שינה"));
+    }
     await noOverflow(phone, "free practice " + p.id);
     await phone.goto(BASE + "/pumps/" + p.id + "/practice#sleep");
     await phone.locator(".practice-topics button[aria-pressed=true]", { hasText: tasks.sleep }).waitFor();

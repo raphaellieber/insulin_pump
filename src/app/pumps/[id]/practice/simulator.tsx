@@ -109,7 +109,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
             ))}
           </div>
           {["meal", "auto", "sport", "sleep"].includes(task) ? (
-            <DeviceConsole key={model + task} pump={pump} task={task} />
+            <DeviceConsole key={model + task} pump={pump} task={task} onExplore={() => changeMode(true)} />
           ) : (
             <>
               <div className="panel grid items-center gap-5 md:grid-cols-2">

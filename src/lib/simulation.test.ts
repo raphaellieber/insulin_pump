@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
 import { back, digit, go, meter, miniPress, setMode, setSignal, type Instrument } from "./instrument";
-import { advance, timeLabel, value, startScene, status } from "./simulation";
-import { menuFor, openPanel } from "./device-menu";
+import { advance, durationLabel, rangeStats, timeLabel, value, startScene, status } from "./simulation";
+import { menuFor, openPanel, type Panel } from "./device-menu";
 import { PUMPS } from "./pumps";
 
 function pick(s: Instrument, key: string) {
@@ -42,7 +42,8 @@ it.each(PUMPS)("$id stops the activity timer and supports reversible device acti
   const s = meter(p.id, true);
   const timed = setMode(s, "exercise");
   expect(advance(timed, 11).mode).toBe("exercise");
-  expect(advance(timed, 12)).toMatchObject({ mode: "regular", until: 0, unread: 1 });
+  if (p.id.startsWith("tandem")) expect(advance(timed, 12)).toMatchObject({ mode: "exercise", until: 0, unread: 0 });
+  else expect(advance(timed, 12)).toMatchObject({ mode: "regular", until: 0, unread: 1 });
   const loaded = pick(pick(openPanel(s, "load"), "replace"), "new");
   expect(loaded.supply).toBe(100);
   expect(loaded.screen).toBe("home");
@@ -84,4 +85,127 @@ it("playback rolls past midnight with bounded charts and histories", () => {
   expect(timeLabel(s.minute)).toBe("12:30");
   expect(timeLabel(s.minute - 1440)).toBe("12:30");
   expect(timeLabel(startScene(s, "night").minute)).toBe("22:00");
+});
+
+it.each(PUMPS)("$id walks every free-practice menu and returns to the caller", (p) => {
+  const roots: Panel[] = p.tubeless
+    ? ["options", "load", "alerts", "log", "history"]
+    : p.needsPhone
+      ? ["actions", "alerts", "settings", "status", "summary"]
+      : p.id === "tandem-tslim"
+        ? ["options", "status"]
+        : ["graphs", "guard", "sound", "load", "insulin", "bg", "status", "paired", "settings"];
+  const base = meter(p.id, true);
+  for (const state of [base, { ...base, manual: true }, { ...base, suspended: true }, advance(setSignal(base, "missing"), 4)]) {
+    const visited = new Set<Panel>();
+    function walk(s: Instrument) {
+      if (visited.has(s.panel)) return;
+      visited.add(s.panel);
+      const { title, rows } = menuFor(s);
+      expect(title).toBeTruthy();
+      expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
+      if (s.panel !== "schedule") expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.label.trim()).toBeTruthy();
+        if (!row.run) continue;
+        const next = row.run();
+        expect(next, s.panel + " / " + row.key).not.toEqual(s);
+        expect(next.id).toBe(p.id);
+        if (next.screen === "panel" && next.stack.length > s.stack.length) {
+          expect(back(next)).toMatchObject({ screen: s.screen, panel: s.panel, cursor: s.cursor, stack: s.stack });
+          walk(next);
+        }
+      }
+    }
+    for (const root of roots) walk(openPanel(state, root));
+    for (const name of ["alerts", "sound", "status", "history", "pastAlerts", "load", "replace", "summary", "sensor"])
+      expect(visited.has(name as Panel), name).toBe(true);
+  }
+});
+it.each(PUMPS)("$id preserves navigation during sensor gaps and abandons unfinished meal entries", (p) => {
+  const s = meter(p.id, true);
+  for (const state of [openPanel(s, "sensor"), { ...go(s, "graph"), span: 6, offset: 5 }, go(s, "lock")]) {
+    const next = setSignal(advance(setSignal(state, "missing"), 3), "recovered");
+    expect(next).toMatchObject({ screen: state.screen, stack: state.stack, span: state.span, offset: state.offset });
+    expect(next.readings.at(-2)).toBeNull();
+  }
+  expect(setSignal({ ...go(s, "review"), digits: "51" }, "missing")).toMatchObject({ screen: "home", digits: "", mealTimes: [] });
+});
+it("keeps activity durations separate from clock times, including the 24 hour boundary", () => {
+  expect(durationLabel(1440)).toBe("24:00");
+  for (const id of ["omnipod-5", "minimed-780g"] as const) {
+    const s = meter(id, true);
+    const options = openPanel(go(s, "exercise"), "duration");
+    const step = id === "omnipod-5" ? 60 : 30;
+    expect(menuFor(options).rows.map((r) => r.key)).toEqual(
+      Array.from({ length: 1440 / step }, (_, i) => "duration-" + (i + 1) * step),
+    );
+    const chosen = pick(options, "duration-1440");
+    expect(setMode(chosen, "exercise").until).toBe(s.minute + 1440);
+    expect(back(options).duration).toBe(s.duration);
+  }
+});
+it("Omnipod confirmation, pause reminders and explicit resume are reversible", () => {
+  const s = meter("omnipod-5", true);
+  const confirm = openPanel(go(s, "exercise"), "activityConfirm");
+  expect(pick(confirm, "cancel")).toMatchObject({ mode: "regular", screen: "exercise" });
+  const started = pick(confirm, "confirm");
+  expect(back(go(started, "exercise"))).toMatchObject({ screen: "basal", mode: "exercise" });
+  const pause = pick(openPanel({ ...s, manual: true }, "suspend"), "pauseDuration");
+  const paused = pick(pause, "toggle");
+  expect(paused.remindAt).toBe(s.minute + 60);
+  expect(advance(paused, 12)).toMatchObject({ suspended: true, unread: 1, remindAt: 0 });
+  expect(pick(openPanel(paused, "suspend"), "toggle")).toMatchObject({ suspended: false, remindAt: 0 });
+});
+it("Tandem timers hand over to overnight sleep without restarting a manually stopped schedule", () => {
+  const s = { ...meter("tandem-tslim", true), minute: 21 * 60 + 45, scheduleEnabled: true, timerEnabled: true };
+  const run = advance(setMode(s, "exercise"), 3);
+  expect(run.mode).toBe("exercise");
+  expect(setMode(run, "regular").mode).toBe("sleep");
+  expect(advance(run, 3)).toMatchObject({ mode: "sleep", scheduledSleep: true, until: 0 });
+  expect(advance(run, 108)).toMatchObject({ mode: "regular", scheduledSleep: false });
+  expect(advance(setMode(advance(run, 3), "regular"), 1).mode).toBe("regular");
+  const actions = openPanel({ ...meter("tandem-mobi", true), scheduleEnabled: true }, "actions");
+  const exercise = pick(actions, "exercise");
+  expect(exercise).toMatchObject({ mode: "exercise", until: 0 });
+  expect(pick(exercise, "sleep")).toMatchObject({ mode: "sleep", until: 0 });
+});
+it("dismisses individual Mobi notifications and retains the original alert log", () => {
+  const alerts = openPanel(advance(setSignal(meter("tandem-mobi", true), "missing"), 4), "alerts");
+  const next = pick(alerts, "item-0");
+  expect(next.unread).toBe(1);
+  expect(menuFor(next).rows.find((r) => r.key === "item-0")?.label).toContain("אין נתוני חיישן");
+  expect(menuFor(pick(pick(next, "read"), "pastAlerts")).rows).toHaveLength(2);
+});
+it("counts only available samples and includes both threshold readings", () => {
+  const base = meter("minimed-780g", true);
+  expect(rangeStats({ ...base, readings: [69, 70, 180, 181, null] }, 24)).toEqual({
+    count: 4,
+    above: "25%",
+    within: "50%",
+    below: "25%",
+  });
+  expect(rangeStats(base, 24).count).toBe(288);
+  expect(rangeStats(advance(setSignal(base, "missing"), 36), 3)).toMatchObject({ count: 0, within: "—" });
+});
+it("starts a fresh site reminder on set change without refilling the reservoir", () => {
+  const s = meter("tandem-mobi", true);
+  const load = pick(openPanel(openPanel(s, "load"), "reminder"), "site-24");
+  const before = advance(load, 4);
+  const changed = pick(pick(before, "set"), "change");
+  expect(changed).toMatchObject({ lastSet: changed.minute, supply: before.supply, siteReminder: changed.minute + 1440 });
+  expect(advance(changed, 288).log[0]?.text).toContain("החלפת סט");
+});
+
+it.each(PUMPS)("restores a cancelled carb edit on $id without adding a meal", (p) => {
+  const base = go(meter(p.id, true), "bolus");
+  const entry = { ...base, digits: "44" };
+  const edit = go(entry, "carbs");
+  expect(back({ ...edit, digits: "4" })).toMatchObject({ screen: "bolus", digits: "44", mealTimes: [] });
+  if (p.id !== "minimed-780g") {
+    const sample = pick(openPanel(entry, "glucose"), "sample-118");
+    expect(sample).toMatchObject({ glucose: 118, digits: "44", screen: "bolus" });
+    expect(back(sample)).toMatchObject({ screen: "home", glucose: null, digits: "" });
+    expect(setSignal(openPanel(sample, "glucose"), "missing")).toMatchObject({ screen: "home", digits: "", glucose: null });
+  }
 });

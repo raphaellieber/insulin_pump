@@ -13,7 +13,7 @@ export const scenarios = {
   low: { label: "ירידה חדה", curve: [93, 82, 71, 65, 61, 63, 67, 71, 74, 82, 92, 103, 111, 118] },
 } as const;
 export type Scenario = keyof typeof scenarios;
-export type LogItem = { minute: number; text: string; alert: boolean };
+export type LogItem = { minute: number; text: string; alert: boolean; pending?: boolean };
 export type Simulation = ReturnType<typeof initialSimulation>;
 export function initialSimulation(live: boolean) {
   const minute = 12 * 60 + 30;
@@ -42,6 +42,17 @@ export function initialSimulation(live: boolean) {
     battery: 80,
     supply: 68,
     duration: 60,
+    timerEnabled: false,
+    pauseDuration: 30,
+    remindAt: 0,
+    scheduleEnabled: false,
+    scheduleStart: 22 * 60,
+    scheduleEnd: 7 * 60,
+    scheduledSleep: false,
+    siteReminder: 0,
+    siteInterval: 0,
+    lastSet: minute - 24 * 60,
+    mealTimes: [] as number[],
     until: 0,
     lastMeal: null as number | null,
     log: [{ minute, text: "תחילת ההדגמה", alert: false }] as LogItem[],
@@ -51,6 +62,20 @@ export function initialSimulation(live: boolean) {
 export function timeLabel(minute: number) {
   const n = (minute + 1440) % 1440;
   return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+}
+// Durations can reach 24:00. A wall-clock label wraps at midnight.
+export function durationLabel(minutes: number) {
+  return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+}
+export function rangeStats(s: Instrument, hours: number) {
+  const values = s.readings.slice(-hours * 12).filter((v): v is number => v !== null);
+  const percent = (n: number) => (values.length ? Math.round((n / values.length) * 100) + "%" : "—");
+  return {
+    count: values.length,
+    above: percent(values.filter((v) => v > 180).length),
+    below: percent(values.filter((v) => v < 70).length),
+    within: percent(values.filter((v) => v >= 70 && v <= 180).length),
+  };
 }
 export function value(s: Instrument) {
   return s.signal === "missing" ? null : (s.readings.at(-1) ?? null);
@@ -70,7 +95,17 @@ export function status(s: Instrument) {
   return s.mode === "sleep" ? "שינה" : s.mode === "exercise" ? (s.id === "minimed-780g" ? "יעד זמני" : "פעילות") : "אוטומטי";
 }
 export function record(s: Instrument, text: string, alert = false): Instrument {
-  return { ...s, log: [{ minute: s.minute, text, alert }, ...s.log].slice(0, 60), unread: Math.min(9, s.unread + Number(alert)) };
+  const log = [{ minute: s.minute, text, alert, pending: alert }, ...s.log].slice(0, 60);
+  return { ...s, log, unread: log.filter((e) => e.pending).length };
+}
+export function acknowledge(s: Instrument, item?: LogItem): Instrument {
+  const log = s.log.map((e) => (e.pending && (!item || item === e) ? { ...e, pending: false } : e));
+  return {
+    ...s,
+    log,
+    unread: log.filter((e) => e.pending).length,
+    cursor: s.screen === "panel" && s.panel === "alerts" ? 0 : s.cursor,
+  };
 }
 export function startScene(s: Instrument, scenario: Scenario): Instrument {
   if (scenario === "night") {
@@ -84,20 +119,35 @@ export function connection(s: Instrument, signal: Signal): Instrument {
   const missing = signal === "missing";
   const last = s.readings.at(-1) ?? scenarios[s.scenario].curve[s.step]!;
   const readings = [...s.readings.slice(0, -1), missing ? null : last];
-  return record({ ...s, signal, lost: 0, readings, offset: 0 }, missing ? "אין נתוני חיישן" : "החיישן מחובר", missing);
+  return record({ ...s, signal, lost: 0, readings }, missing ? "אין נתוני חיישן" : "החיישן מחובר", missing);
 }
 export function activity(s: Instrument, mode: Mode): Instrument {
   if (s.suspended || s.manual) return { ...s, notice: "מצבי הפעילות זמינים בהדגמה בזמן פעולה אוטומטית." };
-  const until = mode === "exercise" ? s.minute + s.duration : 0;
-  const next = { ...s, mode, until };
-  return record(
+  const timed = s.id === "tandem-tslim" ? s.timerEnabled : s.id !== "tandem-mobi";
+  const until = mode === "exercise" && timed ? s.minute + s.duration : 0;
+  const next = { ...s, mode, until, scheduledSleep: false, notice: "" };
+  const changed = record(
     next,
     mode === "regular"
       ? "חזרה לשגרה"
       : mode === "sleep"
         ? "מצב שינה"
-        : (s.id === "minimed-780g" ? "יעד זמני" : "פעילות") + " · " + s.duration + " דק׳",
+        : (s.id === "minimed-780g" ? "יעד זמני" : "פעילות") + (timed ? " · " + durationLabel(s.duration) : ""),
   );
+  return s.mode === "exercise" && mode === "regular" ? reconcileSleep(changed) : changed;
+}
+export function inSleepWindow(s: Instrument) {
+  const now = s.minute % 1440;
+  return s.scheduleStart < s.scheduleEnd
+    ? now >= s.scheduleStart && now < s.scheduleEnd
+    : now >= s.scheduleStart || now < s.scheduleEnd;
+}
+export function reconcileSleep(s: Instrument): Instrument {
+  if (!s.id.startsWith("tandem")) return s;
+  const active = s.scheduleEnabled && inSleepWindow(s) && !s.manual && !s.suspended;
+  if (active && s.mode === "regular") return record({ ...s, mode: "sleep", scheduledSleep: true }, "תחילת שינה מתוזמנת");
+  if (!active && s.scheduledSleep) return record({ ...s, mode: "regular", scheduledSleep: false }, "סיום שינה מתוזמנת");
+  return s;
 }
 export function advance(state: Instrument, ticks = 1): Instrument {
   let s = state;
@@ -123,11 +173,18 @@ export function advance(state: Instrument, ticks = 1): Instrument {
     if (supply === 8 && minute % 45 === 0 && !s.suspended) s = record(s, "יתרה נמוכה בדוגמה", true);
     if (lost === 240 && s.id === "minimed-780g" && !s.manual)
       s = record({ ...s, manual: true, until: 0, mode: "regular" }, "מעבר לידני בדוגמה", true);
-    if (s.until && minute >= s.until) s = record({ ...s, mode: "regular", until: 0 }, "הטיימר הסתיים", true);
+    if (s.remindAt && minute >= s.remindAt) s = record({ ...s, remindAt: 0 }, "תזכורת · ההשהיה עדיין פעילה", true);
+    if (s.siteReminder && minute >= s.siteReminder) s = record({ ...s, siteReminder: 0 }, "תזכורת להחלפת סט בדוגמה", true);
+    const expired = !!s.until && minute >= s.until;
+    if (expired) s = record({ ...s, mode: "regular", until: 0 }, "הטיימר הסתיים", true);
+    if (expired || minute % 1440 === s.scheduleStart || minute % 1440 === s.scheduleEnd) s = reconcileSleep(s);
   }
   return s;
 }
 export function logMeal(s: Instrument) {
   if (s.suspended) return { ...s, notice: "ההדגמה מושהית. חזרו לתפריט כדי לחדש אותה." };
-  return record({ ...s, scenario: "meal", step: 0, lastMeal: s.minute }, "ארוחה לדוגמה · " + s.digits + " גרם");
+  return record(
+    { ...s, scenario: "meal", step: 0, lastMeal: s.minute, mealTimes: [...s.mealTimes.slice(-59), s.minute] },
+    "ארוחה לדוגמה · " + s.digits + " גרם",
+  );
 }

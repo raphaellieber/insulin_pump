@@ -1,10 +1,11 @@
 import type { PumpId } from "./pump-types";
 import type { Task } from "./practice";
 
-import { activity, connection, initialSimulation, logMeal, timeLabel, type Simulation } from "./simulation";
+import { durationLabel, activity, connection, initialSimulation, logMeal, type Simulation } from "./simulation";
 import { closePanel, menuFor, openPanel, type Panel } from "./device-menu";
 
 export type Screen =
+  | "asleep"
   | "panel"
   | "home"
   | "menu"
@@ -36,12 +37,15 @@ export type Instrument = Simulation & {
   signal: Signal;
   phone: boolean;
   digits: string;
+  savedDigits: string;
+  glucose: number | null;
   span: number;
   unlock: number;
   notice: string;
 };
 export const meter = (id: PumpId, live = false): Instrument => ({
   ...initialSimulation(live),
+  duration: id === "tandem-tslim" ? 30 : 60,
   stack: [],
   panel: "options",
   id,
@@ -51,6 +55,8 @@ export const meter = (id: PumpId, live = false): Instrument => ({
   signal: "online",
   phone: true,
   digits: "",
+  savedDigits: "",
+  glucose: null,
   span: 3,
   unlock: 0,
   notice: "",
@@ -89,6 +95,8 @@ export function go(s: Instrument, screen: Screen): Instrument {
   return {
     ...s,
     offset: 0,
+    savedDigits: screen === "carbs" ? s.digits : "",
+    glucose: screen === "home" || screen === "lock" || screen === "done" ? null : s.glucose,
     stack: screen === "home" || screen === "lock" ? [] : s.stack,
     screen,
     cursor: screen === "menu" && s.id === "minimed-780g" ? 4 : 0,
@@ -98,7 +106,10 @@ export function go(s: Instrument, screen: Screen): Instrument {
   };
 }
 export function setSignal(s: Instrument, signal: Signal) {
-  return s.live ? connection(go(s, "home"), signal) : { ...go(s, "home"), signal };
+  if (!s.live) return { ...go(s, s.screen === "graph" ? "graph" : "home"), signal };
+  if (s.signal === signal) return s;
+  const exit = ["bolus", "carbs", "review", "done"].includes(s.screen) || (s.screen === "panel" && s.panel === "glucose");
+  return connection(exit ? go(s, "home") : s, signal);
 }
 export function setMode(s: Instrument, mode: Mode) {
   if (mode === "sleep" && (s.id === "minimed-780g" || s.id === "omnipod-5")) return s;
@@ -120,6 +131,9 @@ export function digit(s: Instrument, value: string): Instrument {
 }
 export function back(s: Instrument) {
   if (s.screen === "panel") return closePanel(s);
+  if (s.live && s.screen === "home") return s;
+  if (s.live && s.screen === "lock") return s;
+  if (s.live && s.screen === "exercise" && s.id === "omnipod-5" && !s.stack.length) return go(s, "basal");
   if (s.live && s.screen === "bolus" && s.id === "minimed-780g" && !s.stack.length) return go(s, "home");
   if (s.live && s.stack.length && ["graph", "bolus", "activity", "exercise", "sleep"].includes(s.screen)) {
     if ((s.screen === "exercise" || s.screen === "sleep") && s.id === "tandem-tslim") return go(s, "activity");
@@ -129,6 +143,7 @@ export function back(s: Instrument) {
     slim = s.id === "tandem-tslim";
   switch (s.screen) {
     case "carbs":
+      return go(s.live ? { ...s, digits: s.savedDigits } : s, "bolus");
     case "review":
       return go(s, "bolus");
     case "bolus":
@@ -161,21 +176,32 @@ export function miniItems(s: Instrument): string[] {
       return s.mode === "exercise"
         ? ["Cancel Temp Target"]
         : s.live
-          ? ["Start · " + timeLabel(s.duration), "Duration"]
+          ? ["Start · " + durationLabel(s.duration), "Duration"]
           : ["Start · 1:00 hr"];
     default:
       return [];
   }
 }
 // The 780G has a non-touch display. All navigation here goes through the physical keys.
+export function miniHold(s: Instrument, key: "graph" | "back"): Instrument {
+  const home = go(s, "home");
+  return key === "back" ? home : { ...home, screen: "asleep", notice: "המסך כבוי. לחצו על כפתור כלשהו כדי להעיר אותו." };
+}
 export function miniPress(s: Instrument, key: Key): Instrument {
   const { screen, cursor } = s;
+  if (screen === "asleep") return go(s, "home");
   if (key === "back") return back(s);
+  if (s.live && key === "graph") return screen === "graph" ? back(s) : go({ ...go(s, "home"), span: 3 }, "graph");
   if (key === "graph")
-    return screen === "graph" ? { ...s, offset: 0, span: nextSpan(s.span, true) } : go({ ...s, stack: [] }, "graph");
+    return screen === "graph" ? { ...s, offset: 0, span: nextSpan(s.span, true) } : go({ ...s, stack: [], digits: "" }, "graph");
   if (s.live && screen === "panel") {
+    if (s.panel === "summary") return key === "select" ? back(s) : s;
     const { rows } = menuFor(s);
-    if (key === "select") return rows[cursor]?.run?.() ?? s;
+    if (s.panel === "duration" && key !== "select") {
+      const delta = key === "up" || key === "right" ? 1 : -1;
+      return { ...s, cursor: (cursor + delta + 48) % 48 };
+    }
+    if (key === "select") return rows[cursor]?.run?.() ?? { ...s, notice: rows[cursor]?.label ?? "" };
     const dir = key === "up" || key === "left" ? -1 : 1;
     return { ...s, notice: "", cursor: (cursor + dir + rows.length) % rows.length };
   }
@@ -184,6 +210,7 @@ export function miniPress(s: Instrument, key: Key): Instrument {
       const spans = [3, 6, 12, 24];
       return { ...s, offset: 0, span: spans[(spans.indexOf(s.span) + (key === "up" ? 1 : 3)) % 4]! };
     }
+    if (key === "select") return back(s);
     if (key === "left" || key === "right")
       return { ...s, offset: Math.max(0, Math.min(s.span * 12, s.offset + (key === "left" ? 1 : -1))) };
   }
@@ -215,7 +242,7 @@ export function miniPress(s: Instrument, key: Key): Instrument {
       return { ...s, digits: n ? String(n) : "", notice: "" };
     }
     if (key === "select" && validCarbs(s)) return { ...go(s, "bolus"), cursor: 1 };
-    return { ...s, notice: "השתמשו בחצים עד שיופיע ערך הדוגמה." };
+    return { ...s, notice: s.live ? "השתמשו בחצים למעלה ולמטה ובחרו מספר חיובי." : "השתמשו בחצים עד שיופיע ערך הדוגמה." };
   }
   const items = miniItems(s);
   if ((key === "up" || key === "down") && items.length)
@@ -246,8 +273,8 @@ export function miniPress(s: Instrument, key: Key): Instrument {
       return back(s);
   }
 }
-export function nextSpan(span: number, mini = false) {
-  const times = mini ? [3, 6, 12, 24] : [1, 3, 6, 12, 24];
+export function nextSpan(span: number, noHour = false) {
+  const times = noHour ? [3, 6, 12, 24] : [1, 3, 6, 12, 24];
   return times[(times.indexOf(span) + 1) % times.length]!;
 }
 

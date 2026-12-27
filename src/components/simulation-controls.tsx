@@ -1,6 +1,17 @@
 "use client";
 import type { Instrument } from "@/lib/instrument";
-import { advance, record, scenarios, startScene, status, timeLabel, trend, value, type Scenario } from "@/lib/simulation";
+import {
+  durationLabel,
+  advance,
+  record,
+  scenarios,
+  startScene,
+  status,
+  timeLabel,
+  trend,
+  value,
+  type Scenario,
+} from "@/lib/simulation";
 import { Icon } from "./icon";
 
 type Props = { state: Instrument; update: (next: Instrument) => void };
@@ -25,7 +36,13 @@ export function SimulationControls({ state: s, update }: Props) {
           <div className="text-end">
             <span className="meter-caption">
               {status(s)}
-              {s.until > 0 ? " · נותרו " + (s.until - s.minute) + " דק׳" : ""}
+              {(s.until || s.remindAt) > 0 && (
+                <>
+                  {" "}
+                  · {s.remindAt ? "תזכורת בעוד " : "נותרו "}
+                  <bdi>{durationLabel((s.until || s.remindAt) - s.minute)}</bdi>
+                </>
+              )}
             </span>
             <time className="block" dir="ltr">
               {timeLabel(s.minute)}
