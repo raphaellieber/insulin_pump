@@ -12,14 +12,28 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   const [free, setFree] = useState(false);
   const [model, setModel] = useState(initial);
   const [task, setTask] = useState<Task>("meal");
-  useEffect(() => {
-    const topic = window.location.hash.slice(1);
-    if (Object.hasOwn(tasks, topic)) setTask(topic as Task);
-  }, []);
   const [index, setIndex] = useState(0);
   const [hint, setHint] = useState(false);
   const [moving, setMoving] = useState(true);
   const [guided, setGuided] = useState(true);
+  useEffect(() => {
+    function readTopic() {
+      const topic = window.location.hash.slice(1);
+      setFree(topic === "free");
+      setTask(Object.hasOwn(tasks, topic) ? (topic as Task) : "meal");
+      setIndex(0);
+      setHint(false);
+    }
+    readTopic();
+    window.addEventListener("hashchange", readTopic);
+    return () => window.removeEventListener("hashchange", readTopic);
+  }, []);
+
+  function changeMode(explore: boolean) {
+    setFree(explore);
+    window.history.replaceState(null, "", explore ? "#free" : "#" + task);
+  }
+
   const pump = pumps.find((p) => p.id === model)!;
   const { device, scenarios } = practice(pump);
   const { steps, summary } = scenarios[task];
@@ -49,7 +63,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
             aria-pressed={p.id === model}
             onClick={() => {
               setModel(p.id);
-              window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "" : "#" + task));
+              window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "#free" : "#" + task));
               go();
             }}
           >
@@ -62,14 +76,14 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
         <button
           className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
           aria-pressed={!free}
-          onClick={() => setFree(false)}
+          onClick={() => changeMode(false)}
         >
           תרגול בשלבים
         </button>
         <button
           className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
           aria-pressed={free}
-          onClick={() => setFree(true)}
+          onClick={() => changeMode(true)}
         >
           התנסות חופשית
         </button>

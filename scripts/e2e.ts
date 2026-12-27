@@ -342,6 +342,11 @@ try {
     await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
     await bench.screenshot({ path: path.join(shots, p.id + "-practice.png") });
     await noOverflow(phone, "free practice " + p.id);
+    await phone.goto(BASE + "/pumps/" + p.id + "/practice#sleep");
+    await phone.locator(".practice-topics button[aria-pressed=true]", { hasText: tasks.sleep }).waitFor();
+    check("chapter link changes task in the same tab " + p.id, true);
+    await phone.goto(BASE + "/pumps/" + p.id + "/practice#free");
+    await phone.locator(".lab .signal").waitFor();
   }
   await phone.screenshot({ path: path.join(shots, "m-practice.png"), fullPage: true });
   // Staff login and limits
