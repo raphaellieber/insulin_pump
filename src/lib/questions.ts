@@ -4,8 +4,6 @@ export type Question = {
   id: string;
   title: string;
   help?: string;
-  /** Replaces help in the open questionnaire, where nothing is sent to the clinic. */
-  openHelp?: string;
   options: Option[];
   multiple?: boolean;
   /** Free text, shown instead of options. */
@@ -14,7 +12,7 @@ export type Question = {
 
 export type Answers = Record<string, string | string[]>;
 
-export const QUESTIONS: Question[] = [
+export const LEGACY: Question[] = [
   {
     id: "filledBy",
     title: "מי ממלא את השאלון?",
@@ -140,29 +138,125 @@ export const QUESTIONS: Question[] = [
     id: "questions",
     title: "מה תרצו לשאול בפגישה?",
     help: "לא חובה לענות. צוות המרפאה יקרא את זה לקראת הפגישה ולא מיד, לכן אל תכתבו כאן דברים דחופים.",
-    openHelp: "לא חובה לענות. השאלות יופיעו בסוף יחד עם התשובות, ותוכלו להביא אותן לפגישה. הצוות לא רואה מה שכתבתם כאן, לכן אל תכתבו דברים דחופים.",
     text: true,
     options: [],
   },
 ];
 
+const old = (id: string) => LEGACY.find((q) => q.id === id)!;
+const options = (pairs: Record<string, string>) => Object.entries(pairs).map(([value, label]) => ({ value, label }));
+const skip = { skip: "דילוג על השאלה" };
+export const QUESTIONS: Question[] = [
+  {
+    id: "dailyBand",
+    title: "בכמה יחידות אינסולין אתם משתמשים ביום בממוצע?",
+    help: "כולל האינסולין הבזאלי ומנות האינסולין לארוחות ולתיקונים.",
+    options: options({ low: "עד 65 יחידות, כולל 65", high: "יותר מ־65 יחידות", unknown: "לא ידוע לי" }),
+  },
+  {
+    id: "language",
+    title: "כמה חשוב לכם להפעיל את המשאבה בעברית?",
+    help: "חשבו על התפריטים במשאבה, בטלפון או בשלט.",
+    options: options({ essential: "חשוב לי מאוד, בלי עברית יהיה לי קשה", flexible: "אוכל להסתדר עם אנגלית בסיסית" }),
+  },
+  {
+    id: "extended",
+    title: "כמה חשוב לכם בולוס ממושך?",
+    help: "כך אפשר לתת את מנת האינסולין לארוחה בהדרגה, למשל בארוחה עשירה בשומן ובחלבון.",
+    options: options({ essential: "חשוב לי מאוד", flexible: "אוכל להסתדר גם בלעדיו", unknown: "עוד לא ברור לי" }),
+  },
+  {
+    ...old("control"),
+    multiple: true,
+    help: "למשל, כדי לתת אינסולין לארוחה. אפשר לבחור כמה תשובות.",
+    options: options({
+      phone: "באפליקציה בטלפון",
+      controller: "בשלט קטן ונפרד",
+      pump: "במשאבה עצמה",
+      any: "כל האפשרויות מתאימות לי",
+    }),
+  },
+  old("phone"),
+  old("tubing"),
+  old("size"),
+  {
+    id: "planning",
+    title: "האם היריון הוא חלק מהתוכניות לשנים הקרובות?",
+    help: "שאלה לבחירה. אפשר לדלג אם היא לא מתאימה לכם.",
+    options: options({ yes: "כן", no: "לא", unknown: "עוד לא ברור לי", ...skip }),
+  },
+  {
+    id: "cycle",
+    title: "האם כמות האינסולין הנדרשת משתנה בזמן הווסת?",
+    help: "שאלה לבחירה. אפשר לדלג מכל סיבה.",
+    options: options({ large: "יש שינוי משמעותי", some: "יש שינוי קל", no: "אין שינוי", ...skip }),
+  },
+  {
+    id: "intervention",
+    title: "כמה תרצו להיות מעורבים בניהול הטיפול?",
+    options: options({
+      auto: "חשוב לי שהמערכת תעשה כמה שיותר בעצמה בין הארוחות",
+      manual: "חשובה לי האפשרות להתערב ולבצע התאמות בעצמי",
+      any: "עוד לא החלטתי",
+    }),
+  },
+  {
+    id: "water",
+    title: "כמה חשוב לכם להישאר מחוברים למשאבה בבריכה או בים?",
+    options: options({
+      often: "חשוב מאוד, אני שוחה לעיתים קרובות",
+      sometimes: "זה יתרון בשבילי, אבל לא הכרחי",
+      rarely: "זה לא חשוב לי",
+    }),
+  },
+  {
+    ...old("sensor"),
+    options: options({
+      g7: "Dexcom G7",
+      librePlus: "Libre 2 Plus",
+      libreOther: "ליברה מדגם אחר או מדגם לא ידוע",
+      sync: "Simplera Sync",
+      other: "חיישן אחר או דגם לא ידוע",
+      none: "אין לי חיישן",
+    }),
+  },
+  {
+    ...old("keepSensor"),
+    options: options({ important: "חשוב לי להישאר עם החיישן שלי", open: "אין לי בעיה לעבור לחיישן דומה" }),
+  },
+];
+export const EXTRAS = ["filledBy", "handling", "skin", "concerns", "questions"].map(old);
+export function visibleQuestions(a: Answers) {
+  return QUESTIONS.filter((q) => q.id !== "keepSensor" || a.sensor !== "none");
+}
+export function summaryQuestions(a: Answers, version: number) {
+  return version === 1 ? LEGACY : [...visibleQuestions(a), ...EXTRAS.filter((q) => a[q.id]?.length)];
+}
+export function withAnswer(a: Answers, id: string, value: string | string[]) {
+  const next = { ...a, [id]: value };
+  if (id === "sensor" && (value === "none" || value !== a.sensor)) delete next.keepSensor;
+  return next;
+}
+
 const MAX_TEXT = 1000;
 
 /** Keeps only known questions and known options, so stored answers are always readable. */
 export function cleanAnswer(id: string, value: unknown): string | string[] | null {
-  const q = QUESTIONS.find((item) => item.id === id);
+  const q = [...QUESTIONS, ...EXTRAS].find((item) => item.id === id);
   if (!q) return null;
   if (q.text) return typeof value === "string" ? value.slice(0, MAX_TEXT) : null;
   const known = (v: unknown): v is string => typeof v === "string" && q.options.some((o) => o.value === v);
   if (q.multiple) {
     if (!Array.isArray(value)) return null;
     const picked = [...new Set(value.filter(known))];
+    if (picked.length > 1 && (picked.includes("any") || picked.includes("none"))) return null;
     return picked.length ? picked : null;
   }
   return known(value) ? value : null;
 }
 
-export const missingAnswers = (answers: Answers) => QUESTIONS.filter((q) => !q.text && !answers[q.id]);
+export const missingAnswers = (answers: Answers) =>
+  visibleQuestions(answers).filter((q) => cleanAnswer(q.id, answers[q.id]) == null);
 
 export function answerLabel(q: Question, value: string | string[] | undefined): string {
   if (value == null || value.length === 0) return "אין תשובה";
@@ -173,4 +267,7 @@ export function answerLabel(q: Question, value: string | string[] | undefined): 
 
 /** Plain text that a person can send to the clinic themselves. */
 export const answersText = (answers: Answers) =>
-  ["התשובות שלי לשאלון לקראת בחירת משאבה", ...QUESTIONS.map((q) => `${q.title}\n${answerLabel(q, answers[q.id])}`)].join("\n\n");
+  [
+    "התשובות שלי לשאלון לקראת בחירת משאבה",
+    ...[...QUESTIONS, ...EXTRAS].map((q) => `${q.title}\n${answerLabel(q, answers[q.id])}`),
+  ].join("\n\n");

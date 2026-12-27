@@ -1,63 +1,98 @@
 "use server";
 import { redirect } from "next/navigation";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { clinics, outbox, patients, staff } from "@/lib/db/schema";
-import { birthDateFrom } from "@/lib/dates";
-import { closePatientSession, currentPatient, findInvite, openWithBirthDate } from "@/lib/invites";
-import { recordStep } from "@/lib/patients";
-import { cleanAnswer, missingAnswers } from "@/lib/questions";
+import { clinics, events, outbox, patients, results, staff } from "@/lib/db/schema";
+import { closePatientSession, currentPatient } from "@/lib/invites";
+import { cleanAnswer, missingAnswers, visibleQuestions, withAnswer, EXTRAS } from "@/lib/questions";
+import { makeReport } from "@/lib/report";
 
-export async function openLink(_: string | null, form: FormData): Promise<string | null> {
-  const token = String(form.get("token") ?? "");
-  const birthDate = birthDateFrom(form);
-  if (!birthDate) return "התאריך לא תקין. בדקו את היום, החודש והשנה.";
-  const invite = await findInvite(token);
-  const result = await openWithBirthDate(token, birthDate);
-  if (result === "wrong") return "התאריך לא תואם למה שרשום במרפאה. בדקו ונסו שוב.";
-  if (result === "closed" || !invite) redirect(`/p/${encodeURIComponent(token)}`);
-  await recordStep(invite.patientId, "opened");
-  redirect("/questionnaire");
-}
-
-/** Saves one answer as the patient goes, so nothing is lost when they stop halfway. */
-export async function saveAnswer(id: string, value: unknown): Promise<{ ok: boolean }> {
+export async function saveAnswer(owner: string, revision: number, id: string, value: unknown) {
   const patient = await currentPatient();
-  if (!patient || patient.submittedAt) return { ok: false };
   const clean = cleanAnswer(id, value);
-  if (clean == null) return { ok: false };
+  if (!patient || patient.id !== owner || patient.submittedAt || patient.revision !== revision || clean == null)
+    return { ok: false };
+  const previous = patient.questionnaireVersion === 1 ? {} : patient.answers;
+  if (!visibleQuestions(previous).some((q) => q.id === id)) return { ok: false };
   const db = await getDb();
-  // Merged inside the database so two quick answers cannot overwrite each other.
-  await db.update(patients)
-    .set({ answers: sql`${patients.answers} || ${JSON.stringify({ [id]: clean })}::jsonb` })
-    .where(and(eq(patients.id, patient.id), isNull(patients.submittedAt)));
-  await recordStep(patient.id, "started");
-  return { ok: true };
+  return db.transaction(async (tx) => {
+    const [saved] = await tx
+      .update(patients)
+      .set({
+        answers: withAnswer(previous, id, clean),
+        revision: revision + 1,
+        questionnaireVersion: 2,
+        previousDraft: patient.questionnaireVersion === 1 ? patient.answers : patient.previousDraft,
+      })
+      .where(and(eq(patients.id, patient.id), eq(patients.revision, revision), isNull(patients.submittedAt)))
+      .returning({ id: patients.id });
+    if (saved && !Object.keys(patient.answers).length) await tx.insert(events).values({ patientId: patient.id, type: "started" });
+    return { ok: !!saved };
+  });
 }
 
-export async function submitAnswers(): Promise<{ missing: string[] }> {
+export async function submitAnswers(
+  owner: string,
+  revision: number,
+  extras: unknown,
+): Promise<{ missing: string[]; failed?: boolean }> {
   const patient = await currentPatient();
-  if (!patient) redirect("/questionnaire");
-  const missing = missingAnswers(patient.answers).map((q) => q.id);
-  if (!patient.submittedAt) {
-    if (missing.length) return { missing };
-    const db = await getDb();
-    const [saved] = await db.update(patients).set({ submittedAt: new Date() })
-      .where(and(eq(patients.id, patient.id), isNull(patients.submittedAt))).returning({ id: patients.id });
-    if (saved) {
-      await recordStep(patient.id, "submitted");
-      const [owner] = await db.select({ email: staff.email, clinic: clinics.name }).from(staff)
-        .innerJoin(clinics, eq(clinics.id, patient.clinicId)).where(eq(staff.id, patient.responsibleId));
-      // Deliberately without the patient's name or answers: those stay behind the staff login.
-      if (owner) await db.insert(outbox).values({
-        patientId: patient.id, channel: "email", recipient: owner.email, subject: "שאלון חדש ממתין לך",
-        body: `התקבל שאלון חדש ב${owner.clinic}. אפשר לקרוא אותו באזור הצוות באתר.`,
-      });
-    }
+  if (!patient || patient.id !== owner) redirect("/patient/login");
+  if (patient.submittedAt) redirect("/questionnaire/done");
+  const fail = { missing: [], failed: true };
+  if (patient.revision !== revision || patient.questionnaireVersion !== 2 || !extras || typeof extras !== "object") return fail;
+  const answers = { ...patient.answers };
+  const missing = missingAnswers(answers).map((q) => q.id);
+  if (missing.length) return { missing };
+  for (const q of EXTRAS) {
+    const v = (extras as Record<string, unknown>)[q.id];
+    if (v == null || v === "" || (Array.isArray(v) && !v.length)) continue;
+    const clean = cleanAnswer(q.id, v);
+    if (clean == null) return fail;
+    answers[q.id] = clean;
   }
+  const db = await getDb();
+  const patientId = patient.id;
+  const saved = await db
+    .transaction(async (tx) => {
+      const now = new Date();
+      const [row] = await tx
+        .update(patients)
+        .set({ submittedAt: now, answers })
+        .where(and(eq(patients.id, patientId), eq(patients.revision, revision), isNull(patients.submittedAt)))
+        .returning();
+      if (!row) return false;
+      await tx
+        .insert(results)
+        .values({
+          patientId,
+          revision,
+          clinical: row.clinical,
+          answers,
+          report: makeReport(row.clinical, row.birthDate, answers, now),
+        });
+      await tx.insert(events).values({ patientId, type: "submitted" });
+      const [owner] = await tx
+        .select({ email: staff.email })
+        .from(staff)
+        .innerJoin(clinics, eq(clinics.id, row.clinicId))
+        .where(eq(staff.id, row.responsibleId));
+      if (owner)
+        await tx
+          .insert(outbox)
+          .values({
+            patientId,
+            channel: "email",
+            recipient: owner.email,
+            subject: "שאלון חדש ממתין לך",
+            body: "התקבל שאלון חדש במרפאה. אפשר לקרוא אותו באזור הצוות באתר.",
+          });
+      return true;
+    })
+    .catch(() => false);
+  if (!saved) return fail;
   redirect("/questionnaire/done");
 }
-
 export async function leave() {
   await closePatientSession();
   redirect("/");

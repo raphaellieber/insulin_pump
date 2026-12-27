@@ -26,17 +26,17 @@ describe("eligibility", () => {
 });
 
 describe("pregnancy", () => {
-  it("rules out Omnipod 5 and flags Mobi when pregnant", () => {
+  it("holds uncertain pregnancy indications for the team and excludes contraindicated automation", () => {
     const r = run({ pregnancy: "pregnant" });
     expect(r.of("omnipod-5").level).toBe("blocked");
     expect(r.of("tandem-mobi").level).toBe("check");
-    expect(r.of("minimed-780g").level).toBe("fits");
-    expect(r.of("tandem-tslim").level).toBe("fits");
+    expect(r.of("minimed-780g").level).toBe("check");
+    expect(r.of("tandem-tslim").level).toBe("check");
   });
-  it("flags Omnipod 5 when planning, and never lists it first", () => {
+  it("does not recommend any device before a pregnancy review", () => {
     const r = run({ pregnancy: "planning" }, { tubing: "tubeless", size: "very", water: "often" });
     expect(r.of("omnipod-5").level).toBe("check");
-    expect(r.list[0]!.pump.id).not.toBe("omnipod-5");
+    expect(r.list.every(m=>m.level==="check")).toBe(true);
   });
 });
 

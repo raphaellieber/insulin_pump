@@ -1,5 +1,6 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
+import { Paused } from "@/components/paused";
+import { allRecorded } from "@/lib/recording";
+import recordings from "@/lib/recordings.json";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,8 +13,6 @@ import { PUMPS, REVIEWED, SENSOR_PAIRING, findPump } from "@/lib/pumps";
 
 type Props = { params: Promise<{ id: string }> };
 
-/** The voice is used once all of a pump's scenes are recorded. Checked when the page is built. */
-const isVoiced = (id: string) => SCENE_IDS.every((scene) => existsSync(path.join(process.cwd(), "public", "audio", id, `${scene}.mp3`)));
 
 export const dynamicParams = false;
 export const generateStaticParams = () => PUMPS.map((p) => ({ id: p.id }));
@@ -23,23 +22,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PumpPage({ params }: Props) {
+  if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   const pump = findPump((await params).id) ?? notFound();
   const guide = GUIDES[pump.id];
-  const voiced = isVoiced(pump.id);
+  const scenes = SCENE_IDS.map(id=>({id,...guide.scenes[id]}));
+  const voiced = allRecorded(scenes,pump.id+"/",recordings);
   return (
     <article className="wrap grid max-w-5xl gap-10">
       <header className="grid items-center gap-6 sm:grid-cols-[1fr_14rem]">
         <div className="grid gap-3">
-          <Link href="/compare" className="link justify-self-start">חזרה להשוואה</Link>
+          <Link href="/compare" className="link justify-self-start">להשוואה בין המשאבות</Link>
           <h1>{pump.name}</h1>
           <p className="text-lg text-soft">{pump.tagline}</p>
+          <div className="flex flex-wrap items-center gap-4"><Link className="btn btn-main" href={"/pumps/"+pump.id+"/practice"}>להתנסות במשאבה</Link><Link className="link" href="/pumps">לכל המשאבות</Link></div>
         </div>
         <div className="rounded-3xl bg-mint p-6"><PumpPortrait pump={pump} className="h-36 w-full drop-shadow-lg" /></div>
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="grid gap-2">
-          <PumpStory pump={pump} voiced={voiced} scenes={SCENE_IDS.map((id) => ({ id, ...guide.scenes[id] }))} />
+          <PumpStory pump={pump} voiced={voiced} scenes={scenes} />
           {voiced && <p className="text-sm text-soft">קריינות ממוחשבת בקול של נועם · <bdi>elevenlabs.io</bdi></p>}
         </div>
         <div className="grid gap-6">
@@ -63,10 +65,6 @@ export default async function PumpPage({ params }: Props) {
         <SizeLineup pumps={[pump]} />
       </section>
 
-      <section aria-labelledby="ask" className="panel grid gap-3">
-        <h2 id="ask">מה כדאי לשאול בפגישה?</h2>
-        <ul className="grid list-disc gap-1.5 ps-5">{guide.ask.map((q) => <li key={q}>{q}</li>)}</ul>
-      </section>
 
       <section aria-labelledby="facts" className="grid gap-4">
         <h2 id="facts">נתוני המשאבה</h2>
@@ -77,7 +75,7 @@ export default async function PumpPage({ params }: Props) {
               <ul className="my-1 flex flex-wrap gap-2">
                 {SENSOR_PAIRING[pump.id].map((s) => <li key={s} className="tag !text-base"><bdi>{s}</bdi></li>)}
               </ul>
-              <a href={pump.facts.sensor.source} className="link text-sm" target="_blank" rel="noreferrer">לפי דף הזכאות של מכבי</a>
+              <p>{pump.facts.sensor.text}</p><a href={pump.facts.sensor.source} className="link text-sm" target="_blank" rel="noreferrer">לפי דף הזכאות של מכבי</a>
             </dd>
           </div>
           {(Object.keys(FACTS) as FactId[]).filter((f) => f !== "sensor").map((f) => (
@@ -92,7 +90,7 @@ export default async function PumpPage({ params }: Props) {
           ))}
         </dl>
         <p className="text-sm text-soft">
-          הספק בישראל: {pump.supplier.name}, <bdi>{pump.supplier.phone}</bdi>. הנתונים נאספו ב־{REVIEWED}. הצוות הרפואי עדיין לא אישר אותם.
+          הספק בישראל: {pump.supplier.name}, <bdi>{pump.supplier.phone}</bdi>. עדכון אחרון ב־{REVIEWED}. הצוות הרפואי עדיין לא אישר אותם.
         </p>
       </section>
 

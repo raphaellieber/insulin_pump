@@ -4,6 +4,6 @@ import { SceneArt } from "./scene-art";
 import { ScenePlayer } from "./scene-player";
 
 /** Narrated lesson: one recording per scene. */
-export function LessonPlayer() {
-  return <ScenePlayer label="סרטון הסבר" scenes={SCENES} art={(id) => <SceneArt id={id} />} audio={(id) => `/audio/${id}.mp3`} />;
+export function LessonPlayer({voiced}:{voiced:boolean}) {
+  return <ScenePlayer label="סרטון הסבר" scenes={SCENES} art={(id) => <SceneArt id={id} />} audio={voiced ? (id) => `/audio/${id}.mp3` : undefined} />;
 }

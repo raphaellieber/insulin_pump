@@ -19,12 +19,14 @@ export function ScenePlayer({ label, scenes, art, audio: recording }: {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [problem, setProblem] = useState(false);
+  const [muted,setMuted]=useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const scene = scenes[index]!;
   const last = index === scenes.length - 1;
 
   function go(next: number) {
-    if (next === index || !scenes[next]) return;
+    if (!scenes[next]) return;
+    if (next === index) {if(audio.current)audio.current.currentTime=0;return;}
     // A chapter opened while stopped should show its completed illustration.
     if (!playing) setStarted(false);
     setFinished(false);
@@ -62,7 +64,7 @@ export function ScenePlayer({ label, scenes, art, audio: recording }: {
   return (
     <section aria-label={label} className="lesson panel overflow-hidden !p-0" data-playing={playing} data-started={started}>
       <div key={scene.id}>{art(scene.id)}</div>
-      {recording && <audio ref={audio} src={recording(scene.id)} preload="auto" onEnded={ended} />}
+      {recording && <audio ref={audio} muted={muted} onError={()=>{setProblem(true);setPlaying(false)}} src={recording(scene.id)} preload="auto" onEnded={ended} />}
       <div className="grid gap-3 px-4 pb-5 sm:px-6">
         <div role="group" aria-label="מעבר בין חלקי הסרטון" className="flex gap-1">
           {scenes.map((part, i) => (
@@ -76,7 +78,7 @@ export function ScenePlayer({ label, scenes, art, audio: recording }: {
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-main me-auto !px-4" onClick={toggle}>
             <Icon name={playing ? "pause" : "play"}/>
-            {playing ? "עצירה" : started ? "המשך" : recording ? "הפעלה עם קול" : "הפעלה"}
+            {playing ? "עצירה" : finished ? "שוב" : started ? "המשך" : recording ? "הפעלה עם קול" : "הפעלה"}
           </button>
           <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index - 1)} disabled={index === 0}><Icon name="right" size={17}/><span className="sr-only sm:not-sr-only">הקודם</span></button>
           <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index + 1)} disabled={last}><span className="sr-only sm:not-sr-only">הבא</span><Icon name="left" size={17}/></button>
@@ -86,6 +88,11 @@ export function ScenePlayer({ label, scenes, art, audio: recording }: {
           <h2>{scene.title}</h2>
           <p className="mt-2 text-soft sm:text-lg">{scene.text}</p>
         </div>
+        {recording && <button type="button" className="link justify-self-start" aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?"הפעלת קול":"השתקה"}</button>}
+        <details className="border-t border-line pt-3">
+          <summary className="font-medium text-brand-deep">התמליל המלא</summary>
+          {scenes.map((part,i)=><div key={part.id} className="mt-3"><button className="link" onClick={()=>go(i)} type="button">{part.title}</button><p>{part.text}</p></div>)}
+        </details>
         {problem && <p role="alert" className="text-alert">לא הצלחנו להפעיל את הקול. אפשר לקרוא את הטקסט ולעבור בין החלקים.</p>}
       </div>
     </section>

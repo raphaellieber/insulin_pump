@@ -8,6 +8,6 @@ import { ScenePlayer, type Scene } from "./scene-player";
 export function PumpStory({ pump, scenes, voiced }: { pump: Pump; scenes: readonly Scene[]; voiced: boolean }) {
   return (
     <ScenePlayer label={`יום עם ${pump.short}`} scenes={scenes} art={(id) => <PumpScene pump={pump} id={id} />}
-      audio={voiced ? (id) => `/audio/${pump.id}/${id}.mp3` : undefined} />
+      audio={voiced ? (id) => `/audio/${pump.id}/${id}.mp3?v=2` : undefined} />
   );
 }

@@ -8,7 +8,7 @@ import styles from "./home.module.css";
 const STEPS = [
   { title: "לומדים איך זה עובד", text: "סרטון קצר עם קריינות ותשובות לשאלות מחיי היום־יום.", art: "video", href: "/learn", link: "לסרטון" },
   { title: "משווים משאבות", text: "ארבע משאבות זו לצד זו לפי גודל, חיישן, עמידות במים ועוד.", art: "pumps", href: "/compare", link: "להשוואה" },
-  { title: "עונים על השאלון", text: "13 שאלות קצרות שיעזרו לצוות להבין מה חשוב לכם. אפשר לענות גם בלי קישור מהמרפאה.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
+  { title: "עונים על השאלון", text: "עם שם משתמש מהמרפאה תוכלו לענות על השאלון ולראות איך כל משאבה מתאימה לכם.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
 ];
 
 export default function Home() {
@@ -26,6 +26,7 @@ export default function Home() {
             <p>משאבה מחליפים רק פעם בכמה שנים, ולכן כדאי לבחור בנחת. כאן תוכלו להכיר את האפשרויות ולהבין מה חשוב לכם, עוד לפני הפגישה עם הצוות.</p>
             <div className={styles.actions}>
               <Link href="/learn" className="btn btn-main"><Icon name="play" size={23}/>איך משאבה עובדת</Link>
+              <Link href="/pumps" className="btn btn-quiet">מידע על המשאבות</Link>
               <Link href="/compare" className="btn btn-quiet"><Icon name="compare"/>השוואת משאבות</Link>
             </div>
           </div>

@@ -20,7 +20,7 @@ export default async function StaffHome() {
       id: p.id, name: `${p.firstName} ${p.lastName}`, clinicId: p.clinicId, clinic: p.clinic,
       responsible: p.responsible, mine: p.responsibleId === me.id, step: currentStep(p.events.map((e) => e.type)),
       updated: formatDay(p.events.at(-1)?.at ?? p.createdAt), pump: findPump(p.chosenPump)?.short ?? null,
-      flag: flag === "submitted" ? "השאלון התקבל, צריך לתאם שיחה" : flag === "stale" ? "אין התקדמות כמה ימים, כדאי לשלוח תזכורת"
+      flag: p.needsReview ? "נתונים השתנו, נדרשת בדיקה חוזרת" : flag === "submitted" ? "השאלון התקבל, צריך לתאם שיחה" : flag === "stale" ? "אין התקדמות כמה ימים, כדאי לשלוח תזכורת"
         : flag === "trial" ? (left == null ? "עברו 30 יום, צריך לקבוע ביקורת" : `ימים עד סוף תקופת הניסיון: ${left}`) : null,
     };
   });

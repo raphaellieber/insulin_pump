@@ -143,3 +143,15 @@
   .actions svg { display: none; }
   .steps a > :global(.spot) { width: 27%; bottom: 22%; }
 }
+
+.actions { flex-wrap: wrap; max-width: min(47vw, 42rem); gap: .55rem; }
+.actions a { font-size: clamp(.94rem,1.25vw,1.1rem); padding-inline: .95rem; }
+@media(max-width: 800px) {
+  .actions { max-width: 100%; justify-content: center; }
+  .actions a:first-child { flex-basis: 100%; }
+  .actions a { padding-inline: .7rem; font-size: .94rem; }
+}
+@media(min-width:801px) and (max-width:1150px) {
+  .actions a:first-child { flex-basis: 100%; }
+  .actions { max-width: 24rem; }
+}

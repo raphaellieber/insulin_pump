@@ -11,7 +11,6 @@ export const TOPICS = {
   sport: "ספורט ופעילות",
   sleep: "שינה והתראות",
   water: "מקלחת, בריכה וים",
-  intimacy: "אינטימיות",
   phone: "טלפון ואפליקציות",
   change: "החלפת ציוד",
   power: "סוללה וטעינה",
@@ -30,6 +29,5 @@ export type Guide = {
   scenes: Record<SceneId, { title: string; text: string }>;
   fits: string[];
   consider: string[];
-  ask: string[];
   topics: Record<TopicId, Topic>;
 };

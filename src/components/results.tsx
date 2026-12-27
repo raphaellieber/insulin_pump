@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { findPump } from "@/lib/pumps";
+import type { Report } from "@/lib/report";
+import { PumpPortrait } from "./pump-shape";
+import { CompareTable } from "./compare-table";
+
+export function Results({ report, staff = false }: { report: Report; staff?: boolean }) {
+  const fits = report.entries.filter((e) => e.rank !== null);
+  const top = fits.slice(0, 2).map((e) => findPump(e.id)!);
+  const first = fits[0];
+  const tied = first && fits[1]?.rank === 1;
+  return (
+    <section className="grid min-w-0 gap-4" aria-label="תוצאות ההתאמה">
+      <div className="rounded-3xl bg-mint p-5 sm:p-7">
+        <p className="text-sm text-brand-deep">
+          הדגמה בלבד · {new Date(report.evaluated).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })} · {report.version}
+        </p>
+        <h2 className="my-2">
+          {!first ? (
+            "צריך לברר כמה פרטים לפני הבחירה"
+          ) : tied ? (
+            "כמה משאבות מתאימות באותה מידה"
+          ) : (
+            <>
+              ההתאמה הקרובה ביותר להעדפות שלכם היא <bdi>{findPump(first.id)!.short}</bdi>
+            </>
+          )}
+        </h2>
+        <p>הסדר מבוסס על התשובות ועל הנתונים שהוזנו במרפאה. כללי ההתאמה עדיין לא אושרו. בוחרים יחד עם הצוות.</p>
+      </div>
+      <ol className="grid gap-4 md:grid-cols-2">
+        {report.entries.map((e, i) => {
+          const pump = findPump(e.id)!;
+          const tie = e.rank && fits.some((o) => o.rank === e.rank && o.id !== e.id);
+          const previous = fits[i - 1];
+          const difference = previous?.findings.find(
+            (f) => f.kind === "plus" && !e.findings.some((g) => g.kind === "plus" && g.rule === f.rule),
+          );
+          return (
+            <li key={e.id} className="panel grid content-start gap-3 break-inside-avoid">
+              <div className="flex items-center gap-4">
+                <PumpPortrait pump={pump} className="h-16 w-16 shrink-0" />
+                <div>
+                  <span className={e.rank ? "tag" : e.level === "check" ? "tag tag-warn" : "tag tag-stop"}>
+                    {e.rank ? "מקום " + e.rank + (tie ? " במשותף" : "") : e.level === "check" ? "נדרש בירור" : "לא זמינה כרגע"}
+                  </span>
+                  <h3 className="mt-2 text-xl">
+                    <bdi>{pump.short}</bdi>
+                  </h3>
+                </div>
+              </div>
+              <p>{pump.tagline}</p>
+              {(["block", "check", "plus", "minus"] as const).map((k) => {
+                const rows = e.findings.filter((f) => f.kind === k);
+                if (!rows.length) return null;
+                return (
+                  <div key={k}>
+                    <strong>
+                      {
+                        {
+                          block: "מה מונע בחירה כרגע",
+                          check: "מה לברר עם הצוות",
+                          plus: "מה מתאים לכם",
+                          minus: "על מה תצטרכו להתפשר",
+                        }[k]
+                      }
+                    </strong>
+                    <ul className="list-disc ps-5">
+                      {rows.map((f) => (
+                        <li key={f.rule}>
+                          {f.text}
+                          {staff && (
+                            <Link className="link ms-2 text-sm" href={"/staff/rules#" + f.rule}>
+                              <bdi>
+                                {f.rule} {f.weight ? (f.kind === "plus" ? "+" : "−") + f.weight : ""}
+                              </bdi>
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+              {e.rank && !e.findings.some((f) => f.kind === "minus") && (
+                <p>
+                  <strong>כדאי להביא בחשבון</strong> · {pump.facts.tubing.text}
+                </p>
+              )}
+              {!e.findings.length && <p>התשובות לא מצביעות על יתרון או חיסרון מיוחד לדגם הזה.</p>}
+              {e.rank && previous && previous.rank !== e.rank && difference && (
+                <p className="text-sm text-soft">
+                  יתרון של <bdi>{findPump(previous.id)?.short}</bdi> בהשוואה לדגם הזה — {difference.text}
+                </p>
+              )}
+              <Link className="link" href={staff ? "/staff/knowledge/" + pump.id : "/pumps/" + pump.id}>
+                {staff ? "לפרטים הקליניים" : "להיכרות עם המשאבה"}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      {top.length === 2 && (
+        <details className="no-print min-w-0">
+          <summary className="cursor-pointer py-3 text-lg font-semibold text-brand-deep">השוואה בין שתי המשאבות הראשונות</summary>
+          <CompareTable pumps={top} />
+        </details>
+      )}
+    </section>
+  );
+}

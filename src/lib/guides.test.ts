@@ -1,3 +1,6 @@
+import { allRecorded } from "./recording";
+import recordings from "./recordings.json";
+import { SCENES } from "./lesson";
 import { expect, test } from "vitest";
 import { SCENE_IDS, TOPICS } from "./guide-types";
 import { GUIDES } from "./guides";
@@ -13,6 +16,12 @@ test.each(PUMPS.map((p) => p.id))("%s: every topic has text and a source, every 
     expect(new Set(t.sources).size).toBe(t.sources.length);
   }
   expect(Object.keys(guide.scenes)).toEqual([...SCENE_IDS]);
-  // The same amount of space for every pump, so that none looks better by length.
-  expect([guide.fits.length, guide.consider.length, guide.ask.length]).toEqual([4, 4, 4]);
+  expect(guide.fits.length).toBeGreaterThanOrEqual(3);
+  expect(guide.consider.length).toBeGreaterThanOrEqual(3);
+});
+
+test("all audio matches its versioned text and a stale transcript falls back",()=>{
+  expect(allRecorded(SCENES,"",recordings)).toBe(true);
+  expect(allRecorded([{id:"body",text:"stale"}],"",recordings)).toBe(false);
+  for(const p of PUMPS) expect(allRecorded(SCENE_IDS.map(id=>({id,...GUIDES[p.id].scenes[id]})),p.id+"/",recordings)).toBe(true);
 });

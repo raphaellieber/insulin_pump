@@ -10,6 +10,8 @@ import { Icon } from "./icon";
 const pages = [
   ["/", "דף הבית"],
   ["/learn", "איך זה עובד"],
+  ["/pumps", "המשאבות"],
+  ["/questionnaire","כניסת מטופלים"],
   ["/compare", "השוואת משאבות"],
 ] as const;
 
@@ -37,7 +39,7 @@ export function Navigation() {
       <div id="pages" className="pages" data-open={open}>
         {pages.map(([href, label]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}
-            aria-current={path === href ? "page" : undefined}>{label}</Link>
+            aria-current={path === href || (href==="/pumps" && path.startsWith("/pumps/")) ? "page" : undefined}>{label}</Link>
         ))}
       </div>
       <Link className="staff-link" href="/staff" onClick={() => setOpen(false)}>

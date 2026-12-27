@@ -54,6 +54,9 @@ export const patients = pgTable(
     email: text("email"),
     clinical: jsonb("clinical").$type<ClinicalFacts>().notNull(),
     answers: jsonb("answers").$type<Answers>().notNull().default({}),
+    questionnaireVersion: integer("questionnaire_version").notNull().default(1),
+    revision: integer("revision").notNull().default(0),
+    previousDraft: jsonb("previous_draft").$type<Answers>(),
     submittedAt: at("submitted_at"),
     chosenPump: text("chosen_pump"),
     chosenReason: text("chosen_reason"),
@@ -67,6 +70,7 @@ export const invites = pgTable(
   {
     id: id(),
     patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+    purpose: text("purpose").notNull().default("legacy"),
     channel: text("channel", { enum: ["qr", "sms", "email"] }).notNull(),
     tokenHash: text("token_hash").notNull().unique(),
     failedAttempts: integer("failed_attempts").notNull().default(0),
@@ -80,6 +84,39 @@ export const patientSessions = pgTable("patient_sessions", {
   tokenHash: text("token_hash").primaryKey(),
   patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
   expiresAt: at("expires_at").notNull(),
+  generation: integer("generation").notNull().default(0),
+}).enableRLS();
+
+export const accounts = pgTable("patient_accounts", {
+  patientId: text("patient_id").primaryKey().references(() => patients.id, { onDelete: "cascade" }),
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash"),
+  active: boolean("active").notNull().default(false),
+  generation: integer("generation").notNull().default(1),
+  failures: integer("failures").notNull().default(0),
+  lockedUntil: at("locked_until"),
+}).enableRLS();
+
+// Immutable history. A new clinical review creates a new row.
+export const results = pgTable("patient_results", {
+  id: id(),
+  patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  revision: integer("revision").notNull(),
+  clinical: jsonb("clinical").$type<ClinicalFacts>().notNull(),
+  answers: jsonb("answers").$type<Answers>().notNull(),
+  report: jsonb("report").$type<import("../report").Report>().notNull(),
+  reviewer: text("reviewer").references(() => staff.id),
+  createdAt: at("created_at").notNull().defaultNow(),
+}, t => [index("results_patient").on(t.patientId, t.createdAt)]).enableRLS();
+
+export const decisions = pgTable("patient_decisions", {
+  id: id(),
+  patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  resultId: text("result_id").references(() => results.id),
+  pump: text("pump").notNull(),
+  reason: text("reason").notNull(),
+  staffId: text("staff_id").notNull().references(() => staff.id),
+  createdAt: at("created_at").notNull().defaultNow(),
 }).enableRLS();
 
 /** One row per step a patient has reached; the progress view reads these. */

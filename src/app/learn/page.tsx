@@ -1,19 +1,22 @@
+import { Paused } from "@/components/paused";
+import { allRecorded } from "@/lib/recording";
+import recordings from "@/lib/recordings.json";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LessonPlayer } from "@/components/lesson-player";
 import { Icon } from "@/components/icon";
-import { TOPICS } from "@/lib/lesson";
+import { SCENES, TOPICS } from "@/lib/lesson";
 
 export const metadata: Metadata = { title: "איך משאבת אינסולין עובדת? | elevenlabs.io" };
 
 export default function Learn() {
+  if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
     <div className="wrap grid items-start gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
       <div className="grid gap-3 lg:col-span-2">
         <h1>איך משאבת אינסולין עובדת?</h1>
-        <p className="text-soft">סרטון של כדקה עם טקסט על המסך וקריינות ממוחשבת בקול של נועם · <bdi>elevenlabs.io</bdi></p>
       </div>
-      <LessonPlayer />
+      <LessonPlayer voiced={allRecorded(SCENES,"",recordings)} />
       <section aria-labelledby="daily" className="grid gap-4">
         <h2 id="daily" className="scroll-mt-8">חיי היום־יום עם משאבה</h2>
         <div className="grid gap-3">
@@ -27,6 +30,7 @@ export default function Learn() {
             </details>
           ))}
         </div>
+        <Link href="/pumps" className="btn btn-main">מידע על כל משאבה</Link>
         <Link href="/compare" className="btn btn-quiet mt-2 justify-self-start">להשוואה בין המשאבות<Icon name="left"/></Link>
       </section>
     </div>

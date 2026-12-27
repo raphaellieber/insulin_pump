@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { getDb } from "./db/client";
 import * as t from "./db/schema";
 import type { Staff } from "./staff-auth";
+import { isCurrent } from "./report";
 import type { StepType } from "./progress";
 
 /** The clinics a staff member may see. Every patient query below goes through this. */
@@ -36,7 +37,7 @@ export async function listPatients(staff: Staff) {
       id: t.patients.id, firstName: t.patients.firstName, lastName: t.patients.lastName,
       clinicId: t.patients.clinicId, clinic: t.clinics.name,
       responsibleId: t.patients.responsibleId, responsible: t.staff.name,
-      chosenPump: t.patients.chosenPump, createdAt: t.patients.createdAt,
+      revision:t.patients.revision, chosenPump: t.patients.chosenPump, createdAt: t.patients.createdAt,
     })
     .from(t.patients)
     .innerJoin(t.clinics, eq(t.clinics.id, t.patients.clinicId))
@@ -49,7 +50,11 @@ export async function listPatients(staff: Staff) {
     .from(t.events)
     .where(inArray(t.events.patientId, rows.map((r) => r.id)))
     .orderBy(asc(t.events.at));
-  return rows.map((r) => ({ ...r, events: events.filter((e) => e.patientId === r.id) }));
+  const latest=await db.selectDistinctOn([t.results.patientId],{
+    patientId:t.results.patientId,revision:t.results.revision,report:t.results.report,
+  }).from(t.results).where(inArray(t.results.patientId,rows.map(r=>r.id))).orderBy(t.results.patientId,desc(t.results.createdAt));
+  const revisions=new Map(latest.map(result=>[result.patientId,result]));
+  return rows.map((r) => ({ ...r, needsReview:revisions.has(r.id) && !isCurrent(revisions.get(r.id)!,r.revision), events: events.filter((e) => e.patientId === r.id) }));
 }
 
 /** Returns null both when the patient does not exist and when this staff member may not see them. */

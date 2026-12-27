@@ -13,6 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:reset": "node scripts/reset-db.mjs",
     "vercel-build": "tsx scripts/setup-db.ts && next build",
+    "db:rehearse": "tsx scripts/rehearse-migration.ts",
+    "audio:index": "tsx scripts/index-audio.ts",
     "narration": "tsx scripts/make-narration.ts",
     "feedback": "tsx scripts/read-feedback.ts",
     "e2e": "tsx scripts/e2e.ts"

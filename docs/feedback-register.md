@@ -1,6 +1,6 @@
 # Pilot feedback register
 
-Companion to the [implementation plan](implementation-plan.md). All entries are **planned**. This register paraphrases requests and records the decisions they raise. Technical examples and numbers below are unverified prompts for clinical review. They are unsuitable for use as instructions, dosing advice or scoring rules.
+Companion to the [implementation plan](implementation-plan.md). See the [pilot release notes](pilot-release.md) for what changed and what remains open. This register paraphrases requests and records the decisions they raise. Technical examples and numbers below are unverified prompts for clinical review. They are unsuitable for use as instructions, dosing advice or scoring rules.
 
 ## Source index
 

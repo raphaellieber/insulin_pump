@@ -5,5 +5,7 @@ export function pageLabel(path: string): string {
   const clean = path.split(/[?#]/)[0]!.slice(0, 100);
   if (/^\/p\//.test(clean)) return "/p/*";
   if (/^\/staff\/patients\/(?!new$)./.test(clean)) return "/staff/patients/*";
-  return /^\/[\w/-]*$/.test(clean) ? clean : "?";
+  if (/^\/(?:learn|compare|pumps|questionnaire(?:\/(?:open|done))?|patient\/login|staff(?:\/(?:login|rules|patients\/new|knowledge))?)?$/.test(clean)) return clean;
+  if (/^\/(?:pumps|staff\/knowledge)\/(?:omnipod-5|tandem-tslim|tandem-mobi|minimed-780g|cases|compare|timeline)(?:\/practice)?$/.test(clean)) return clean;
+  return "?";
 }

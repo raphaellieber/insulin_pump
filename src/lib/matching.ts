@@ -1,6 +1,7 @@
+import { systems } from "./systems";
 import { ageOn, type ClinicalFacts } from "./clinical";
 import type { Answers } from "./questions";
-import { PUMPS } from "./pumps";
+import { PUMPS, SENSOR_PAIRING } from "./pumps";
 import type { Pump } from "./pump-types";
 
 /**
@@ -11,7 +12,7 @@ import type { Pump } from "./pump-types";
  * check   staff must settle something before choosing it
  * plus / minus   a preference that matches or clashes; `weight` only orders the list, it is never shown
  */
-export const RULES_VERSION = "טיוטה 1";
+export const RULES_VERSION = "טיוטה 2";
 
 type Kind = "block" | "check" | "plus" | "minus";
 export type Finding = { rule: string; kind: Kind; text: string; weight: number };
@@ -33,122 +34,185 @@ const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toString();
 
 export const RULES: Rule[] = [
   {
-    id: "type2-no-hybrid", group: "eligibility", source: "maccabi",
-    describe: "סוכרת סוג 2: לפי דף הזכאות של מכבי, הזכאות היא למשאבה בלבד ולא למערכת היברידית. כל ארבע המשאבות באתר הן היברידיות.",
-    evaluate: ({ clinical }) => clinical.diabetesType === "type2" &&
-      { kind: "block", text: "בסוכרת סוג 2 אין במכבי זכאות למערכת היברידית" },
+    id: "type2-no-hybrid",
+    group: "eligibility",
+    source: "maccabi",
+    describe:
+      "סוכרת סוג 2: לפי דף הזכאות של מכבי, הזכאות היא למשאבה בלבד ולא למערכת היברידית. כל ארבע המשאבות באתר הן היברידיות.",
+    evaluate: ({ clinical }) =>
+      clinical.diabetesType === "type2" && { kind: "block", text: "בסוכרת סוג 2 אין במכבי זכאות למערכת היברידית" },
   },
   {
-    id: "other-type", group: "eligibility", source: "draft",
+    id: "other-type",
+    group: "eligibility",
+    source: "draft",
     describe: "סוג סוכרת אחר: דף הזכאות לא מתייחס אליו, ולכן צריך לברר כל מקרה לגופו.",
-    evaluate: ({ clinical }) => clinical.diabetesType === "other" &&
-      { kind: "check", text: "דף הזכאות לא מתייחס לסוג הסוכרת הזה, צריך לברר" },
+    evaluate: ({ clinical }) =>
+      clinical.diabetesType === "other" && { kind: "check", text: "דף הזכאות לא מתייחס לסוג הסוכרת הזה, צריך לברר" },
   },
   {
-    id: "criterion", group: "eligibility", source: "maccabi",
+    id: "criterion",
+    group: "eligibility",
+    source: "maccabi",
     describe: "סוכרת סוג 1: צריך לעמוד לפחות באחד מתנאי הזכאות שמכבי מפרסמת.",
-    evaluate: ({ clinical }) => clinical.diabetesType === "type1" &&
-      !clinical.criteria.some((c) => c !== "resistance") &&
-      { kind: "check", text: "לא סומן אף תנאי זכאות למשאבה" },
+    evaluate: ({ clinical }) =>
+      clinical.diabetesType === "type1" &&
+      !clinical.criteria.some((c) => c !== "resistance") && { kind: "check", text: "לא סומן אף תנאי זכאות למשאבה" },
   },
   {
-    id: "adult-rapid", group: "eligibility", source: "maccabi",
+    id: "adult-rapid",
+    group: "eligibility",
+    source: "maccabi",
     describe: "מגיל 18, למערכת היברידית: שימוש באינסולין קצר טווח במשך 6 חודשים לפחות.",
-    evaluate: ({ clinical, age }) => clinical.diabetesType === "type1" && age >= 18 && !clinical.rapidInsulin6m &&
-      { kind: "check", text: "לא סומן שימוש באינסולין קצר טווח במשך 6 חודשים לפחות" },
+    evaluate: ({ clinical, age }) =>
+      clinical.diabetesType === "type1" &&
+      age >= 18 &&
+      !clinical.rapidInsulin6m && { kind: "check", text: "לא סומן שימוש באינסולין קצר טווח במשך 6 חודשים לפחות" },
   },
   {
-    id: "adult-cgm", group: "eligibility", source: "maccabi",
+    id: "adult-cgm",
+    group: "eligibility",
+    source: "maccabi",
     describe: "מגיל 18, למערכת היברידית: שימוש קבוע בחיישן סוכר. אישור זמני לתקופת ההיריון לא נחשב.",
-    evaluate: ({ clinical, age }) => clinical.diabetesType === "type1" && age >= 18 && !clinical.regularCgm &&
-      { kind: "check", text: "לא סומן שימוש קבוע בחיישן סוכר" },
+    evaluate: ({ clinical, age }) =>
+      clinical.diabetesType === "type1" &&
+      age >= 18 &&
+      !clinical.regularCgm && { kind: "check", text: "לא סומן שימוש קבוע בחיישן סוכר" },
   },
   {
-    id: "min-age", group: "clinical", source: "maccabi",
+    id: "min-age",
+    group: "clinical",
+    source: "maccabi",
     describe: "גיל מינימלי: לפי דף הזכאות, שנתיים בכל המערכות ההיברידיות.",
     evaluate: ({ age }, p) => age < p.minAge && { kind: "block", text: `מיועדת לגיל ${p.minAge} ומעלה` },
   },
   {
-    id: "reservoir", group: "clinical", source: "draft",
-    describe: "מינון יומי מול נפח המיכל: אם המיכל מתרוקן בפחות מיומיים, המשאבה מסומנת לבירור. אם הוא מתרוקן לפני מועד ההחלפה הרגיל, זה נרשם כחיסרון.",
+    id: "reservoir",
+    group: "clinical",
+    source: "draft",
+    describe:
+      "מינון יומי מול נפח המיכל: אם המיכל מתרוקן בפחות מיומיים, המשאבה מסומנת לבירור. אם הוא מתרוקן לפני מועד ההחלפה הרגיל, זה נרשם כחיסרון.",
     evaluate: ({ clinical }, p) => {
       if (!clinical.dailyUnits) return null;
       const days = p.reservoirUnits / clinical.dailyUnits;
-      if (days < 2) return { kind: "check", text: `במינון של ${clinical.dailyUnits} יחידות ביום, המיכל יספיק ל־${oneDecimal(days)} ימים בלבד` };
-      if (days < p.wearDays) return { kind: "minus", weight: 3, text: `המיכל יספיק ל־${oneDecimal(days)} ימים, ויתרוקן לפני מועד ההחלפה הרגיל` };
+      if (days < 2)
+        return {
+          kind: "check",
+          text: `במינון של ${clinical.dailyUnits} יחידות ביום, המיכל יספיק ל־${oneDecimal(days)} ימים בלבד`,
+        };
+      if (days < p.wearDays)
+        return { kind: "minus", weight: 3, text: `המיכל יספיק ל־${oneDecimal(days)} ימים, ויתרוקן לפני מועד ההחלפה הרגיל` };
       return null;
     },
   },
   {
-    id: "dose-range", group: "clinical", source: "maker",
+    id: "dose-range",
+    group: "clinical",
+    source: "maker",
     describe: "מינון יומי או משקל שמחוץ לטווח של המצב האוטומטי, לפי מדריכי היצרנים.",
     evaluate: ({ clinical }, p) => {
       const { dailyUnits: units, weightKg: kg } = clinical;
-      if (units && units < p.dose.min) return { kind: "check", text: `המצב האוטומטי מיועד למינון של ${p.dose.min} יחידות ביום לפחות` };
-      if (units && p.dose.max && units > p.dose.max) return { kind: "check", text: `המצב האוטומטי מוגבל למינון של ${p.dose.max} יחידות ביום` };
-      if (kg && p.minWeightKg && kg < p.minWeightKg) return { kind: "check", text: `המצב האוטומטי מיועד למשקל של ${p.minWeightKg} ק״ג לפחות` };
+      if (units && units < p.dose.min)
+        return { kind: "check", text: `המצב האוטומטי מיועד למינון של ${p.dose.min} יחידות ביום לפחות` };
+      if (units && p.dose.max && units > p.dose.max)
+        return { kind: "check", text: `המצב האוטומטי מוגבל למינון של ${p.dose.max} יחידות ביום` };
+      if (kg && p.minWeightKg && kg < p.minWeightKg)
+        return { kind: "check", text: `המצב האוטומטי מיועד למשקל של ${p.minWeightKg} ק״ג לפחות` };
       return null;
     },
   },
   {
-    id: "pregnancy", group: "clinical", source: "maker",
-    describe: "היריון, לפי חומרי היצרן לישראל: יתרון למערכת שמיועדת גם לשימוש בהיריון. מערכת שלא נבדקה בהיריון מסומנת לבירור. מערכת שהיצרן מזהיר מפני השימוש בה בהיריון נפסלת אם יש היריון, ומסומנת לבירור אם מתוכנן היריון.",
+    id: "pregnancy",
+    group: "clinical",
+    source: "maker",
+    describe:
+      "היריון, לפי חומרי היצרן לישראל: לפני בחירה נדרש אימות של ההתוויה, החיישן והגרסה גם אם היצרן מציין שימוש בהיריון. מערכת שלא נבדקה בהיריון מסומנת לבירור. מערכת שהיצרן מזהיר מפני השימוש בה בהיריון נפסלת אם יש היריון, ומסומנת לבירור אם מתוכנן היריון.",
     evaluate: ({ clinical }, p) => {
       if (clinical.pregnancy === "no") return null;
-      if (p.pregnancyLabel === "covered") return { kind: "plus", weight: 5, text: `חומרי היצרן לישראל כוללים שימוש בהיריון. ${p.pregnancyNote ?? ""}`.trim() };
-      if (p.pregnancyLabel === "not-evaluated") return { kind: "check", text: "לפי היצרן, לא נבדקה בהיריון. נדרשת החלטה של רופא מומחה" };
+      if (p.pregnancyLabel === "covered")
+        return { kind: "check", text: `יש לוודא שהמערכת והגרסה המקומית מתאימות להיריון. ${p.pregnancyNote ?? ""}`.trim() };
+      if (p.pregnancyLabel === "not-evaluated")
+        return { kind: "check", text: "לפי היצרן, לא נבדקה בהיריון. נדרשת החלטה של רופא מומחה" };
       return clinical.pregnancy === "pregnant"
         ? { kind: "block", text: "לפי הוראות היצרן, אין להשתמש במצב האוטומטי בהיריון" }
         : { kind: "check", text: "מתוכנן היריון, ולפי הוראות היצרן אין להשתמש במצב האוטומטי בהיריון" };
     },
   },
   {
-    id: "tubing", group: "preference", source: "draft",
+    id: "tubing",
+    group: "preference",
+    source: "draft",
     describe: "צינורית: משאבה בלי צינורית מתאימה למי שמעדיפים בלי, ומשאבה שאפשר לנתק מתאימה למי שרוצים להוריד אותה מדי פעם.",
     evaluate: ({ answers }, p) => {
-      if (answers.tubing === "tubeless") return p.tubeless
-        ? { kind: "plus", weight: 4, text: "בלי צינורית, לפי ההעדפה בשאלון" }
-        : { kind: "minus", weight: 3, text: "עם צינורית, וההעדפה בשאלון היא בלי" };
-      if (answers.tubing === "detachable") return p.detachable
-        ? { kind: "plus", weight: 3, text: "אפשר לנתק ולהניח בצד" }
-        : { kind: "minus", weight: 3, text: "אי אפשר להוריד ולהחזיר, רק להחליף בחדשה" };
+      if (answers.tubing === "tubeless")
+        return p.tubeless
+          ? { kind: "plus", weight: 4, text: "בלי צינורית, לפי ההעדפה בשאלון" }
+          : { kind: "minus", weight: 3, text: "עם צינורית, וההעדפה בשאלון היא בלי" };
+      if (answers.tubing === "detachable")
+        return p.detachable
+          ? { kind: "plus", weight: 3, text: "אפשר לנתק ולהניח בצד" }
+          : { kind: "minus", weight: 3, text: "אי אפשר להוריד ולהחזיר, רק להחליף בחדשה" };
       return null;
     },
   },
   {
-    id: "size", group: "preference", source: "draft",
+    id: "size",
+    group: "preference",
+    source: "draft",
     describe: "גודל: אם חשוב שהמשאבה תהיה קטנה, יתרון למשאבות הקטנות (עד 50 סמ״ק).",
     evaluate: ({ answers }, p) => {
       if (answers.size === "not" || !answers.size) return null;
       const small = (p.mm.w * p.mm.h * p.mm.d) / 1000 <= 50;
       const weight = answers.size === "very" ? 3 : 1;
-      return small ? { kind: "plus", weight, text: "בין המשאבות הקטנות" }
+      return small
+        ? { kind: "plus", weight, text: "בין המשאבות הקטנות" }
         : answers.size === "very" && { kind: "minus", weight: 2, text: "לא בין המשאבות הקטנות" };
     },
   },
   {
-    id: "needs-phone", group: "preference", source: "maker",
+    id: "needs-phone",
+    group: "preference",
+    source: "maker",
     describe: "משאבה שאי אפשר להפעיל בלי אייפון נפסלת אם אין אייפון.",
-    evaluate: ({ answers }, p) => p.needsPhone === "iphone" && (answers.phone === "android" || answers.phone === "none") &&
-      { kind: "block", text: "מפעילים אותה רק מאייפון, ולפי השאלון אין אייפון" },
+    evaluate: ({ answers }, p) =>
+      p.needsPhone === "iphone" &&
+      (answers.phone === "android" || answers.phone === "none") && {
+        kind: "block",
+        text: "מפעילים אותה רק מאייפון, ולפי השאלון אין אייפון",
+      },
   },
   {
-    id: "control", group: "preference", source: "maker",
+    id: "control",
+    group: "preference",
+    source: "maker",
     describe: "הפעלה: האם אפשר לתת אינסולין מהטלפון (לפי סוג הטלפון) או להפעיל מהמשאבה עצמה, לפי ההעדפה בשאלון.",
     evaluate: ({ answers }, p) => {
-      if (answers.control === "phone" && (answers.phone === "iphone" || answers.phone === "android")) {
-        if (p.bolusFrom[answers.phone]) return { kind: "plus", weight: 3, text: "אפשר לתת אינסולין מהטלפון" };
-        // Already ruled out by the rule above; no need to say it twice.
-        return p.needsPhone ? null : { kind: "minus", weight: 3, text: "אי אפשר לתת אינסולין מהטלפון" };
-      }
-      if (answers.control === "pump") return p.bolusFrom.pump
-        ? { kind: "plus", weight: 3, text: "מפעילים אותה מהמשאבה עצמה" }
-        : { kind: "minus", weight: 3, text: p.bolusFrom.controller ? "מפעילים אותה בשלט נפרד, לא מהמשאבה עצמה" : "אין מסך על המשאבה" };
-      return null;
+      if (has(answers.control, "any") || !answers.control) return null;
+      const viaPhone =
+        has(answers.control, "phone") &&
+        (answers.phone === "iphone" || answers.phone === "android") &&
+        p.bolusFrom[answers.phone];
+      const viaPump = has(answers.control, "pump") && p.bolusFrom.pump;
+      const viaController = has(answers.control, "controller") && p.bolusFrom.controller;
+      if (viaPhone || viaPump || viaController)
+        return {
+          kind: "plus",
+          weight: 3,
+          text: viaPump
+            ? "אפשר לתת אינסולין דרך המשאבה עצמה"
+            : viaPhone
+              ? "אפשר לתת אינסולין מהטלפון, בכפוף להתאמה לדגם"
+              : "אפשר לתת אינסולין בשלט נפרד",
+        };
+      return p.needsPhone && answers.phone !== "iphone"
+        ? null
+        : { kind: "minus", weight: 3, text: "דרך ההפעלה המועדפת עליכם לא זמינה כאן" };
     },
   },
   {
-    id: "water", group: "preference", source: "maker",
+    id: "water",
+    group: "preference",
+    source: "maker",
     describe: "שחייה: למי שנכנסים לבריכה או לים לעיתים קרובות, יתרון למשאבה שנשארת על הגוף במים וחיסרון למשאבה שצריך לנתק.",
     evaluate: ({ answers }, p) => {
       if (answers.water !== "often") return null;
@@ -157,18 +221,100 @@ export const RULES: Rule[] = [
     },
   },
   {
-    id: "sensor", group: "preference", source: "maccabi",
+    id: "sensor",
+    group: "preference",
+    source: "maccabi",
     describe: "חיישן: יתרון למשאבה שעובדת עם החיישן הנוכחי. אם חשוב להישאר איתו, הצורך לעבור לחיישן אחר נרשם כחיסרון.",
     evaluate: ({ answers }, p) => {
+      const specific = { g7: "Dexcom G7", sync: "Simplera Sync", librePlus: "Libre 2 Plus" } as Record<string, string>;
       const current = answers.sensor;
+      if (current === "other" || current === "libreOther")
+        return answers.keepSensor === "important"
+          ? { kind: "check", text: "צריך לוודא שהדגם המדויק של החיישן שלכם מתאים" }
+          : null;
+      if (typeof current === "string" && Object.hasOwn(specific, current)) {
+        const same = SENSOR_PAIRING[p.id].includes(specific[current]!);
+        if (same)
+          return {
+            kind: "plus",
+            weight: answers.keepSensor === "important" ? 4 : 1,
+            text: "אפשר להמשיך עם החיישן שלכם (" + specific[current] + ")",
+          };
+        return answers.keepSensor === "important" ? { kind: "minus", weight: 4, text: "תצטרכו לעבור לחיישן אחר" } : null;
+      }
       if (current !== "dexcom" && current !== "libre" && current !== "medtronic") return null;
       const important = answers.keepSensor === "important";
-      if (p.sensors.includes(current)) return { kind: "plus", weight: important ? 4 : 1, text: `עובדת עם ${SENSOR_NAMES[current]} (צריך לוודא שהדגם מתאים)` };
+      if (p.sensors.includes(current))
+        return { kind: "plus", weight: important ? 4 : 1, text: `עובדת עם ${SENSOR_NAMES[current]} (צריך לוודא שהדגם מתאים)` };
       return important ? { kind: "minus", weight: 4, text: `מצריכה מעבר מ${SENSOR_NAMES[current]} לחיישן אחר` } : null;
     },
   },
   {
-    id: "power", group: "preference", source: "maker",
+    id: "review-input",
+    group: "clinical",
+    source: "draft",
+    describe: "לפני דירוג מוודאים שיש מינון יומי ומשקל כשנדרש, ושהמינון בתיק תואם לטווח בשאלון.",
+    evaluate: ({ clinical: c, answers: a }, p) => {
+      if (c.dailyUnits === null || (p.minWeightKg != null && c.weightKg === null))
+        return { kind: "check", text: "חסרים בתיק נתונים לבדיקת ההתאמה למצב האוטומטי" };
+      if ((a.dailyBand === "low" && c.dailyUnits > 65) || (a.dailyBand === "high" && c.dailyUnits <= 65))
+        return { kind: "check", text: "המינון בשאלון שונה מהמינון שבתיק. צריך לברר זאת עם הצוות" };
+      return null;
+    },
+  },
+  {
+    id: "planning",
+    group: "clinical",
+    source: "draft",
+    describe: "פער בין תכנון היריון בשאלון ובתיק מועבר לבירור, בלי לשנות את התיק.",
+    evaluate: ({ answers: a, clinical: c }) =>
+      ((a.planning === "yes" && c.pregnancy === "no") || (a.planning === "no" && c.pregnancy === "planning")) && {
+        kind: "check",
+        text: "כדאי לעדכן יחד עם הצוות את המידע על תכנון היריון",
+      },
+  },
+  {
+    id: "language",
+    group: "preference",
+    source: "draft",
+    describe: "כשעברית חיונית מבררים מהן שפות הממשק בדגם ובאמצעי ההפעלה שנבחרו.",
+    evaluate: ({ answers: a }, p) =>
+      a.language === "essential" && {
+        kind: "check",
+        text:
+          p.id === "tandem-tslim"
+            ? "אין עברית במסך המשאבה. צריך לברר באיזו שפה אפשר להשתמש באפליקציה"
+            : "צריך לוודא שאפשר להפעיל את המערכת בעברית",
+      },
+  },
+  {
+    id: "extended",
+    group: "preference",
+    source: "draft",
+    describe: "אם בולוס ממושך חשוב במיוחד, יתרון של 3 נקודות לזמינות במצב אוטומטי וחיסרון זהה אם אין אפשרות כזאת.",
+    evaluate: ({ answers: a }, p) =>
+      a.extended === "essential" &&
+      (systems[p.id].extended
+        ? { kind: "plus", weight: 3, text: "בגרסה שבדקנו אפשר לתת בולוס ממושך גם במצב אוטומטי" }
+        : { kind: "minus", weight: 3, text: "בולוס ממושך לא זמין במצב אוטומטי" }),
+  },
+  {
+    id: "intervention",
+    group: "preference",
+    source: "draft",
+    describe: "למי שמעדיפים פחות התערבות ניתן יתרון לתיקון אוטומטי נפרד. רצון במעורבות עולה בשיחה.",
+    evaluate: ({ answers: a }, p) =>
+      a.intervention === "auto" &&
+      systems[p.id].separateCorrection && {
+        kind: "plus",
+        weight: 2,
+        text: "במצב האוטומטי הרגיל המערכת יכולה לתת גם תיקון נפרד בעצמה",
+      },
+  },
+  {
+    id: "power",
+    group: "preference",
+    source: "maker",
     describe: "סוללה וטעינה: התאמה בין ההעדפה בשאלון (להטעין או להחליף סוללה) לבין המשאבה.",
     evaluate: ({ answers }, p) => {
       if (answers.power === "charge" && p.power === "charge") return { kind: "plus", weight: 1, text: "נטענת" };
@@ -191,7 +337,8 @@ export function matchPumps(clinical: ClinicalFacts, birthDate: string, answers: 
     });
     const kinds = new Set(findings.map((f) => f.kind));
     return {
-      pump, findings,
+      pump,
+      findings,
       level: kinds.has("block") ? "blocked" : kinds.has("check") ? "check" : "fits",
       score: findings.reduce((s, f) => s + (f.kind === "plus" ? f.weight : f.kind === "minus" ? -f.weight : 0), 0),
     };
@@ -201,6 +348,10 @@ export function matchPumps(clinical: ClinicalFacts, birthDate: string, answers: 
 /** Points worth raising in the meeting that do not favour any particular pump. */
 export function talkingPoints(answers: Answers): string[] {
   const points: string[] = [];
+  if (answers.cycle === "large" || answers.cycle === "some") points.push("לדבר על שינויים בצורכי האינסולין בזמן הווסת.");
+  if (answers.intervention === "manual") points.push("להדגים במה אפשר להתערב בכל מצב.");
+  if (answers.language === "essential") points.push("לנסות יחד את הממשק בשפה המתאימה.");
+  if (answers.extended === "unknown") points.push("להסביר מהו בולוס ממושך.");
   if (answers.skin === "yes") points.push("רגישות למדבקות: לבדוק חומרי הדבקה ודרכים להגן על העור לפני הבחירה");
   if (answers.tubing === "unsure") points.push("התלבטות לגבי הצינורית: להראות את המשאבות ולתת להחזיק אותן ביד");
   if (has(answers.handling, "vision")) points.push("קושי בקריאת אותיות קטנות: לנסות יחד את המסכים");

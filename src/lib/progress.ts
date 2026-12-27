@@ -1,8 +1,8 @@
 /** Steps a patient goes through, in order. The first five are recorded by the site itself. */
 export const STEPS = [
   { type: "created", label: "התיק נפתח" },
-  { type: "sent", label: "הקישור נשלח" },
-  { type: "opened", label: "הקישור נפתח" },
+  { type: "sent", label: "הונפק קישור" },
+  { type: "opened", label: "כניסה לחשבון" },
   { type: "started", label: "השאלון במילוי" },
   { type: "submitted", label: "השאלון התקבל" },
   { type: "discussed", label: "התקיימה שיחה", manual: true },
@@ -15,7 +15,7 @@ export const STEPS = [
 export type StepType = (typeof STEPS)[number]["type"];
 
 export const stepIndex = (type: string) => STEPS.findIndex((s) => s.type === type);
-export const stepLabel = (type: string) => STEPS[stepIndex(type)]?.label ?? type;
+export const stepLabel = (type: string) => type==="review" ? "בדיקה חוזרת" : STEPS[stepIndex(type)]?.label ?? type;
 
 /** The furthest step reached, whatever order the steps were recorded in. */
 export function currentStep(types: string[]): StepType {

@@ -24,7 +24,7 @@ export function NewPatientForm({ staff, me }: { staff: { id: string; name: strin
             </select>
           </label>
         </div>
-        <p className="text-sm text-soft">תאריך הלידה משמש גם לאימות הזהות בפתיחת הקישור. אין צורך במספר תעודת זהות.</p>
+        <p className="text-sm text-soft">תאריך הלידה משמש לחישוב הגיל. אין צורך במספר תעודת זהות.</p>
       </section>
       <section className="panel grid gap-4">
         <h2>נתונים רפואיים</h2>
@@ -32,7 +32,7 @@ export function NewPatientForm({ staff, me }: { staff: { id: string; name: strin
       </section>
       <label className="flex items-start gap-3"><input type="checkbox" name="consent" className="mt-1" required />הסברנו אילו פרטים נשמרים, וקיבלנו הסכמה לשמור אותם ולשלוח קישור.</label>
       {error && <p role="alert" className="text-alert">{error}</p>}
-      <button className="btn btn-main justify-self-start" disabled={pending}>{pending ? "שומרים…" : "שמירה והמשך לשליחת הקישור"}</button>
+      <button className="btn btn-main justify-self-start" disabled={pending}>{pending ? "שומרים…" : "שמירה והמשך להגדרת הגישה"}</button>
     </form>
   );
 }

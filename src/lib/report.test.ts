@@ -1,0 +1,61 @@
+import { expect, test } from "vitest";
+import { makeReport, isCurrent } from "./report";
+import { cleanAnswer, missingAnswers, visibleQuestions, summaryQuestions, withAnswer, QUESTIONS } from "./questions";
+import { systems } from "./systems";
+import { practice, tasks } from "./practice";
+import { PUMPS } from "./pumps";
+import type { ClinicalFacts } from "./clinical";
+
+const adult: ClinicalFacts = {
+  diabetesType: "type1",
+  dailyUnits: 65,
+  weightKg: 65,
+  pregnancy: "no",
+  rapidInsulin6m: true,
+  regularCgm: true,
+  criteria: ["hba1c"],
+};
+const birth = "1980-01-01";
+test("the 13 topics branch and reject hidden or ambiguous combinations", () => {
+  expect(QUESTIONS).toHaveLength(13);
+  const a = withAnswer({ sensor: "g7", keepSensor: "important" }, "sensor", "none");
+  expect(a.keepSensor).toBeUndefined();
+  expect(visibleQuestions(a)).toHaveLength(12);
+  expect(missingAnswers(a).some((q) => q.id === "keepSensor")).toBe(false);
+  expect(cleanAnswer("control", ["phone", "any"])).toBeNull();
+  expect(cleanAnswer("control", ["pump", "controller"])).toEqual(["pump", "controller"]);
+  expect(summaryQuestions({}, 1)[0]?.id).toBe("filledBy");
+});
+test("ties, missing clinical values and outdated versions stay explicit", () => {
+  const report = makeReport(adult, birth, { dailyBand: "low", planning: "skip", cycle: "skip" });
+  expect(report.entries.map((e) => e.rank)).toEqual([1, 1, 1, 1]);
+  expect(isCurrent({ report, revision: 4 }, 5)).toBe(false);
+  expect(isCurrent({ report: { ...report, evidence: "prior" }, revision: 4 }, 4)).toBe(false);
+  for (const units of [66, null])
+    expect(makeReport({ ...adult, dailyUnits: units }, birth, { dailyBand: "low" }).entries.every((e) => e.rank === null)).toBe(
+      true,
+    );
+});
+test("a supported control route counts once and preferences never override restrictions", () => {
+  const report = makeReport({ ...adult, dailyUnits: 40 }, birth, {
+    phone: "android",
+    control: ["pump", "phone"],
+    extended: "essential",
+    sensor: "g7",
+    keepSensor: "important",
+  });
+  expect(report.entries[0]?.id).toBe("tandem-tslim");
+  expect(report.entries[0]?.findings.filter((f) => f.rule === "control")).toHaveLength(1);
+  expect(report.entries.find((e) => e.id === "tandem-mobi")?.rank).toBeNull();
+  expect(makeReport({ ...adult, diabetesType: "type2" }, birth, {}).entries.every((e) => e.rank === null)).toBe(true);
+});
+test.each(PUMPS)("all $id scenarios have separate correct and retry paths and referenced facts", (p) => {
+  const { scenarios } = practice(p);
+  expect(Object.keys(scenarios).sort()).toEqual(Object.keys(tasks).sort());
+  for (const scene of Object.values(scenarios)) {
+    expect(scene.summary.length).toBeGreaterThan(15);
+    for (const step of scene.steps) expect(step.action).not.toEqual(step.other);
+  }
+  for (const row of Object.values(p.facts)) expect(row.source.startsWith("https://")).toBe(true);
+  expect(p.facts.automation.text).toContain(systems[p.id].name);
+});

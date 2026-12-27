@@ -7,9 +7,15 @@ import { RULES_VERSION, matchPumps, talkingPoints, type Match } from "@/lib/matc
 import { audit, findPatient, patientHistory } from "@/lib/patients";
 import { STEPS, stepLabel, trialDaysLeft } from "@/lib/progress";
 import { SENSOR_PAIRING, findPump } from "@/lib/pumps";
-import { QUESTIONS, answerLabel } from "@/lib/questions";
+import { summaryQuestions, answerLabel } from "@/lib/questions";
 import { requireStaff } from "@/lib/staff-auth";
-import { markStep } from "@/app/staff/actions";
+import { Results } from "@/components/results";
+import { resultHistory } from "@/lib/results";
+import { isCurrent } from "@/lib/report";
+import { accounts, decisions } from "@/lib/db/schema";
+import { getDb } from "@/lib/db/client";
+import { eq, desc } from "drizzle-orm";
+import { markStep, reassess } from "@/app/staff/actions";
 import { ChooseForm, ClinicalForm, SendPanel } from "./panels";
 
 export const metadata: Metadata = { title: "תיק" };
@@ -28,6 +34,11 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   await audit(me.id, patient.id, "צפייה");
   const { events, messages, audit: log } = await patientHistory(patient.id);
   const done = new Map(events.map((e) => [e.type, e]));
+  const history = await resultHistory(patient.id);
+  const latest = history[0];
+  const db = await getDb();
+  const [account] = await db.select({ active: accounts.active }).from(accounts).where(eq(accounts.patientId, patient.id));
+  const choices = await db.select().from(decisions).where(eq(decisions.patientId, patient.id)).orderBy(desc(decisions.createdAt));
   const matches = matchPumps(patient.clinical, patient.birthDate, patient.answers);
   const points = talkingPoints(patient.answers);
   const c = patient.clinical;
@@ -38,11 +49,20 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
     <div className="grid gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1>{patient.firstName} {patient.lastName}</h1>
-          <p className="mt-1 text-soft">גיל {ageOn(patient.birthDate)} (<bdi>{formatBirth(patient.birthDate)}</bdi>). {clinic.name}, באחריות {responsible.name}</p>
-          <p className="text-soft">{patient.phone && <bdi>{patient.phone}</bdi>} {patient.email && <bdi>{patient.email}</bdi>}</p>
+          <h1>
+            {patient.firstName} {patient.lastName}
+          </h1>
+          <p className="mt-1 text-soft">
+            גיל {ageOn(patient.birthDate)} (<bdi>{formatBirth(patient.birthDate)}</bdi>). {clinic.name}, באחריות{" "}
+            {responsible.name}
+          </p>
+          <p className="text-soft">
+            {patient.phone && <bdi>{patient.phone}</bdi>} {patient.email && <bdi>{patient.email}</bdi>}
+          </p>
         </div>
-        <div className="no-print"><PrintButton label="הדפסת סיכום" /></div>
+        <div className="no-print">
+          <PrintButton label="הדפסת סיכום" />
+        </div>
       </header>
 
       <section className="panel no-print" aria-labelledby="progress">
@@ -66,41 +86,144 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             );
           })}
         </ol>
-        {left != null && <p className="mt-4"><span className="tag tag-warn">ימים שנשארו להחזרת המשאבה בתקופת הניסיון: {left}</span></p>}
+        {left != null && (
+          <p className="mt-4">
+            <span className="tag tag-warn">ימים שנשארו להחזרת המשאבה בתקופת הניסיון: {left}</span>
+          </p>
+        )}
       </section>
 
-      {!patient.submittedAt && <SendPanel patientId={patient.id} hasPhone={!!patient.phone} hasEmail={!!patient.email} />}
+      <SendPanel active={!!account?.active} patientId={patient.id} hasPhone={!!patient.phone} hasEmail={!!patient.email} />
 
       <section aria-labelledby="matches" className="grid gap-4">
         <div>
           <h2 id="matches">התאמת המשאבות</h2>
           <p className="text-soft">
-            {patient.submittedAt ? "הסדר נקבע לפי הנתונים הרפואיים והתשובות בשאלון." : "השאלון עדיין לא התקבל, ולכן התמונה חלקית."} זו הצעה לשיחה, לא החלטה. הכללים ({RULES_VERSION}) עדיין לא אושרו.
+            {patient.submittedAt
+              ? "הסדר נקבע לפי הנתונים הרפואיים והתשובות בשאלון."
+              : "השאלון עדיין לא התקבל, ולכן התמונה חלקית."}{" "}
+            זו הצעה לשיחה, לא החלטה. הכללים ({RULES_VERSION}) עדיין לא אושרו.
           </p>
         </div>
-        <ul className="grid gap-4 md:grid-cols-2">{matches.map((m) => <MatchCard key={m.pump.id} match={m} />)}</ul>
+        {latest ? (
+          <>
+            {!isCurrent(latest, patient.revision) && (
+              <div className="panel grid gap-3">
+                <p role="alert">הנתונים או הכללים השתנו. התוצאה הקודמת מוסתרת מהמטופלים עד לבדיקה חוזרת.</p>
+                <h3>תצוגה מקדימה לפי הנתונים החדשים</h3>
+                <ul className="grid gap-3 md:grid-cols-2">
+                  {matches.map((m) => (
+                    <MatchCard key={m.pump.id} match={m} />
+                  ))}
+                </ul>
+                <form action={reassess.bind(null, patient.id)}>
+                  <button className="btn btn-main">חישוב מחדש לפי הנתונים המעודכנים</button>
+                </form>
+              </div>
+            )}
+            {isCurrent(latest, patient.revision) && <Results staff report={latest.report} />}
+            {history.slice(isCurrent(latest, patient.revision) ? 1 : 0).map((r) => (
+              <details key={r.id} className="panel">
+                <summary>תוצאה קודמת · {formatDayTime(r.createdAt)}</summary>
+                <Results staff report={r.report} />
+              </details>
+            ))}
+          </>
+        ) : (
+          <>
+            <p className="text-soft">תצוגה מקדימה לצוות בלבד לפי הנתונים הזמינים כעת</p>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {matches.map((m) => (
+                <MatchCard key={m.pump.id} match={m} />
+              ))}
+            </ul>
+          </>
+        )}
         {points.length > 0 && (
-          <div className="panel"><h3 className="mb-2 text-lg">נושאים לשיחה</h3><ul className="list-disc space-y-1 ps-5">{points.map((p) => <li key={p}>{p}</li>)}</ul></div>
+          <div className="panel">
+            <h3 className="mb-2 text-lg">נושאים לשיחה</h3>
+            <ul className="list-disc space-y-1 ps-5">
+              {points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
 
       <section className="panel" aria-labelledby="choice">
-        <h2 id="choice" className="mb-3">בחירת המשאבה</h2>
-        {patient.chosenPump && <p className="mb-4 text-lg"><strong><bdi>{findPump(patient.chosenPump)?.short}</bdi></strong>. {patient.chosenReason}</p>}
-        <div className="no-print"><ChooseForm patientId={patient.id} options={matches.map((m) => ({ id: m.pump.id, name: m.pump.short }))} chosen={patient.chosenPump} reason={patient.chosenReason} /></div>
+        <h2 id="choice" className="mb-3">
+          בחירת המשאבה
+        </h2>
+        {choices.length > 1 && (
+          <details>
+            <summary>בחירות קודמות</summary>
+            {choices.slice(1).map((c) => (
+              <p key={c.id}>
+                {formatDayTime(c.createdAt)} · {findPump(c.pump)?.short} · {c.reason}
+              </p>
+            ))}
+          </details>
+        )}
+        {patient.chosenPump && (
+          <p className="mb-4 text-lg">
+            <strong>
+              <bdi>{findPump(patient.chosenPump)?.short}</bdi>
+            </strong>
+            . {patient.chosenReason}
+          </p>
+        )}
+        <div className="no-print">
+          <ChooseForm
+            patientId={patient.id}
+            options={matches.map((m) => ({ id: m.pump.id, name: m.pump.short }))}
+            chosen={patient.chosenPump}
+            reason={patient.chosenReason}
+          />
+        </div>
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="panel" aria-labelledby="answers">
-          <h2 id="answers" className="mb-2">התשובות בשאלון</h2>
+          <h2 id="answers" className="mb-2">
+            התשובות בשאלון
+          </h2>
+          {patient.previousDraft && (
+            <details>
+              <summary>טיוטה מהשאלון הקודם</summary>
+              {Object.entries(patient.previousDraft).map(([key, v]) => {
+                const q = summaryQuestions({}, 1).find((x) => x.id === key);
+                return q ? (
+                  <p key={key}>
+                    {q.title} {answerLabel(q, v)}
+                  </p>
+                ) : null;
+              })}
+            </details>
+          )}
           <dl className="divide-y divide-line">
-            {QUESTIONS.map((q) => <div key={q.id} className="py-2"><dt className="text-sm text-soft">{q.title}</dt><dd className="font-medium whitespace-pre-wrap">{answerLabel(q, patient.answers[q.id])}</dd></div>)}
+            {summaryQuestions(patient.answers, patient.questionnaireVersion).map((q) => (
+              <div key={q.id} className="py-2">
+                <dt className="text-sm text-soft">{q.title}</dt>
+                <dd className="font-medium whitespace-pre-wrap">{answerLabel(q, patient.answers[q.id])}</dd>
+              </div>
+            ))}
           </dl>
         </section>
         <section className="panel" aria-labelledby="clinical">
-          <h2 id="clinical" className="mb-3">נתונים רפואיים</h2>
-          <p className="mb-3">סוכרת {DIABETES_TYPES[c.diabetesType]}. {c.dailyUnits ? `${c.dailyUnits} יחידות ביום` : "לא הוזן מינון יומי"}. {c.weightKg ? `${c.weightKg} ק״ג` : "לא הוזן משקל"}. {c.pregnancy !== "no" && `${PREGNANCY[c.pregnancy]}.`}</p>
-          <details className="no-print"><summary className="link cursor-pointer py-1">עריכה</summary><div className="pt-4"><ClinicalForm patientId={patient.id} value={c} /></div></details>
+          <h2 id="clinical" className="mb-3">
+            נתונים רפואיים
+          </h2>
+          <p className="mb-3">
+            סוכרת {DIABETES_TYPES[c.diabetesType]}. {c.dailyUnits ? `${c.dailyUnits} יחידות ביום` : "לא הוזן מינון יומי"}.{" "}
+            {c.weightKg ? `${c.weightKg} ק״ג` : "לא הוזן משקל"}. {c.pregnancy !== "no" && `${PREGNANCY[c.pregnancy]}.`}
+          </p>
+          <details className="no-print">
+            <summary className="link cursor-pointer py-1">עריכה</summary>
+            <div className="pt-4">
+              <ClinicalForm patientId={patient.id} value={c} />
+            </div>
+          </details>
         </section>
       </div>
 
@@ -110,13 +233,27 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           <div>
             <h3 className="mb-2">הודעות (הדמיה, לא נשלחו)</h3>
             <ul className="grid gap-3">
-              {messages.map((m) => <li key={m.id} className="rounded-lg bg-paper p-3 text-sm"><p className="text-soft">{formatDayTime(m.createdAt)}, אל <bdi>{m.recipient}</bdi></p>{m.subject && <p className="font-medium">{m.subject}</p>}<p className="whitespace-pre-wrap">{m.body}</p></li>)}
+              {messages.map((m) => (
+                <li key={m.id} className="rounded-lg bg-paper p-3 text-sm">
+                  <p className="text-soft">
+                    {formatDayTime(m.createdAt)}, אל <bdi>{m.recipient}</bdi>
+                  </p>
+                  {m.subject && <p className="font-medium">{m.subject}</p>}
+                  <p className="whitespace-pre-wrap">{m.body}</p>
+                </li>
+              ))}
               {!messages.length && <li className="text-soft">אין הודעות.</li>}
             </ul>
           </div>
           <div>
             <h3 className="mb-2">צפיות ושינויים</h3>
-            <ul className="grid gap-1 text-sm">{log.map((a, i) => <li key={i}>{formatDayTime(a.at)}: {a.by}, {a.action}</li>)}</ul>
+            <ul className="grid gap-1 text-sm">
+              {log.map((a, i) => (
+                <li key={i}>
+                  {formatDayTime(a.at)}: {a.by}, {a.action}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </details>
@@ -136,13 +273,22 @@ function MatchCard({ match: { pump, level, findings } }: { match: Match }) {
   return (
     <li className={`panel grid content-start gap-3 ${level === "fits" ? "!border-brand" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xl"><bdi>{pump.short}</bdi></h3><span className={LEVEL[level].tag}>{LEVEL[level].label}</span>
+        <h3 className="text-xl">
+          <bdi>{pump.short}</bdi>
+        </h3>
+        <span className={LEVEL[level].tag}>{LEVEL[level].label}</span>
       </div>
-      <p className="text-sm text-soft">חיישן: <bdi>{SENSOR_PAIRING[pump.id].join(" / ")}</bdi></p>
+      <p className="text-sm text-soft">
+        חיישן: <bdi>{SENSOR_PAIRING[pump.id].join(" / ")}</bdi>
+      </p>
       {sections.map((s) => (
         <div key={s.title} className="grid grid-cols-[3.2rem_1fr] gap-2">
           <span className={`font-semibold ${s.mark}`}>{s.title}</span>
-          <ul className="grid gap-1">{s.items.map((f) => <li key={f.rule}>{f.text}</li>)}</ul>
+          <ul className="grid gap-1">
+            {s.items.map((f) => (
+              <li key={f.rule}>{f.text}</li>
+            ))}
+          </ul>
         </div>
       ))}
       {!sections.length && <p className="text-soft">אין הערות.</p>}

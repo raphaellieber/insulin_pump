@@ -8,6 +8,7 @@ import { chromium, type Page } from "playwright-core";
 import { SCENE_IDS, TOPICS } from "../src/lib/guide-types";
 import { GUIDES } from "../src/lib/guides";
 import { SCENES } from "../src/lib/lesson";
+import { practice } from "../src/lib/practice";
 import { PUMPS } from "../src/lib/pumps";
 
 const PORT = 3187;
@@ -18,10 +19,14 @@ mkdirSync(shots, { recursive: true });
 const password = /DEMO_PASSWORD = "(.+?)"/.exec(readFileSync("src/lib/db/seed.ts", "utf8"))![1]!;
 
 const failures: string[] = [];
-const check = (name: string, ok: boolean) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}`); if (!ok) failures.push(name); };
+const check = (name: string, ok: boolean) => {
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}`);
+  if (!ok) failures.push(name);
+};
 
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
-  env: { ...process.env, DATA_DIR: data, DATABASE_URL: "", POSTGRES_URL: "", APP_URL: BASE }, stdio: ["ignore", "ignore", "inherit"],
+  env: { ...process.env, DATA_DIR: data, DATABASE_URL: "", POSTGRES_URL: "", APP_URL: BASE },
+  stdio: ["ignore", "ignore", "inherit"],
 });
 const browser = await chromium.launch({ channel: process.env.BROWSER || "msedge" });
 
@@ -36,22 +41,45 @@ async function signIn(page: Page, username: string, pass = password) {
   await page.click("main form button");
 }
 async function birth(page: Page, d: string, m: string, y: string) {
-  await page.selectOption("[name=day]", d); await page.selectOption("[name=month]", m); await page.selectOption("[name=year]", y);
+  await page.selectOption("[name=day]", d);
+  await page.selectOption("[name=month]", m);
+  await page.selectOption("[name=year]", y);
 }
 
 try {
-  for (let i = 0; i < 60 && !(await fetch(BASE).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
+  for (
+    let i = 0;
+    i < 60 &&
+    !(await fetch(BASE).then(
+      (r) => r.ok,
+      () => false,
+    ));
+    i++
+  )
+    await new Promise((r) => setTimeout(r, 250));
   const errors: string[] = [];
   const staffContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "he-IL" });
-  const phoneContext = await browser.newContext({ viewport: { width: 375, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "he-IL" });
+  const phoneContext = await browser.newContext({
+    viewport: { width: 375, height: 760 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    locale: "he-IL",
+  });
   const staff = await staffContext.newPage();
   const phone = await phoneContext.newPage();
-  for (const p of [staff, phone]) { p.setDefaultTimeout(10_000); p.on("pageerror", (e) => errors.push(e.message)); }
+  for (const p of [staff, phone]) {
+    p.setDefaultTimeout(10_000);
+    p.on("pageerror", (e) => errors.push(e.message));
+  }
 
   // Check the illustrated guide on desktop and via the collapsed phone navigation.
   await staff.goto(BASE);
   await noOverflow(staff, "desktop home");
-  await staff.locator("main img").first().evaluate((img: HTMLImageElement) => img.decode());
+  await staff
+    .locator("main img")
+    .first()
+    .evaluate((img: HTMLImageElement) => img.decode());
   await staff.screenshot({ path: path.join(shots, "d-home.png"), fullPage: true });
   await staff.locator(".lineup a").first().click();
   await staff.waitForURL("**/pumps/omnipod-5");
@@ -81,28 +109,33 @@ try {
     }, `/audio/${scene.id}.mp3`);
   }
   await phone.waitForFunction(() => document.querySelector<HTMLAudioElement>(".lesson audio")?.ended);
-  check("narration finishes on the last chapter", await chapters.last().getAttribute("aria-current") === "step");
+  check("narration finishes on the last chapter", (await chapters.last().getAttribute("aria-current")) === "step");
 
   await phone.locator('main a[href="/compare"]').click();
   await phone.waitForURL("**/compare");
-  const models = phone.getByRole("checkbox");
+  const models = phone.locator("fieldset").getByRole("checkbox");
   for (let i = 0; i < 3; i++) await models.nth(i).uncheck();
   check("at least one model stays selected", await models.last().isDisabled());
-  check("comparison hides unselected models", await phone.getByRole("row").first().getByRole("cell").count() === 1);
+  check("comparison hides unselected models", (await phone.getByRole("row").first().getByRole("cell").count()) === 1);
   await models.first().check();
-  check("models can be restored", await phone.getByRole("row").first().getByRole("cell").count() === 2);
+  check("models can be restored", (await phone.getByRole("row").first().getByRole("cell").count()) === 2);
 
   // Keep the model names (desktop) or current topic (stacked mobile rows) in view.
   for (const page of [staff, phone]) {
     await page.goto(BASE + "/compare");
-    await page.locator("tbody tr").nth(3).evaluate((row) =>
-      window.scrollBy({ top: row.getBoundingClientRect().top, behavior: "instant" }));
+    await page
+      .locator("tbody tr")
+      .nth(3)
+      .evaluate((row) => window.scrollBy({ top: row.getBoundingClientRect().top, behavior: "instant" }));
     const header = page === staff ? page.getByRole("columnheader").first() : page.getByRole("rowheader").nth(3);
     const pinned = await header.evaluate((el) => {
       const rect = el.getBoundingClientRect();
       const nav = document.querySelector(".site-header")!.getBoundingClientRect();
-      return Math.abs(nav.top) <= 1 && Math.abs(rect.top - nav.bottom) <= 1
-        && el.contains(document.elementFromPoint(rect.x + 10, rect.y + 10));
+      return (
+        Math.abs(nav.top) <= 1 &&
+        Math.abs(rect.top - nav.bottom) <= 1 &&
+        el.contains(document.elementFromPoint(rect.x + 10, rect.y + 10))
+      );
     });
     check(page === staff ? "pump names stay visible" : "current topic stays visible", pinned);
     await page.screenshot({ path: path.join(shots, page === staff ? "d-sticky.png" : "m-sticky.png") });
@@ -110,47 +143,70 @@ try {
 
   const picker = staff.getByRole("button", { name: "משאבות (4)" });
   await picker.click();
-  await staff.getByRole("checkbox").first().uncheck();
-  check("pinned picker filters columns", await staff.getByRole("columnheader").count() === 3);
+  await staff.locator("fieldset").getByRole("checkbox").first().uncheck();
+  check("pinned picker filters columns", (await staff.getByRole("columnheader").count()) === 3);
   await staff.keyboard.press("Escape");
-  check("picker closes on Escape", await staff.getByRole("button", { name: "משאבות (3)" }).getAttribute("aria-expanded") === "false");
+  check(
+    "picker closes on Escape",
+    (await staff.getByRole("button", { name: "משאבות (3)" }).getAttribute("aria-expanded")) === "false",
+  );
 
   // Public pages on a phone
-  for (const [route, name] of [["/", "home"], ["/learn", "learn"], ["/compare", "compare"]] as const) {
+  for (const [route, name] of [
+    ["/", "home"],
+    ["/learn", "learn"],
+    ["/compare", "compare"],
+  ] as const) {
     await phone.goto(BASE + route);
     await noOverflow(phone, name);
     await phone.screenshot({ path: path.join(shots, `m-${name}.png`), fullPage: true });
   }
   // Each pump's own page, side by side: every topic opens, and the story plays by itself without a voice.
-  await Promise.all(PUMPS.map(async (pump) => {
-    const guide = GUIDES[pump.id];
-    const context = await browser.newContext({ viewport: { width: 375, height: 760 }, isMobile: true, hasTouch: true, locale: "he-IL" });
-    const page = await context.newPage();
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.clock.install();
-    await page.goto(`${BASE}/pumps/${pump.id}`);
-    await page.screenshot({ path: path.join(shots, `m-${pump.id}.png`), fullPage: true });
-    check(`${pump.id}: both views in the size drawing`, await page.locator(".lineup svg").count() === 2);
-    const topics = page.locator("main details");
-    check(`${pump.id}: all topics`, await topics.count() === Object.keys(TOPICS).length);
-    for (const topic of await topics.all()) await topic.locator("summary").click();
-    check(`${pump.id}: topics open`, await page.getByText(guide.topics.backup.more[0]!).isVisible());
-    await noOverflow(page, `${pump.id} with topics open`);
+  await Promise.all(
+    PUMPS.map(async (pump) => {
+      const guide = GUIDES[pump.id];
+      const context = await browser.newContext({
+        viewport: { width: 375, height: 760 },
+        isMobile: true,
+        hasTouch: true,
+        locale: "he-IL",
+      });
+      const page = await context.newPage();
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.clock.install();
+      await page.goto(`${BASE}/pumps/${pump.id}`);
+      await page.screenshot({ path: path.join(shots, `m-${pump.id}.png`), fullPage: true });
+      check(`${pump.id}: both views in the size drawing`, (await page.locator(".lineup svg").count()) === 2);
+      const topics = page.locator("section[aria-labelledby=life] details");
+      check(`${pump.id}: all topics`, (await topics.count()) === Object.keys(TOPICS).length);
+      for (const topic of await topics.all()) await topic.locator("summary").click();
+      check(`${pump.id}: topics open`, await page.getByText(guide.topics.backup.more[0]!).isVisible());
+      await noOverflow(page, `${pump.id} with topics open`);
 
-    await page.locator(".lesson .btn-main").click();
-    for (const id of SCENE_IDS) {
-      await page.locator(".lesson h2", { hasText: guide.scenes[id].title }).waitFor();
-      await page.waitForTimeout(150); // lets the scene start its timer or recording
-      const audio = page.locator(".lesson audio");
-      if (await audio.count()) {
-        check(`${pump.id}: ${id} has a playable recording`, await audio.evaluate((el: HTMLAudioElement, src) => el.src.endsWith(src) && !el.error && !el.paused, `/audio/${pump.id}/${id}.mp3`));
-        await audio.dispatchEvent("ended");
-      } else await page.clock.fastForward(30_000);
-    }
-    await page.locator(".lesson[data-playing=false]").waitFor();
-    check(`${pump.id}: story ends on its last scene`, await page.locator(".lesson [aria-current=step]").getAttribute("title") === guide.scenes.power.title);
-    await context.close();
-  }));
+      await page.locator(".lesson .btn-main").click();
+      for (const id of SCENE_IDS) {
+        await page.locator(".lesson h2", { hasText: guide.scenes[id].title }).waitFor();
+        await page.waitForTimeout(150); // lets the scene start its timer or recording
+        const audio = page.locator(".lesson audio");
+        if (await audio.count()) {
+          check(
+            `${pump.id}: ${id} has a playable recording`,
+            await audio.evaluate(
+              (el: HTMLAudioElement, src) => new URL(el.src).pathname.endsWith(src) && !el.error && !el.paused,
+              `/audio/${pump.id}/${id}.mp3`,
+            ),
+          );
+          await audio.dispatchEvent("ended");
+        } else await page.clock.fastForward(30_000);
+      }
+      await page.locator(".lesson[data-playing=false]").waitFor();
+      check(
+        `${pump.id}: story ends on its last scene`,
+        (await page.locator(".lesson [aria-current=step]").getAttribute("title")) === guide.scenes.power.title,
+      );
+      await context.close();
+    }),
+  );
   // A comment about the site, from the box at the end of every page
   await phone.goto(`${BASE}/compare`);
   const box = phone.locator("aside details");
@@ -160,53 +216,54 @@ try {
   await phone.screenshot({ path: path.join(shots, "m-feedback.png") });
   await box.locator("textarea").fill("הערה לדוגמה ".repeat(1666)); // close to the 20,000 character limit
   await box.getByRole("button", { name: "שליחה" }).click();
-  check("a long comment is saved", await box.getByRole("status").waitFor().then(() => true, () => false));
+  check(
+    "a long comment is saved",
+    await box
+      .getByRole("status")
+      .waitFor()
+      .then(
+        () => true,
+        () => false,
+      ),
+  );
   await box.getByRole("button", { name: "הערה נוספת" }).click();
-  check("another comment can be written", await box.locator("textarea").inputValue() === "");
+  check("another comment can be written", (await box.locator("textarea").inputValue()) === "");
   await phone.goto(`${BASE}/learn`);
-  check("the comment box is on another page, closed", await box.count() === 1 && await box.getAttribute("open") === null);
+  check("the comment box is on another page, closed", (await box.count()) === 1 && (await box.getAttribute("open")) === null);
 
   await phone.goto(`${BASE}/questionnaire`);
   await noOverflow(phone, "questionnaire entry");
   await phone.screenshot({ path: path.join(shots, "m-entry.png"), fullPage: true });
 
-  // Without a link: works, and sends nothing to the server
-  const posts: string[] = [];
-  phone.on("request", (r) => { if (r.method() !== "GET") posts.push(r.url()); });
-  await phone.click("a[href='/questionnaire/open']");
-  await phone.waitForURL("**/questionnaire/open");
-  await phone.waitForSelector("button:has-text('מתחילים')");
-  await phone.screenshot({ path: path.join(shots, "m-open-start.png"), fullPage: true });
-  await phone.click("button:has-text('מתחילים')");
-  for (let i = 1; i <= 12; i++) {
-    await phone.waitForSelector(`text=שאלה ${i} מתוך`);
-    await phone.locator("label.choice").first().click();
-    await phone.click("button:has-text('המשך')");
-    if (i === 6) {
-      await phone.waitForSelector("text=שאלה 7 מתוך");
-      await phone.reload(); await phone.click("text=המשך מהמקום שבו עצרתי");
-      check("open questionnaire: continues after a reload", await phone.getByText("שאלה 7 מתוך").isVisible());
-    }
+  for (const path of ["/questionnaire/open", "/questionnaire", "/questionnaire/done"]) {
+    await phone.goto(BASE + path);
+    await phone.waitForURL("**/patient/login");
+    check(
+      path + " is protected",
+      (await phone.locator("input[name=username]").isVisible()) && !(await phone.locator(".choice").count()),
+    );
   }
-  await phone.fill("main textarea", "שאלה לדוגמה");
-  await phone.click("button:has-text('המשך')");
-  await phone.waitForSelector("li:has-text('שאלה לדוגמה')");
-  await phone.locator("main button.btn-main").click();
-  await phone.waitForSelector("dd:has-text('שאלה לדוגמה')");
-  await phone.waitForTimeout(1000); // smooth scrolling
-  check("open questionnaire: the last screen opens at its heading", await phone.evaluate("(() => { const r = document.querySelector('h1').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"));
-  await noOverflow(phone, "open questionnaire result");
-  await phone.screenshot({ path: path.join(shots, "m-open-done.png"), fullPage: true });
-  // As a string: the script runner would otherwise add a helper that the page does not have.
-  await phone.evaluate(`Object.defineProperty(navigator, "share", { configurable: true, value: async (d) => { document.title = d.text; } })`);
-  await phone.locator("main button.btn-main").click();
-  await phone.waitForFunction(() => document.title.includes("שאלה לדוגמה"));
-  check("open questionnaire: the answers can be shared", true);
-  check("open questionnaire: nothing is sent to the server", posts.length === 0);
-  await phone.locator("main button").last().click();
-  await phone.waitForSelector("button:has-text('מתחילים')");
-  check("open questionnaire: the answers can be deleted", !(await phone.evaluate(() => sessionStorage.getItem("open-questionnaire")))?.includes("filledBy"));
-
+  await phone.goto(BASE + "/staff/knowledge/compare");
+  await phone.waitForURL("**/staff/login");
+  await phone.goto(BASE + "/pumps");
+  await noOverflow(phone, "pump directory");
+  for (const p of PUMPS) {
+    await phone.goto(BASE + "/pumps/" + p.id + "/practice");
+    await noOverflow(phone, "practice " + p.id);
+    for (const step of practice(p).scenarios.meal.steps)
+      await phone.getByRole("button", { name: step.action, exact: true }).click();
+    await phone.getByText("התרגול הושלם").waitFor();
+    check("practice finished " + p.id, true);
+    await phone.getByRole("button", { name: "התנסות חופשית" }).click();
+    await phone.getByRole("button", { name: "מחשבון ארוחה לדוגמה" }).click();
+    await phone.getByRole("button", { name: "ארוחת בוקר" }).click();
+    await phone.getByRole("button", { name: "אישור בתרגול בלבד" }).click();
+    await phone.getByText("התרגול הסתיים.", { exact: false }).waitFor();
+    await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
+    await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
+    await noOverflow(phone, "free practice " + p.id);
+  }
+  await phone.screenshot({ path: path.join(shots, "m-practice.png"), fullPage: true });
   // Staff login and limits
   await staff.goto(`${BASE}/staff`);
   check("staff area asks for a login", staff.url().endsWith("/staff/login"));
@@ -227,11 +284,16 @@ try {
 
   // Add a patient and make a QR link
   await staff.goto(`${BASE}/staff/patients/new`);
-  await staff.fill("[name=firstName]", "תמר"); await staff.fill("[name=lastName]", "בדיקה");
-  await staff.fill("[name=phone]", "050-0000099"); await staff.fill("[name=email]", "e2e@example.org");
+  await staff.fill("[name=firstName]", "תמר");
+  await staff.fill("[name=lastName]", "בדיקה");
+  await staff.fill("[name=phone]", "050-0000099");
+  await staff.fill("[name=email]", "e2e@example.org");
   await birth(staff, "09", "05", "1990");
-  await staff.fill("[name=dailyUnits]", "42"); await staff.fill("[name=weightKg]", "66");
-  await staff.check("[name=rapidInsulin6m]"); await staff.check("[name=regularCgm]"); await staff.check("[name=criteria][value=hba1c]");
+  await staff.fill("[name=dailyUnits]", "42");
+  await staff.fill("[name=weightKg]", "66");
+  await staff.check("[name=rapidInsulin6m]");
+  await staff.check("[name=regularCgm]");
+  await staff.check("[name=criteria][value=hba1c]");
   await staff.check("[name=consent]");
   await staff.screenshot({ path: path.join(shots, "d-new.png"), fullPage: true });
   await staff.click("main form.grid button.btn-main");
@@ -241,39 +303,70 @@ try {
   const link = await staff.locator("a[href*='/p/']").getAttribute("href");
   check("a QR code appears", await staff.locator("img[alt*='QR']").isVisible());
   await staff.screenshot({ path: path.join(shots, "d-qr.png") });
+  staff.once("dialog", (d) => d.accept());
   await staff.click("text=הדמיית SMS");
   const sms = await staff.locator("p:has-text('זה הקישור')").first().textContent();
   check("the SMS does not mention a medical condition", !!sms && !/סוכרת|אינסולין|משאב/.test(sms));
 
-  // Patient, on a phone
+  const activation = await staff.locator("a[href*='/p/']").getAttribute("href");
+  const username = await staff.locator("section[aria-labelledby=send] strong").innerText();
+  const secret = crypto.randomUUID();
   await phone.goto(link!);
-  await birth(phone, "01", "01", "1980");
+  check("old activation link is revoked", await phone.getByText("הקישור הזה כבר לא פעיל").isVisible());
+  await phone.goto(activation!);
+  await phone.fill("[name=username]", username);
+  await phone.fill("[name=password]", secret);
+  await phone.fill("[name=confirm]", secret);
   await phone.click("main form button");
-  await phone.waitForSelector("text=לא תואם");
-  check("a wrong birth date is refused", true);
-  await birth(phone, "09", "05", "1990");
+  await phone.waitForURL("**/patient/login?activated=1");
+  await phone.goto(activation!);
+  check("one time activation", await phone.getByText("הקישור הזה כבר לא פעיל").isVisible());
+  await phone.goto(BASE + "/patient/login");
+  await phone.fill("[name=username]", username);
+  await phone.fill("[name=password]", secret);
   await phone.click("main form button");
   await phone.waitForURL("**/questionnaire");
   await phone.click("button:has-text('מתחילים')");
-  const picks = ["self", "tubeless", "very", "any", "android", "often", "dexcom", "open", "any", "none", "no", "alarms"];
+  const picks = [
+    "low",
+    "flexible",
+    "flexible",
+    "any",
+    "android",
+    "tubeless",
+    "very",
+    "skip",
+    "skip",
+    "any",
+    "often",
+    "g7",
+    "open",
+  ];
   for (const [i, value] of picks.entries()) {
     await phone.waitForSelector(`text=שאלה ${i + 1} מתוך`);
-    const input = phone.locator(["none", "alarms"].includes(value) && [9, 11].includes(i) ? "[role=group] input" : "[role=radiogroup] input");
-    const labels = { self: "מי שישתמש", tubeless: "עדיף בלי", very: "חשוב מאוד", any: "לא משנה", android: "אנדרואיד", often: "לפחות פעם בשבוע", dexcom: "דקסקום", open: "אין לי בעיה להחליף", none: "שום דבר מאלה", no: "לא", alarms: "צפצופים והתראות" } as Record<string, string>;
-    await phone.locator("label.choice", { hasText: labels[value]! }).last().click();
-    check(`question ${i + 1} accepts an answer`, (await input.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).checked).length)) === 1);
-    if (i === 1) { await noOverflow(phone, "question"); await phone.screenshot({ path: path.join(shots, "m-question.png") }); }
+    const input = phone.locator("label.choice input");
+    await phone.locator('label.choice input[value="' + value + '"]').check();
+    check(
+      `question ${i + 1} accepts an answer`,
+      (await input.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).checked).length)) === 1,
+    );
+    if (i === 1) {
+      await noOverflow(phone, "question");
+      await phone.screenshot({ path: path.join(shots, "m-question.png") });
+    }
     if (i === 5) {
       // Leaving halfway must not lose anything.
-      await phone.click("button:has-text('המשך')"); await phone.waitForSelector("text=שאלה 7 מתוך");
-      await phone.reload(); await phone.click("text=המשך מהמקום שבו עצרתי");
+      await phone.click("button:has-text('המשך')");
+      await phone.waitForSelector("text=שאלה 7 מתוך");
+      await phone.reload();
+      await phone.click("text=המשך מהמקום שבו עצרתי");
       check("continues where the patient stopped", await phone.getByText("שאלה 7 מתוך").isVisible());
       continue;
     }
     await phone.click("button:has-text('המשך')");
   }
+  await phone.locator("main details summary").click();
   await phone.fill("main textarea", "אפשר לשחות עם זה?");
-  await phone.click("button:has-text('המשך')");
   await phone.waitForSelector("text=רגע לפני ששולחים");
   await phone.screenshot({ path: path.join(shots, "m-review.png"), fullPage: true });
   await phone.click("text=שליחה לצוות המרפאה");
@@ -281,7 +374,8 @@ try {
   await noOverflow(phone, "done");
   await phone.screenshot({ path: path.join(shots, "m-done.png"), fullPage: true });
   const seen = (await phone.textContent("main")) ?? "";
-  check("the patient is not shown a recommendation", !/Omnipod|Tandem|MiniMed/.test(seen));
+  check("patient sees all four options with ranking", PUMPS.every((p) => seen.includes(p.short)) && seen.includes("מקום 1"));
+  check("patient does not see clinical traces", !(await phone.locator('a[href*="/staff/rules"]').count()));
   await phone.goto(`${BASE}/questionnaire`);
   check("a sent questionnaire cannot be reopened", phone.url().endsWith("/done"));
 
@@ -296,7 +390,8 @@ try {
   check("the stored message hides the personal link", !messages.includes("/p/"));
   await staff.click("text=סימון כבוצע: התקיימה שיחה");
   await staff.waitForSelector("text=סימון כבוצע: התקיימה שיחה", { state: "detached" });
-  await staff.selectOption("[name=pump]", "omnipod-5"); await staff.fill("[name=reason]", "שוחה הרבה");
+  await staff.selectOption("[name=pump]", "omnipod-5");
+  await staff.fill("[name=reason]", "שוחה הרבה");
   await staff.click("text=שמירת הבחירה");
   await staff.waitForSelector("text=סימון כבוצע: המשאבה הוזמנה");
   check("choosing a pump moves the patient forward", true);
@@ -304,28 +399,48 @@ try {
 
   // The same staff pages on a phone
   await staff.setViewportSize({ width: 375, height: 760 });
-  for (const [url, name] of [[file, "patient"], [`${BASE}/staff`, "staff"], [`${BASE}/staff/rules`, "rules"], [`${BASE}/staff/patients/new`, "new"]] as const) {
-    await staff.goto(url); await noOverflow(staff, `staff ${name}`);
+  for (const [url, name] of [
+    [file, "patient"],
+    [`${BASE}/staff`, "staff"],
+    [`${BASE}/staff/rules`, "rules"],
+    [`${BASE}/staff/patients/new`, "new"],
+  ] as const) {
+    await staff.goto(url);
+    await noOverflow(staff, `staff ${name}`);
     await staff.screenshot({ path: path.join(shots, `m-staff-${name}.png`), fullPage: true });
   }
 
   await staff.evaluate(() => window.scrollTo({ top: 450, behavior: "instant" }));
-  check("staff links stay below the main navigation", await staff.locator(".staff-nav").evaluate((nav) => {
-    const header = document.querySelector(".site-header")!.getBoundingClientRect();
-    return Math.abs(header.top) <= 1 && Math.abs(nav.getBoundingClientRect().top - header.bottom) <= 1;
-  }));
+  check(
+    "staff links stay below the main navigation",
+    await staff.locator(".staff-nav").evaluate((nav) => {
+      const header = document.querySelector(".site-header")!.getBoundingClientRect();
+      return Math.abs(header.top) <= 1 && Math.abs(nav.getBoundingClientRect().top - header.bottom) <= 1;
+    }),
+  );
 
-  // A link locks after five wrong birth dates
-  const esther = await region.goto(BASE + other).then(async () => { await region.click("text=הצגת קוד QR"); return region.locator("a[href*='/p/']").getAttribute("href"); });
-  const guesser = await (await browser.newContext()).newPage();
-  await guesser.goto(esther!);
-  for (let i = 1; i <= 5; i++) {
-    await birth(guesser, `0${i}`, "01", "1980");
-    await Promise.all([guesser.waitForResponse((r) => r.request().method() === "POST"), guesser.click("main form button")]);
-    await guesser.waitForTimeout(300);
+  for (const section of ["", "/cases", "/compare", "/timeline", "/omnipod-5", "/minimed-780g", "/tandem-tslim", "/tandem-mobi"]) {
+    await staff.goto(BASE + "/staff/knowledge" + section);
+    await noOverflow(staff, "staff knowledge " + section);
+    check("knowledge available " + section, (await staff.locator("main article").count()) === 1);
   }
-  await guesser.goto(esther!);
-  check("a link locks after five wrong dates", await guesser.getByText("הקישור הזה כבר לא פעיל").isVisible());
+  await staff.goto(file);
+  await staff.locator("summary:has-text('עריכה')").click();
+  await staff.fill("[name=dailyUnits]", "43");
+  await staff.locator("form:has(input[name=dailyUnits]) button").click();
+  await staff.waitForSelector("text=חישוב מחדש לפי הנתונים המעודכנים");
+  await phone.reload();
+  check("outdated result held", !(await phone.locator("section[aria-label='תוצאות ההתאמה']").count()));
+  await staff.click("text=חישוב מחדש לפי הנתונים המעודכנים");
+  await staff.waitForSelector("text=תוצאה קודמת");
+  await phone.reload();
+  await phone.locator("section[aria-label='תוצאות ההתאמה']").waitFor();
+  staff.once("dialog", (d) => d.accept());
+  await staff.click("text=ביטול גישה");
+  await staff.waitForSelector("text=ביטול גישה לחשבון", { state: "attached" });
+  await phone.goto(BASE + "/questionnaire");
+  await phone.waitForURL("**/patient/login");
+  check("revoked patient can't reopen results", true);
   check("no errors in the browser", errors.length === 0);
   if (errors.length) console.log(errors);
 } catch (error) {
