@@ -455,6 +455,38 @@ try {
       for (const key of keys) await hit(key);
     };
     const state = () => bench.locator(".bench-state").innerText();
+    async function swipe(selector: string, dir: number) {
+      const el = bench.locator(selector).first();
+      await el.scrollIntoViewIfNeeded();
+      const box = await el.boundingBox();
+      if (!box) throw Error("Missing swipe target " + selector);
+      const y = box.y + box.height / 2;
+      await phone.mouse.move(box.x + box.width * 0.45 - dir * 28, y);
+      await phone.mouse.down();
+      await phone.mouse.move(box.x + box.width * 0.45 + dir * 28, y, { steps: 6 });
+      await phone.mouse.up();
+    }
+    if (p.tubeless) {
+      await swipe(".pod-box", 1);
+      check(
+        "Hebrew controller swipes from dashboard to insulin",
+        (await bench.locator(".pod-box").getAttribute("data-tab")) === "basal",
+      );
+      await hit("home");
+    }
+    if (p.id === "tandem-tslim") {
+      await sequence("bolus", "calculation");
+      check(
+        "t:slim calculation view is explicitly simulated",
+        (await bench.locator(".device-list").innerText()).includes("No dose calculated"),
+      );
+      await sequence("back", "back", "lock");
+      check(
+        "t:slim lock retains the graph without an active menu",
+        (await bench.locator(".dashboard-plot").isVisible()) && !(await bench.locator("[data-control=menu]").count()),
+      );
+      await sequence("1", "2", "3");
+    }
     if (!mini) {
       await sequence("bolus", "glucose", "sample-118", "carbs", "3", "6", "accept", "carbs", "delete", "back", "review");
       const review = await bench.locator(".review-values").innerText();
@@ -522,7 +554,13 @@ try {
         await sequence("sleep", "sleep", "home");
         await phone.locator("[data-signal=missing]").click();
         await play.locator('[data-minutes="30"]').click();
-        await sequence("notifications", "item-0");
+        await hit("notifications");
+        await swipe(".mobi-notice", -1);
+        check(
+          "Mobi swipe reveals individual dismissal",
+          (await bench.locator(".mobi-notice").first().getAttribute("data-reveal")) === "true",
+        );
+        await hit("item-0");
         check(
           "Mobi dismisses just one notification",
           (await bench.locator("[data-control=item-0]").isVisible()) && !(await bench.locator("[data-control=item-1]").count()),
@@ -538,7 +576,7 @@ try {
         await sequence("2", "3");
         check(
           "t:slim preserves graph span across interrupted unlock",
-          (await bench.locator("[data-control=span]").innerText()) === "6 hr",
+          (await bench.locator("[data-control=span]").innerText()).replace(/\s+/g, " ").toLowerCase() === "6 hr",
         );
       }
       await phone.locator("[data-signal=recovered]").click();

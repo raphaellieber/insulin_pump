@@ -108,7 +108,9 @@ export function go(s: Instrument, screen: Screen): Instrument {
 export function setSignal(s: Instrument, signal: Signal) {
   if (!s.live) return { ...go(s, s.screen === "graph" ? "graph" : "home"), signal };
   if (s.signal === signal) return s;
-  const exit = ["bolus", "carbs", "review", "done"].includes(s.screen) || (s.screen === "panel" && s.panel === "glucose");
+  const exit =
+    ["bolus", "carbs", "review", "done"].includes(s.screen) ||
+    (s.screen === "panel" && (s.panel === "glucose" || s.panel === "calculation"));
   return connection(exit ? go(s, "home") : s, signal);
 }
 export function setMode(s: Instrument, mode: Mode) {

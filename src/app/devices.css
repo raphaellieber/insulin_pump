@@ -1,0 +1,223 @@
+/* Match the screen and key geometry while retaining large pointer targets. */
+.mini-body { width:244px;height:404px; padding:37px 24px 0;border-radius:14px 15px 18px 21px; margin-top:45px; background:linear-gradient(95deg,#101214,#37383b 6%,#1c1e21 10%,#101012 95%,#313233 97%,#040405); }
+.mini-body::before {content:"";position:absolute;inset:7px 8px 21px;border-radius:14px;background:linear-gradient(165deg,#29292c,#111113 14%,#0e0f10 55%,#343538 55.2%,#1e2022);box-shadow:inset 0 -1px #020304,0 1px 1px #52555a;}
+.mini-neck {width:103px;height:44px;left:1px;bottom:98%;border-radius:10px 6px 0 0;}
+.mini-neck::after {height:24px;left:99px;width:131px;clip-path:polygon(0 0,75% 60%,100% 63%,100% 100%,0 100%);background:linear-gradient(#555,#202024);}
+.mini-glass {position:relative;height:156px;padding:3px 4px;box-shadow:0 0 0 8px #101012,0 0 2px 9px #222327;border-radius:1px;background:#000;}
+.mini-home {position:relative;justify-content:flex-start;}
+.mini-top {align-items:start;gap:6px;height:24px;}
+.mini-top time {font-size:15px;}
+.mini-top .battery-icon {height:19px;width:12px;color:#aaa; transform:rotate(180deg);}
+.mini-top .battery-icon i {background:#64b450;}
+.mini-top .battery-icon::after {left:2px;top:100%;height:3px;width:6px;background:#888;}
+.mini-reservoir {width:13px;height:16px;margin-top:3px;background:linear-gradient(#78b848,#78b848) bottom no-repeat;border:2px solid #999;border-radius:4px;position:relative;}
+.mini-reservoir::before {content:"";width:7px;height:4px;position:absolute;top:-6px;left:1px;border:1px solid #999;border-radius:4px;}
+.mini-signal {width:16px;height:16px;border:2px solid #6ebe41;border-bottom-color:transparent;border-radius:50%;position:relative;}
+.mini-signal::after {content:"⚚";position:absolute;inset:-3px;color:#fff;font-size:17px;}
+.mini-signal[data-missing=true] {filter:grayscale(1);}
+.mini-home .shield {width:91px;height:98px;background:#57a4b1;clip-path:polygon(50% 0,99% 15%,96% 46%,91% 65%,80% 80%,50% 100%,20% 80%,9% 65%,4% 46%,1% 15%);margin:4px auto auto;}
+.mini-home .shield::before {inset:2px; background:radial-gradient(ellipse,#103f48 56%,#2a727d);}
+.mini-home .shield strong {font-weight:400;margin-bottom:6px;}
+.mini-home .shield strong small {font-size:16px;}
+.mini-home .shield>small {font-size:12px;}
+.mini-footer {position:absolute;bottom:0;right:0;text-align:right;font-size:11px;line-height:1.14;}
+.mini-footer span {display:block;font-variant-numeric:tabular-nums;}
+.mini-footer i {position:absolute;right:94px;bottom:3px;height:6px;width:6px;border-radius:50%;background:#fff;box-shadow:12px 0 #3b4747;}
+.mini-home:has(.temp-banner) .shield {height:88px;width:83px;}
+.mini-home:has(.temp-banner) .mini-footer {bottom:22px;}
+.temp-banner {width:100%;background:#185e36;font-size:13px;color:#fff;line-height:20px;}
+.mini-menu {gap:2px;color:#a2bcbc;grid-template-rows:20px repeat(3,1fr);}
+.mini-menu b,.mini-page.mini-list b {color:#ffaf49;font-weight:400;}
+.mini-menu span {height:100%;}
+.mini-menu span svg {width:25px;height:25px;}
+.mini-menu span[data-selected=true] {color:#83cd4a;border-color:#ffb344;border-radius:9px;}
+.mini-page {gap:2px;background:#484a4d;font-size:14px;}
+.mini-page b,.mini-page.mini-list b {background:#080808; padding:3px 4px;margin:0;}
+.mini-page.mini-list span,.mini-page span,.mini-page>small {background:#484a4d; padding:4px 5px;white-space:normal;font-size:13px;}
+.mini-page span[data-selected=true] {background:#151618;color:#ffb644;box-shadow:inset 0 1px #727473,inset 0 -1px #727473;}
+.mini-pad {height:170px;width:194px;margin:14px auto;}
+.mini-pad::before {height:96px;width:96px;top:38px;left:49px;border:1px solid #080809;border-radius:20px;box-shadow:inset 1px 1px 2px 1px #777,inset -1px -1px 2px #08090a,1px 1px #666;background:conic-gradient(#191a1d 0 24%,#444 24% 26%,#121315 26% 49%,#49494b 49% 51%,#07080b 51% 74%,#48484a 74% 76%,#0e0f12 76%);}
+.mini-pad .key-up,.mini-pad .key-down {left:75px; font-size:24px;}
+.mini-pad .key-up {top:23px;}
+.mini-pad .key-down {bottom:21px;}
+.mini-pad .key-left,.mini-pad .key-right {top:64px;font-size:24px;}
+.mini-pad .key-left {left:31px;}
+.mini-pad .key-right {right:31px;}
+.mini-pad button.key-select {width:42px;height:42px;left:76px;top:65px;background:radial-gradient(ellipse at 40% 33%,#fff,#f1f1f1 47%,#a6a8ac 93%);box-shadow:0 0 0 5px #121213,inset 0 0 2px 1px #fdfdfd;}
+.mini-pad .key-graph,.mini-pad .key-back {top:8px;background:linear-gradient(135deg,#393a3c,#222325);height:56px;width:42px;box-shadow:inset 0 1px #505153,0 1px 2px #060608;border-radius:45% 45% 42% 42%;border:0;}
+.mini-pad .key-graph {transform:rotate(32deg);right:4px;}
+.mini-pad .key-graph svg {transform:rotate(-32deg);width:20px;}
+.mini-pad .key-back {transform:rotate(-32deg);left:4px;}
+.mini-pad button.key:active {translate:0 2px;filter:brightness(.82);box-shadow:inset 0 1px 5px #000a;}
+.mini-light {top:212px;right:93px;z-index:2;}
+/* t:slim — status header, chart and lock row share a single fixed viewport. */
+.slim-body {border-radius:9% / 14%;background:#030305; border:3px solid #a9abb3;box-shadow:0 0 0 1px #45464c,inset 0 0 3px 1px #e0e2e69c,0 4px 0 #53575e,0 12px 19px #12313b50;}
+.slim-body .touch-glass {inset:12% 27% 12% 7%;background:#050505;font-size:clamp(12px,3.2vw,15px);border:0;container-type:size;}
+.slim-body button.home-key {right:6%;width:18%;height:27%;top:36%;}
+.home-key::before {width:90%;height:64%;background:#747478;}
+.home-key::after {width:65%;height:46%;background:#030305;}
+.slim-body .instrument-bar.slim-band,.mobi-band,.slim-band button.slim-meter {display:flex;align-items:center;justify-content:space-between;width:100%;line-height:1.05;}
+.slim-body .instrument-bar.slim-band {font-size:clamp(9px,5cqw,14px);background:#191c19;min-height:18%;height:18%;padding:0 2%;}
+.slim-body .slim-band button.slim-meter {height:100%;color:white;background:none;padding:0;}
+.pump-level {font-size:.74em;width:16%;color:#8dd369;position:relative;text-align:center;}
+.pump-level::before,.pump-level i {display:block;height:.7em;background:repeating-linear-gradient(90deg,currentColor 0 16%, transparent 16% 21%);}
+.pump-level::before {content:"";position:absolute;inset:0;opacity:.22;}
+.pump-level.cartridge {color:#48cafa;}
+.pump-band-center b {color:#a33;background:#ffc542;font-size:.9em;}
+.slim-body .touch-view {gap:1%;font-size:clamp(11px,5cqw,15px);}
+.slim-main {background:#030303;}
+.slim-main strong {width:19%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:0;background:#191c19;color:#fff;font-size:clamp(12px,6.7cqw,19px);line-height:1.07;}
+.slim-main strong small {font-size:.63em;color:#c1c1c1;}
+.slim-main .graph-btn {width:81%;height:100%;overflow:hidden;}
+.slim-body .slim-main .span-cycle {width:86%;flex:0 1 40%;min-height:20px;flex-direction:column;color:#fff;border:1px solid #070707;font-size:.8em;border-radius:2px;}
+.slim-body .slim-info {height:11%;background:#1b1e1c;color:#d5d6d5;font-size:clamp(8px,3.6cqw,11px);line-height:1;padding:1px 2%;}
+.slim-info b {color:white;}
+.slim-body .slim-actions,.slim-body .unlock {height:24%;padding:0;gap:1%;flex:none;}
+.slim-body .slim-actions button,.slim-body .unlock button {height:100%;border-radius:1px;max-width:none;font-size:clamp(11px,5.6cqw,16px);box-shadow:inset 0 1px #67696a;}
+.slim-body .slim-actions button.calc {color:#4fd3ff;}
+.slim-body .unlock button.touched {opacity:.29;}
+.slim-body .touch-glass[data-screen=panel] .touch-view:has(.page-arrow) {position:relative;padding-right:17%;}
+.slim-body .touch-view .controls .page-arrow {position:absolute;right:0;bottom:1%;width:14%;min-width:0;height:27%;color:#ffd08c;}
+.slim-body .touch-glass .controls {min-height:0;height:21%;padding:0;gap:6%;justify-content:flex-start;color:#ffdbac;}
+.slim-body .touch-glass .controls button {height:95%;min-width:0;}
+.slim-body .touch-glass .controls .forward {margin-left:auto;}
+.slim-body .touch-glass .controls b {font-size:.91em;}
+.slim-body .touch-glass .device-list button.row {color:#f3b968;border-radius:0;justify-content:start;}
+.slim-body .touch-glass .device-list [data-control=suspend] {color:#ff6565;}
+.slim-body .touch-glass .device-list {font-size:clamp(11px,4.6cqw,13px);}
+.slim-body .touch-glass .device-list button.row:active {background:#b27a24;color:#fff;}
+@media(max-width:600px){.slim-body .touch-glass {inset:7% 20% 7% 5%;}.slim-body button.home-key {right:2%;width:15%;}}
+
+/* Omnipod 5 Hebrew controller */
+.instrument .pod-body {height:535px; width:min(100%,276px);border-radius:25px;padding:26px 10px 30px; background:linear-gradient(100deg,#39393a,#0b0b0f 8%,#151517 91%,#39393c);}
+.pod-body::before {content:"";position:absolute;top:10px;left:44%;width:12%;height:4px;border-radius:5px;background:#020204;box-shadow:0 1px #39393c;}
+.pod-body .touch-glass {padding:0;}
+.pod-body .touch-glass .touch-view {gap:0;font-size:14px;color:#383945;}
+.pod-body .instrument-bar {font-size:10px;color:#505257;min-height:18px;padding:3px;}
+.pod-body .instrument-bar .battery-icon {width:10px;height:10px;}
+.pod-top {flex-direction:row-reverse;justify-content:start;gap:0;border-bottom:1px solid #e1e2ed;box-shadow:0 1px 4px #0001;}
+.pod-top b {margin-right:auto;color:#584897;font-size:12px;display:flex;align-items:center;gap:7px;padding-left:5px;}
+.pod-top b i,.pod-orbit {width:24px;height:24px;background:radial-gradient(circle,#5a48a6 0 40%,white 42% 48%,transparent 49%),repeating-conic-gradient(#5a48a6 0 7deg,white 7deg 12deg);border-radius:50%;}
+.pod-orbit {display:block;margin:auto;width:36px;height:36px;}
+.pod-top button {color:#3058a5;font-size:20px;}
+.pod-top .mobi-row-icon {width:20px;height:20px;fill:currentColor;}
+.pod-body .pod-tabs button {line-height:1.15;color:#505468;font-size:11px;}
+.pod-body .pod-tabs .current {color:#2357bc;box-shadow:inset 0 -3px #2357bc;}
+.pod-box {flex:1;margin:0 0 21px;position:relative;align-content:center;gap:7px; border-width:5px;border-color:#57499f;color:#514491;}
+.pod-box[data-tab=home] {grid-template-rows:28px 1fr 30px;gap:0;}
+.pod-iob {width:100%;box-shadow:0 2px 5px #3332;color:#343240;align-content:center;}
+.pod-box::after {content:"";position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);height:13px;width:47px;border-radius:0 0 4px 4px;background:radial-gradient(circle at var(--dot,75%) 40%,#71cfed 0 2px,transparent 3px),radial-gradient(circle at 25% 40%,#c1bcc9 0 2px,transparent 3px),radial-gradient(circle at 50% 40%,#c1bcc9 0 2px,transparent 3px),radial-gradient(circle at 75% 40%,#c1bcc9 0 2px,transparent 3px),#57499f;}
+.pod-box[data-tab=pod] {--dot:25%;}
+.pod-box[data-tab=basal] {--dot:50%;}
+.pod-box .pod-reading {font-size:clamp(36px,12vw,48px);display:flex;align-items:center;justify-content:center;gap:9px;color:#6946a2;}
+.pod-reading i {font-size:.58em;background:#6946a2;color:white;border-radius:50%;height:1.25em;width:1.25em;display:grid;place-items:center;font-style:normal;font-family:Arial,sans-serif;}
+.pod-recent {padding:0 0 8px;min-height:84px;}
+.pod-recent>* {width:50%;background:white;color:#4d5669;height:76px;gap:6px;}
+.pod-recent [data-control=graph] {border-right:1px solid #d6dce8;flex-direction:column-reverse;}
+.pod-recent svg {width:78%;height:48px;padding:10px;background:#f4f7fb;color:#1752a7;}
+.pod-body button.calc {width:49px;height:49px;margin:1px auto 8px;padding:0;background:#68429b;box-shadow:0 3px 9px #191b3d45;gap:0;}
+.pod-body .touch-glass .controls {flex-direction:row-reverse;padding-inline:8px;justify-content:start;gap:10px;color:#36314f;}
+.pod-body .device-list .row {color:#464058;}
+.pod-body .device-list .row span {color:#5459a1;}
+.pod-body .touch-view[data-panel=options] {background:white;align-self:end;width:91%;box-shadow:-5px 0 16px #0003;}
+.pod-body [data-screen=panel]:has([data-panel=options]) {background:#acaeb8;}
+.pod-body .touch-glass .touch-view[data-panel=options] .row {min-height:43px;font-size:14px;}
+/* Mobi app */
+.instrument .mobi-body {height:560px;width:min(100%,279px);padding:7px;background:linear-gradient(120deg,#373737,#090909 19%,#101010);border-radius:38px;}
+.mobi-body .touch-glass {padding:0 0 10px;border-radius:30px;isolation:isolate;}
+.mobi-body::before,.mobi-body::after {z-index:2;pointer-events:none;}
+.mobi-body::before {top:14px;height:16px;}
+.mobi-body .instrument-bar {min-height:28px;padding:6px 17px 2px;color:#141516;font-weight:600;font-size:11px;}
+.mobi-body .instrument-bar time {visibility:visible;}
+.mobi-body .touch-view {background:#f2f2f7;gap:0;font-size:14px;overflow:hidden;}
+.mobi-body .mobi-dashboard {height:100%;width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:white;text-align:start;color:#171b20;}
+.mobi-band {height:30px;font-size:10px;padding:2px 6px;letter-spacing:.3px;font-weight:bold;color:#4e5154;border-bottom:1px solid #c4cad1;}
+.mobi-band .pump-level {color:#358609;}
+.mobi-band .pump-level.cartridge {color:#166abf;}
+.mobi-value {padding:9px 12px 5px;margin:0;justify-content:start;gap:11%;line-height:1.05;}
+.mobi-value strong {font-size:clamp(31px,8vw,39px);letter-spacing:-1px;white-space:nowrap;}
+.mobi-value strong small {letter-spacing:0;text-align:center;font-size:10px;font-weight:400;color:#5a6672;}
+.mobi-value span {font-size:11px;line-height:1.5;color:#39506b;}
+.activity-band {font-size:11px;padding:6px 9px;border-block:1px solid #c9d3de;}
+.mobi-dashboard button.graph-btn {display:block;height:203px;max-height:none!important;background:linear-gradient(110deg,#f8f3e5,#deeeff 85%);border-radius:0;}
+.mobi-dashboard .graph-btn span {display:none;}
+.mobi-dashboard .tir-tile {width:94%;text-align:left;justify-content:space-between;font-size:13px;font-weight:600;margin:10px 3%;border:1px solid #ccd1d9;border-top:4px solid #6ec147;padding:6px;border-radius:5px;}
+.tir-tile small {display:block;color:#5a6672;font-size:10px;font-weight:400;}
+.tir-tile b {font-weight:400;font-size:17px;}
+.mobi-status {background:white;}
+.mobi-status span {padding:6px 0;border-top:1px solid #dae0eb;}
+.mobi-body .mobi-tabs button {font-size:9px;min-width:0;padding-inline:1px;flex:1;}
+.mobi-body .mobi-tabs [data-control=notifications] {flex:1.45;}
+.mobi-badge {position:absolute;top:2px;right:15%;font-size:9px;height:14px;width:14px;line-height:14px;border-radius:50%;background:#bc342b;color:white;font-style:normal;}
+.mobi-body .touch-view[data-panel] .controls {flex-direction:row-reverse;background:white;padding:5px 9px;}
+.mobi-body .touch-view:is([data-panel=actions],[data-panel=settings],[data-panel=alerts]) .controls {font-size:22px;color:#17181b;flex-direction:row-reverse;align-items:end;min-height:62px;padding:0 10px 9px;}
+.mobi-body .touch-view .device-list {padding:11px 7px;}
+.mobi-body .touch-view .device-list button.row,.mobi-body .touch-view .device-list>div {padding:6px;border-radius:5px;background:white;box-shadow:0 1px 3px #2222;border-width:0;min-height:46px;font-size:13px;margin-bottom:3px;gap:6px;justify-content:start;color:#181922;}
+.mobi-body .touch-view .device-list button.row span {margin-left:auto;color:#687282;}
+.mobi-body .touch-view .device-list .row[data-control=suspend] {color:#c32f21;margin-bottom:12px;}
+.mobi-body .touch-view .device-list .row[data-control=suspend] span {font-size:0;width:14px;height:14px;background:#d63e26;}
+.mobi-body .device-list .mobi-row-icon {width:28px;height:28px;border-radius:50%;border:1px solid;padding:4px;color:#2c7bc0;}
+.mobi-body .device-list [data-control=load] {margin-top:12px;}
+.mobi-body .touch-glass[data-screen=bolus] .controls {background:white;}
+.mobi-body .touch-glass[data-screen=bolus] .carb-pair {background:white;border-block:1px solid #dce0e4;font-size:13px;}
+.mobi-body .carb-pair>* {background:white;color:#1f497a;}
+.mobi-body .carb-pair strong {font-size:28px;}
+.mobi-body .carb-pair>:first-child {border-right:1px solid #c6cad0;}
+.mobi-body .touch-view>small {margin-top:12px;}
+/* The rocker switches pages immediately. Touch navigation follows the device. */
+.mini-body button.key {transition:none;}
+.pod-body .touch-view[data-panel=options] {animation:drawer-open .19s ease-out;}
+.mobi-body .touch-view[data-panel] {animation:app-open .21s cubic-bezier(.2,.73,.27,1);}
+.mobi-body .touch-view:is([data-panel=settings],[data-panel=actions],[data-panel=alerts]),.mobi-body [data-screen=home] .touch-view {animation:tab-in .11s linear;}
+.mobi-body [data-screen=bolus] .touch-view {animation:sheet-up .24s ease-out;}
+.slim-body .touch-view,.slim-body button {animation:none;transition:none;}
+.slim-body .touch-glass button:active {transform:none;filter:brightness(1.5);}
+.device-switch::after {transition:transform .17s ease-in-out;}
+.device-switch[data-on=true] {justify-content:start;}
+.device-switch[data-on=true]::after {transform:translateX(15px);}
+@keyframes app-open {from {transform:translateX(75%);opacity:.55;}}
+@keyframes tab-in {from {opacity:.75;}}
+@keyframes sheet-up {from {transform:translateY(65%);}}
+@keyframes drawer-open {from {transform:translateX(100%);}}
+@media(prefers-reduced-motion:reduce){.instrument *,.instrument *::after {animation:none!important;transition:none!important;}}
+
+.mini-pad .key-back svg {transform:rotate(32deg);}
+.mini-pad .key-down svg {transform:rotate(180deg);}
+.mini-pad .key-left svg {transform:rotate(-90deg);}
+.mini-pad .key-right svg {transform:rotate(90deg);}
+.mini-page[data-view=exercise] span:first-of-type {order:2;margin-top:auto;text-align:center;}
+.slim-body .slim-main .span-cycle {display:block;text-align:center;line-height:1;}
+.slim-body .slim-main .span-cycle small {display:block;font-size:.8em;text-transform:uppercase;}
+.slim-body .slim-actions button.calc {gap:6px;}
+.instrument .slim-body .touch-glass .controls .page-arrow {height:26%;width:15%;right:0;bottom:1%;color:#ffe0a2;}
+.instrument .slim-body .touch-glass .controls .page-up {bottom:28%;}
+.instrument .slim-body .controls .page-arrow:disabled {opacity:.38;cursor:default;}
+.slim-body [data-screen=bolus] .controls b {flex:1;background:#151615;color:#55d6fd;font-size:1.3em;}
+.slim-body [data-screen=bolus] .touch-view {justify-content:space-between;gap:2%;}
+.slim-body .carb-pair {height:53%;gap:4%;}
+.slim-body .touch-glass .carb-pair>* {height:100%;padding:1px;line-height:1.1;justify-content:space-evenly;color:#55dafb;font-size:1em;}
+.slim-body .touch-glass .carb-pair strong {font-size:1.65em;}
+.slim-body .touch-glass button.calculation {width:100%;max-height:21%;color:#55dafb;font-size:.92em;}
+.mobi-body [data-screen=bolus] .touch-view {background:white;}
+.mobi-body .meal-total {width:50%;color:#113755;background:#f4f4f6;font-size:25px;font-weight:600;padding:2px;border-radius:8px;margin-top:6px;}
+.mobi-body .meal-total small {display:block;font-size:11px;color:#404347;}
+.mobi-body .touch-glass[data-screen=bolus] .carb-pair {background:white;gap:5%;padding:6px;border:none;}
+.mobi-body .touch-glass[data-screen=bolus] .carb-pair>* {background:#f4f4f6;border:none;padding:5px 0;border-radius:7px;font-size:12px;}
+.meal-breakdown {width:100%;padding:10px 9px;background:#f5f5f6;text-align:left;font-size:12px;line-height:2.4;}
+.meal-breakdown div {display:flex;justify-content:space-between;border-top:1px solid #d3d4d8;}
+.meal-breakdown div:last-child {font-weight:600;}
+.pod-box {touch-action:pan-y;}
+.pod-box>* {animation:tab-in .16s ease-out;}
+.pod-body .touch-view[data-panel=activityConfirm],.pod-body .touch-view[data-panel=replace],.pod-body .touch-view[data-panel=suspend] {background:white;margin:auto;width:90%;height:auto;flex:0 0 auto;border-radius:3px;box-shadow:0 2px 10px #0004;animation:dialog-in .15s ease-out;}
+.pod-body .touch-glass:has(:is([data-panel=activityConfirm],[data-panel=replace],[data-panel=suspend])) {background:#64656a;}
+.pod-body .touch-view:is([data-panel=activityConfirm],[data-panel=replace],[data-panel=suspend]) .device-list {flex:none;}
+.pod-body .touch-view:is([data-panel=activityConfirm],[data-panel=replace],[data-panel=suspend]) .device-list button.row {color:#563894;justify-content:center;}
+.pod-body .touch-view:is([data-panel=activityConfirm],[data-panel=replace],[data-panel=suspend]) .device-list button.row span {display:none;}
+@keyframes dialog-in {from {transform:scale(.93);opacity:.45;}}
+
+.instrument .mobi-body .touch-view .device-list .mobi-notice {display:flex;align-items:center;border:1px solid #cf752c;touch-action:pan-y;overflow:hidden;gap:5px;}
+.mobi-notice>span {flex:1;}
+.mobi-notice .dismiss {font-size:11px;color:#145ca8;min-height:40px;min-width:45px;transition:background .18s,flex-basis .18s;flex-basis:20%;}
+.mobi-notice[data-reveal=true] .dismiss {background:#68686a;color:white;flex-basis:38%;align-self:stretch;}
+.mobi-body .touch-view[data-panel=alerts] .device-list button.row {color:#155a97;}
+.mini-home .mini-footer span {font-size:11px;}

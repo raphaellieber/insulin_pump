@@ -13,6 +13,7 @@ import {
 } from "./simulation";
 
 export type Panel =
+  | "calculation"
   | "glucose"
   | "schedule"
   | "app"
@@ -85,7 +86,7 @@ export function menuFor(s: Instrument): Menu {
   const on = (b: boolean) => (b ? tr("On", "פעיל") : tr("Off", "כבוי"));
   const suspend = link(
     "suspend",
-    s.suspended ? "Resume Insulin" : mini ? "Suspend All" : "Stop Insulin",
+    s.suspended ? "Resume Insulin" : mini ? "Suspend All" : mobi ? "Stop Insulin" : "STOP INSULIN",
     s.suspended ? "חידוש אינסולין" : "השהיית אינסולין",
   );
   const sensor = link("sensor", mini ? "Sensor" : "My CGM", "ניהול חיישן");
@@ -162,6 +163,14 @@ export function menuFor(s: Instrument): Menu {
         ...[1, 3, 6, 12, 24].map((span) =>
           row("span-" + span, (s.span === span ? "✓ " : "") + span + " hr", () => closePanel({ ...s, offset: 0, span })),
         ),
+      );
+    case "calculation":
+      return display(
+        "Calculation",
+        row("food", "Carbs · " + (s.digits || "0") + " g"),
+        row("glucose", "Glucose · " + (s.glucose ?? value(s) ?? "—") + " mg/dL"),
+        row("iob", "Insulin On Board · — U"),
+        row("demo", "Demo · No dose calculated"),
       );
     case "glucose": {
       const sg = value(s);
@@ -377,20 +386,16 @@ export function menuFor(s: Instrument): Menu {
         ...(current ? [link("pastAlerts", "Alert History", "היסטוריית התראות")] : []),
         ...(items.length
           ? items.map((e, i) =>
-              row(
-                "item-" + i,
-                timeLabel(e.minute) + " · " + e.text + (current && mobi ? " · Dismiss" : ""),
-                current && mobi ? () => acknowledge(s, e) : undefined,
-              ),
+              row("item-" + i, timeLabel(e.minute) + " · " + e.text, current && mobi ? () => acknowledge(s, e) : undefined),
             )
           : [row("empty", tr("No alerts", "אין התראות"))]),
       );
     }
     case "summary": {
-      const hours = mini ? 24 : mobi ? s.span : 3;
+      const hours = mini || mobi ? 24 : 3;
       const stats = rangeStats(s, hours);
       return display(
-        tr("Last " + hours + (hours === 1 ? " hour" : " hours"), hours + " שעות אחרונות"),
+        tr("Last " + hours + " hours", hours + " שעות אחרונות"),
         row("range", "70–180 mg/dL · " + stats.within),
         row("high", tr("Above", "מעל") + " · " + stats.above),
         row("low", tr("Below", "מתחת") + " · " + stats.below),
