@@ -8,13 +8,18 @@ const START = -1;
 type Props = {
   saved: Answers;
   revision: number;
-  save: (revision: number, id: string, value: string | string[]) => Promise<{ ok: boolean }>;
-  submit: (revision: number, extras: Answers) => Promise<{ missing: string[]; failed?: boolean }>;
   firstName?: string;
   migrated?: boolean;
-};
+} & (
+  | { preview: true; save?: never; submit?: never }
+  | {
+      preview?: false;
+      save: (revision: number, id: string, value: string | string[]) => Promise<{ ok: boolean }>;
+      submit: (revision: number, extras: Answers) => Promise<{ missing: string[]; failed?: boolean }>;
+    }
+);
 
-export function Wizard({ revision, saved, save, submit, firstName, migrated }: Props) {
+export function Wizard({ revision, saved, save, submit, firstName, migrated, preview }: Props) {
   const current = useRef(revision);
   const [answers, setAnswers] = useState<Answers>(saved);
   const [step, setStep] = useState(START);
@@ -41,7 +46,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
     const value = answers[q.id];
     if (value == null) return setStep(step + 1);
     start(async () => {
-      const { ok } = await save(current.current, q.id, value).catch(() => ({ ok: false }));
+      const { ok } = preview ? { ok: true } : await save(current.current, q.id, value).catch(() => ({ ok: false }));
       setFailed(!ok);
       if (ok) {
         current.current++;
@@ -55,6 +60,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
   }
 
   function finish() {
+    if (preview) return;
     start(async () => {
       const result = await submit(current.current, answers).catch(() => ({ missing: [], failed: true }));
       setFailed(result?.failed ?? false);
@@ -70,7 +76,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
         <h1>שלום {firstName}</h1>
         <div className="grid gap-3 text-lg">
           <p>עד 13 שאלות יעזרו לכם להשוות בין המשאבות לפי מה שחשוב לכם. אפשר לשנות כל תשובה עד השליחה.</p>
-          <p>בכל לחיצה על ״המשך״ התשובה נשמרת, ואפשר לחזור לכאן מאוחר יותר.</p>
+          {!preview && <p>בכל לחיצה על ״המשך״ התשובה נשמרת, ואפשר לחזור לכאן מאוחר יותר.</p>}
           {migrated && <p className="tag tag-warn">השאלון התעדכן. התשובות הקודמות שמורות במרפאה. אנא מלאו את הגרסה החדשה.</p>}
         </div>
         <div className="panel grid gap-2">
@@ -118,7 +124,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
         </ul>
         <details className="panel" open={extras} onToggle={(e) => setExtras(e.currentTarget.open)}>
           <summary className="cursor-pointer font-semibold">עוד דברים שחשוב לספר לצוות (לא חובה)</summary>
-          <p>הפרטים האלה יישלחו רק כשתשלחו את השאלון.</p>
+          {!preview && <p>הפרטים האלה יישלחו רק כשתשלחו את השאלון.</p>}
           {EXTRAS.map((item) => (
             <section key={item.id} className="mt-5 grid gap-2">
               <h2 id={"question-" + item.id} className="!text-lg">
@@ -135,8 +141,8 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated }: P
             יש שאלות שעוד לא עניתם עליהן ({missing.length}). הן מסומנות באדום.
           </p>
         )}
-        <button type="button" className="btn btn-main" onClick={finish} disabled={pending}>
-          {pending ? "שולחים…" : "שליחה לצוות המרפאה"}
+        <button type="button" className="btn btn-main" onClick={finish} disabled={pending || preview}>
+          {preview ? "השליחה מושבתת בהדגמה" : pending ? "שולחים…" : "שליחה לצוות המרפאה"}
         </button>
       </div>
     );

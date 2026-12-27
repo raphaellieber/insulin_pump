@@ -2,11 +2,17 @@
 
 For fictional records only. This release implements the three journeys in the [plan](implementation-plan.md). The clinical material, preference weights and eligibility logic are drafts. There is no authorization for treatment use. The [register](feedback-register.md) preserves the requests and unresolved questions.
 
+## Switching views
+
+Use **מטופלים / צוות** in the header on desktop or mobile. The [staff preview](https://insulinpump.vercel.app/pilot/staff) presents the public system information by clinical topic. The switch pairs model guides, practice and comparison with the corresponding staff pages. Sign in once for the full staff library and workspace. Switching views preserves each account's session. Sign out before handing the device to anyone else.
+
+From a staff record, choose **מטופלים** to try the questionnaire without saving or sending answers, or see the submitted patient summary. Choose **צוות** to return to that record. This preview checks staff access to the clinic and logs the view. It never signs anyone in as a patient. Set `DEMO_DATA=off` and rebuild to remove the switch and disable both previews.
+
 ## Walk through the pilot
 
 1. Visit [the pump directory](https://insulinpump.vercel.app/pumps) signed out. Watch a chapter, read the transcript, try guided and free practice, then compare the models. Practice uses illustrated situations without a live device or dose calculation.
 2. Sign in through [the staff area](https://insulinpump.vercel.app/staff). Open a fictional record and issue a one-time link or QR. Provide the username separately. The link lasts an hour. SMS and email show previews only.
-3. In a separate browser profile, open the link, enter the username and set a private password of at least 12 characters. Sign in at [patient login](https://insulinpump.vercel.app/patient/login). Resume a saved draft, review answers and submit once. Reissuing access removes the old password, links and sessions immediately. Disable access from the record to revoke it without reissuing.
+3. For an independent patient session, open the link in a separate browser profile, enter the username and set a private password of at least 12 characters. Sign in at [patient login](https://insulinpump.vercel.app/patient/login). Resume a saved draft, review answers and submit once. Reissuing access removes the old password, links and sessions immediately. Disable access from the record to revoke it without reissuing.
 4. Compare the four explanations with the clinic view. Only options that clear the checks receive a rank. Equal scores share a place. Items needing verification or currently unavailable appear with reasons. No option is named first if none qualifies. Compare the leading pair when available.
 5. Under [staff knowledge](https://insulinpump.vercel.app/staff/knowledge), choose a system, topic, sensor loss timeline or case. Inspect matching rules separately. Change a clinical input on the fictional record and verify that the patient sees a receipt until reassessment. Record the shared choice with a reason. The decision is separate from the calculated order.
 

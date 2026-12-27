@@ -8,7 +8,7 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "כניסת צוות" };
 export const dynamic = "force-dynamic";
 
-export default async function Login() {
+export default async function Login({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   if (process.env.VERCEL && !databaseUrl()) {
     return (
       <div className="wrap grid max-w-md gap-3">
@@ -21,7 +21,7 @@ export default async function Login() {
   return (
     <Access staff>
       <h1>כניסת צוות</h1>
-      <LoginForm />
+      <LoginForm section={(await searchParams).section} />
       {process.env.NODE_ENV === "development" && (
         <p className="text-sm text-soft">בגרסת ההדגמה המקומית, שמות המשתמש והסיסמה נמצאים בקובץ <bdi>src/lib/db/seed.ts</bdi>.</p>
       )}

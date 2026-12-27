@@ -19,6 +19,9 @@ export async function login(_: string | null, form: FormData): Promise<string | 
   const result = await signIn(String(form.get("username") ?? ""), String(form.get("password") ?? ""));
   if (result === "locked") return "יותר מדי ניסיונות. אפשר לנסות שוב בעוד 15 דקות.";
   if (result === "wrong") return "שם המשתמש או הסיסמה שגויים.";
+  const section = String(form.get("section") ?? "");
+  if (section === "pumps") redirect("/staff/knowledge");
+  if (section === "compare" || findPump(section)) redirect("/staff/knowledge/" + section);
   redirect("/staff");
 }
 

@@ -101,6 +101,28 @@ try {
   await staff.locator(".lineup a").first().click();
   await staff.waitForURL("**/pumps/omnipod-5");
 
+  const swap = (page: Page) => page.locator(".view-switch a").click();
+  await swap(staff);
+  await staff.waitForURL("**/pilot/staff/omnipod-5");
+  await staff.locator(".view-switch[data-staff=true]").waitFor();
+  check(
+    "signed-out pilot opens the same system without clinic data",
+    (await staff.getByRole("heading", { name: "SmartAdjust" }).isVisible()) && !(await staff.locator(".staff-nav").count()),
+  );
+  await swap(staff);
+  await staff.waitForURL("**/pumps/omnipod-5");
+  await phone.goto(BASE);
+  await swap(phone);
+  await phone.waitForURL("**/pilot/staff");
+  await noOverflow(phone, "pilot staff directory");
+  await phone.screenshot({ path: path.join(shots, "m-pilot.png") });
+  await phone.locator("main nav a[href='/pilot/staff/compare']").click();
+  await phone.waitForURL("**/pilot/staff/compare");
+  await noOverflow(phone, "pilot comparison");
+  await swap(phone);
+  await phone.waitForURL("**/compare");
+  await phone.getByRole("heading", { name: "השוואה בין המשאבות", exact: true }).waitFor();
+  check("one tap returns to the patient comparison", (await phone.locator(".view-switch span").innerText()) === "מטופלים");
   await phone.goto(BASE);
   const toggleMenu = phone.getByRole("button", { name: "פתיחת התפריט" });
   await toggleMenu.click();
@@ -360,12 +382,28 @@ try {
   check("a clinic sees only its own patients", (await staff.locator("main li a").count()) === 5);
 
   const region = await (await browser.newContext({ locale: "he-IL" })).newPage();
-  await signIn(region, "region");
-  await region.waitForURL(`${BASE}/staff`);
+  await region.goto(BASE + "/pilot/staff/tandem-tslim");
+  await region.getByRole("link", { name: "כניסה למרכז הידע" }).click();
+  await region.fill("[name=username]", "region");
+  await region.fill("[name=password]", password);
+  await region.click("main form button");
+  await region.waitForURL("**/staff/knowledge/tandem-tslim");
+  check("staff login from the pilot returns to the selected model", true);
+  await region.goto(BASE + "/staff");
   check("the region sees every clinic", (await region.locator("main li a").count()) === 8);
   const other = await region.locator("main li a", { hasText: "אסתר מבחן" }).getAttribute("href");
   await staff.goto(BASE + other);
   check("a clinic cannot open another clinic's patient", !(await staff.content()).includes("patient5@example.org"));
+
+  await staff.goto(BASE + other!.replace("/staff/patients/", "/staff/preview/"));
+  check("the preview respects clinic boundaries", !(await staff.locator("main .welcome, main .receipt").count()));
+  await staff.goto(BASE + "/pumps/tandem-mobi/practice#sport");
+  await swap(staff);
+  await staff.waitForURL("**/staff/knowledge/tandem-mobi");
+  await swap(staff);
+  await staff.waitForURL("**/pumps/tandem-mobi/practice#sport");
+  await staff.locator(".practice-topics [aria-pressed=true]").filter({ hasText: tasks.sport }).waitFor();
+  check("signed-in staff can switch to the full guide and back to the same practice topic", true);
 
   // Add a patient and make a QR link
   await staff.goto(`${BASE}/staff/patients/new`);
@@ -384,6 +422,20 @@ try {
   await staff.click("main form.grid button.btn-main");
   await staff.waitForSelector("h1:has-text('תמר בדיקה')");
   const file = staff.url();
+  await swap(staff);
+  const preview = file.replace("/staff/patients/", "/staff/preview/");
+  await staff.waitForURL(preview);
+  await staff.click("button:has-text('מתחילים')");
+  await staff.locator('label.choice input[value="low"]').check();
+  await staff.click("button:has-text('המשך')");
+  await staff.waitForSelector("text=שאלה 2 מתוך");
+  await staff.reload();
+  check("trying a patient answer as staff does not save it", await staff.getByRole("button", { name: "מתחילים" }).isVisible());
+  await swap(staff);
+  await staff.waitForURL(file);
+  await phone.goto(preview);
+  await phone.waitForURL("**/staff/login");
+  check("a record preview requires staff authorization", true);
   await staff.click("text=הצגת קוד QR");
   const link = await staff.locator("a[href*='/p/']").getAttribute("href");
   check("a QR code appears", await staff.locator("img[alt*='QR']").isVisible());
@@ -466,6 +518,15 @@ try {
 
   // Staff see the result
   await staff.goto(file);
+  await swap(staff);
+  await staff.waitForURL(preview);
+  check(
+    "staff preview shows the patient receipt without rule links",
+    (await staff.locator("main .result-list").innerText()) === (await phone.locator("main .result-list").innerText()) &&
+      !(await staff.locator('main a[href*="/staff/rules"]').count()),
+  );
+  await swap(staff);
+  await staff.waitForURL(file);
   const first = await staff.locator("section[aria-labelledby=matches] li h3").first().textContent();
   check("the swimmer who wants no tubing sees Omnipod 5 first", first === "Omnipod 5");
   check("the patient's question reached the staff", await staff.getByText("אפשר לשחות עם זה?").isVisible());

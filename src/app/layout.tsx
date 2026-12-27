@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Icon name="info" size={17}/>
           <span><strong>אתר הדגמה.</strong> התוכן עדיין לא אושר רפואית, ואין להזין פרטים של מטופלים אמיתיים.</span>
         </p>
-        <header className="site-header no-print"><Navigation /></header>
+        <header className="site-header no-print"><Navigation pilot={process.env.DEMO_DATA !== "off"} /></header>
         <main id="main" className="flex-1">{children}</main>
         <Feedback />
         <footer className="no-print site-foot">
