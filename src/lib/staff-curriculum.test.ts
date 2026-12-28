@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { lessons, sections, referencesByGroup } from "./staff-curriculum";
+import { lessons, sections, referencesByGroup, topicSources, relatedTopics } from "./staff-curriculum";
+import { exercises } from "./staff-assessment";
 import { atStep, walkthrough } from "./staff-walkthrough";
 import { staffGuide } from "./staff-knowledge";
 
@@ -10,7 +11,21 @@ test("staff navigation covers each learning section and technical topic", () => 
   const ids = lessons.map((u) => u.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(ids.every((id) => /^[a-z-]+$/.test(id) && !id.startsWith("case-"))).toBe(true);
-  expect(new Set(lessons.map((u) => u.group))).toEqual(new Set(Object.keys(sections).filter((g) => g !== "cases")));
+  for (const [id, topics] of Object.entries(relatedTopics)) {
+    expect(ids).toContain(id);
+    for (const target of topics) expect(ids, id).toContain(target);
+  }
+  const all = [...lessons, ...exercises(guide)];
+  expect(new Set(all.map((u) => u.group))).toEqual(new Set(Object.keys(sections)));
+  expect(new Set(all.map((u) => u.id)).size).toBe(all.length);
+  for (const unit of all) {
+    const refs = topicSources(unit);
+    expect(refs.length, unit.id).toBeGreaterThan(0);
+    for (const [name, url] of refs) {
+      expect(name).toBeTruthy();
+      expect(new URL(url).protocol).toBe("https:");
+    }
+  }
   for (const key of Object.keys(guide.topics)) expect(lessons.some((u) => u.detail === key)).toBe(true);
   for (const [, url] of Object.values(referencesByGroup)) expect(new URL(url!).protocol).toBe("https:");
 });
@@ -45,7 +60,7 @@ test("every practice case has a review prompt, distinct choices and an explanati
 });
 
 test.each(guide.models)("each lesson and case has an actionable on-device exercise for $short", (model) => {
-  const ids = [...lessons.map((u) => u.id), ...guide.cases.map((_, i) => "case-" + (i + 1))];
+  const ids = [...lessons, ...exercises(guide)].map((u) => u.id);
   for (const topic of ids) {
     const { goal, check, start, steps } = walkthrough(model.id, topic);
     expect(goal && check && steps.length, topic).toBeTruthy();

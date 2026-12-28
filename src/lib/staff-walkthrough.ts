@@ -70,12 +70,45 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
       ? "הפרידו בין הגדרות המחשבון לבין הגדרות SmartGuard."
       : "הבדילו בין הגדרות המחשבון ליעד המשמש גם את הבקרה.";
   switch (topic) {
+    case "sick":
+    case "hospital":
+      return exercise(
+        status,
+        "אחרי הערכת המצב הרפואי, אתרו את מצב המשאבה למסירה לצוות.",
+        "מה ידוע על מצב המתן ומה מחייב בירור נוסף? אין ללמוד ממסך המצב שהאינסולין הגיע לגוף.",
+        "תרגלו מסירה של ממצאים, כיסוי אינסולין ומועד הניטור הבא. במצב חירום אין להמתין לבדיקה טכנית.",
+      );
+    case "mismatch":
+      return exercise(
+        [...sensor, "sensorInfo"],
+        "אתרו את שעת הקריאה ואת פרטי החיישן בדוגמה.",
+        "מה תעשו אם הקריאה עדכנית אך איננה מתאימה לתסמינים?",
+        "הדגימו שימוש במד גיבוי על ציוד הדרכה. אין לעכב טיפול דחוף.",
+      );
+    case "support":
+    case "distress":
+    case "handoff":
+    case "duplicate":
+      return exercise(
+        [...log, "item-0"],
+        "מצאו את אירוע הארוחה האחרון. קראו את השעה ואת סוג האירוע.",
+        "מה ידוע על המתן ומה אי אפשר לדעת על סמך היומן? בררו בנפרד אם היו זריקות.",
+        "תרגלו שיחה בלי הנחות לגבי כוונה. בקשו הדגמה חוזרת או מסירת אחריות למלווה.",
+      );
+    case "restart":
+      return exercise(
+        settings,
+        "מצאו את ההגדרות שיש להשוות לתוכנית העדכנית, ללא שינוי.",
+        profile,
+        "הסבירו מה צריך לאמת מחוץ למשאבה לפני החלטה על עיתוי החזרה לאחר זריקה.",
+      );
     case "intro":
       return exercise(
         graph,
         "פתחו את גרף החיישן והרחיבו את חלון הזמן לשש שעות.",
         "הצביעו על הקריאה האחרונה ועל השעה. בקשו מהמטופל לחזור על הפעולה.",
       );
+    case "pregnancy":
     case "fit":
     case "case-10":
       return exercise(
@@ -84,6 +117,7 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
         "קראו את שם המערכת וגרסת ההדגמה. אילו פרטים עדיין צריך לאמת מול המכשיר שסופק?",
         "השוו את אופן השליטה והנשיאה, החיישן וגרסת התוכנה לציוד שבידי המטופל.",
       );
+    case "supplies":
     case "wear":
       return exercise(
         pod ? ["pod", "load", "supplies"] : [...load, "supplies"],
@@ -354,6 +388,10 @@ function initial(id: PumpId, topic: string) {
       );
     case "case-8":
       return record(advance(startScene(s, "meal"), 8), "אירוע חיישן · עלייה");
+    case "support":
+    case "distress":
+    case "handoff":
+    case "duplicate":
     case "case-5":
     case "review":
     case "platform":
@@ -367,6 +405,8 @@ function initial(id: PumpId, topic: string) {
 // Expand semantic menu choices into the very same keys, rows and pages as InstrumentView.
 // The resulting snapshots are also used for replay, hint recovery and checking the actual pump.
 export function walkthrough(id: PumpId, topic: string) {
+  // Safety cases rehearse the device skill from the corresponding lesson, after triage.
+  topic = topic.replace(/^safety-/, "");
   const plan = exerciseFor(id, topic);
   const start = initial(id, topic);
   let s = start;

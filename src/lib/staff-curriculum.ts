@@ -2,12 +2,18 @@ import type { TopicId } from "./guide-types";
 import type { FactId, PumpId } from "./pump-types";
 import type { Topic } from "./staff-knowledge";
 
+import { danger, situations, troubleshooting } from "./staff-situations";
+
+export const curriculumVersion = "IL-2026-12-28.1";
+
 export const sections = {
   teach: "הדרכת מטופלים",
   daily: "שימוש שוטף",
   settings: "אלגוריתם והגדרות",
   trouble: "פתרון תקלות",
+  complex: "מצבים מורכבים",
   reports: "דוחות ומעקב",
+  safety: "תרגול בטיחות",
   cases: "מקרים לתרגול",
 } as const;
 export type Section = keyof typeof sections;
@@ -18,6 +24,7 @@ export type Unit = {
   question: string;
   steps: string[];
   check: string;
+  reviewId?: string;
   quiz?: { answers: readonly string[]; correct: number };
   detail?: Topic;
   daily?: TopicId;
@@ -26,30 +33,115 @@ export type Unit = {
   emphasis?: string;
   device?: Record<PumpId, string>;
 };
+type Reference = readonly [string, string];
+const technology: Reference = ["ADA 2027 · טכנולוגיה והדרכה", "https://doi.org/10.2337/dc27-S007"];
+const crises: Reference = ["ADA 2027 · ניטור, היפוגליקמיה וחמצת", "https://doi.org/10.2337/dc27-S006"];
+const support: Reference = ["ADA 2027 · תמיכה ותפקוד", "https://doi.org/10.2337/dc27-S005"];
+const backup: Reference = [
+  "ADCES · גיבוי למשאבה",
+  "https://www.adces.org/education/danatech/insulin-pumps/troubleshooting-pumps/pump-back-up-plans",
+];
+const high: Reference = [
+  "ADCES · עלייה בלתי מוסברת בסוכר",
+  "https://www.adces.org/education/danatech/insulin-pumps/troubleshooting-pumps/troubleshooting-unexplained-hyperglycemia",
+];
+const aid: Reference = [
+  "Endocrine Reviews · שימוש באוטומציה",
+  "https://academic.oup.com/edrv/article/44/2/254/6692818",
+];
+const home: Reference = [
+  "FDA · שימוש בטוח במשאבה",
+  "https://www.fda.gov/medical-devices/infusion-pumps/insulin-pumps-tips-using-your-insulin-pump-home",
+];
+const emergency: Reference = ["מד״א · הזעקת עזרה", "https://www.mdais.org/101"];
+const hospital: Reference = ["ADA 2027 · טיפול באשפוז", "https://doi.org/10.2337/dc27-S016"];
+const children: Reference = ["ADA 2027 · ילדים ונוער", "https://doi.org/10.2337/dc27-S014"];
+
 export const referencesByGroup = {
-  teach: [
-    "ADA · התאמת טכנולוגיה והדרכה",
-    "https://professional.diabetes.org/sites/dpro/files/2026-06/diabetestechnologyindividualizationeducation-hcp-june26.pdf",
-  ],
-  daily: [
-    "ADCES · תכנון גיבוי למשאבה",
-    "https://www.adces.org/education/danatech/insulin-pumps/troubleshooting-pumps/pump-back-up-plans",
-  ],
-  settings: [
-    "ADA · טכנולוגיה בטיפול בסוכרת",
-    "https://diabetesjournals.org/care/article-pdf/49/Supplement_1/S150/848844/dc26s007.pdf",
-  ],
-  trouble: [
-    "ADCES · בירור עלייה בלתי מוסברת בסוכר",
-    "https://www.adces.org/education/danatech/insulin-pumps/troubleshooting-pumps/troubleshooting-unexplained-hyperglycemia",
-  ],
-  reports: [
-    "ADA · מדדי ניטור ומצבי סיכון",
-    "https://diabetesjournals.org/care/article-split/49/Supplement_1/S132/163927/6-Glycemic-Goals-Hypoglycemia-and-Hyperglycemic",
-  ],
+  teach: technology,
+  daily: home,
+  settings: technology,
+  trouble: high,
+  complex: support,
+  reports: crises,
 };
-const warning =
-  "כשיש חשד לחמצת קטוטית, למשל סוכר גבוה עם הקאות, נשימה עמוקה ומאומצת או בלבול, נדרשת פנייה מיידית לטיפול חירום. אין להמתין לסיום הבירור הטכני.";
+
+const reading: Record<string, Reference[]> = {
+  family: [children, crises],
+  backup: [backup, crises],
+  meal: [aid],
+  activity: [aid, support],
+  extended: [aid],
+  travel: [home, hospital],
+  delivery: [crises, high, backup, emergency],
+  low: [crises, emergency],
+  occlusion: [high, backup, emergency],
+  lost: [technology, aid],
+  phone: [technology, backup],
+  recovery: [technology, aid],
+  sick: [crises, high, emergency],
+  pregnancy: [["ADA 2027 · היריון ולידה", "https://doi.org/10.2337/dc27-S015"], crises],
+  hospital: [
+    hospital,
+    technology,
+    [
+      "Endocrine Society · המלצה 3.1",
+      "https://www.endocrine.org/clinical-practice-guidelines/inpatient-hyperglycemia-guideline-resources",
+    ],
+  ],
+  support: [support, technology, ["ADA 2027 · גיל מבוגר", "https://doi.org/10.2337/dc27-S013"]],
+  distress: [support, crises],
+  supplies: [
+    crises,
+    backup,
+    [
+      "FDA · תאימות ואחסון",
+      "https://www.fda.gov/drugs/emergency-preparedness-drugs/information-regarding-insulin-storage-and-switching-between-products-emergency",
+    ],
+  ],
+  handoff: [hospital, children, backup],
+  duplicate: [aid, crises, emergency],
+  mismatch: [technology, crises],
+  restart: [backup, aid],
+  evidence: [["מחקר ההשוואה", "https://pubmed.ncbi.nlm.nih.gov/41677018/"]],
+};
+
+export function topicSources(unit: Unit): Reference[] {
+  const topic = unit.reviewId ? lessons.find((lesson) => lesson.id === unit.reviewId) : unit;
+  if (!topic || topic.group === "safety" || topic.group === "cases") {
+    throw new Error("Missing review lesson for " + unit.id);
+  }
+  return reading[topic.id] ?? [referencesByGroup[topic.group]];
+}
+
+// Keep the onward path short, particularly across section boundaries.
+export const relatedTopics: Record<string, string[]> = {
+  intro: ["meal", "backup"],
+  fit: ["pregnancy", "support"],
+  family: ["duplicate", "handoff"],
+  backup: ["supplies", "restart"],
+  meal: ["duplicate"],
+  change: ["occlusion", "delivery"],
+  travel: ["hospital"],
+  activity: ["low"],
+  sleep: ["low"],
+  delivery: ["sick", "backup"],
+  low: ["mismatch", "duplicate"],
+  occlusion: ["delivery", "backup"],
+  lost: ["mismatch", "recovery"],
+  phone: ["backup", "lost"],
+  duplicate: ["low", "handoff"],
+  mismatch: ["low", "lost"],
+  restart: ["handoff"],
+  sick: ["delivery", "pregnancy"],
+  pregnancy: ["sick", "hospital"],
+  hospital: ["restart", "handoff"],
+  support: ["duplicate", "handoff"],
+  distress: ["supplies"],
+  supplies: ["backup"],
+  handoff: ["restart"],
+  agp: ["review", "adapt"],
+};
 const controls: Record<PumpId, string> = {
   "omnipod-5":
     "בשלט עברו בין לוח המחוונים, לשונית האינסולין ופרטי ה־Pod. בקשו להראות את מצב הפעולה, שעת הקריאה ויתרת ה־Pod בנפרד.",
@@ -91,6 +183,7 @@ export const lessons: Unit[] = [
     steps: [
       "שאלו איך נראה יום רגיל ומי מגיב להתראות בבית, בלימודים ובעבודה. ודאו התאמה של שפה, ראייה, מיומנות ידיים ומכשיר שליטה.",
       "הדגימו על מסך אחד את שעת הקריאה, חץ המגמה, מצב האוטומציה ומצב המתן. בקשו מהמטופל למצוא כל אחד מהם בעצמו.",
+      "בקשו להסביר מה נדרש בארוחה ומה עושים כשאין קריאות. בררו מה יקרה אם לא ניתן להפעיל את המשאבה עצמאית ומי מוסמך לסייע. אם חסרה מיומנות בטיחותית, תאמו הדרכה חוזרת ותוכנית ביניים עם הצוות.",
       "תרגלו ארוחה ואובדן נתוני חיישן בסימולטור. סכמו למי פונים, היכן נמצאת תוכנית הגיבוי ומתי מתקיים המעקב הראשון.",
     ],
     check: "תראו לי איך ידעתם שהקריאה עדכנית, מה המשאבה עושה כרגע ואיזו פעולה עדיין תלויה בכם.",
@@ -133,6 +226,7 @@ export const lessons: Unit[] = [
     steps: [
       "מפו עם המשפחה את שעות המעבר בין הבית, המסגרת והחוגים ואת המבוגר האחראי בכל שלב.",
       "הבחינו בין נתונים שאפשר לראות מרחוק לפעולות שנעשות ליד הילד. תרגלו מצב שבו החיבור מרחוק אינו זמין.",
+      "תרגלו יציאה לטיול. ודאו שמבוגר שהוכשר לכך יודע לזהות ירידה, למצוא גלוקגון ולפעול לפי התוכנית גם בלי קליטה. בדקו מי מחליף אותו בהיעדרו.",
       "ודאו שהתוכנית האישית, הציוד ופרטי הקשר נגישים לצוות המורשה. הסכימו כיצד מתעדים פעולה שכבר בוצעה כדי למנוע כפל.",
     ],
     check: "מה תעשו אם מופיעה התראה בזמן שההורה אינו זמין, ואיך תדעו מי כבר הגיב?",
@@ -145,6 +239,7 @@ export const lessons: Unit[] = [
     daily: "backup",
     aliases: "backup חירום תקלה עט קטונים גיבוי",
     steps: [
+      "בדקו מי יודע לזהות ירידה חמורה ולהשתמש בגלוקגון. אתרו גלוקוז מהיר ותכשיר גלוקגון תקף ותרגלו על אביזר הדרכה.",
       "עברו על תוכנית כתובה ומעודכנת של הצוות המטפל להפסקת מתן ולחזרה למשאבה. ודאו שניתן להגיע אליה גם ללא הטלפון.",
       "בדקו זמינות מד סוכר וסטיקים, אמצעים לבדיקת קטונים, ציוד חלופי, מקור מתח ואינסולין חלופי לפי התוכנית האישית.",
       "תרגלו מסירת מידע לצוות על מה ניתן, באיזו דרך ובאיזו שעה. לפני חזרה למשאבה יש להתחשב גם באינסולין שניתן מחוץ לה.",
@@ -162,7 +257,8 @@ export const lessons: Unit[] = [
     steps: [
       "זהו את מקור ערך הסוכר, מועד הקריאה והיחידות. ודאו מה מייצג שדה הפחמימות.",
       "במסך הסקירה הבחינו ברכיב הארוחה, ברכיב התיקון ובהתאמות שמציגה המערכת. בקשו להסביר למה ההצעה יכולה להשתנות.",
-      "חפשו את הפעולה ביומן. אם האישור נקטע, בררו מה הושלם לפני שחוזרים על פעולה.",
+      "חפשו את הפעולה ביומן. אם האישור נקטע בררו מה הושלם. במקרה של ספק אל תחזרו על מנה. בהזנה מאוחרת ייתכן שכבר ניתן אינסולין אוטומטי. פעלו לפי התוכנית האישית למנה שנשכחה.",
+      "תרגלו מצב שבו האוכל מתעכב אחרי אישור. בקשו להסביר איך מזהים ירידה, היכן נמצא גלוקוז מהיר ומתי יש לפנות לעזרה.",
     ],
     check: "איפה תבדקו אם הארוחה רק הוזנה או שגם אושרה ונרשמה בפועל?",
   },
@@ -434,26 +530,28 @@ export const lessons: Unit[] = [
     title: "עלייה לא מוסברת בסוכר",
     question: "האם קיימת סכנה מיידית או בעיה ברצף מתן האינסולין?",
     device: delivery,
-    emphasis: warning,
-    aliases: "DKA היפרגליקמיה גבוה קטונים חמצת נזילה כשל חסימה",
+    emphasis: danger,
+    aliases: "סוכר גבוה היפרגליקמיה DKA hyperglycemia הפסקת מתן ניתוק קטונים חמצת נזילה כשל חסימה",
     steps: [
       "התחילו במצב המטופל ובתסמינים. בדקו גלוקוז וקטונים לפי הנוהל האישי והמרפאתי. אם יש קטונים או חשד להפסקת מתן, פעלו ללא דיחוי לפי תוכנית הגיבוי ופנו לצוות המטפל.",
+      "אמתו מה נמדד בדם, באיזו שעה ובאילו יחידות. כשיש חשד לכשל אין להסתמך על תיקונים חוזרים דרך הציוד החשוד. ודאו עם הצוות דרך חלופית למתן לפי התוכנית האישית.",
       "בררו מה נרשם כמתן בפועל, מתי הייתה ההחלפה האחרונה, מה מצב המלאי והאם קיימים סימני נזילה, ניתוק, קיפול או פגיעה באתר. היעדר התרעה אינו שולל תקלה.",
-      "הצליבו עם אחסון האינסולין, מחלה ושינויים בשגרה. תעדו את הפעולות וזמני המעקב. לפני שינוי פרופיל ודאו שנבדקה אפשרות של בעיה במתן.",
+      "הצליבו עם אחסון האינסולין, מחלה ושינויים בשגרה. תעדו מה הוחלף, מה ניתן ובאיזו דרך. סכמו מי יוודא שהמתן חודש ומתי ייבדקו גלוקוז וקטונים שוב. אם אין שיפור לאחר טיפול פנו מיד להערכה דחופה.",
     ],
     check: "היכן נמצאות הנחיות הגיבוי ומתי פונים לעזרה בלי לחכות להתראת משאבה?",
   },
   {
     group: "trouble",
     id: "low",
-    title: "ירידות חוזרות",
+    title: "סוכר נמוך וירידות חוזרות",
     question: "האם מדובר באירוע פעיל שמחייב טיפול או בדפוס חוזר בדוח?",
     detail: "duration",
-    aliases: "היפוגליקמיה היפו נמוך ירידה סוכר נמוך תלול",
+    aliases: "היפוגליקמיה היפו נמוך ירידה סוכר נמוך תלול hypo low גלוקגון פרכוס אובדן הכרה",
     emphasis:
-      "בבלבול חמור, אובדן הכרה, פרכוס או חוסר יכולת לבלוע בבטחה פעלו מיד לפי נוהל החירום להיפוגליקמיה והזעיקו עזרה רפואית. אין לתת מזון או שתייה דרך הפה למי שאינו יכול לבלוע.",
+      "בבלבול חמור, אובדן הכרה, פרכוס או חוסר יכולת לבלוע בבטחה, הפעילו מיד נוהל חירום. בקהילה בישראל חייגו 101. אין לתת דבר דרך הפה. בהיפוגליקמיה חמורה כשאי אפשר לקבל סוכר דרך הפה יש לתת גלוקגון לפי ההכשרה, הנוהל והוראות התכשיר.",
     steps: [
-      "בזמן אירוע פעלו לפי התוכנית האישית. כשיש פער בין ההרגשה לקריאת החיישן השתמשו במד סוכר לפי הנחיות המערכת. אין לעכב טיפול דחוף לצורך עיון בדוח.",
+      "העריכו הכרה ובליעה. כשיש פער בין ההרגשה לחיישן בדקו במד סוכר. אל תעכבו טיפול דחוף לצורך עיון בדוח או בירור טכני.",
+      "בהיפוגליקמיה אצל אדם ער שיכול לבלוע בבטחה, תנו גלוקוז מהיר לפי התוכנית האישית. בדקו שוב כעבור 15 דקות. אם עדיין נמוך חזרו על הטיפול לפי הנוהל ופנו לעזרה. בהחמרה הפעילו נוהל חירום.",
       "לאחר התייצבות סמנו את תחילת הירידה, המתן שקדם לה, פעילות גופנית והאם האוטומציה כבר הפחיתה או הפסיקה את הקצב.",
       "בדקו אם יש דפוס לפי שעות, ארוחות או פעילות. העבירו ירידות חוזרות להערכה קלינית ותעדו מי אחראי למעקב.",
     ],
@@ -466,6 +564,7 @@ export const lessons: Unit[] = [
     question: "מהו הרכיב החשוד ומה צריך לוודא אחרי טיפול בתקלה?",
     device: delivery,
     daily: "change",
+    emphasis: danger,
     aliases: "occlusion חסימה צינורית כאב אתר דבק עור",
     steps: [
       "זהו את קוד ההתראה המדויק ושעת הופעתה. בדקו האם המתן הופסק ומה הייתה הפעולה האחרונה.",
@@ -481,7 +580,7 @@ export const lessons: Unit[] = [
     question: "האם הבעיה בחיישן, בקשר למשאבה או בהעברת הנתונים לטלפון?",
     device: connections,
     detail: "lost",
-    aliases: "CGM ניתוק נתונים חסרים limited safe basal אות קליטה תקשורת",
+    aliases: "אין נתוני חיישן sensor signal loss CGM ניתוק נתונים חסרים limited safe basal אות קליטה תקשורת",
     steps: [
       "רשמו מתי נראתה הקריאה האחרונה בכל רכיב. בררו אם מדובר בחימום חיישן חדש, באובדן אות או בסיום חיי החיישן.",
       "זהו את מצב המשאבה ואת הפעולה שהיא מבקשת. בדקו את הקשר והמיקום לפי הדגם. כשאין מדידה אמינה השתמשו במד סוכר לפי התוכנית.",
@@ -520,6 +619,8 @@ export const lessons: Unit[] = [
     check: "אילו פעולות אפשר לבדוק על גוף המשאבה ומה דורש את השלט או הטלפון?",
   },
 
+  ...troubleshooting,
+  ...situations,
   {
     group: "reports",
     id: "platform",

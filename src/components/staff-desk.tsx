@@ -4,11 +4,20 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { StaffGuide } from "@/lib/staff-knowledge";
-import { lessons, sections, referencesByGroup, type Unit, type Section } from "@/lib/staff-curriculum";
+import {
+  lessons,
+  sections,
+  curriculumVersion,
+  topicSources,
+  relatedTopics,
+  type Unit,
+  type Section,
+} from "@/lib/staff-curriculum";
 import { findPump } from "@/lib/pumps";
 import { FACTS } from "@/lib/pump-types";
 import { PumpPortrait } from "./pump-shape";
 import { Icon } from "./icon";
+import { exercises, recordChoice, type Attempts } from "@/lib/staff-assessment";
 import { EVIDENCE_VERSION } from "@/lib/report";
 
 const StaffLab = dynamic(() => import("./staff-lab").then((m) => m.StaffLab), {
@@ -27,6 +36,8 @@ const symbols: Record<Section, string> = {
   settings:
     "M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10 M10 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
   trouble: "M10 4q2-3 4 0l8 14q1 3-2 3H4q-3 0-2-3z M12 9v4m0 4v.1",
+  complex: "M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 6v8 M15 10h8",
+  safety: "M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6",
   reports: "M3 3v17h18M6 14l4-5 4 3 6-7",
   cases: "M8 4H5q-2 0-2 2v14q0 2 2 2h14q2 0 2-2V6q0-2-2-2h-3M8 2h8v5H8z M8 13l3 3 5-5",
 };
@@ -53,6 +64,12 @@ function normalize(s: string) {
     .replace(/[״"'׳:־+\-]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+function rank(u: Unit, term: string) {
+  if (normalize(u.title).includes(term)) return 4;
+  if (normalize(u.aliases ?? "").includes(term)) return 3;
+  if (normalize(u.question).includes(term)) return 2;
+  return u.quiz ? 0 : 1;
 }
 function words(m: Model, u: Unit) {
   const daily = u.daily && m.daily[u.daily];
@@ -166,11 +183,7 @@ function ModelChapter({
   );
 }
 function TopicSources({ unit: u }: { unit: Unit }) {
-  const refs = [referencesByGroup[u.group === "cases" ? "reports" : u.group]];
-  if (u.group === "trouble") refs.push(referencesByGroup.daily);
-  if (u.id === "low")
-    refs.push(["ADA · היפוגליקמיה חמורה", "https://diabetes.org/living-with-diabetes/hypoglycemia-low-blood-glucose/severe"]);
-  if (u.id === "evidence") refs.push(["מחקר ההשוואה", "https://pubmed.ncbi.nlm.nih.gov/41677018/"]);
+  const refs = topicSources(u);
   return (
     <div className="desk-sources">
       <strong>להעמקה</strong>
@@ -182,24 +195,36 @@ function TopicSources({ unit: u }: { unit: Unit }) {
     </div>
   );
 }
-function CaseExercise({ unit }: { unit: Unit }) {
-  const [choice, setChoice] = useState<number | null>(null);
+function CaseExercise({
+  unit,
+  choice,
+  choose,
+  review,
+  next,
+}: {
+  unit: Unit;
+  choice?: number;
+  choose: (choice: number) => void;
+  review: () => void;
+  next?: () => void;
+}) {
   if (!unit.quiz) return null;
   const { answers, correct } = unit.quiz;
+  const answered = choice !== undefined;
   return (
     <section className="case-exercise">
-      <h3>איזה מידע יעזור יותר לברר את המקרה?</h3>
+      <h3>{unit.group === "safety" ? "בחרו את הצעד הראשון" : "איזה מידע יעזור יותר לברר את המקרה?"}</h3>
       <div className="case-answers">
         {answers.map((answer, i) => (
-          <button key={answer} aria-pressed={choice === i} onClick={() => setChoice(i)}>
+          <button key={answer} aria-pressed={choice === i} onClick={() => choose(i)}>
             {answer}
           </button>
         ))}
       </div>
       <div role="status">
-        {choice !== null && (
-          <p className="case-reason">
-            <strong>{choice === correct ? "נכון. " : "הנתון הזה לבדו אינו מספיק. "}</strong>
+        {answered && (
+          <p className="case-reason" data-correct={choice === correct}>
+            <strong>{choice === correct ? "נכון. " : "נסו שוב. "}</strong>
             {unit.check}
           </p>
         )}
@@ -207,10 +232,22 @@ function CaseExercise({ unit }: { unit: Unit }) {
       <p className="print-answer">
         {answers[correct]} · {unit.check}
       </p>
-      <p className="mt-3">
+      <p className={answered ? "mt-3" : "print-answer"}>
         <strong>המשך הבירור · </strong>
         {unit.steps[0]}
       </p>
+      {answered && (
+        <div className="assessment-actions no-print">
+          <button className="link" onClick={review}>
+            חזרה להסבר בפרק
+          </button>
+          {choice === correct && next && (
+            <button className="link" onClick={next}>
+              למקרה הבא ←
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -249,18 +286,8 @@ function StepList({ unit }: { unit: Unit }) {
 }
 
 export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?: string }) {
-  const { models, cases } = guide;
-  const scenarios: Unit[] = cases.map(([title, detail, review, tip, answers, correct], i) => ({
-    id: "case-" + (i + 1),
-    group: "cases",
-    title,
-    detail,
-    question: review,
-    steps: [guide.reviewPrompts[detail]],
-    quiz: { answers, correct },
-    check: tip,
-  }));
-  const all = [...lessons, ...scenarios];
+  const { models } = guide;
+  const all = [...lessons, ...exercises(guide)];
   const params = useSearchParams();
   const [q, search] = useState(params.get("q") ?? "");
   const [hash, setHash] = useState("");
@@ -274,8 +301,11 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
   const visible = model ? [model] : models;
   const initial =
     section === "timeline" ? "lost" : section === "cases" ? "case-1" : section === "compare" ? "correction" : "intro";
-  const unit = all.find((u) => u.id === hash) ?? all.find((u) => u.id === (params.get("topic") ?? initial)) ?? lessons[0]!;
+  const unit =
+    all.find((u) => u.id === hash) ?? all.find((u) => u.id === (params.get("topic") ?? initial)) ?? lessons[0]!;
   const related = all.filter((u) => u.group === unit.group);
+  const onward = (relatedTopics[unit.id] ?? []).map((id) => lessons.find((lesson) => lesson.id === id)!);
+  const challenge = all.find((u) => u.reviewId === unit.id && u.group === "safety");
   const idx = all.indexOf(unit);
   const root = useRef<HTMLElement>(null);
   const reading = useRef<HTMLDivElement>(null);
@@ -289,27 +319,33 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
     lab.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }
   const modelIntro = useRef<HTMLDivElement>(null);
+  function pickTopic() {
+    root.current?.focus({ preventScroll: true });
+    root.current?.scrollIntoView({ behavior: "instant" });
+  }
   function jumpToModels() {
     modelIntro.current?.focus({ preventScroll: true });
     modelIntro.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }
   const term = normalize(q);
   const matches = term
-    ? all.filter((u) => {
-        const haystack = normalize(
-          [
-            sections[u.group],
-            u.title,
-            u.question,
-            ...u.steps,
-            u.check,
-            u.aliases,
-            u.emphasis,
-            ...visible.map((m) => words(m, u)),
-          ].join(" "),
-        );
-        return term.split(" ").every((w) => haystack.includes(w));
-      })
+    ? all
+        .filter((u) => {
+          const haystack = normalize(
+            [
+              sections[u.group],
+              u.title,
+              u.question,
+              ...u.steps,
+              u.check,
+              u.aliases,
+              u.emphasis,
+              ...visible.map((m) => words(m, u)),
+            ].join(" "),
+          );
+          return term.split(" ").every((w) => haystack.includes(w));
+        })
+        .sort((a, b) => rank(b, term) - rank(a, term))
     : [];
   // Focus only after Next has committed the selected chapter and replaced search results.
   useLayoutEffect(() => {
@@ -338,7 +374,15 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
     if (scroll) search("");
   }
   const [done, mark] = useState<string[]>([]);
-  const progressKey = "staff-lessons-" + EVIDENCE_VERSION;
+  const [attempts, updateAttempts] = useState<Attempts>({});
+  const progressKey = "staff-lessons-" + EVIDENCE_VERSION + "-" + curriculumVersion;
+  const attemptKey = progressKey + "-answers";
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(attemptKey) ?? "{}");
+      if (saved && typeof saved === "object") updateAttempts(saved);
+    } catch {}
+  }, [attemptKey]);
   useEffect(() => {
     try {
       const raw = JSON.parse(sessionStorage.getItem(progressKey) ?? "[]");
@@ -346,7 +390,21 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
     } catch {}
   }, [progressKey]);
   const scope = (model?.id ?? "all") + "/";
-  const finished = (u: Unit) => done.includes(scope + u.id);
+  function choose(answer: number) {
+    const updated = recordChoice(attempts, scope + unit.id, answer);
+    updateAttempts(updated);
+    try {
+      sessionStorage.setItem(attemptKey, JSON.stringify(updated));
+    } catch {}
+  }
+  const finished = (u: Unit) =>
+    u.quiz ? attempts[scope + u.id]?.latest === u.quiz.correct : done.includes(scope + u.id);
+  const answered = related.filter((u) => attempts[scope + u.id]);
+  const firstCorrect = answered.filter((u) => attempts[scope + u.id]?.first === u.quiz?.correct);
+  const retry = answered.find((u) => !finished(u));
+  const nextCase = [...related.slice(related.indexOf(unit) + 1), ...related.slice(0, related.indexOf(unit))].find(
+    (u) => !finished(u),
+  );
   function toggle() {
     const next = finished(unit) ? done.filter((k) => k !== scope + unit.id) : [...done, scope + unit.id];
     mark(next);
@@ -358,7 +416,10 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
   return (
     <article ref={root} className="staff-desk" tabIndex={-1} aria-label="מרכז ידע לצוות">
       <header className="desk-head">
-        <h1>מרכז ידע לצוות</h1>
+        <div className="desk-title">
+          <h1>מרכז ידע לצוות</h1>
+          <p>טיוטה ללימוד בלבד · ללא אישור קליני</p>
+        </div>
         <div className="desk-search no-print">
           <Glyph path="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14 M15 15l6 6" />
           <input
@@ -378,11 +439,24 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
             </button>
           )}
         </div>
-        <button className="print-unit no-print" onClick={() => window.print()} aria-label="הדפסה של הפרק">
+        <button
+          className="print-unit no-print"
+          disabled={!!term}
+          onClick={() => window.print()}
+          aria-label="הדפסה של הפרק"
+        >
           <Glyph path="M6 8V3h12v5 M6 17H3V8h18v9h-3 M6 14h12v7H6z M17 11h1" />
           הדפסה
         </button>
       </header>
+      <nav className="safety-jumps no-print" aria-label="גישה מהירה לפרקי בטיחות">
+        <strong>
+          <Glyph path={symbols.trouble} /> בטיחות
+        </strong>
+        <button onClick={() => change("low")}>סוכר נמוך</button>
+        <button onClick={() => change("delivery")}>סוכר גבוה או הפסקת מתן</button>
+        <button onClick={() => change("duplicate")}>חשד למנה כפולה</button>
+      </nav>
       <div className="model-bar no-print" role="group" aria-label="בחירת משאבה">
         <button aria-pressed={!model} onClick={() => change(unit.id, "all", false)}>
           <Icon name="compare" />
@@ -421,17 +495,27 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
               </bdi>
             </div>
             <progress value={completeCount} max={all.length} aria-label="פרקים שסומנו כנלמדו" />
-            <p>{model ? <bdi>{model.short}</bdi> : "כל המשאבות"} · סימון עצמי</p>
+            <p>{model ? <bdi>{model.short}</bdi> : "כל המשאבות"} · לימוד ותרגול עצמי</p>
           </div>
-          <button className="urgent-jump" onClick={() => change("delivery")}>
-            <Glyph path={symbols.trouble} />
-            חשד להפסקת מתן
+          <button
+            className="link resume-lesson"
+            onClick={() => change((all.find((u) => !finished(u)) ?? lessons[0]!).id)}
+          >
+            {completeCount === all.length ? "חזרה להתחלה" : "לפרק הראשון שטרם הושלם"} ←
           </button>
         </aside>
         <div className="desk-reading" tabIndex={-1} ref={reading}>
           {term ? (
             <section className="desk-results">
               <h2 role="status">{matches.length ? matches.length + " תוצאות" : "לא נמצאו תוצאות"}</h2>
+              {model && (
+                <p>
+                  חיפוש בדגם <bdi>{model.short}</bdi> ·{" "}
+                  <button className="link" onClick={() => change(unit.id, "all", false)}>
+                    חיפוש בכל המשאבות
+                  </button>
+                </p>
+              )}
               {!matches.length && <p>נסו שם של פעולה או הגדרה, כמו ״חסימה״ או AIT.</p>}
               {matches.map((u) => (
                 <button key={u.id} onClick={() => change(u.id)}>
@@ -446,14 +530,35 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
             </section>
           ) : (
             <>
-              <nav className={"unit-index no-print" + (unit.group === "cases" ? " case-index" : "")} aria-label="פרקי הלימוד">
+              {unit.quiz && (
+                <div className="assessment-summary no-print">
+                  <strong>
+                    {sections[unit.group]} · {model?.short ?? "כל המשאבות"}
+                  </strong>
+                  <span>
+                    נענו {answered.length} מתוך {related.length} · נכון בניסיון ראשון {firstCorrect.length}
+                  </span>
+                  {retry && (
+                    <button className="link" onClick={() => change(retry.id)}>
+                      לחזרה על טעות
+                    </button>
+                  )}
+                  <small>תרגול עצמי בלשונית זו בלבד. אינו מקנה הסמכה.</small>
+                </div>
+              )}
+              <nav className={"unit-index no-print" + (unit.quiz ? " case-index" : "")} aria-label="פרקי הלימוד">
                 {related.map((u) => (
                   <button
                     key={u.id}
                     aria-current={unit === u ? "step" : undefined}
                     onClick={() => change(u.id, undefined, false)}
                   >
-                    {finished(u) && <Icon name="check" size={16} />}
+                    {finished(u) && (
+                      <span className="completed-unit">
+                        <Icon name="check" size={16} />
+                        <span className="sr-only">הושלם </span>
+                      </span>
+                    )}
                     {u.title}
                   </button>
                 ))}
@@ -463,8 +568,11 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                   <div className="chapter-kicker">
                     {sections[unit.group]}
                     <span aria-hidden /> <bdi>{model?.short ?? "כל המשאבות"}</bdi>
+                    <button className="chapter-picker no-print" onClick={pickTopic}>
+                      לנושאים ↑
+                    </button>
                   </div>
-                  <h2>{unit.title}</h2>
+                  <h2 aria-live="polite">{unit.title}</h2>
                   <p>{unit.question}</p>
                 </div>
                 {unit.emphasis && (
@@ -473,7 +581,17 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                     {unit.emphasis}
                   </p>
                 )}
-                {unit.quiz ? <CaseExercise unit={unit} /> : <StepList unit={unit} />}
+                {unit.quiz ? (
+                  <CaseExercise
+                    unit={unit}
+                    choice={attempts[scope + unit.id]?.latest}
+                    choose={choose}
+                    review={() => change(unit.reviewId!)}
+                    next={nextCase ? () => change(nextCase.id) : undefined}
+                  />
+                ) : (
+                  <StepList unit={unit} />
+                )}
                 <div className="lesson-jumps no-print">
                   {guide.practice && (
                     <button className="jump-models" onClick={() => rehearse(model?.id ?? device)}>
@@ -485,12 +603,14 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                     לפרטים לפי משאבה <Icon name="left" size={16} />
                   </button>
                 </div>
-                {unit.group !== "cases" && (
+                {!unit.quiz && (
                   <div className="teach-back">
                     <Icon name="message" />
                     <div>
                       <h3>
-                        {unit.group === "settings" || unit.group === "reports"
+                        {unit.group === "settings" ||
+                        unit.group === "reports" ||
+                        ["hospital", "distress", "handoff"].includes(unit.id)
                           ? "שאלה לדיון בצוות"
                           : "בקשו מהמטופל להסביר במילים שלו"}
                       </h3>
@@ -499,6 +619,20 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                   </div>
                 )}
               </div>
+              {!unit.quiz && (onward.length > 0 || challenge) && (
+                <nav className="related-topics no-print" aria-label="המשך הלימוד">
+                  {onward.map((u) => (
+                    <button key={u.id} onClick={() => change(u.id)}>
+                      {u.title} ←
+                    </button>
+                  ))}
+                  {challenge && (
+                    <button className="test-yourself" onClick={() => change(challenge.id)}>
+                      תרגול בטיחות · {challenge.title} ←
+                    </button>
+                  )}
+                </nav>
+              )}
               {guide.practice && (
                 <div className="inline-simulator no-print" tabIndex={-1} ref={lab}>
                   <StaffLab
@@ -513,7 +647,10 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
               )}
               <div className="model-intro" ref={modelIntro} tabIndex={-1}>
                 {!model && <h2>מה משתנה בין המשאבות?</h2>}
-                <p>טיוטה מקצועית · יש לאמת דגם, חיישן וגרסה מקומית לפני שימוש קליני. שינוי טיפול מחייב החלטה של הצוות המטפל.</p>
+                <p>
+                  טיוטה מקצועית · יש לאמת דגם, חיישן וגרסה מקומית לפני שימוש קליני. שינוי טיפול מחייב החלטה של הצוות
+                  המטפל.
+                </p>
               </div>
               <div className="model-grid" data-single={!!model}>
                 {visible.map((m) => (
@@ -529,13 +666,17 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                 ))}
               </div>
               <TopicSources unit={unit} />
-              <button
-                className="back-index no-print"
-                onClick={() => {
-                  root.current?.focus({ preventScroll: true });
-                  root.current?.scrollIntoView({ behavior: "instant" });
-                }}
-              >
+              <section className="observer-sheet">
+                <h3>למדריך · תצפית בתרגול עצמאי</h3>
+                <p>בקשו הדגמה ללא רמזים והסבר מתי לעצור ולפנות לעזרה. בדקו בתרחיש נוסף מי אחראי למעקב.</p>
+                <p>ביצוע עצמאי □ נדרש רמז □ נדרשת הדרכה חוזרת □ התרגול נעצר מטעמי בטיחות □</p>
+                <p>פעולה לחזרה ומועד הערכה נוספת ____________________________________</p>
+                <p>יש לתעד במערכת ההדרכה המורשית בלבד. אין לרשום פרטי מטופלים.</p>
+              </section>
+              <small className="edition-stamp">
+                גרסת לימוד <bdi>{curriculumVersion}</bdi> · להדרכה בלבד, בכפוף לאימות מקומי
+              </small>
+              <button className="back-index no-print" onClick={pickTopic}>
                 חזרה לבחירת משאבה ונושא ↑
               </button>
               <div className="chapter-actions no-print">
@@ -545,10 +686,12 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                     הקודם
                   </button>
                 )}
-                <button aria-pressed={finished(unit)} onClick={toggle}>
-                  <Icon name="check" size={18} />
-                  {finished(unit) ? "למדתי את הפרק" : "סימון כנלמד"}
-                </button>
+                {!unit.quiz && (
+                  <button aria-pressed={finished(unit)} onClick={toggle}>
+                    <Icon name="check" size={18} />
+                    {finished(unit) ? "למדתי את הפרק" : "סימון כנלמד"}
+                  </button>
+                )}
                 {idx < all.length - 1 && (
                   <button onClick={() => change(all[idx + 1]!.id)}>
                     הבא · {all[idx + 1]!.title}
