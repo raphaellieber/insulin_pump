@@ -37,7 +37,7 @@ export const decisions: Decision[] = [
     title: "הדרכה בחיי היום־יום",
     question:
       "מה צריך להדגים בהחלפת ציוד, בארוחות ובהתראות לילה? מי אחראי בבית הספר? מי יבדוק את הבנת המטופלים ואת דוגמאות המזון והמנות עם הדיאטנית?",
-    topics: ["topic/kids", "topic/meal", "topic/extended", "topic/change", "topic/sleep", "area/learn", "area/carbs"],
+    topics: ["topic/kids", "topic/meal", "topic/extended", "topic/change", "topic/sleep", "area/learn", "area/sensors", "area/carbs"],
   },
   {
     id: "followup",

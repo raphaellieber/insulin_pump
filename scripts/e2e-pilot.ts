@@ -54,7 +54,7 @@ try {
     );
   }
   const initialHeader = await headerPositions();
-  assert.equal(initialHeader.length, 8);
+  assert.equal(initialHeader.length, 9);
   // A redirect can swap the menu for one render and restore it before waitForURL.
   const watchTabs = await page.evaluateHandle(() => {
     const original = Array.from(document.querySelectorAll("#pages a"), (a) => a.textContent).join(" | ");
@@ -80,7 +80,20 @@ try {
   await watchTabs.dispose();
   assert.deepEqual(transientMenus, [], "the shared tabs must stay visible throughout the view switch");
   console.log("ok   logo, tabs and switch stay in place throughout staff and patient navigation");
+  await page.locator('#pages a[href="/sensors"]').click();
+  await page.waitForURL(base + "/sensors");
+  assert.equal(await page.locator("main article").count(), 3);
   await page.setViewportSize({ width: 375, height: 820 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('main a[href="#libre-2-plus"]').click();
+  await page.locator("#libre-2-plus:target").waitFor();
+  await page.locator('#libre-2-plus a[href="/pumps/omnipod-5"]').click();
+  await page.locator('main a[href="/sensors#dexcom-g7"]').click();
+  await page.locator("#dexcom-g7:target").waitFor();
+  await page.locator('main a[href="/compare?topic=sensor"]').click();
+  await page.locator('main a[href="/sensors"]').click();
+  await page.waitForURL(base + "/sensors");
+  console.log("ok   sensor guide links to compatible pumps and back from comparison");
   for (const [path, expected] of [
     ["/staff/login", "/staff"],
     ["/staff/patients/not-a-record", "/staff"],

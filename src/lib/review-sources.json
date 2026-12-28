@@ -1,6 +1,7 @@
 {
   "checkedOn": "2026-12-28",
   "sources": {
+    "CGM": {"name":"NHS continuous glucose monitoring and hybrid closed loop","url":"https://www.nhs.uk/tests-and-treatments/cgm-and-hcl-for-diabetes/"},
     "K": {"name":"Maccabi eligibility, device table and supplies","url":"https://www.maccabi4u.co.il/eligibilites/3286/"},
     "G": {"name":"Dexcom Israel sensor comparison","url":"https://www.dexcom.com/he-il/compare-cgm-systems"},
     "L": {"name":"Geffen Libre FAQ","url":"https://geffenmedical.co.il/freestyle-libre/freestyle-libre-faq/"},
@@ -219,6 +220,7 @@
     "rule/power": {"route":"verified","refs":["O438","X98","B55","M275"]},
     "area/clinic": {"route":"clinical","refs":["K"]},
     "area/learn": {"route":"clinical","refs":["NHS"]},
+    "area/sensors": {"route":"clinical","refs":["CGM","K","G","L","S145","O13","O320","O342","M180"]},
     "area/lab": {"route":"clinical","refs":["O356","X324","B286","M169"]},
     "area/staff": {"route":"clinical","refs":["O376","X152","B146","M151"]},
     "area/carbs": {"route":"clinical","refs":["FOOD"]}

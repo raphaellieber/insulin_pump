@@ -13,6 +13,7 @@ import { SCENE_IDS, TOPICS, type Topic, type TopicId } from "@/lib/guide-types";
 import { GUIDES } from "@/lib/guides";
 import { FACTS, type FactId } from "@/lib/pump-types";
 import { PUMPS, REVIEWED, SENSOR_PAIRING, sensorWearSources, findPump } from "@/lib/pumps";
+import { sensors } from "@/lib/sensors";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -51,6 +52,14 @@ export default async function PumpPage({ params }: Props) {
             ))}
           </h1>
           <p className="text-lg text-soft">{overview[pump.id]}</p>
+          <div className="flex flex-wrap items-center gap-x-3">
+            <span className="font-medium">חיישנים בהסדר עם מכבי</span>
+            {sensors.filter((sensor) => SENSOR_PAIRING[pump.id].includes(sensor.name)).map((sensor) => (
+              <a key={sensor.id} className="link inline-flex min-h-11 items-center gap-1" href={"/sensors#" + sensor.id}>
+                <bdi>{sensor.name}</bdi> <Icon name="left" size={16} />
+              </a>
+            ))}
+          </div>
           {pump.tubeless && <p>כדי שהגוף לא יחסום את התקשורת, החיישן והמשאבה צריכים להיות באותו צד של הגוף. לזה קוראים ״קו ראייה״.</p>}
           <GuideLinks />
           <div className="flex flex-wrap items-center gap-4">

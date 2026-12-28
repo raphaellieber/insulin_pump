@@ -1,4 +1,5 @@
 const icons = {
+  sensor: <><circle cx="10" cy="14" r="7"/><circle cx="10" cy="14" r="2"/><path d="M15 3a9 9 0 0 1 6 6m-7-2a5 5 0 0 1 3 3"/></>,
   home: <path d="M3 10L12 3l9 7v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z" />,
   pump: <><rect x="5" y="4" width="14" height="18" rx="3"/><path d="M9 4V2m6 2V2M8 9h8v3H8z"/><circle cx="12" cy="17" r="2"/></>,
   message: <><path d="M8 19H6l-4 3V7a4 4 0 014-4h12a4 4 0 014 4v8a4 4 0 01-4 4Z"/><path d="M7 9h10M7 13h6"/></>,

@@ -255,6 +255,11 @@ export function CompareTable({
                   )}
                 </div>
                 {heading && terms[f] && <span className="block text-sm font-normal text-ink">{terms[f]}</span>}
+                {heading && f === "sensor" && (
+                  <Link href="/sensors" className="link inline-block py-1 text-sm font-medium">
+                    להשוואת חיישנים
+                  </Link>
+                )}
               </th>
               {shown.map((p) => (
                 <td role="cell" key={p.id} className="block py-1.5 md:table-cell md:border-t md:border-line md:p-4 md:align-top">

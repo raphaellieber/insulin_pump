@@ -12,6 +12,7 @@ const pages = [
   ["/", "דף הבית", "home"],
   ["/learn", "איך זה עובד", "play"],
   ["/pumps", "המשאבות", "pump"],
+  ["/sensors", "חיישנים", "sensor"],
   ["/compare", "השוואת משאבות", "compare"],
   ["/questionnaire", "שאלון לפגישה", "staff"],
 ] as const;
