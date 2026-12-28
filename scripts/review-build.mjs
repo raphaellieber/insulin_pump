@@ -12,7 +12,7 @@ export function reviewDigest() {
       if (file.endsWith("review-signoffs.json") || file.endsWith(".test.ts")) continue;
       hash.update(file + "\0");
       const bytes = readFileSync(file);
-      hash.update(/\.(tsx?|json|css)$/.test(file) ? bytes.toString().replaceAll("\r\n", "\n") : bytes);
+      hash.update(/\.(tsx?|json|css|svg)$/.test(file) ? bytes.toString().replaceAll("\r\n", "\n") : bytes);
     }
   }
   return hash.digest("hex");
