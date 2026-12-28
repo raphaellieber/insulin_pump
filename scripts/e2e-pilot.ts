@@ -17,7 +17,7 @@ const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "star
   },
   stdio: ["ignore", "ignore", "inherit"],
 });
-const browser = await chromium.launch({ channel: process.env.BROWSER || "msedge" });
+const browser = await chromium.launch({ channel: process.env.BROWSER || "msedge", ignoreDefaultArgs: ["--hide-scrollbars"] });
 try {
   for (
     let i = 0;
@@ -37,6 +37,29 @@ try {
   page.on("request", (req) => {
     if (req.method() === "POST") errors.push("Unexpected POST " + req.url());
   });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(base + "/questionnaire");
+  await page.getByRole("button", { name: "מתחילים" }).waitFor();
+  async function headerPositions() {
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator(".navigation .wordmark, #pages a, .view-switch > *").evaluateAll((els) =>
+      els.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x, y, width, height];
+      }),
+    );
+  }
+  const initialHeader = await headerPositions();
+  assert.equal(initialHeader.length, 8);
+  await page.locator(".view-switch a").click();
+  await page.waitForURL(base + "/staff");
+  await page.locator(".staff-desk").waitFor();
+  assert.deepEqual(await headerPositions(), initialHeader);
+  await page.locator(".view-switch a").click();
+  await page.waitForURL(base + "/questionnaire");
+  assert.deepEqual(await headerPositions(), initialHeader);
+  console.log("ok   logo, tabs and switch stay in place across short and long views");
+  await page.setViewportSize({ width: 375, height: 820 });
   for (const [path, expected] of [
     ["/staff/login", "/staff"],
     ["/staff/patients/not-a-record", "/staff"],
