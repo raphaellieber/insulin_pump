@@ -59,8 +59,10 @@ export function Lab({ professional }: { professional: boolean }) {
   }
   useEffect(() => {
     const query = new URLSearchParams(location.search);
+    const scenario = query.get("scenario");
     if (query.get("staff") === "1" && professional) teach(true);
     if (query.get("day") === "1") visit(0);
+    else if (scenario && Object.hasOwn(events, scenario)) start(scenario as EventKey, "try");
     else {
       const selected = practiceMeals.find((m) => m.id === query.get("meal"));
       if (selected) {

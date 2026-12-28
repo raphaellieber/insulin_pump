@@ -84,6 +84,28 @@ try {
   }
   console.log("ok   per-device state, shared clock, custom day, mobile and desktop");
   await page.setViewportSize({ width: 340, height: 780 });
+  for (const [href, target] of [
+    ["/lab", "meal"],
+    ["/lab?scenario=wear", "wear"],
+    ["/lab?scenario=change", "change"],
+    ["/israel#support", "support"],
+    ["/israel#returns", "returns"],
+  ] as const) {
+    await page.goto(base + "/start");
+    const faq = page.locator(`main details:has(a[href="${href}"])`);
+    await faq.locator("summary").click();
+    await fit();
+    await faq.locator("a").click();
+    if (target === "support" || target === "returns") {
+      await page.locator("#" + target).waitFor();
+      if (target === "returns") await page.locator('#returns a[href*=".pdf"]').first().waitFor();
+      else assert.equal(await page.locator('main a[href^="tel:"]').count(), 4);
+    } else {
+      await page.locator(`.q-console select:has(option[value="${target}"]:checked)`).waitFor();
+    }
+    await fit();
+  }
+  console.log("ok   daily life answers open the matching exercises, support numbers and return forms");
   for (const path of ["/start", "/israel", "/family", "/visit", "/staff/evidence", "/carbs/practice"]) {
     await page.goto(base + path);
     await page.locator("main h1").first().waitFor();

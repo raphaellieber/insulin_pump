@@ -11,9 +11,11 @@ export default function Israel() {
   return (
     <div className="wrap grid gap-5">
       <h1>משאבות בישראל · מידע לחברי מכבי</h1>
+      <p>ההסדרים עשויים להשתנות בין קופות ובין גרסאות. לפני הזמנה בדקו את הזכאות האישית ואת התנאים העדכניים.</p>
+      <h2 id="support">תמיכה טכנית לפי דגם</h2>
       <p>
-        מידע כללי להכנה לפגישה. לקופות אחרות ולגרסאות אחרות ייתכנו הסדרים שונים. לפני הזמנה בדקו את הזכאות האישית ואת התנאים
-        העדכניים.
+        לתמיכה טכנית התקשרו לספק של הדגם שלכם. אם נדרשת החלפה, משאבה מאותו דגם תישלח למכון הסוכרת או למרפאה שלכם.
+        אם יש חשש שאספקת האינסולין נפסקה, פעלו מיד לפי תוכנית הגיבוי האישית. אם אין תוכנית או שיש ספק, פנו מיד לעזרה רפואית.
       </p>
       <section className="grid gap-3 md:grid-cols-2">
         {PUMPS.map((p) => (
@@ -51,17 +53,19 @@ export default function Israel() {
         ))}
       </section>
       <h2>מה כדאי להכין?</h2>
-      {logistics.map(([title, body]) => (
-        <section className="panel grid gap-2" key={title}>
+      {logistics.map(({ id, title, body, links }) => (
+        <section className="panel grid gap-2" key={id} id={id}>
           <h3>{title}</h3>
-          <p>{body}</p>
-          <a className="link text-sm" href={coverage}>
-            לדף הזכאות והטפסים של מכבי · עודכן {coverageEdition}
-          </a>
+          <p className="max-w-prose">{body}</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {links.map(([label, href]) => (
+              <a className="link" key={href} href={href}>{label}</a>
+            ))}
+          </div>
         </section>
       ))}
       <section className="grid gap-2 rounded-2xl p-5 bg-sun-pale">
-        <h2>עדיין צריך לברר עם הספק והמרפאה</h2>
+        <h2>מה עוד כדאי לבדוק?</h2>
         <p>המידע בנושאים האלה טרם אומת לגרסה המקומית. סמנו מה כבר בדקתם. הסימונים לא נשמרים.</p>
         {verifyLocally.map((t) => (
           <label className="min-h-11 flex items-center gap-3" key={t}>
