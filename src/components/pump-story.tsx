@@ -24,7 +24,7 @@ export function PumpStory({ pump, scenes, voiced }: { pump: Pump; scenes: readon
           <PumpScene pump={pump} id={id} />
         )
       }
-      audio={voiced ? (id) => `/audio/${pump.id}/${id}.mp3?v=2` : undefined}
+      audio={voiced ? (id) => `/audio/${pump.id}/${id}.mp3?v=3` : undefined}
     />
   );
 }

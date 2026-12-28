@@ -41,7 +41,8 @@ const clinicalFrom = (form: FormData) =>
     dailyUnits: form.get("dailyUnits"),
     weightKg: form.get("weightKg"),
     rapidInsulin6m: form.get("rapidInsulin6m") === "on",
-    regularCgm: form.get("regularCgm") === "on",
+    cgmEntitlement: form.get("cgmEntitlement") === "on",
+    diabetesRecommendation: form.get("diabetesRecommendation") === "on",
     pregnancy: form.get("pregnancy") ?? "no",
     criteria: form.getAll("criteria"),
   });

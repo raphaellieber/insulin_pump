@@ -12,7 +12,7 @@ import { PumpStory } from "@/components/pump-story";
 import { SCENE_IDS, TOPICS, type Topic, type TopicId } from "@/lib/guide-types";
 import { GUIDES } from "@/lib/guides";
 import { FACTS, type FactId } from "@/lib/pump-types";
-import { PUMPS, REVIEWED, SENSOR_PAIRING, findPump } from "@/lib/pumps";
+import { PUMPS, REVIEWED, SENSOR_PAIRING, sensorWearSources, findPump } from "@/lib/pumps";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -31,7 +31,7 @@ export default async function PumpPage({ params }: Props) {
     "omnipod-5": "המשאבה מודבקת לעור בלי צינורית. מפעילים אותה בשלט נפרד שצריך לקחת איתכם לארוחות.",
     "tandem-mobi": "אפשר לשאת את המשאבה בכיס או בנרתיק על הגוף. יש לה צינורית, וכדי להפעיל את האפליקציה צריך אייפון.",
     "tandem-tslim":
-      "את המשאבה עם הצינורית נושאים בכיס או על החגורה. מפעילים אותה במסך מגע או בטלפון מתאים. בגרסה שבדקנו אין תפריטים בעברית.",
+      "את המשאבה עם הצינורית נושאים בכיס או על החגורה. מפעילים אותה במסך המגע. בטלפון תואם אפשר לצפות בנתונים ולתת בולוס רגיל. בגרסה שבדקנו אין תפריטים בעברית.",
     "minimed-780g":
       "את המשאבה עם הצינורית נושאים בכיס או על החגורה. מפעילים אותה בכפתורים. בטלפון אפשר לראות נתונים אבל אי אפשר לתת אינסולין.",
   };
@@ -118,8 +118,13 @@ export default async function PumpPage({ params }: Props) {
               </ul>
               <p>{pump.facts.sensor.text}</p>
               <a href={pump.facts.sensor.source} className="link text-sm" target="_blank" rel="noreferrer">
-                לפי דף הזכאות של מכבי
+                שילובי החיישנים לפי מכבי
               </a>
+              {sensorWearSources[pump.id].map(([name, url]) => (
+                <a key={name} className="link text-sm block" href={url} target="_blank" rel="noreferrer">
+                  משך השימוש בחיישן <bdi>{name}</bdi>
+                </a>
+              ))}
             </dd>
           </div>
           {(Object.keys(FACTS) as FactId[])

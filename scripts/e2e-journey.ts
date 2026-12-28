@@ -88,6 +88,22 @@ try {
     await page.goto(base + path);
     await page.locator("main h1").first().waitFor();
     await fit();
+    if (path === "/staff/evidence") {
+      const verified = page.locator('a[href="/staff/evidence?filter=verified"]');
+      const count = Number(await verified.locator("b").innerText());
+      assert(count > 0);
+      await verified.click();
+      await page.locator('a[href="/staff/evidence?filter=verified"][aria-current=page]').waitFor();
+      assert.equal(await page.locator("main details article").count(), count);
+      await page.getByRole("link", { name: "דף החלטות לצוות", exact: true }).click();
+      const target = page.locator('a[href$="discussion=target"]');
+      await target.waitFor();
+      await fit();
+      await target.click();
+      await page.locator("main details[open] article").first().waitFor();
+      assert.equal(await page.locator("main details article").count(), 6);
+      await fit();
+    }
     if (path === "/start") await page.locator("main select").first().selectOption({ index: 1 });
     if (path === "/family") {
       await page.locator("main select").first().selectOption({ index: 1 });

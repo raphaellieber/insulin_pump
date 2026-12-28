@@ -4,7 +4,7 @@ import { matchPumps, RULES_VERSION, type Match } from "./matching";
 import type { ClinicalFacts } from "./clinical";
 import { QUESTIONNAIRE_VERSION, type Answers } from "./questions";
 
-export const EVIDENCE_VERSION = "IL-2026-12-28.3";
+export const EVIDENCE_VERSION = "IL-2026-12-28.4";
 export type Report = {
   version: string;
   evidence: string;

@@ -17,3 +17,12 @@ export function reviewDigest() {
   }
   return hash.digest("hex");
 }
+
+// Rule descriptions alone do not capture changes in the implementation or its inputs.
+export function ruleDigest() {
+  const hash = createHash("sha256");
+  for (const name of ["matching", "clinical", "questions", "pumps", "systems"]) {
+    hash.update(readFileSync("src/lib/" + name + ".ts", "utf8").replaceAll("\r\n", "\n"));
+  }
+  return hash.digest("hex");
+}

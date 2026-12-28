@@ -1,5 +1,7 @@
 # Which clinical review items need a decision?
 
+> Historical audit. The [follow-up review](clinical-source-checks.md) resolves the 19 desktop checks and records the current disposition of all 182 items. Use the [decision sheet](https://insulinpump.vercel.app/staff/evidence?discussion=sheet) for the remaining questions.
+
 28 December 2026 · Application revision `c89b2b0` · Evidence digest `bfdc66404175360cfbfb9f89bf166be2f9f0fe36acdea12f0959504c4d4b120c`
 
 **Start with four product choices and six clinical discussions.** A local device or procurement lead can handle the supplier questions. The remaining 121 entries can be handled through source review and editorial work. Clinical authorization for the pilot remains a separate step.

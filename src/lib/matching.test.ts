@@ -7,7 +7,7 @@ import { cleanAnswer } from "./questions";
 import { attention, currentStep, nextManualStep, trialDaysLeft } from "./progress";
 
 const today = new Date("2026-12-22T10:00:00Z");
-const adult: ClinicalFacts = { diabetesType: "type1", dailyUnits: 40, weightKg: 70, rapidInsulin6m: true, regularCgm: true, pregnancy: "no", criteria: ["hba1c"] };
+const adult: ClinicalFacts = { diabetesType: "type1", dailyUnits: 40, weightKg: 70, rapidInsulin6m: true, cgmEntitlement: true, diabetesRecommendation: true, pregnancy: "no", criteria: ["hba1c"] };
 const run = (clinical: Partial<ClinicalFacts> = {}, answers: Answers = {}, birth = "1990-01-01") => {
   const list = matchPumps({ ...adult, ...clinical }, birth, answers, today);
   return { list, of: (id: string) => list.find((m) => m.pump.id === id)!, rules: (id: string) => list.find((m) => m.pump.id === id)!.findings.map((f) => f.rule) };
@@ -16,11 +16,26 @@ const run = (clinical: Partial<ClinicalFacts> = {}, answers: Answers = {}, birth
 describe("eligibility", () => {
   it("lets an eligible adult consider all four", () => expect(run().list.map((m) => m.level)).toEqual(["fits", "fits", "fits", "fits"]));
   it("blocks every hybrid for type 2", () => expect(run({ diabetesType: "type2", criteria: ["resistance"] }).list.every((m) => m.level === "blocked")).toBe(true));
-  it("asks adults for regular sensor use and six months of rapid insulin", () => {
-    expect(run({ regularCgm: false }).rules("omnipod-5")).toContain("adult-cgm");
+  it("checks adult sensor entitlement, a recommendation and six months of rapid insulin", () => {
+    expect(run({ cgmEntitlement: false }).rules("omnipod-5")).toContain("adult-cgm");
     expect(run({ rapidInsulin6m: false }).rules("omnipod-5")).toContain("adult-rapid");
   });
-  it("does not ask that of a child", () => expect(run({ regularCgm: false, rapidInsulin6m: false }, {}, "2015-01-01").of("omnipod-5").level).toBe("fits"));
+  it("does not infer either entitlement or recommendation from legacy usage", () => {
+    const check = (c: Partial<ClinicalFacts>) => run(c).list[0]!.findings.find(f => f.rule === "adult-cgm")?.text;
+    const legacy = { regularCgm: true, cgmEntitlement: undefined, diabetesRecommendation: undefined };
+    expect(check(legacy)).toMatch(/זכאות.*המלצה/);
+    expect(check({ diabetesRecommendation: false })).toContain("המלצה");
+    expect(check({ diabetesRecommendation: false })).not.toContain("זכאות");
+    expect(check({ cgmEntitlement: false })).not.toContain("המלצה");
+    expect(check({})).toBeUndefined();
+  });
+  it("describes the Tandem upper TDI input separately from device warnings", () => {
+    for (const id of ["tandem-tslim","tandem-mobi"]) {
+      expect(run({dailyUnits:200}).rules(id)).not.toContain("dose-range");
+      expect(run({dailyUnits:201}).of(id).findings.find(f=>f.rule==="dose-range")?.text).toContain("להזין");
+    }
+  });
+  it("does not ask that of a child", () => expect(run({ cgmEntitlement: false, rapidInsulin6m: false }, {}, "2015-01-01").of("omnipod-5").level).toBe("fits"));
   it("does not count the type 2 criterion for type 1", () => expect(run({ criteria: ["resistance"] }).rules("omnipod-5")).toContain("criterion"));
   it("blocks under the minimum age", () => expect(run({}, {}, "2025-06-01").list.every((m) => m.level === "blocked")).toBe(true));
 });

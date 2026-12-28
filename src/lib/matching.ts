@@ -12,7 +12,7 @@ import type { Pump } from "./pump-types";
  * check   staff must settle something before choosing it
  * plus / minus   qualitative trade-offs, kept separate from eligibility and clinical checks.
  */
-export const RULES_VERSION = "טיוטה 4";
+export const RULES_VERSION = "טיוטה 5";
 
 type Kind = "block" | "check" | "plus" | "minus";
 export type Finding = { rule: string; kind: Kind; text: string; weight: number };
@@ -83,11 +83,15 @@ export const RULES: Rule[] = [
     id: "adult-cgm",
     group: "eligibility",
     source: "maccabi",
-    describe: "מגיל 18, למערכת היברידית: שימוש קבוע בחיישן סוכר. אישור זמני לתקופת ההיריון לא נחשב.",
-    evaluate: ({ clinical, age }) =>
-      clinical.diabetesType === "type1" &&
-      age >= 18 &&
-      !clinical.regularCgm && { kind: "check", text: "לא סומן שימוש קבוע בחיישן סוכר" },
+    describe: "מגיל 18 נדרשות זכאות קבועה לניטור סוכר רציף והמלצה ממומחה בסוכרת או ממרפאת סוכרת. אישור זמני להיריון אינו מספיק.",
+    evaluate: ({ clinical, age }) => {
+      if (clinical.diabetesType !== "type1" || age < 18) return null;
+      const missing = [
+        !clinical.cgmEntitlement && "זכאות קבועה לניטור סוכר רציף",
+        !clinical.diabetesRecommendation && "המלצה ממומחה בסוכרת או ממרפאת סוכרת",
+      ].filter(Boolean);
+      return missing.length ? { kind: "check", text: "יש לוודא " + missing.join(" וגם ") } : null;
+    },
   },
   {
     id: "min-age",
@@ -125,7 +129,12 @@ export const RULES: Rule[] = [
       if (units && units < p.dose.min)
         return { kind: "check", text: `המצב האוטומטי מיועד למינון של ${p.dose.min} יחידות ביום לפחות` };
       if (units && p.dose.max && units > p.dose.max)
-        return { kind: "check", text: `המצב האוטומטי מוגבל למינון של ${p.dose.max} יחידות ביום` };
+        return {
+          kind: "check",
+          text: p.id === "tandem-mobi" || p.id === "tandem-tslim"
+            ? "המינון שנרשם גבוה מהערך המרבי שאפשר להזין בשדה האינסולין היומי ב־Control-IQ+ (200 יחידות). יש לברר זאת עם הצוות."
+            : `המצב האוטומטי מוגבל למינון של ${p.dose.max} יחידות ביום`,
+        };
       if (kg && p.minWeightKg && kg < p.minWeightKg)
         return { kind: "check", text: `המצב האוטומטי מיועד למשקל של ${p.minWeightKg} ק״ג לפחות` };
       return null;

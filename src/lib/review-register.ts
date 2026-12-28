@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { PUMPS } from "./pumps";
+import { createHash } from "node:crypto";
+import { PUMPS, sensorWearSources } from "./pumps";
 import { FACTS, type FactId } from "./pump-types";
 import { systems } from "./systems";
 import { GUIDES } from "./guides";
@@ -8,6 +9,56 @@ import { RULES } from "./matching";
 import { clinicDate } from "./dates";
 import { coverage } from "./israel";
 import records from "./review-signoffs.json";
+import checks from "./source-checks.json";
+import evidence from "./review-sources.json";
+import recordings from "./recordings.json";
+
+const routes = z.enum(["verified", "clinical", "supplier", "product"]);
+const items = z.record(z.string(), z.object({ route: routes, refs: z.array(z.string()).min(1) })).parse(evidence.items);
+const sources: Record<string, { name: string; url: string }> = evidence.sources;
+const snapshot: Record<string, string> = checks;
+const audioIndex: Record<string, string> = recordings;
+
+export const reviewLabels = {
+  verified: "נבדק מול המקור",
+  editorial: "לבדיקה חוזרת מול המקור",
+  supplier: "לבירור עם הספק",
+  clinical: "להחלטת הצוות",
+  product: "להחלטת מוצר",
+  approved: "אושר קלינית",
+};
+
+function reference(code: string) {
+  const key = sources[code] ? code : code.replace(/\d+$/, "");
+  const source = sources[key];
+  if (!source) throw Error("Unknown evidence key " + code);
+  const page = code.slice(key.length);
+  return { name: source.name + (page ? " · PDF " + page : ""), url: source.url + (page ? "#page=" + page : "") };
+}
+
+type Claim = { id: string; area: string; title: string; text: string; sources: string[]; impacts: string };
+export function sourceCheck(item: Claim, ruleRevision: string) {
+  const plan = items[item.id];
+  const references = plan?.refs.map(reference) ?? [];
+  const key = item.id.split("/audio/").join("/");
+  const revision = createHash("sha256")
+    .update(
+      JSON.stringify([
+        item.id,
+        item.area,
+        item.title,
+        item.text,
+        item.sources,
+        references.map((r) => [r.name, r.url]),
+        item.id.startsWith("rule/") ? ruleRevision : "",
+        item.id.includes("/audio/") ? audioIndex[key] : "",
+      ]),
+    )
+    .digest("hex");
+  const route: z.infer<typeof routes> | "editorial" =
+    plan?.route === "verified" && snapshot[item.id] !== revision ? "editorial" : (plan?.route ?? "editorial");
+  return { references, revision, route, checkedOn: route === "verified" ? evidence.checkedOn : null };
+}
 
 export const signoff = z.object({
   status: z.enum(["approved", "hold"]),
@@ -29,8 +80,8 @@ export function state(
   if (entry.date > today || entry.next <= today) return "expired";
   return "approved";
 }
-export function claims(digest: string) {
-  const list: { id: string; area: string; title: string; text: string; sources: string[]; impacts: string }[] = [];
+export function claims(digest: string, ruleRevision = process.env.RULE_DIGEST ?? "") {
+  const list: Claim[] = [];
   for (const p of PUMPS) {
     const sys = systems[p.id];
     const scope = p.short + " · " + sys.edition + " · " + p.facts.sensor.text;
@@ -40,7 +91,7 @@ export function claims(digest: string) {
         area: scope,
         title: FACTS[key as FactId],
         text: fact.text,
-        sources: [fact.source],
+        sources: [fact.source, ...(key === "sensor" ? sensorWearSources[p.id].map(([, url]) => url) : [])],
         impacts: "השוואה, כללי התאמה, הסברים בתיק ובדף הדגם",
       });
     }
@@ -59,7 +110,7 @@ export function claims(digest: string) {
         id: p.id + "/audio/" + key,
         area: scope,
         title: scene.title,
-        text: scene.text,
+        text: [scene.text, scene.note].filter(Boolean).join(" "),
         sources: [sys.source, "/audio/" + p.id + "/" + key + ".mp3"],
         impacts: "תסריט, קריינות ותצוגת המכשיר",
       });
@@ -106,5 +157,15 @@ export function claims(digest: string) {
       sources: [source],
       impacts,
     });
-  return list.map((item) => ({ ...item, entry: register[item.id], status: state(register[item.id], digest) }));
+  return list.map((item) => {
+    const status = state(register[item.id], digest);
+    const check = sourceCheck(item, ruleRevision);
+    return {
+      ...item,
+      ...check,
+      entry: register[item.id],
+      status,
+      queue: status === "approved" ? ("approved" as const) : check.route,
+    };
+  });
 }

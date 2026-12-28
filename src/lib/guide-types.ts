@@ -26,7 +26,7 @@ export type Topic = { short: string; more: string[]; sources: string[]; verify?:
 export type Guide = {
   /** Which user guide most of the topics rest on. Shown to readers. */
   basis: string;
-  scenes: Record<SceneId, { title: string; text: string }>;
+  scenes: Record<SceneId, { title: string; text: string; note?: string }>;
   fits: string[];
   consider: string[];
   topics: Record<TopicId, Topic>;

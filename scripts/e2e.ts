@@ -863,7 +863,8 @@ try {
   await staff.fill("[name=dailyUnits]", "42");
   await staff.fill("[name=weightKg]", "66");
   await staff.check("[name=rapidInsulin6m]");
-  await staff.check("[name=regularCgm]");
+  await staff.check("[name=cgmEntitlement]");
+  await staff.check("[name=diabetesRecommendation]");
   await staff.check("[name=criteria][value=hba1c]");
   await staff.check("[name=consent]");
   await staff.screenshot({ path: path.join(shots, "d-new.png"), fullPage: true });

@@ -11,8 +11,10 @@ export function ClinicalFields({ value }: { value?: ClinicalFacts }) {
         <label className="field"><span>משקל (ק״ג)</span><input name="weightKg" type="number" inputMode="decimal" min="5" max="350" step="any" defaultValue={value?.weightKg ?? ""} /></label>
       </div>
       <div className="grid gap-2">
+        <strong>מערכת היברידית במכבי · סוכרת סוג 1 מגיל 18</strong>
         <label className="flex items-start gap-3 py-1"><input type="checkbox" name="rapidInsulin6m" defaultChecked={value?.rapidInsulin6m} className="mt-1" />שימוש באינסולין קצר טווח במשך 6 חודשים לפחות</label>
-        <label className="flex items-start gap-3 py-1"><input type="checkbox" name="regularCgm" defaultChecked={value?.regularCgm} className="mt-1" />שימוש קבוע בחיישן סוכר (לא באישור זמני לתקופת ההיריון)</label>
+        <label className="flex items-start gap-3 py-1"><input type="checkbox" name="cgmEntitlement" defaultChecked={value?.cgmEntitlement} className="mt-1" />זכאות קבועה לניטור סוכר רציף (אישור זמני להיריון אינו מספיק)</label>
+        <label className="flex items-start gap-3 py-1"><input type="checkbox" name="diabetesRecommendation" defaultChecked={value?.diabetesRecommendation} className="mt-1" />התקבלה המלצה למערכת היברידית ממומחה בסוכרת או ממרפאת סוכרת</label>
       </div>
       <fieldset className="grid gap-2">
         <legend className="mb-1 font-medium">תנאי הזכאות למשאבה במכבי</legend>

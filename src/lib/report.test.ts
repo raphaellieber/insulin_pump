@@ -12,7 +12,7 @@ const adult: ClinicalFacts = {
   weightKg: 65,
   pregnancy: "no",
   rapidInsulin6m: true,
-  regularCgm: true,
+  cgmEntitlement: true, diabetesRecommendation: true,
   criteria: ["hba1c"],
 };
 const birth = "1980-01-01";

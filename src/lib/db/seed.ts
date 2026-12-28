@@ -12,7 +12,7 @@ const DAY = 86_400_000;
 
 const base: ClinicalFacts = {
   diabetesType: "type1", dailyUnits: 40, weightKg: 70, rapidInsulin6m: true,
-  regularCgm: true, pregnancy: "no", criteria: ["hba1c"],
+  cgmEntitlement: true, diabetesRecommendation: true, pregnancy: "no", criteria: ["hba1c"],
 };
 
 const answers = (over: Answers = {}): Answers => ({

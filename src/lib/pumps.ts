@@ -11,7 +11,12 @@ const MACCABI = "https://www.maccabi4u.co.il/eligibilites/3286/";
 const MEDTRONIC_IL = "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system";
 const MEDTRONIC_GUIDE = MINI_MANUAL;
 const TSLIM_GUIDE = TSLIM_MANUAL;
-const TANDEM_IL = "https://tandemisrael.co.il/";
+export const sensorWearSources: Record<PumpId, [string, string][]> = {
+  "omnipod-5": [["Dexcom G7", "https://www.dexcom.com/he-il/compare-cgm-systems"], ["Libre 2 Plus","https://geffenmedical.co.il/freestyle-libre/freestyle-libre-faq/"]],
+  "tandem-mobi": [["Dexcom G7", "https://www.dexcom.com/he-il/compare-cgm-systems"]],
+  "tandem-tslim": [["Dexcom G7", "https://www.dexcom.com/he-il/compare-cgm-systems"]],
+  "minimed-780g": [["Simplera Sync", MINI_SENSOR_IL + "#page=145"]],
+};
 const MOBI_GUIDE = MOBI_MANUAL;
 const GEFFEN_CONTROLLER = "https://geffenmedical.co.il/omnipod5/controller/";
 
@@ -60,10 +65,10 @@ export const PUMPS: Pump[] = [
     mm: { w: 79.5, h: 50.8, d: 15.2 },
     facts: {
       sensor: { text: "Dexcom G7 לעד 10 ימים", source: MACCABI },
-      size: { text: "\u206679.5 × 50.8 × 15.2\u2069 מ״מ, 112 גרם", source: TSLIM_GUIDE },
+      size: { text: "\u206679.5 × 50.8 × 15.2\u2069 מ״מ, 112 גרם עם מיכל מלא", source: TSLIM_GUIDE + "#page=444" },
       reservoir: { text: "עד 300 יחידות", source: TSLIM_GUIDE },
       tubing: { text: "עם צינורית. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל יומיים או שלושה, לפי סוג האינסולין", source: TSLIM_GUIDE },
-      control: { text: "במסך המגע של המשאבה, או מהטלפון (אייפון או אנדרואיד)", source: TANDEM_IL, verify: "צריך לוודא שדגם הטלפון נתמך" },
+      control: { text: "השליטה המלאה היא במסך המגע של המשאבה. באייפון או באנדרואיד תואמים אפשר לצפות בנתונים ולתת בולוס רגיל דרך האפליקציה", source: TSLIM_GUIDE + "#page=143", verify: "צריך לוודא שדגם הטלפון נתמך" },
       ...systemFacts("tandem-tslim"),
       water: { text: "מנתקים לפני שחייה. עמידות בטבילה מקרית עד 0.91 מטר למשך עד 30 דקות (IP27)", source: TSLIM_GUIDE },
       power: { text: "סוללה נטענת, בכבל. אפשר להטעין מעט בכל יום, כ־10 עד 15 דקות", source: TSLIM_GUIDE },
@@ -90,7 +95,7 @@ export const PUMPS: Pump[] = [
       water: { text: "מנתקים לפני שחייה. משאבה חדשה עם מיכל מותקן עמידה עד 2.4 מטרים למשך עד שעתיים (IP28)", source: MOBI_GUIDE },
       power: { text: "טעינה אלחוטית. אפשר להטעין מעט בכל יום, כ־10 עד 15 דקות", source: MOBI_GUIDE },
       age: { text: "מגיל שנתיים", source: MACCABI },
-      pregnancy: { text: "המערכת לא נבדקה בנשים בהיריון", source: MOBI_GUIDE, verify: "צריך לבדוק אם יש מדריך חדש יותר" },
+      pregnancy: { text: "טכנולוגיית Control-IQ+ בגרסה זו לא נבדקה בנשים בהיריון", source: MOBI_GUIDE, verify: "צריך לבדוק אם יש מדריך חדש יותר" },
     },
   },
   {
@@ -104,7 +109,7 @@ export const PUMPS: Pump[] = [
     mm: { w: 58, h: 102, d: 28 },
     facts: {
       sensor: { text: "Simplera Sync לעד 7 ימים", source: MACCABI },
-      size: { text: "עד \u206658 × 102 × 28\u2069 מ״מ, פחות מ־117 גרם בלי סוללה ואינסולין", source: MEDTRONIC_GUIDE },
+      size: { text: "עד \u206658 × 102 × 28\u2069 מ״מ, פחות מ־117 גרם ללא סוללה וציוד מתכלה", source: MEDTRONIC_GUIDE + "#page=37" },
       reservoir: { text: "עד 300 יחידות", source: MEDTRONIC_GUIDE },
       tubing: { text: "עם צינורית. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל יומיים או שלושה, ויש סט שמחזיק עד 7 ימים", source: MEDTRONIC_IL },
       control: { text: "במסך ובכפתורים של המשאבה. באפליקציה אפשר לראות נתונים, אבל אי אפשר לתת אינסולין", source: MEDTRONIC_GUIDE },

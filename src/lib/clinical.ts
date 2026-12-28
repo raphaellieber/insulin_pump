@@ -23,7 +23,9 @@ export const clinicalSchema = z.object({
   dailyUnits: optionalNumber(1, 400),
   weightKg: optionalNumber(5, 350),
   rapidInsulin6m: z.boolean(),
-  regularCgm: z.boolean(),
+  // Older snapshots recorded sensor use only. Missing evidence must stay unconfirmed.
+  cgmEntitlement: z.boolean().optional(),
+  diabetesRecommendation: z.boolean().optional(),
   pregnancy: z.enum(["no", "planning", "pregnant"]),
   criteria: z.array(z.enum(["hypo", "dka", "hba1c", "unbalanced", "pregnancy", "resistance"])),
 });

@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "rea
 import Link from "next/link";
 import { Icon } from "./icon";
 
-export type Scene = { id: string; title: string; text: string };
+export type Scene = { id: string; title: string; text: string; note?: string };
 
 /** Comfortable silent reading time, for scenes without a recording. */
 const readingTime = (text: string) => Math.max(5000, text.split(/\s+/).length * 430);
@@ -76,7 +76,7 @@ export function ScenePlayer({
     if (!playing) return el?.pause();
     if (!el) {
       // Use elapsed time rather than counting ticks, so pausing and delayed timers keep the same cues.
-      const duration = readingTime(scene.text);
+      const duration = readingTime([scene.text, scene.note].filter(Boolean).join(' '));
       const start = performance.now() - elapsed.current;
       const timer = window.setInterval(() => {
         elapsed.current = performance.now() - start;
@@ -92,7 +92,7 @@ export function ScenePlayer({
       if (active && !(e instanceof DOMException && e.name === "AbortError")) audioFailed();
     });
     return () => { active = false; };
-  }, [playing, index, scene.text, problem]);
+  }, [playing, index, scene.text, scene.note, problem]);
 
   function toggle() {
     setStarted(true);
@@ -191,6 +191,7 @@ export function ScenePlayer({
         <div aria-live={playing ? "off" : "polite"}>
           <h2>{scene.title}</h2>
           <p className="mt-1 text-soft sm:text-lg">{scene.text}</p>
+          {scene.note && <p className="mt-2 rounded-xl bg-mint p-3 text-brand-deep">{scene.note}</p>}
         </div>
         {last && nextAction}
         {practicePath && (
@@ -220,6 +221,7 @@ export function ScenePlayer({
                 {part.title}
               </button>
               <p>{part.text}</p>
+              {part.note && <p className="mt-1 text-brand-deep">{part.note}</p>}
             </div>
           ))}
         </details>
