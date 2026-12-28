@@ -16,12 +16,6 @@ const pages = [
   ["/questionnaire", "שאלון התאמה", "staff"],
 ] as const;
 
-const previewPages = [
-  [pilotStaff, "מערכות אוטומטיות", "pump"],
-  [pilotStaff + "/compare", "השוואה טכנית", "compare"],
-  ["/staff", "אזור הצוות", "stethoscope"],
-] as const;
-
 export function Navigation({ pilot }: { pilot: boolean }) {
   const path = usePathname();
   const view = viewSwitch(path);
@@ -77,7 +71,8 @@ export function Navigation({ pilot }: { pilot: boolean }) {
         <Icon name={open ? "close" : "menu"} size={25} />
       </button>
       <div id="pages" className="pages" data-open={open}>
-        {(preview ? previewPages : pages).map(([href, label, icon]) => (
+        {/* The staff preview has its own in-page navigation and can also be a redirect. */}
+        {pages.map(([href, label, icon]) => (
           <Link
             key={href}
             href={href}

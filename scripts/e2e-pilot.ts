@@ -51,6 +51,17 @@ try {
   }
   const initialHeader = await headerPositions();
   assert.equal(initialHeader.length, 8);
+  // A redirect can swap the menu for one render and restore it before waitForURL.
+  const watchTabs = await page.evaluateHandle(() => {
+    const original = Array.from(document.querySelectorAll("#pages a"), (a) => a.textContent).join(" | ");
+    const changes = new Set<string>();
+    const observer = new MutationObserver(() => {
+      const current = Array.from(document.querySelectorAll("#pages a"), (a) => a.textContent).join(" | ");
+      if (current !== original) changes.add(current);
+    });
+    observer.observe(document.querySelector(".site-header")!, { childList: true, subtree: true, characterData: true });
+    return { observer, changes };
+  });
   await page.locator(".view-switch a").click();
   await page.waitForURL(base + "/staff");
   await page.locator(".staff-desk").waitFor();
@@ -58,7 +69,13 @@ try {
   await page.locator(".view-switch a").click();
   await page.waitForURL(base + "/questionnaire");
   assert.deepEqual(await headerPositions(), initialHeader);
-  console.log("ok   logo, tabs and switch stay in place across short and long views");
+  const transientMenus = await watchTabs.evaluate(({ observer, changes }) => {
+    observer.disconnect();
+    return [...changes];
+  });
+  await watchTabs.dispose();
+  assert.deepEqual(transientMenus, [], "the shared tabs must stay visible throughout the view switch");
+  console.log("ok   logo, tabs and switch stay in place throughout staff and patient navigation");
   await page.setViewportSize({ width: 375, height: 820 });
   for (const [path, expected] of [
     ["/staff/login", "/staff"],
