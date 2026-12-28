@@ -150,7 +150,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "dailyBand",
     title: "בכמה יחידות אינסולין אתם משתמשים ביום בממוצע?",
-    help: "כולל האינסולין הבזאלי ומנות האינסולין לארוחות ולתיקונים.",
+    help: "כוללים גם את האינסולין שניתן ברקע (בזאלי) וגם את המנות לארוחות ולתיקונים. אם לא יודעים, אין צורך לנחש.",
     options: options({ low: "עד 65 יחידות, כולל 65", high: "יותר מ־65 יחידות", unknown: "לא ידוע לי" }),
   },
   {
@@ -161,8 +161,8 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "extended",
-    title: "כמה חשוב לכם בולוס ממושך?",
-    help: "כך אפשר לתת את מנת האינסולין לארוחה בהדרגה, למשל בארוחה עשירה בשומן ובחלבון.",
+    title: "כמה חשוב לכם לקבל את מנת האינסולין לארוחה בהדרגה?",
+    help: "לפעולה הזאת קוראים בולוס ממושך. דוגמה לשימוש היא ארוחה עשירה בשומן ובחלבון.",
     options: options({ essential: "חשוב לי מאוד", flexible: "אוכל להסתדר גם בלעדיו", unknown: "עוד לא ברור לי" }),
   },
   {
@@ -226,6 +226,10 @@ export const QUESTIONS: Question[] = [
   },
 ];
 export const EXTRAS = ["filledBy", "handling", "skin", "concerns", "questions"].map(old);
+// Anonymous examples must never collect notes or imply a clinician will read them.
+export const DEMO_EXTRAS = EXTRAS.filter((q) => !q.text && q.id !== "filledBy").map((q) =>
+  q.id === "concerns" ? { ...q, help: "אפשר לבחור כמה תשובות." } : q,
+);
 export function visibleQuestions(a: Answers) {
   return QUESTIONS.filter((q) => q.id !== "keepSensor" || a.sensor !== "none");
 }

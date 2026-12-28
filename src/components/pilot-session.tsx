@@ -10,7 +10,7 @@ import { missingAnswers, withAnswer, type Answers } from "@/lib/questions";
 import { makeReport } from "@/lib/report";
 import { Results } from "./results";
 import { AnswerList } from "./answer-list";
-import { PrintButton } from "./print-button";
+import { VisitSummary } from "./visit-summary";
 
 const StaffDesk = dynamic(() => import("./staff-desk").then((mod) => mod.StaffDesk));
 
@@ -30,17 +30,7 @@ const example: Answers = {
   keepSensor: "open",
 };
 
-function DemoReport({
-  answers,
-  staff,
-  finished,
-  guide,
-}: {
-  guide?: StaffGuide;
-  answers: Answers;
-  staff: boolean;
-  finished?: string;
-}) {
+function DemoReport({ answers, staff, finished, guide }: { guide?: StaffGuide; answers: Answers; staff: boolean; finished?: string }) {
   const dailyUnits = answers.dailyBand === "high" ? 80 : 42;
   const report = makeReport(
     {
@@ -58,10 +48,10 @@ function DemoReport({
   );
   return (
     <>
-      <p className="text-soft">
-        לצורך ההדגמה השתמשנו בתיק בדוי של אדם בוגר עם סוכרת מסוג 1, במשקל 66 ק״ג ועם {dailyUnits} יחידות ביום. התוצאה אינה המלצה
-        אישית.
-      </p>
+      <aside className="example-profile text-sm text-soft">
+        <strong>נתוני הדמות הבדויה בלבד</strong> · אדם בוגר עם סוכרת מסוג 1, במשקל 66 ק״ג. בדוגמה השתמשנו ב־{dailyUnits} יחידות ביום.
+        המספר בדוי ואינו המלצה.
+      </aside>
       <Results report={report} staff={staff} guide={guide} pilot />
       <AnswerList answers={answers} version={2} />
     </>
@@ -73,6 +63,14 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
   const showRecords = usePilotRecords();
   const [sample, setSample] = useState(false);
   const [generation, setGeneration] = useState(0);
+  const [reviewFirst, setReviewFirst] = useState(false);
+  function reset() {
+    if (!window.confirm("למחוק את כל תשובות ההדגמה בלשונית הזו ולהתחיל מחדש?")) return;
+    setReviewFirst(false);
+    save({ answers: {} });
+    setGeneration((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!staff && state?.finished) heading.current?.focus();
@@ -88,7 +86,7 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
   if (staff && guide && !showRecords) return <StaffDesk guide={guide} />;
   if (staff)
     return (
-      <div className="grid min-w-0 gap-6">
+      <div className="grid min-w-0 gap-6 demo-records">
         <header className="grid gap-2">
           <h1>תיקי הדגמה</h1>
           <p className="text-soft">אפשר לעבור בין התשובות בלשונית הזו לבין דוגמה מוכנה. התיקים בדויים ואינם מחוברים למרפאה.</p>
@@ -112,6 +110,11 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
           <Link href="/questionnaire" className="btn btn-main">
             {finished ? "לתוצאות בתצוגת מטופלים" : started ? "להמשך השאלון" : "למילוי השאלון"}
           </Link>
+          {started && !sample && (
+            <button className="link min-h-11" onClick={reset}>
+              מחיקת תשובות ההדגמה
+            </button>
+          )}
           {guide && (
             <Link className="btn btn-quiet" href="/staff/knowledge">
               מרכז ידע לצוות
@@ -137,15 +140,21 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
         <h1 ref={heading} tabIndex={-1}>
           סיכום שאלון ההדגמה
         </h1>
-        <p>התשובות נשמרות רק בלשונית הזו. שום מידע לא נשלח למרפאה.</p>
+        <p>זו דוגמה למבוגרים בלבד. התשובות גלויות גם בתצוגת צוות בלשונית הזו. שום מידע לא נשלח למרפאה.</p>
+        <VisitSummary answers={answers} />
         <div className="flex flex-wrap gap-3 no-print">
-          <button className="btn btn-main" onClick={() => save({ answers })}>
+          <button
+            className="btn btn-quiet"
+            onClick={() => {
+              setReviewFirst(true);
+              save({ answers });
+            }}
+          >
             עריכת התשובות
           </button>
-          <button className="btn btn-quiet" onClick={() => save({ answers: {} })}>
+          <button className="btn btn-quiet" onClick={reset}>
             התחלה מחדש
           </button>
-          <PrintButton label="הדפסת הסיכום" />
         </div>
         {showResults ? <DemoReport staff={false} answers={answers} finished={finished} /> : <p>הצגת התוצאות מושהית.</p>}
       </div>
@@ -154,10 +163,8 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
     <Wizard
       pilot
       key={generation}
-      onReset={() => {
-        save({ answers: {} });
-        setGeneration((n) => n + 1);
-      }}
+      onReset={reset}
+      reviewFirst={reviewFirst}
       revision={0}
       saved={answers}
       save={async (_, id, value) => {

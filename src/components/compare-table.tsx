@@ -59,20 +59,34 @@ function PumpPicker({ count, children }: { count: number; children: React.ReactN
 }
 
 /** Wide screens keep the pump names pinned. Phones pin the topic and repeat names alongside each fact. */
-export function CompareTable({ pumps, heading = false, fixed = false }: { pumps: Pump[]; heading?: boolean; fixed?: boolean }) {
+export function CompareTable({
+  pumps,
+  heading = false,
+  fixed = false,
+  initialTopic,
+}: {
+  pumps: Pump[];
+  heading?: boolean;
+  fixed?: boolean;
+  initialTopic?: string;
+}) {
+  const [topic, setTopic] = useState(
+    initialTopic && (Object.hasOwn(FACTS, initialTopic) || initialTopic === "all") ? initialTopic : "daily",
+  );
+  const daily: FactId[] = ["tubing", "control", "sensor", "water", "power"];
+  const topics = fixed || topic === "all" ? (Object.keys(FACTS) as FactId[]) : topic === "daily" ? daily : [topic as FactId];
   const [hidden, setHidden] = useState<string[]>([]);
   useEffect(() => {
-    if (pumps.length !== 4) return;
+    if (!heading) return;
     try {
       const old: unknown = JSON.parse(sessionStorage.getItem("compare-hidden") ?? "[]");
       if (Array.isArray(old) && old.length < 4) setHidden(pumps.filter((p) => old.includes(p.id)).map((p) => p.id));
     } catch {}
-  }, [pumps]);
+  }, [heading, pumps]);
   const shown = pumps.filter((p) => !hidden.includes(p.id));
-  function toggle(id: string) {
-    const h = hidden.includes(id) ? hidden.filter((x) => x !== id) : shown.length > 1 ? [...hidden, id] : hidden;
+  function changeModels(h: string[]) {
     setHidden(h);
-    if (pumps.length === 4)
+    if (heading)
       try {
         sessionStorage.setItem("compare-hidden", JSON.stringify(h));
       } catch {}
@@ -91,7 +105,7 @@ export function CompareTable({ pumps, heading = false, fixed = false }: { pumps:
               type="checkbox"
               checked={!hidden.includes(p.id)}
               disabled={shown.length === 1 && p.id === shown[0]?.id}
-              onChange={() => toggle(p.id)}
+              onChange={() => changeModels(hidden.includes(p.id) ? hidden.filter((x) => x !== p.id) : [...hidden, p.id])}
             />
             <PumpPortrait pump={p} className="h-9 w-7 shrink-0 sm:w-10" />
             <bdi className="font-medium">{p.short}</bdi>
@@ -102,7 +116,7 @@ export function CompareTable({ pumps, heading = false, fixed = false }: { pumps:
   );
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-4">
       {fixed ? null : heading ? (
         <div className="flex items-center justify-between gap-2">
           <h1>השוואה בין המשאבות</h1>
@@ -114,10 +128,36 @@ export function CompareTable({ pumps, heading = false, fixed = false }: { pumps:
       ) : (
         <div className="no-print md:hidden">{choices}</div>
       )}
-      <table
-        role="table"
-        className="panel block w-full overflow-clip border-separate border-spacing-0 !p-0 md:table md:table-fixed"
-      >
+      {!fixed && (
+        <div className="no-print flex flex-wrap items-center gap-x-5 gap-y-2">
+          <label className="flex min-w-0 flex-wrap items-center gap-2 font-medium">
+            מה להשוות?
+            <select
+              className="max-w-full min-h-11"
+              value={topic}
+              onChange={(event) => {
+                const next = event.target.value;
+                setTopic(next);
+                if (heading) window.history.replaceState(null, "", next === "daily" ? "/compare" : "/compare?topic=" + next);
+              }}
+            >
+              <option value="daily">חיי היום־יום</option>
+              {(Object.keys(FACTS) as FactId[]).map((key) => (
+                <option value={key} key={key}>
+                  {FACTS[key]}
+                </option>
+              ))}
+              <option value="all">כל הנתונים</option>
+            </select>
+          </label>
+          {hidden.length > 0 && (
+            <button className="link min-h-11" onClick={() => changeModels([])}>
+              הצגת כל המשאבות
+            </button>
+          )}
+        </div>
+      )}
+      <table role="table" className="panel block w-full border-separate border-spacing-0 !p-0 md:table md:table-fixed">
         <caption className="sr-only">השוואה בין משאבות אינסולין</caption>
         <thead
           role="rowgroup"
@@ -144,7 +184,7 @@ export function CompareTable({ pumps, heading = false, fixed = false }: { pumps:
           </tr>
         </thead>
         <tbody role="rowgroup" className="block md:table-row-group">
-          {(Object.keys(FACTS) as FactId[]).map((f) => (
+          {topics.map((f) => (
             <tr
               role="row"
               key={f}

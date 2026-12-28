@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
-const port = "3188";
+const port = process.env.E2E_PILOT_PORT || "3188";
 const base = "http://localhost:" + port;
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", port], {
   // No usable DB. Patient and staff demos must work independently of clinic data.
@@ -96,42 +96,67 @@ try {
   }
   console.log("ok   pilot links and staff library open without credentials");
   const button = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await page.locator(".welcome details summary").click();
+  await page.locator('.welcome a[href="/pumps/omnipod-5#kids"]').click();
+  await page.locator("#kids[open]").waitFor();
+  await page.locator('a[href="#backup"]').click();
+  await page.locator("#backup[open]").waitFor();
+  await page.goto(base + "/questionnaire");
   await button("מתחילים");
-  const picks = [
-    "low",
-    "flexible",
-    "flexible",
-    "any",
-    "android",
-    "tubeless",
-    "very",
-    "skip",
-    "skip",
-    "any",
-    "often",
-    "g7",
-    "open",
-  ];
+  const picks = ["low", "flexible", "flexible", "any", "android", "tubeless", "very", "skip", "skip", "any", "often", "g7", "open"];
   for (const [i, answer] of picks.entries()) {
     await page.locator('label.choice input[value="' + answer + '"]').check();
     await button("המשך");
     if (i === 3) {
       await page.getByText("שאלה 5 מתוך", { exact: false }).waitFor();
       await page.reload();
+      await page.locator('.welcome a[href*="/learn"]').click();
+      await page.getByRole("link", { name: "חזרה לשאלון" }).first().click();
       await button("המשך מהמקום שבו עצרתי");
+      await page.getByText("שאלה 5 מתוך", { exact: false }).waitFor();
     }
   }
+  await page.locator(".review details summary").click();
+  assert.equal(await page.locator('main textarea, main [value="parent"]').count(), 0);
+  await page.locator('main input[value="alarms"]').check();
   await button("הצגת התוצאות");
   await page.locator(".receipt .result-list > ol > li").first().waitFor();
+  assert.equal(await page.locator(".receipt [data-rank]").count(), 0);
+  await page.emulateMedia({ media: "print" });
+  assert.ok(await page.getByText("אילו התראות אשמע בלילה?").isVisible());
+  assert.ok(!(await page.locator(".answer-list").isVisible()));
+  assert.ok(!(await page.locator(".result-list").isVisible()));
+  await page.emulateMedia({ media: "screen" });
+  await page.locator(".print-details").check();
+  await page.emulateMedia({ media: "print" });
+  assert.ok(await page.locator(".answer-list").isVisible());
+  await page.emulateMedia({ media: "screen" });
+  await button("עריכת התשובות");
+  await page.locator("#edit-answer-10").click();
+  await button("ביטול וחזרה לסיכום");
+  await page.locator("#edit-answer-10:focus").waitFor();
+  await page.locator("#edit-answer-11").click();
+  await page.locator('main input[value="none"]').check();
+  await button("שמירת השינוי");
+  await page.locator("#edit-answer-11:focus").waitFor();
+  assert.equal(await page.locator(".review > ul > li").count(), 12);
+  await page.locator("#edit-answer-11").click();
+  await page.locator('main input[value="g7"]').check();
+  await button("שמירת השינוי");
+  await page.locator('main input[value="open"]').check();
+  await button("המשך");
+  await button("הצגת התוצאות");
+  await page.locator(".receipt").waitFor();
   assert.equal(await page.locator(".receipt .result-list > ol > li").count(), 4);
   assert.equal(await page.locator('main a[href*="/staff/rules"]').count(), 0);
-  const first = await page.locator(".result-list h3").first().innerText();
+  const models = await page.locator(".result-list h3").allInnerTexts();
   console.log("ok   tab-local draft resumes and produces four options");
   await page.locator(".view-switch a").click();
   await page.waitForURL(base + "/staff");
 
   await page.locator('main a[href*="/staff/rules#"]').first().waitFor();
-  assert.equal(await page.locator(".result-list h3").first().innerText(), first);
+  assert.deepEqual((await page.locator(".result-list h3").allInnerTexts()).sort(), models.sort());
+  assert.ok(await page.locator(".result-list [data-rank='1']").first().isVisible());
   await page.locator(".result-list h4").filter({ hasText: "מנגנון והגדרות" }).first().waitFor();
   assert.equal(await page.locator("main select,main details").count(), 0);
   console.log("ok   results show scoring and clinical context without disclosures");
@@ -142,8 +167,45 @@ try {
   const separate = await page.context().newPage();
   await separate.goto(base + "/questionnaire");
   await separate.getByRole("button", { name: "מתחילים" }).waitFor();
+  // A legacy draft must not expose old notes or caregiver fields in either view.
+  await separate.evaluate(() =>
+    sessionStorage.setItem(
+      "pump-pilot-draft-v1",
+      JSON.stringify({ answers: { questions: "fictional note", filledBy: "parent", dailyBand: "unknown" } }),
+    ),
+  );
+  await separate.reload();
+  await separate.locator(".welcome").waitFor();
+  assert.deepEqual(await separate.evaluate(() => JSON.parse(sessionStorage.getItem("pump-pilot-draft-v1")!).answers), {
+    dailyBand: "unknown",
+  });
+  // Reproduce a four-way tie. A previous filter on the directory must not select a winner.
+  await separate.evaluate(() => {
+    sessionStorage.setItem("compare-hidden", JSON.stringify(["omnipod-5", "minimed-780g"]));
+    sessionStorage.setItem("pump-pilot-draft-v1", JSON.stringify({
+      answers: {
+        dailyBand: "unknown", language: "flexible", extended: "unknown", control: ["any"],
+        phone: "iphone", tubing: "unsure", size: "not", planning: "skip", cycle: "skip",
+        intervention: "any", water: "rarely", sensor: "none",
+      },
+      finished: new Date().toISOString(),
+    }));
+  });
+  await separate.reload();
+  await separate.locator(".result-list summary").click();
+  assert.equal(await separate.locator(".result-list input:visible:checked").count(), 4);
+  assert.equal(await separate.locator(".result-list [data-rank]").count(), 0);
+  await separate.locator(".view-switch a").click();
+  await separate.locator(".result-list [data-rank='1']").first().waitFor();
+  assert.equal(await separate.locator(".result-list [data-rank='1']").count(), 4);
+  assert.equal(await separate.locator(".result-list input:visible:checked").count(), 4);
   await separate.close();
+  console.log("ok   demo privacy, print, editing, legacy draft cleanup and four-way tie");
   await page.bringToFront();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await button("התחלה מחדש");
+  await page.locator(".receipt").waitFor();
+  page.once("dialog", (dialog) => dialog.accept());
   await button("התחלה מחדש");
   await page.reload();
   await page.getByRole("button", { name: "מתחילים" }).waitFor();

@@ -65,10 +65,11 @@ export function Navigation({ pilot }: { pilot: boolean }) {
         className="menu-trigger"
         aria-controls="pages"
         aria-expanded={open}
-        aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
+        aria-label="תפריט"
         onClick={() => setOpen(!open)}
       >
-        <Icon name={open ? "close" : "menu"} size={25} />
+        <Icon name={open ? "close" : "menu"} size={22} />
+        <span>תפריט</span>
       </button>
       <div id="pages" className="pages" data-open={open}>
         {/* The staff preview has its own in-page navigation and can also be a redirect. */}

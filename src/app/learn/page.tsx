@@ -11,30 +11,60 @@ import { SCENES, TOPICS } from "@/lib/lesson";
 
 export const metadata: Metadata = { title: "איך משאבת אינסולין עובדת? | elevenlabs.io" };
 
-export default function Learn() {
+export default async function Learn({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const returning = (await searchParams).from === "questionnaire";
   if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
     <div className="wrap grid items-start gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
       <div className="flex items-center justify-between lg:col-span-2">
-        <PageIntro label="סרטון היכרות"><h1>איך משאבת אינסולין עובדת?</h1></PageIntro>
+        <PageIntro label="סרטון היכרות">
+          <h1>איך משאבת אינסולין עובדת?</h1>
+        </PageIntro>
         <JourneyArt art="video" className="hidden sm:block" />
       </div>
-      <LessonPlayer voiced={allRecorded(SCENES,"",recordings)} />
+      <div className="grid gap-4">
+        {returning && (
+          <Link href="/questionnaire" className="action-link">
+            חזרה לשאלון <Icon name="left" />
+          </Link>
+        )}
+        <LessonPlayer voiced={allRecorded(SCENES, "", recordings)} />
+        <Link href={returning ? "/questionnaire" : "/compare"} className="btn btn-main">
+          {returning ? "חזרה לשאלון" : "להשוואת המשאבות"} <Icon name="left" />
+        </Link>
+      </div>
       <section aria-labelledby="daily" className="grid gap-4">
-        <h2 id="daily" className="scroll-mt-8">חיי היום־יום עם משאבה</h2>
+        <h2 id="daily" className="scroll-mt-8">
+          חיי היום־יום עם משאבה
+        </h2>
         <div className="grid gap-3">
           {TOPICS.map((t) => (
             <details key={t.title} className="panel group !p-0 open:border-brand">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-lg font-medium hover:text-brand [&::-webkit-details-marker]:hidden">
                 {t.title}
-                <span aria-hidden="true" className="grid size-7 place-content-center rounded-full bg-mint text-2xl leading-none text-brand transition-transform group-open:rotate-45">+</span>
+                <span
+                  aria-hidden="true"
+                  className="grid size-7 place-content-center rounded-full bg-mint text-2xl leading-none text-brand transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
               </summary>
-              <div className="grid gap-2 px-4 pb-4">{t.text.map((p) => <p key={p}>{p}</p>)}</div>
+              <div className="grid gap-2 px-4 pb-4">
+                {t.text.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+                {t.title === "מקלחת, בריכה וים" && (
+                  <Link href="/compare?topic=water" className="action-link">
+                    להשוואה בנושא שחייה ומים <Icon name="left" />
+                  </Link>
+                )}
+              </div>
             </details>
           ))}
         </div>
-        <Link href="/pumps" className="btn btn-main">מידע על כל משאבה</Link>
-        <Link href="/compare" className="btn btn-quiet mt-2 justify-self-start">להשוואה בין המשאבות<Icon name="left"/></Link>
+        <Link href="/pumps" className="action-link">
+          למדריכים ולתרגול בכל דגם <Icon name="left" />
+        </Link>
       </section>
     </div>
   );

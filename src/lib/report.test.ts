@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { makeReport, isCurrent } from "./report";
+import { comparisonEntries, makeReport, isCurrent } from "./report";
 import { cleanAnswer, missingAnswers, visibleQuestions, summaryQuestions, withAnswer, QUESTIONS } from "./questions";
 import { systems } from "./systems";
 import { practice, tasks } from "./practice";
@@ -26,15 +26,30 @@ test("the 13 topics branch and reject hidden or ambiguous combinations", () => {
   expect(cleanAnswer("control", ["pump", "controller"])).toEqual(["pump", "controller"]);
   expect(summaryQuestions({}, 1)[0]?.id).toBe("filledBy");
 });
+test("comparison keeps every tie at the cutoff and never promotes unranked rows", () => {
+  const { entries } = makeReport(adult, birth, {});
+  for (const ranks of [
+    [null, null, null, null],
+    [1, null, null, null],
+    [1, 2, 3, 4],
+    [1, 1, 3, 4],
+    [1, 2, 2, 4],
+    [1, 1, 1, 1],
+  ]) {
+    const rows = entries.map((e, i) => ({ ...e, rank: ranks[i] ?? null }));
+    const count = ranks.filter((rank) => rank === 1 || rank === 2).length;
+    expect(comparisonEntries(rows)).toEqual(rows.slice(0, count));
+    expect(comparisonEntries([...rows].reverse())).toEqual(rows.slice(0, count).reverse());
+  }
+});
+
 test("ties, missing clinical values and outdated versions stay explicit", () => {
   const report = makeReport(adult, birth, { dailyBand: "low", planning: "skip", cycle: "skip" });
   expect(report.entries.map((e) => e.rank)).toEqual([1, 1, 1, 1]);
   expect(isCurrent({ report, revision: 4 }, 5)).toBe(false);
   expect(isCurrent({ report: { ...report, evidence: "prior" }, revision: 4 }, 4)).toBe(false);
   for (const units of [66, null])
-    expect(makeReport({ ...adult, dailyUnits: units }, birth, { dailyBand: "low" }).entries.every((e) => e.rank === null)).toBe(
-      true,
-    );
+    expect(makeReport({ ...adult, dailyUnits: units }, birth, { dailyBand: "low" }).entries.every((e) => e.rank === null)).toBe(true);
 });
 test("a supported control route counts once and preferences never override restrictions", () => {
   const report = makeReport({ ...adult, dailyUnits: 40 }, birth, {

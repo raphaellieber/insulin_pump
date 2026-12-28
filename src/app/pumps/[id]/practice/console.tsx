@@ -34,20 +34,15 @@ const labels: Record<string, string> = {
 function instruction(s: Instrument, next: string, task: Task) {
   const mini = s.id === "minimed-780g";
   if (s.screen === "lock") return "פתחו את הנעילה לפי הסדר 1, 2, 3.";
-  if (next === "disconnect" || next === "reconnect") return "בבקרת החיישן שמתחת להסבר בחרו באפשרות ״" + labels[next] + "״.";
+  if (next === "disconnect" || next === "reconnect") return "בבקרת החיישן בחרו באפשרות ״" + labels[next] + "״.";
   if (mini) {
     const action = keyName[next as Key] || labels[next];
-    if (s.screen === "panel" && s.panel === "guard" && next === "select")
-      return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
+    if (s.screen === "panel" && s.panel === "guard" && next === "select") return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
     if (s.screen === "bolus" && s.cursor === 0) return "לחצו במרכז כדי לערוך את שורת הפחמימות בדוגמה.";
     if (s.screen === "carbs") return "הדוגמה מתחילה ב־33 גרם. הגיעו ל־36 בעזרת החץ למעלה ולחצו על הכפתור המרכזי.";
     if (s.screen === "menu")
       return (
-        "בתפריט חפשו את " +
-        (task === "meal" ? "סמל בקבוקון האינסולין" : "המגן של SmartGuard") +
-        ". הכפתור הבא הוא ״" +
-        action +
-        "״."
+        "בתפריט חפשו את " + (task === "meal" ? "סמל בקבוקון האינסולין" : "המגן של SmartGuard") + ". הכפתור הבא הוא ״" + action + "״."
       );
     return "לחצו על כפתור ״" + action + "״ במשאבה. " + (next === "select" ? "זה הכפתור העגול במרכז." : "");
   }
@@ -73,7 +68,17 @@ const manual = {
   "tandem-mobi": systems["tandem-mobi"].source,
   "tandem-tslim": systems["tandem-tslim"].source,
 };
-export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?: Task; onExplore?: () => void }) {
+export function DeviceConsole({
+  pump: p,
+  task,
+  onExplore,
+  onOptions,
+}: {
+  pump: Pump;
+  task?: Task;
+  onExplore?: () => void;
+  onOptions: () => void;
+}) {
   const [states, setStates] = useState<Partial<Record<Pump["id"], Instrument>>>(() => ({
     [p.id]: { ...meter(p.id, true), learning: !!task },
   }));
@@ -90,8 +95,7 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
           const state = prev[id];
           if (!state || state.quickTaps !== null) return prev;
           const home = go(state, "home");
-          const sleep =
-            id === "omnipod-5" ? openPanel(home, "sleepPreview") : go(home, id === "minimed-780g" ? "asleep" : "lock");
+          const sleep = id === "omnipod-5" ? openPanel(home, "sleepPreview") : go(home, id === "minimed-780g" ? "asleep" : "lock");
           return { ...prev, [id]: sleep };
         }),
       timeout * 1000,
@@ -112,8 +116,7 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
     update({
       ...next,
       checkedHistory:
-        next.checkedHistory ||
-        (next.screen === "panel" && ["pumpHistory", "log", "eventDetail", "mealHistory"].includes(next.panel)),
+        next.checkedHistory || (next.screen === "panel" && ["pumpHistory", "log", "eventDetail", "mealHistory"].includes(next.panel)),
       checkedGraph: next.checkedGraph || next.screen === "graph",
     });
     const preview = s.editor?.key.endsWith("Tone") && s.editor && next.prefs !== s.prefs ? s.editor : null;
@@ -155,6 +158,27 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
     slim = p.id === "tandem-tslim";
   const completed = achieved(s, task);
   const next = completed ? "" : route(s, task);
+  const lab = useRef<HTMLElement>(null);
+  // Keep the highlighted button and its instruction together on small screens.
+  useEffect(() => {
+    if (!task || !coach || !window.matchMedia("(max-width: 840px)").matches) return;
+    const frame = requestAnimationFrame(() => {
+      const root = lab.current;
+      const cue = root?.querySelector(".tip");
+      const target = root?.querySelector(completed ? ".note" : '[data-glow="true"], .signal .target');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+      if (completed) {
+        target.scrollIntoView({ block: "nearest", behavior: "instant" });
+      } else if (cue && (rect.bottom > innerHeight - 12 || rect.top < header + cue.clientHeight + 12)) {
+        const top = cue.getBoundingClientRect().top;
+        if (rect.top < top) target.scrollIntoView({ block: "center", behavior: "instant" });
+        else window.scrollBy({ top: Math.max(top - header, rect.bottom - innerHeight + 12), behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [task, coach, next, completed, p.id]);
   const goal =
     task === "meal"
       ? "פתחו את מחשבון הארוחה ובדקו את מסך הסיכום. בדוגמה יש " + sample + " גרם פחמימות."
@@ -188,7 +212,7 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
             : sys.sleep;
   const showConnection = !task || task === "auto" || s.signal === "missing";
   return (
-    <section className="lab live-lab" aria-label="הדמיית המכשיר">
+    <section ref={lab} className="lab live-lab" data-guided={!!task} aria-label="הדמיית המכשיר">
       <div className="lab-copy">
         <div className="brief">
           {!task && (
@@ -198,7 +222,7 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
           )}
           <h2>
             <bdi>{p.short}</bdi>
-            {task ? " · " + tasks[task] : " · סימולטור"}
+            {task ? " · " + tasks[task] : " · תרגול עצמאי"}
           </h2>
           <div className="mt-2" aria-live="polite">
             {completed && task ? (
@@ -212,7 +236,7 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
                 {task && (s.suspended || s.manual || s.sensorStopped) && (
                   <p className="note">המצב השתנה במהלך השיעור. אפשר לחזור למצב ההתחלתי דרך איפוס ההדגמה.</p>
                 )}
-                {task && coach && next && <p className="tip mt-3">{instruction(s, next, task)}</p>}
+
                 {!task && ["bolus", "carbs", "review"].includes(s.screen) && (
                   <p className="tip mt-3">אפשר להזין כמות פחמימות בדויה. כל ארוחה תפעיל את אותו גרף לדוגמה, ללא חישוב מינון.</p>
                 )}
@@ -227,6 +251,14 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
             {task && s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
           </div>
         </div>
+        {task && coach && next && (
+          <div className="tip" role="status">
+            <span className="cue-label">
+              <bdi>{p.short}</bdi> · {tasks[task]} · הדמיה בלבד
+            </span>
+            {instruction(s, next, task)}
+          </div>
+        )}
         {!task && <SimulationControls state={s} update={update} />}
         {task && mobi && !s.phone && (
           <button className="btn btn-quiet" onClick={() => press({ ...go(s, "home"), phone: true })}>
@@ -235,7 +267,7 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
         )}
         {showConnection && (
           <>
-            <div>
+            <div className="signal-control">
               <h3 className="mb-2">קשר בין החיישן למשאבה</h3>
               <div className="signal">
                 {(["online", "missing", "recovered"] as const).map((k, i) => (
@@ -326,10 +358,13 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
           </details>
         )}
         <p className="text-sm text-soft">
-          מסכים מקוצרים עם נתונים בדויים. שלבי הזדהות, בדיקות בטיחות וחלק מהתפריטים הושמטו. אין חישוב מינון או מתן אינסולין.
-          התצוגה עשויה להשתנות לפי גרסה ושפה.
+          מסכים מקוצרים עם נתונים בדויים. שלבי הזדהות, בדיקות בטיחות וחלק מהתפריטים הושמטו. אין חישוב מינון או מתן אינסולין. התצוגה
+          עשויה להשתנות לפי גרסה ושפה.
         </p>
         <div className="lab-tools">
+          <button className="link min-h-11" onClick={onOptions}>
+            שינוי משאבה או נושא
+          </button>
           <button
             className="btn btn-quiet"
             onClick={() => {

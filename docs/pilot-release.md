@@ -2,9 +2,19 @@
 
 For fictional records only. This release implements the three journeys in the [plan](implementation-plan.md). The clinical material, preference weights and eligibility logic are drafts. There is no authorization for treatment use. The [register](feedback-register.md) preserves the requests and unresolved questions.
 
+## Patient education changes · 28 December
+
+The [patient review](patient-review/README.md) records the original problems and the five-person test plan. The public questionnaire is an adult example. Family links lead directly to each guide's children and family topic. Only the signed-in clinic form accepts a note for the clinic. Opening a legacy demo draft removes old notes and caregiver fields from that tab.
+
+The patient summary starts with practical priorities and two questions to take to a visit. Printing includes the questions by default. Include the answers and model findings only by checking the box on the summary. Patients see all four explanations in catalogue order and can select any models to compare. Draft rankings stay in the staff view. Staff comparisons include all ties at the cutoff.
+
+From the introductory lesson, the swimming topic opens [/compare?topic=water](https://insulinpump.vercel.app/compare?topic=water). The default comparison covers everyday use. Choose **כל הנתונים** to see all 13 topics. Expanded research, model specifications, sources, transcripts and backup information remain available.
+
+The MiniMed wording follows the manufacturer's recommendation language in its [Israeli water resistance FAQ](https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system). The Omnipod introduction explains the communication term using the [Israeli supplier's guidance](https://geffenmedical.co.il/omnipod5/line-of-sight/). The recorded scripts, thresholds and scoring weights are unchanged. Local clinical approval and supervised comprehension testing remain open.
+
 ## Live pump simulators
 
-Open **סימולטור** from a pump card or choose **התנסות חופשית** in practice. Free practice keeps separate state for each model while you switch between them. Leaving free practice or reloading clears the session. The clock runs on the visible model only. The guided lessons retain their fixed meal example and coach.
+Open **תרגול עצמאי** from a pump card or choose it under **שינוי משאבה או נושא** in practice. Choose **תרגול עם הדרכה** for step-by-step instructions. Free practice keeps separate state for each model while you switch between them. Leaving free practice or reloading clears the session. The clock runs on the visible model only. The guided lessons retain their fixed meal example and coach.
 
 - [MiniMed 780G](https://insulinpump.vercel.app/pumps/minimed-780g/practice#free) uses a physical rocker. Try all nine tiles. Hold Back to return home. Press the diamond to open or close the graph, or hold it for two seconds to darken the screen. Press any key to wake it. Use the right shortcut for the 24-hour summary. The temporary target picker advances in half hours from 30 minutes to 24 hours. The [menu map](https://www.minimed.com/content/dam/documents/en-us/MM780G-Simplified-Menu-Map.pdf.coredownload.inline.pdf) and [user guide](https://www.minimed.com/content/dam/documents/en-us/MiniMed-780G-system-user-guide.pdf.coredownload.inline.pdf) informed the navigation.
 - [Omnipod 5](https://insulinpump.vercel.app/pumps/omnipod-5/practice#free) uses the Hebrew controller. Compare the menus in automated and manual modes, view the Pod tab, and try a simulated replacement. Try confirming a whole-hour Activity, cancelling from the green tab, and selecting the graph window directly. In manual mode, pause and advance the clock to the reminder. The demo waits for explicit resumption. See the [Activity reference](https://www.omnipod.com/sites/default/files/omnipod-5_iphone_dexcom-g7_technical-user-guide_us-english.pdf#page=315) and [Omnipod 5 guide](https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide.pdf).
@@ -51,7 +61,7 @@ See the [staff education review and observation sheets](staff-education-review.m
 
 The URL tracks the selected model and lesson. Search runs locally. Lesson completion is kept in this tab by model and content version, separately from the questionnaire. Checklist ticks reset on changing lessons. Use the records tab for questionnaire examples. A completed questionnaire opens its results on switching to staff, with the rules and ranking explanations visible inline.
 
-Choose **צוות** after completing the questionnaire to inspect the same answers and scoring. A prepared example is also available. Choose **מטופלים** to return. Use **התחלה מחדש** to clear the answers before sharing this tab. Feedback stays separate from questionnaire answers.
+Choose **צוות** after completing the questionnaire to inspect the same answers and scoring. A prepared example is also available. Choose **מטופלים** to return. Choose **התחלה מחדש** and confirm to clear the answers before sharing this tab. Feedback stays separate from questionnaire answers.
 
 Clinic records and the server-side patient and staff workflows stay inaccessible during this pilot, even with an existing session cookie. Set `PILOT_LOGIN=required` and redeploy to restore those workflows and both sign-in screens. Setting `DEMO_DATA=off` also disables the password-free pilot and the preview switch. Run `npm run e2e` against the production build to check both access modes.
 
@@ -66,7 +76,7 @@ From a staff record, choose **מטופלים** to try the questionnaire without 
 1. Visit [the pump directory](https://insulinpump.vercel.app/pumps) signed out. Watch a chapter, read the transcript, try guided and free practice, then compare the models. Practice uses illustrated situations without a live device or dose calculation.
 2. Sign in through [the staff area](https://insulinpump.vercel.app/staff). Open a fictional record and issue a one-time link or QR. Provide the username separately. The link lasts an hour. SMS and email show previews only.
 3. For an independent patient session, open the link in a separate browser profile, enter the username and set a private password of at least 12 characters. Sign in at [patient login](https://insulinpump.vercel.app/patient/login). Resume a saved draft, review answers and submit once. Reissuing access removes the old password, links and sessions immediately. Disable access from the record to revoke it without reissuing.
-4. Compare the four explanations with the clinic view. Only options that clear the checks receive a rank. Equal scores share a place. Items needing verification or currently unavailable appear with reasons. No option is named first if none qualifies. Compare the leading pair when available.
+4. Compare the four explanations with the clinic view. Only options that clear the checks receive a rank. Equal scores share a place. Items needing verification or currently unavailable appear with reasons. No option is named first if none qualifies. Compare the leading models in the staff view, including all ties.
 5. Under [staff knowledge](https://insulinpump.vercel.app/staff/knowledge), choose a system, topic, sensor loss timeline or case. Inspect matching rules separately. Change a clinical input on the fictional record and verify that the patient sees a receipt until reassessment. Record the shared choice with a reason. The decision is separate from the calculated order.
 
 ## Cutover and recovery

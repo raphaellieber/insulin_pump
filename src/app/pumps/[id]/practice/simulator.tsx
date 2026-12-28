@@ -1,6 +1,6 @@
 "use client";
 import { DeviceConsole } from "./console";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Pump, PumpId } from "@/lib/pump-types";
 import { practice, tasks, type Task } from "@/lib/practice";
@@ -9,6 +9,18 @@ import { PumpScene } from "@/components/pump-scene";
 import { PumpPortrait } from "@/components/pump-shape";
 
 export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }) {
+  const options = useRef<HTMLDetailsElement>(null);
+  function openOptions() {
+    if (!options.current) return;
+    options.current.open = true;
+    options.current.querySelector("summary")?.focus({ preventScroll: true });
+    options.current.scrollIntoView({ behavior: "instant" });
+  }
+  function closeOptions() {
+    if (!options.current) return;
+    options.current.open = false;
+    options.current.querySelector("summary")?.focus({ preventScroll: true });
+  }
   const [free, setFree] = useState(false);
   const [model, setModel] = useState(initial);
   const [task, setTask] = useState<Task>("meal");
@@ -30,6 +42,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   }, []);
 
   function changeMode(explore: boolean) {
+    closeOptions();
     setFree(explore);
     window.history.replaceState(null, "", explore ? "#free" : "#" + task);
   }
@@ -45,73 +58,84 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   const actions = current ? [current.action, current.other] : [];
   if ((index + task.length) % 2 === 0) actions.reverse();
   return (
-    <div className="grid gap-5">
-      <Link className="action-link justify-self-start" href={"/pumps/" + pump.id}>
-        <Icon name="right" size={18} /> חזרה למדריך · <bdi>{pump.short}</bdi>
-      </Link>
-      <h1>איך זה עובד ביום־יום?</h1>
-      <p className="max-w-3xl text-lg text-soft">
-        בחרו משאבה ותרגלו על המסך או בכפתורים שלה. כל הנתונים בדויים. אין חיבור למכשיר, חישוב מינונים או העברת אינסולין. התרגול לא
-        מחליף הדרכה.
+    <div className="grid gap-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h1 className="!text-xl">{free ? "תרגול עצמאי" : "תרגול עם הדרכה"}</h1>
+        <Link className="action-link" href={"/pumps/" + pump.id}>
+          <Icon name="right" size={16} />
+          למדריך
+        </Link>
+      </div>
+      <p className="text-sm text-soft">
+        הדמיה בלבד עם נתונים בדויים. אין חיבור למכשיר, חישוב מינון או מתן אינסולין. התרגול אינו מחליף הדרכה.
       </p>
-      <div className="practice-models grid grid-cols-2 gap-2 md:grid-cols-4">
-        {pumps.map((p) => (
-          <button
-            type="button"
-            key={p.id}
-            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface p-2 font-medium aria-pressed:border-brand aria-pressed:bg-mint"
-            aria-pressed={p.id === model}
-            onClick={() => {
-              setModel(p.id);
-              window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "#free" : "#" + task));
-              go();
-            }}
-          >
-            <PumpPortrait pump={p} className="h-10 w-8" />
-            <bdi>{p.short}</bdi>
-          </button>
-        ))}
-      </div>
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-mint p-1">
-        <button
-          className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
-          aria-pressed={!free}
-          onClick={() => changeMode(false)}
-        >
-          למידה מודרכת · Learn
-          <span className="block text-sm font-normal">תרגול בשלבים עם הסברים</span>
-        </button>
-        <button
-          className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
-          aria-pressed={free}
-          onClick={() => changeMode(true)}
-        >
-          תרגול עצמאי · Practice
-          <span className="block text-sm font-normal">התנסות חופשית ותרחישים</span>
-        </button>
-      </div>
-      {free ? (
-        <DeviceConsole pump={pump} />
-      ) : (
-        <>
-          <div className="practice-topics flex flex-wrap gap-2">
-            {(Object.keys(tasks) as Task[]).map((k) => (
+      <details ref={options} className="practice-options">
+        <summary className="font-medium text-brand-deep">שינוי משאבה או נושא</summary>
+        <div className="grid gap-3 pt-3">
+          <div className="practice-models grid grid-cols-2 gap-2 md:grid-cols-4">
+            {pumps.map((p) => (
               <button
-                key={k}
-                aria-pressed={k === task}
-                className={"btn " + (task === k ? "btn-main" : "btn-quiet")}
+                type="button"
+                key={p.id}
+                className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface p-2 font-medium aria-pressed:border-brand aria-pressed:bg-mint"
+                aria-pressed={p.id === model}
                 onClick={() => {
-                  setTask(k);
-                  window.history.replaceState(null, "", "#" + k);
+                  setModel(p.id);
+                  closeOptions();
+                  window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "#free" : "#" + task));
                   go();
                 }}
               >
-                {tasks[k]}
+                <PumpPortrait pump={p} className="h-10 w-8" />
+                <bdi>{p.short}</bdi>
               </button>
             ))}
           </div>
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-mint p-1">
+            <button
+              className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
+              aria-pressed={!free}
+              onClick={() => changeMode(false)}
+            >
+              תרגול עם הדרכה
+              <span className="block text-sm font-normal">תרגול בשלבים עם הסברים</span>
+            </button>
+            <button
+              className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
+              aria-pressed={free}
+              onClick={() => changeMode(true)}
+            >
+              תרגול עצמאי
+              <span className="block text-sm font-normal">התנסות חופשית ותרחישים</span>
+            </button>
+          </div>
+          {!free && (
+            <div className="practice-topics flex flex-wrap gap-2">
+              {(Object.keys(tasks) as Task[]).map((k) => (
+                <button
+                  key={k}
+                  aria-pressed={k === task}
+                  className={"btn " + (task === k ? "btn-main" : "btn-quiet")}
+                  onClick={() => {
+                    closeOptions();
+                    setTask(k);
+                    window.history.replaceState(null, "", "#" + k);
+                    go();
+                  }}
+                >
+                  {tasks[k]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </details>
+      {free ? (
+        <DeviceConsole pump={pump} onOptions={openOptions} />
+      ) : (
+        <>
           {["meal", "auto", "sport", "sleep"].includes(task) ? (
-            <DeviceConsole key={model + task} pump={pump} task={task} onExplore={() => changeMode(true)} />
+            <DeviceConsole onOptions={openOptions} key={model + task} pump={pump} task={task} onExplore={() => changeMode(true)} />
           ) : (
             <>
               <div className="panel grid items-center gap-5 md:grid-cols-2">

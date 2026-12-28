@@ -213,11 +213,11 @@ export const RULES: Rule[] = [
     id: "water",
     group: "preference",
     source: "maker",
-    describe: "שחייה: למי שנכנסים לבריכה או לים לעיתים קרובות, יתרון למשאבה שנשארת על הגוף במים וחיסרון למשאבה שצריך לנתק.",
+    describe: "שחייה: למי שנכנסים לבריכה או לים לעיתים קרובות, יתרון למשאבה שנשארת על הגוף במים וחיסרון לדגמים שיש הנחיה או המלצה לנתק.",
     evaluate: ({ answers }, p) => {
       if (answers.water !== "often") return null;
       if (p.swim === "yes") return { kind: "plus", weight: 3, text: "נשארת על הגוף גם בשחייה" };
-      return { kind: "minus", weight: 2, text: "צריך לנתק לפני שחייה" };
+      return { kind: "minus", weight: 2, text: p.id === "minimed-780g" ? "היצרן ממליץ לנתק לפני שחייה" : "צריך לנתק לפני שחייה" };
     },
   },
   {

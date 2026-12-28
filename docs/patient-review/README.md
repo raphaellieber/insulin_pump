@@ -2,7 +2,9 @@
 
 **Patient education and usability review · 28 December 2026 · Hebrew pilot at `b413d9b`**
 
-**Hold independent patient use.** The demo asks for a note that nobody at the clinic will receive. It invites a parent to answer about a child, then ranks pumps for a fictional adult. Even when all four tie, the site selects two for comparison. Fix those three decisions before inviting people to rely on the results.
+> **Implementation update, 28 December.** The [release notes](../pilot-release.md#patient-education-changes--28-december) describe the fixes. The findings, screenshots and reproduction steps below describe the earlier build. Keep the [supervised test plan](#test-with-people-before-release) for the next round. Use the family links in the demo instead of the removed parent field and show the four-way tie in the staff example. Record whether visitors can explain why the patient summary has no winner.
+
+**Original decision · Hold independent patient use.** The demo asks for a note that nobody at the clinic will receive. It invites a parent to answer about a child, then ranks pumps for a fictional adult. Even when all four tie, the site selects two for comparison. Fix those three decisions before inviting people to rely on the results.
 
 The most useful thing someone could leave with is a question for their appointment. A parent who is worried about alarms should be able to find the relevant differences, see what remains uncertain and take that question to the clinic. They should never have to interpret an unexplained ranking to get there.
 

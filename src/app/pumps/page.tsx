@@ -15,26 +15,40 @@ export default function Directory() {
           <h1>הכירו את המשאבות</h1>
           <p>בחרו דגם כדי לראות איך הוא משתלב בחיי היום־יום, או נסו אותו בעצמכם בתרגול מאויר.</p>
         </PageIntro>
-        <Link href="/compare" className="btn btn-quiet"><Icon name="compare" />להשוואת משאבות</Link>
+        <Link href="/compare" className="btn btn-quiet">
+          <Icon name="compare" />
+          להשוואת משאבות
+        </Link>
       </header>
       <div className="model-grid">
         {PUMPS.map((p) => (
           <article key={p.id} className="model">
             <Link href={"/pumps/" + p.id} className="model-cover">
               <DeviceArt pump={p} />
-              <h2><bdi>{p.short}</bdi></h2>
+              <h2>
+                <bdi>{p.short}</bdi>
+              </h2>
             </Link>
             <p>{p.tagline}</p>
             <div className="model-tools">
-              <Link className="action-link" href={"/pumps/" + p.id}>להיכרות <Icon name="left" size={18}/></Link>
-              <Link className="btn btn-quiet" href={"/pumps/" + p.id + "/practice"}>להתנסות</Link>
+              <Link className="action-link" href={"/pumps/" + p.id}>
+                להיכרות <Icon name="left" size={18} />
+              </Link>
+              <Link className="btn btn-quiet" href={"/pumps/" + p.id + "/practice"}>
+                תרגול עם הדרכה
+              </Link>
             </div>
-            <Link className="model-simulator" href={"/pumps/" + p.id + "/practice#free"}><Icon name="play" size={18} />סימולטור · <bdi>{p.short}</bdi></Link>
+            <Link className="model-simulator" href={"/pumps/" + p.id + "/practice#free"}>
+              <Icon name="play" size={18} />
+              תרגול עצמאי · <bdi>{p.short}</bdi>
+            </Link>
           </article>
         ))}
       </div>
       <section className="panel grid gap-5 scale-panel">
-        <SectionTitle><h2>הגדלים זה לצד זה</h2></SectionTitle>
+        <SectionTitle>
+          <h2>הגדלים זה לצד זה</h2>
+        </SectionTitle>
         <SizeLineup pumps={PUMPS} />
         <Link className="btn btn-quiet justify-self-center" href="/compare">
           השוואת משאבות

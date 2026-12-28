@@ -1,0 +1,238 @@
+@media (max-width: 1040px) {
+  .navigation .menu-trigger {
+    display: flex;
+    gap: 0.3rem;
+    width: auto;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-mint);
+    border-radius: 2rem;
+    color: var(--color-brand-deep);
+    font-weight: 550;
+  }
+  .view-switch[data-staff="false"] {
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+  }
+  .view-switch[data-staff="false"] span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    padding: 0;
+  }
+  .view-switch[data-staff="false"] a {
+    min-width: 44px;
+    min-height: 44px;
+    text-decoration: underline;
+    color: var(--color-soft);
+  }
+}
+@media (max-width: 480px) {
+  .navigation {
+    gap: 0.35rem;
+  }
+  .navigation:has(.view-switch[data-staff="true"]) .menu-trigger span {
+    display: none;
+  }
+  .navigation:has(.view-switch[data-staff="false"]) .wordmark {
+    font-size: 1rem;
+  }
+  .view-switch[data-staff="false"] svg {
+    display: none;
+  }
+}
+.guide .guide-hero .btn {
+  margin: 0;
+}
+.guide summary {
+  cursor: pointer;
+}
+.guide .guide-points > summary {
+  background: var(--color-mint);
+}
+
+.guide .guide-points .panel + .panel {
+  background: #fff1de;
+}
+#main > .practice {
+  padding-top: 0.75rem;
+}
+.practice-options {
+  background: var(--color-mint);
+  border-radius: 1rem;
+  padding-inline: 1rem;
+}
+.practice-options summary {
+  padding-block: 0.6rem;
+  cursor: pointer;
+}
+.practice-options[open] {
+  padding-bottom: 1rem;
+}
+.practice-options .practice-models button {
+  background-color: white;
+}
+.practice-options .practice-topics .btn-quiet {
+  background: white;
+}
+.cue-label {
+  display: none;
+}
+@media (max-width: 840px) {
+  .guide .guide-hero .device-art {
+    display: none;
+  }
+  .guide {
+    gap: 1.25rem;
+  }
+  .guide .guide-hero .btn {
+    padding-inline: 0.75rem;
+  }
+  .practice .live-lab[data-guided="true"] {
+    gap: 0.6rem;
+  }
+  .practice .live-lab .lab-copy > .tip {
+    grid-row: 2;
+    position: sticky;
+    top: var(--nav-height);
+    z-index: 5;
+    margin: 0;
+    padding: 0.5rem 0.8rem;
+    line-height: 1.35;
+    border: 1px solid #f1d596;
+    box-shadow: 0 3px 8px #17374915;
+  }
+  .practice .cue-label {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 550;
+    margin-bottom: 0.15rem;
+  }
+  .practice .lab:has(.lab-copy > .tip) .bench {
+    grid-row: 3;
+    padding-block: 0.35rem;
+  }
+  .practice .lab:has(.signal .target) .signal-control {
+    grid-row: 3;
+  }
+  .practice .lab:has(.signal .target) .bench {
+    grid-row: 4;
+  }
+  .practice .lab:has(.lab-copy > .tip) :is(button, summary, input) {
+    scroll-margin-top: 7rem;
+  }
+  .practice .lab:has(.lab-copy > .tip) .bench > small {
+    display: none;
+  }
+  .practice .live-lab[data-guided="true"] .instrument :is(.mobi-body, .pod-body) {
+    max-height: clamp(455px, 74dvh, 560px);
+  }
+}
+@media (max-width: 760px) {
+  .site-header,
+  main:not(:has(.staff-desk, .staff-nav)) {
+    container-type: inline-size;
+  }
+  @container (width < 19rem) {
+    .navigation .wordmark {
+      font-size: 0 !important;
+    }
+    .navigation .wordmark img {
+      width: 38px;
+    }
+    .navigation .menu-trigger {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 6px 10px;
+      line-height: 1.25;
+    }
+    .navigation .menu-trigger span {
+      display: none;
+    }
+    .navigation .view-switch {
+      font-size: 0.78rem;
+    }
+    .navigation .view-switch svg {
+      display: none;
+    }
+    .navigation .view-switch > * {
+      padding-inline: 6px;
+    }
+    .navigation,
+    main .wrap {
+      padding-inline: 12px;
+    }
+    main .wrap {
+      overflow-wrap: anywhere;
+    }
+    main .btn {
+      padding-inline: 0.55rem;
+      max-width: 100%;
+    }
+    .comparison h1 {
+      flex-basis: 100%;
+    }
+    .comparison .flex:has(> h1),
+    .survey .flex,
+    .lesson .flex:has(.btn),
+    .guide-hero nav {
+      flex-wrap: wrap;
+    }
+    .model-grid .model {
+      display: flex;
+      padding: 0.5rem;
+      flex-direction: column;
+    }
+    .model .model-cover {
+      display: block;
+    }
+    .model .device-art {
+      max-height: 170px;
+    }
+    .choice,
+    .panel {
+      padding-inline: 0.45rem !important;
+    }
+    .lesson > .grid {
+      padding-inline: 0.4rem;
+    }
+    .lesson .btn-main {
+      flex-basis: 100%;
+    }
+    .lesson .btn-quiet {
+      flex: 1;
+    }
+    .review li {
+      flex-wrap: wrap;
+    }
+    .welcome .grid-cols-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+@media print {
+  .receipt:not(:has(.print-details:checked)) :is(.result-list, .answer-list, .example-profile),
+  .demo-records :is(.result-list, .answer-list),
+  .survey,
+  .review,
+  .survey-head {
+    display: none !important;
+  }
+}
+@media (max-width: 760px) {
+  body:has(.survey, .review, .receipt, .welcome, .practice) .feedback-box:not(:has(details[open])) {
+    position: static;
+    margin: 0.75rem auto;
+  }
+  body:has(.survey, .review, .receipt, .welcome, .practice) .feedback-tab {
+    width: auto;
+    writing-mode: horizontal-tb;
+    padding-inline: 1rem;
+    border-radius: 2rem;
+  }
+  body:has(.survey, .review, .receipt, .welcome, .practice) .feedback-tab span {
+    display: inline;
+  }
+}

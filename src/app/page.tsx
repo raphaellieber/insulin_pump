@@ -4,32 +4,67 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { SizeLineup } from "@/components/pump-shape";
+import { openPilot } from "@/lib/pilot";
 import { PUMPS } from "@/lib/pumps";
 import styles from "./home.module.css";
 
-const STEPS = [
-  { title: "לומדים איך זה עובד", text: "סרטון קצר עם קריינות ותשובות לשאלות מחיי היום־יום.", art: "video", href: "/learn", link: "לסרטון" },
-  { title: "משווים משאבות", text: "ארבע משאבות זו לצד זו לפי גודל, חיישן, עמידות במים ועוד.", art: "pumps", href: "/compare", link: "להשוואה" },
-  { title: "עונים על השאלון", text: "עונים על כמה שאלות ומגלים אילו משאבות מתאימות להעדפות שלכם.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
-] as const;
+export const dynamic = "force-dynamic";
 
 export default function Home() {
+  const demo = openPilot();
+  const STEPS = [
+    {
+      title: "לומדים איך זה עובד",
+      text: "סרטון קצר עם קריינות ותשובות לשאלות מחיי היום־יום.",
+      art: "video",
+      href: "/learn",
+      link: "לסרטון",
+    },
+    {
+      title: "משווים משאבות",
+      text: "ארבע משאבות זו לצד זו לפי גודל, חיישן, עמידות במים ועוד.",
+      art: "pumps",
+      href: "/compare",
+      link: "להשוואה",
+    },
+    {
+      title: demo ? "שאלון לדוגמה למבוגרים" : "עונים על השאלון",
+      text: "מזהים מה חשוב לכם ומכינים שאלות לפגישה במרפאה.",
+      art: "clipboard",
+      href: "/questionnaire",
+      link: "לשאלון",
+    },
+  ] as const;
   return (
     <div className={styles.home}>
       <section className={styles.hero}>
         <div className="wrap">
           <div className={styles.intro}>
-            <div className="kicker"><Sunrise />בוחרים יחד עם צוות המרפאה</div>
-            <h1>איזו משאבת אינסולין<br />מתאימה <span>לחיים שלכם?
-              <svg viewBox="0 0 346 22" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
-                <path d="M2 15C65 0 233-5 331 10L346 16C246 7 107 9 5 22Z" />
-                <path d="M73 19Q216 1 333 21Q210 11 73 19" />
-              </svg>
-            </span></h1>
+            <div className="kicker">
+              <Sunrise />
+              בוחרים יחד עם צוות המרפאה
+            </div>
+            <h1>
+              איזו משאבת אינסולין
+              <br />
+              מתאימה{" "}
+              <span>
+                לחיים שלכם?
+                <svg viewBox="0 0 346 22" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+                  <path d="M2 15C65 0 233-5 331 10L346 16C246 7 107 9 5 22Z" />
+                  <path d="M73 19Q216 1 333 21Q210 11 73 19" />
+                </svg>
+              </span>
+            </h1>
             <p>הכירו את ארבע המשאבות, נסו אותן במצבים מחיי היום־יום וגלו מה חשוב לכם לפני הפגישה במרפאה.</p>
             <div className={styles.actions}>
-              <Link href="/pumps" className="btn btn-main">להיכרות עם המשאבות <Icon name="left" /></Link>
-              <Link href="/learn" className={styles.watch}><Icon name="play" size={31} />איך משאבה עובדת?</Link>
+              <Link href="/learn" className="btn btn-main">
+                <Icon name="play" />
+                איך משאבה עובדת?
+              </Link>
+              <Link href="/compare" className={styles.watch}>
+                כבר מכירים? להשוואה <Icon name="left" size={19} />
+              </Link>
             </div>
           </div>
         </div>
@@ -47,7 +82,9 @@ export default function Home() {
 
       <div className="wrap">
         <section aria-labelledby="steps" className={styles.steps}>
-          <SectionTitle><h2 id="steps">שלושה צעדים לבחירה</h2></SectionTitle>
+          <SectionTitle>
+            <h2 id="steps">שלושה צעדים לבחירה</h2>
+          </SectionTitle>
           <ol>
             {STEPS.map((s, i) => (
               <li key={s.art}>
@@ -58,7 +95,7 @@ export default function Home() {
                   <p>{s.text}</p>
                   <span className={styles.action}>
                     {s.link}
-                    <Icon name="left" size={18}/>
+                    <Icon name="left" size={18} />
                   </span>
                 </Link>
               </li>
@@ -66,9 +103,19 @@ export default function Home() {
           </ol>
         </section>
         <section aria-labelledby="sizes" className={styles.sizes}>
-          <div><SectionTitle><h2 id="sizes">מה הגודל של כל משאבה?</h2></SectionTitle><p>כרטיס אשראי ליד כל הדגמים עוזר לדמיין את הגודל שלהם בכיס או על הגוף.</p></div>
+          <div>
+            <SectionTitle>
+              <h2 id="sizes">מה הגודל של כל משאבה?</h2>
+            </SectionTitle>
+            <p>כרטיס אשראי ליד כל הדגמים עוזר לדמיין את הגודל שלהם בכיס או על הגוף.</p>
+          </div>
+          <Link className="action-link" href="/pumps">
+            למדריכים ולתרגול בכל דגם <Icon name="left" />
+          </Link>
           <SizeLineup pumps={PUMPS} />
-          <Link href="/compare" className="btn btn-main">להשוואה המלאה <Icon name="left"/></Link>
+          <Link href="/compare" className="btn btn-main">
+            להשוואה המלאה <Icon name="left" />
+          </Link>
         </section>
       </div>
     </div>

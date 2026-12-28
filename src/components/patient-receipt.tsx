@@ -5,7 +5,7 @@ import { resultHistory } from "@/lib/results";
 import { isCurrent } from "@/lib/report";
 import { AnswerList } from "@/components/answer-list";
 import { Icon } from "@/components/icon";
-import { PrintButton } from "@/components/print-button";
+import { VisitSummary } from "./visit-summary";
 
 type Patient = Pick<typeof patients.$inferSelect, "id" | "revision" | "answers" | "questionnaireVersion">;
 
@@ -38,6 +38,7 @@ export async function PatientReceipt({
           </p>
         )}
       </div>
+      <VisitSummary answers={patient.answers} />
       {result && isCurrent(result, patient.revision) && process.env.DEMO_DATA !== "off" && process.env.HIDE_RESULTS !== "1" ? (
         <Results report={result.report} />
       ) : (
@@ -45,7 +46,6 @@ export async function PatientReceipt({
       )}
       <AnswerList version={patient.questionnaireVersion} answers={patient.answers} />
       <div className="no-print flex flex-wrap gap-3">
-        <PrintButton label="הדפסת הסיכום" />
         <Link href="/compare" className="btn btn-quiet">
           להשוואה בין המשאבות
         </Link>

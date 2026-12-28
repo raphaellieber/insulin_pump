@@ -11,7 +11,7 @@ import { SCENES } from "../src/lib/lesson";
 import { tasks } from "../src/lib/practice";
 import { PUMPS } from "../src/lib/pumps";
 
-const PORT = 3187;
+const PORT = Number(process.env.E2E_ACCOUNT_PORT || 3187);
 const BASE = `http://localhost:${PORT}`;
 const data = mkdtempSync(path.join(tmpdir(), "pump-e2e-"));
 const shots = process.env.SHOTS || path.join("test-results", "shots");
@@ -129,14 +129,14 @@ try {
   await phone.getByRole("heading", { name: "השוואה בין המשאבות", exact: true }).waitFor();
   check("one tap returns to the patient comparison", (await phone.locator(".view-switch span").innerText()) === "מטופלים");
   await phone.goto(BASE);
-  const toggleMenu = phone.getByRole("button", { name: "פתיחת התפריט" });
+  const toggleMenu = phone.getByRole("button", { name: "תפריט", exact: true, expanded: false });
   await toggleMenu.click();
   await phone.keyboard.press("Escape");
   check("menu returns focus on Escape", await toggleMenu.evaluate((button) => document.activeElement === button));
   await toggleMenu.click();
   await phone.getByRole("link", { name: "איך זה עובד", exact: true }).click();
   await phone.waitForURL("**/learn");
-  check("menu closes after navigation", await phone.getByRole("button", { name: "פתיחת התפריט" }).isVisible());
+  check("menu closes after navigation", await phone.getByRole("button", { name: "תפריט", exact: true, expanded: false }).isVisible());
   const chapters = phone.locator(".lesson [role=group] button");
   await chapters.last().click();
   check("last chapter selected", await phone.getByText("חלק 7 מתוך 7").isVisible());
@@ -168,6 +168,18 @@ try {
   check("comparison hides unselected models", (await phone.getByRole("row").first().getByRole("cell").count()) === 1);
   await models.first().check();
   check("models can be restored", (await phone.getByRole("row").first().getByRole("cell").count()) === 2);
+
+  await phone.keyboard.press("Escape");
+  await phone.goto(BASE + "/learn");
+  await phone.locator("main summary").filter({ hasText: "מקלחת, בריכה וים" }).click();
+  await phone.locator('a[href="/compare?topic=water"]').click();
+  await phone.waitForURL("**/compare?topic=water");
+  await phone.getByRole("rowheader", { name: "שחייה ומים" }).waitFor();
+  await phone.getByRole("button", { name: "הצגת כל המשאבות" }).click();
+  await phone.reload();
+  check("water link retains all four models on reload", (await phone.getByRole("cell").count()) === 4);
+  await phone.locator("main select").selectOption("all");
+  check("all comparison facts are still accessible", (await phone.getByRole("rowheader").count()) === 13);
 
   // Keep the model names (desktop) or current topic (stacked mobile rows) in view.
   for (const page of [staff, phone]) {
@@ -313,7 +325,17 @@ try {
   await noOverflow(phone, "pump directory");
   check("directory links directly to each live simulator", (await phone.locator("a.model-simulator").count()) === PUMPS.length);
   for (const p of PUMPS) {
+    await phone.setViewportSize({ width: 320, height: 640 });
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
+    await phone.waitForFunction(() =>
+      [".lab-copy > .tip", "button[data-glow=true]"].every((selector) => {
+        const box = document.querySelector(selector)?.getBoundingClientRect();
+        return (
+          box && box.top >= document.querySelector(".site-header")!.getBoundingClientRect().bottom - 1 && box.bottom <= innerHeight
+        );
+      }),
+    );
+    await phone.setViewportSize({ width: 375, height: 760 });
     await noOverflow(phone, "practice " + p.id);
     const mini = p.id === "minimed-780g";
     const bench = phone.locator(".bench");
@@ -343,6 +365,7 @@ try {
       auto: ["graph"],
     };
     for (const task of ["meal", "sport", "sleep", "auto"] as const) {
+      await phone.locator(".practice-options summary").click();
       await phone.getByRole("button", { name: tasks[task], exact: true }).click();
       for (const key of flows[task]) {
         const target = bench.locator('button[data-glow="true"]');
@@ -357,10 +380,12 @@ try {
       check("device controls " + p.id + " " + task, true);
     }
     for (const topic of ["water", "wear", "change", "power"] as const) {
+      await phone.locator(".practice-options summary").click();
       await phone.getByRole("button", { name: tasks[topic], exact: true }).click();
       check(p.id + " equipment scene " + topic, (await phone.locator(".lesson svg").count()) > 0);
     }
-    await phone.getByRole("button", { name: "התנסות חופשית" }).click();
+    await phone.locator(".practice-options summary").click();
+    await phone.getByRole("button", { name: /תרגול עצמאי/ }).click();
     const picker = phone.locator(".case-picker select");
     await picker.selectOption("signal");
     const review = phone.locator(".case-review");
@@ -376,10 +401,7 @@ try {
       await phone.getByLabel("הטלפון זמין").uncheck();
       check("no app controls when phone absent", !(await bench.locator('[data-control="bolus"]').count()));
       await phone.getByRole("button", { name: "בדיקת נוריות המשאבה" }).click();
-      check(
-        "Mobi has two status lights",
-        (await bench.locator("[data-lit=true] .light-a,[data-lit=true] .light-b").count()) === 2,
-      );
+      check("Mobi has two status lights", (await bench.locator("[data-lit=true] .light-a,[data-lit=true] .light-b").count()) === 2);
       await phone.getByLabel("הטלפון זמין").check();
     }
     for (const key of meal) await hit(key);
@@ -523,10 +545,7 @@ try {
         await phone.getByLabel("הטלפון זמין").uncheck();
         await phone.getByLabel("הטלפון זמין").check();
         await hit("bolus");
-        check(
-          "Mobi reconnect clears unfinished sample",
-          !(await bench.locator("[data-control=glucose]").innerText()).includes("164"),
-        );
+        check("Mobi reconnect clears unfinished sample", !(await bench.locator("[data-control=glucose]").innerText()).includes("164"));
         await hit("back");
       }
     }
@@ -573,10 +592,7 @@ try {
       else await sequence("menu", "activity");
       await sequence("schedule", "enabled", "save", "exercise");
       if (p.needsPhone) {
-        check(
-          "Mobi exercise is a switch",
-          (await bench.locator("[data-control=exercise]").getAttribute("aria-checked")) === "true",
-        );
+        check("Mobi exercise is a switch", (await bench.locator("[data-control=exercise]").getAttribute("aria-checked")) === "true");
         await sequence("sleep", "sleep", "home");
         await phone.locator("[data-signal=missing]").click();
         await play.locator('[data-minutes="30"]').click();
@@ -611,7 +627,7 @@ try {
     }
     await noOverflow(phone, "free practice " + p.id);
     await phone.goto(BASE + "/pumps/" + p.id + "/practice#sleep");
-    await phone.locator(".practice-topics button[aria-pressed=true]", { hasText: tasks.sleep }).waitFor();
+    await phone.locator(".brief h2", { hasText: tasks.sleep }).waitFor();
     check("chapter link changes task in the same tab " + p.id, true);
     await phone.goto(BASE + "/pumps/" + p.id + "/practice#free");
     await phone.locator(".lab .signal").waitFor();
@@ -648,7 +664,7 @@ try {
   await staff.waitForURL("**/staff/knowledge/tandem-mobi");
   await swap(staff);
   await staff.waitForURL("**/pumps/tandem-mobi/practice#sport");
-  await staff.locator(".practice-topics [aria-pressed=true]").filter({ hasText: tasks.sport }).waitFor();
+  await staff.locator(".brief h2").filter({ hasText: tasks.sport }).waitFor();
   check("signed-in staff can switch to the full guide and back to the same practice topic", true);
 
   // Add a patient and make a QR link
@@ -710,21 +726,7 @@ try {
   await phone.click("main form button");
   await phone.waitForURL("**/questionnaire");
   await phone.click("button:has-text('מתחילים')");
-  const picks = [
-    "low",
-    "flexible",
-    "flexible",
-    "any",
-    "android",
-    "tubeless",
-    "very",
-    "skip",
-    "skip",
-    "any",
-    "often",
-    "g7",
-    "open",
-  ];
+  const picks = ["low", "flexible", "flexible", "any", "android", "tubeless", "very", "skip", "skip", "any", "often", "g7", "open"];
   for (const [i, value] of picks.entries()) {
     await phone.waitForSelector(`text=שאלה ${i + 1} מתוך`);
     const input = phone.locator("label.choice input");
@@ -757,7 +759,7 @@ try {
   await noOverflow(phone, "done");
   await phone.screenshot({ path: path.join(shots, "m-done.png"), fullPage: true });
   const seen = (await phone.textContent("main")) ?? "";
-  check("patient sees all four options with ranking", PUMPS.every((p) => seen.includes(p.short)) && seen.includes("מקום 1"));
+  check("patient sees all four options without draft ranks", PUMPS.every((p) => seen.includes(p.short)) && !seen.includes("מקום 1"));
   check("patient does not see clinical traces", !(await phone.locator('a[href*="/staff/rules"]').count()));
   await phone.goto(`${BASE}/questionnaire`);
   check("a sent questionnaire cannot be reopened", phone.url().endsWith("/done"));

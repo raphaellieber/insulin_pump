@@ -25,6 +25,11 @@ export function makeReport(clinical: ClinicalFacts, birth: string, answers: Answ
     })),
   };
 }
+// Include the entire group at the cut-off, regardless of catalog order.
+export function comparisonEntries(entries: Report["entries"]) {
+  return entries.filter((entry) => entry.rank !== null && entry.rank <= 2);
+}
+
 export function isCurrent(result: { revision: number; report: Report }, revision: number) {
   return result.revision === revision && result.report.version === RULES_VERSION && result.report.evidence === EVIDENCE_VERSION;
 }

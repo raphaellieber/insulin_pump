@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { cleanAnswer, missingAnswers, type Answers } from "@/lib/questions";
+import { cleanAnswer, DEMO_EXTRAS, QUESTIONS, missingAnswers, type Answers } from "@/lib/questions";
 
 type Draft = { answers: Answers; finished?: string };
 const storageKey = "pump-pilot-draft-v1";
@@ -22,7 +22,9 @@ export function read() {
       if (raw) {
         const parsed = JSON.parse(raw);
         const answers: Answers = {};
-        for (const [key, v] of Object.entries(parsed.answers)) {
+        // Drop legacy free text and caregiver fields before either view can render them.
+        for (const { id: key } of [...QUESTIONS, ...DEMO_EXTRAS]) {
+          const v = parsed.answers[key];
           const clean = cleanAnswer(key, v);
           if (clean != null) answers[key] = clean;
         }
@@ -31,6 +33,7 @@ export function read() {
             ? parsed.finished
             : undefined;
         draft = { answers, finished };
+        sessionStorage.setItem(storageKey, JSON.stringify(draft));
       }
     } catch {
       /* Storage can be disabled. The in-memory draft still works. */
