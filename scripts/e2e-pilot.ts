@@ -142,6 +142,8 @@ try {
   const separate = await page.context().newPage();
   await separate.goto(base + "/questionnaire");
   await separate.getByRole("button", { name: "מתחילים" }).waitFor();
+  await separate.close();
+  await page.bringToFront();
   await button("התחלה מחדש");
   await page.reload();
   await page.getByRole("button", { name: "מתחילים" }).waitFor();
@@ -172,11 +174,13 @@ try {
   await desk.locator(".desk-rail nav button").filter({ hasText: "מקרים" }).click();
   await desk.locator(".case-answers").waitFor();
   assert.equal(await desk.locator(".unit-index button").count(), 12);
-  await desk.locator(".unit-index button").first().click();
-  await desk.locator(".chapter-sheet:focus").waitFor();
-  await desk.locator(".unit-index button").nth(1).click();
+  const caseRow = desk.locator(".unit-index");
+  await caseRow.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await caseRow.locator("button").first().click();
+  await caseRow.locator("button").nth(1).click();
   await desk.locator(".chapter-lead h2").filter({ hasText: "אימון" }).waitFor();
-  await desk.locator(".chapter-sheet:focus").waitFor();
+  assert.equal(await page.evaluate(() => window.scrollY), before);
   await desk.locator(".case-answers button").last().click();
   assert.ok((await desk.locator(".case-reason").innerText()).includes("סנכרון"));
   await desk.locator(".case-answers button").first().click();
@@ -186,6 +190,43 @@ try {
   await page.getByRole("button", { name: /דוגמה מוכנה/ }).click();
   await page.locator(".result-list").waitFor();
   console.log("ok   staff topic search, comparison, progress, case practice and demo records");
+  // Follow the illuminated control, then repeat the same exercise with hints off.
+  for (const [model, topic] of [
+    ["omnipod-5", "ratio"],
+    ["minimed-780g", "meal"],
+    ["tandem-mobi", "platform"],
+    ["tandem-tslim", "recovery"],
+  ]) {
+    await page.goto(base + "/staff/knowledge/" + model + "?topic=" + topic);
+    const lab = page.locator(".staff-lab");
+    const device = lab.locator(".instrument");
+    await device.waitFor();
+    assert.equal(await device.getAttribute("data-pump"), model);
+    const path: string[] = [];
+    if (model === "omnipod-5") {
+      await device.locator('[data-control="pod"]').click();
+      await lab.getByText(/נסו שוב/).waitFor();
+    }
+    while ((await lab.getAttribute("data-complete")) !== "true") {
+      const next = device.locator("[data-glow=true]");
+      assert.equal(await next.count(), 1, model + " " + topic);
+      const control = await next.getAttribute("data-control");
+      assert.ok(control && path.length < 24);
+      path.push(control);
+      await next.click();
+    }
+    await lab.locator(".lab-switch button").last().click();
+    assert.equal(await device.locator("[data-glow=true]").count(), 0);
+    assert.equal(await lab.getAttribute("data-complete"), "false");
+    for (const id of path) await device.locator('[data-control="' + id + '"]').click();
+    await lab.locator(".lab-cue").getByText("המשימה הושלמה").waitFor();
+    await lab.locator(".lab-actions button").first().click();
+    assert.equal(await lab.getAttribute("data-complete"), "false");
+    await lab.locator(".lab-switch button").first().click();
+    assert.equal(await lab.getAttribute("data-complete"), "true");
+    assert.ok(page.url().includes("/staff/knowledge/"));
+  }
+  console.log("ok   four inline instruments, guided and independent paths, mistakes, reset and progress");
   assert.deepEqual(errors, []);
   console.log("ok   role switch, per-tab isolation, reset and no submissions to the clinic");
 } finally {

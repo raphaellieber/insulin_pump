@@ -331,6 +331,7 @@ function Mini({ state: s, update, hint }: Props) {
             aria-label={keyName[k]}
             title={keyName[k]}
             className={"key key-" + k}
+            data-control={k}
             data-glow={hint === k}
             onPointerDown={(e) => {
               held.current = false;
@@ -643,6 +644,7 @@ function Touch({ state: s, update, hint }: Props) {
                     key={direction}
                     type="button"
                     className={"page-arrow page-" + direction}
+                    data-glow={hint === "page-" + direction}
                     data-control={up === last ? "page" : up ? "previous" : "next"}
                     disabled={up ? first === 0 : last}
                     aria-label={up ? "העמוד הקודם" : "העמוד הבא"}
@@ -962,6 +964,7 @@ function Touch({ state: s, update, hint }: Props) {
                 <button
                   key={n}
                   data-control={"span-" + n}
+                  data-glow={hint === "span-" + n}
                   aria-pressed={s.span === n}
                   onClick={() => update({ ...s, span: n, offset: 0 })}
                 >

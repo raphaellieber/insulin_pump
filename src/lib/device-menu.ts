@@ -118,6 +118,7 @@ const fieldHelp = {
   "Target BG": "זהו היעד בפרופיל. למצב האוטומטי עשויים להיות יעדים משלו. הערך אינו ניתן לעריכה בהדגמה.",
   "Insulin Duration": "זמן האינסולין הפעיל משמש בחישובי המערכת. בהדגמה אין חישוב של אינסולין פעיל.",
   Carbohydrates: "אפשר לתרגל הזנת גרמים דרך מסך הארוחה. ההגדרה בפרופיל נשארת קבועה בהדגמה.",
+  "Extended Bolus": "ב־Omnipod 5 האפשרות לפריסת בולוס זמינה במצב ידני בלבד. בתרגול נשארים במצב הנוכחי.",
   "Max Bolus": "מגבלה על גודל מנה אחת. בהדגמה אין הזנת מינון או מתן אינסולין.",
   "Basal Rate Limit": "מגבלה על הקצב הבזאלי. בהדגמה אין שינוי בקצב או מתן אינסולין.",
 };
@@ -157,7 +158,7 @@ export function menuFor(s: Instrument): Menu {
     quickTaps: null,
     notice: s.quickEnabled ? "" : "לחיצה ארוכה על כפתור המשאבה תפתח תרגול לחיצות ללא מינון.",
   }));
-  const history = link("history", "History", "היסטוריה");
+  const history = link("history", "History", "פרטי היסטוריה");
   const alerts = link("alerts", "Alerts (" + s.unread + ")", "התראות (" + s.unread + ")");
   const load = link("load", mobi ? "Load Cartridge" : "Load", "ניהול Pod");
   const profiles = link("profiles", mini ? "Basal Patterns" : "Personal Profiles", "תוכניות בזאל");
@@ -305,6 +306,22 @@ export function menuFor(s: Instrument): Menu {
         ),
       );
     case "bolusSettings":
+      if (mini)
+        return display(
+          "Bolus Wizard Setup",
+          ...fields(["Carb Ratio"]),
+          row("Correction Factor", "Insulin Sensitivity · —", () => ({ ...s, notice: fieldHelp["Correction Factor"] })),
+          ...fields(["Target BG"]),
+          row("Insulin Duration", "Active Insulin Time · —", () => ({ ...s, notice: fieldHelp["Insulin Duration"] })),
+        );
+      if (pod)
+        return display(
+          "הגדרות בולוס",
+          ...fields(
+            ["Target BG", "Carb Ratio", "Correction Factor", "Insulin Duration", "Extended Bolus", "Max Bolus"],
+            ["יעד סוכר וסף לתיקון", "יחס אינסולין לפחמימה", "פקטור תיקון", "משך פעילות האינסולין", "בולוס ממושך", "בולוס מרבי"],
+          ),
+        );
       return display(
         tr("Bolus Settings", "הגדרות בולוס"),
         ...fields(["Insulin Duration", "Carbohydrates", "Max Bolus"], ["משך אינסולין פעיל", "פחמימות", "בולוס מרבי"]),
@@ -522,7 +539,7 @@ export function menuFor(s: Instrument): Menu {
     case "pumpHistory":
       return display(
         "Pump History",
-        link("log", "Event Log"),
+        link("log", "Complete"),
         link("mealHistory", "Bolus History"),
         link("pastAlerts", "Alerts & Alarms"),
         link("supplyHistory", "Load History"),
@@ -851,8 +868,8 @@ export function menuFor(s: Instrument): Menu {
       );
     case "history":
       return display(
-        tr("History", "היסטוריה"),
-        link("log", "Event Log", "יומן אירועים"),
+        tr("History", "פרטי היסטוריה"),
+        link("log", "Event Log", "סיכום אירועים"),
         summary,
         link("pastAlerts", "Alert History", "היסטוריית התראות"),
         ...(pod ? [] : [link("pumpHistory", mini ? "Daily History" : "Pump History")]),

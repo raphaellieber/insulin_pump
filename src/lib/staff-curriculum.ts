@@ -1,7 +1,6 @@
 import type { TopicId } from "./guide-types";
 import type { FactId, PumpId } from "./pump-types";
 import type { Topic } from "./staff-knowledge";
-import type { Task } from "./practice";
 
 export const sections = {
   teach: "הדרכת מטופלים",
@@ -23,7 +22,6 @@ export type Unit = {
   detail?: Topic;
   daily?: TopicId;
   facts?: FactId[];
-  drill?: Task;
   aliases?: string;
   emphasis?: string;
   device?: Record<PumpId, string>;
@@ -89,7 +87,6 @@ export const lessons: Unit[] = [
     title: "מפגש ראשון",
     question: "איך מוודאים שהמטופל יודע מה המשאבה עושה ומה נשאר באחריותו?",
     device: controls,
-    drill: "auto",
     aliases: "קליטה התחלה מסך בית חיבור onboarding",
     steps: [
       "שאלו איך נראה יום רגיל ומי מגיב להתראות בבית, בלימודים ובעבודה. ודאו התאמה של שפה, ראייה, מיומנות ידיים ומכשיר שליטה.",
@@ -119,7 +116,6 @@ export const lessons: Unit[] = [
     question: "איך מדגימים לבישה תוך שמירה על האתר, הנוחות והקשר לחיישן?",
     daily: "wear",
     facts: ["size", "tubing"],
-    drill: "wear",
     steps: [
       "בקשו לסמן היכן בגדים, חגורה או תנוחת שינה עלולים להפעיל לחץ.",
       "עיינו באתרים המאושרים לגיל ולדגם. בדקו היכן נמצא החיישן ביחס למשאבה ואיך מחליפים בין אתרים.",
@@ -162,7 +158,6 @@ export const lessons: Unit[] = [
     question: "איך מבדילים בין הזנת פחמימות, הצעת המחשבון ואישור מתן?",
     daily: "meal",
     detail: "meal",
-    drill: "meal",
     aliases: "SmartBolus Safe Meal Bolus bolus wizard פחמימה פחמימות",
     steps: [
       "זהו את מקור ערך הסוכר, מועד הקריאה והיחידות. ודאו מה מייצג שדה הפחמימות.",
@@ -193,7 +188,6 @@ export const lessons: Unit[] = [
     question: "מה בודקים לפני החלפה, במהלכה ואחריה?",
     daily: "change",
     facts: ["reservoir"],
-    drill: "change",
     aliases: "סט החלפה קנולה מיכל מכל צינורית מחסנית pod",
     steps: [
       "זהו איזה רכיב הגיע למועד ההחלפה. הפרידו בין חיישן, מכל, סט עירוי ו־Pod.",
@@ -209,7 +203,6 @@ export const lessons: Unit[] = [
     question: "איך משתנים היעד, הטיימר והתיקונים סביב פעילות?",
     detail: "activity",
     daily: "sport",
-    drill: "sport",
     aliases: "ספורט פעילות אימון Exercise Temp Target",
     steps: [
       "השוו את שעת תחילת הפעילות בפועל לשעה שנבחרה במשאבה. בדקו את הבולוס הקודם ואת האינסולין הפעיל.",
@@ -225,7 +218,6 @@ export const lessons: Unit[] = [
     question: "מה קורה בלילה כשהשעון, התוכנית והמצב בפועל אינם חופפים?",
     daily: "sleep",
     detail: "sleep",
-    drill: "sleep",
     aliases: "sleep לילה שינה",
     steps: [
       "בדקו את השעון, את יום השבוע ואת חלון הזמן המתוכנן, כולל מעבר חצות.",
@@ -242,7 +234,6 @@ export const lessons: Unit[] = [
     question: "אילו רכיבים נשארים על הגוף ואיך בודקים את הפעולה לאחר היציאה מהמים?",
     daily: "water",
     facts: ["water"],
-    drill: "water",
     aliases: "בריכה ים מקלחת מים",
     steps: [
       "בררו מה מתוכנן, לכמה זמן ובאיזה עומק. בדקו בנפרד את דירוגי המשאבה, החיישן והשלט.",
@@ -258,7 +249,6 @@ export const lessons: Unit[] = [
     question: "לאיזה רכיב מתייחסת התראת הסוללה?",
     daily: "power",
     facts: ["power"],
-    drill: "power",
     steps: [
       "זהו בנפרד את מקור המתח של המשאבה, השלט והטלפון.",
       "תכננו שגרת טעינה או החלפה לפי הדגם. בדקו אם האביזר המתאים נגיש מחוץ לבית.",
@@ -287,7 +277,6 @@ export const lessons: Unit[] = [
     question: "מה מבוסס על היסטוריית מתן, מה מבוסס על פרופיל ומה משתנה בכל קריאה?",
     detail: "learn",
     daily: "auto",
-    drill: "auto",
     aliases: "למידה חיזוי צפי אוטומציה smartadjust smartguard control iq פוד ראשון",
     steps: [
       "זהו מה נדרש להפעלה ראשונה ואילו נתונים נאספו מאז. הבחינו בין התחלה ראשונה להחלפת רכיב.",
@@ -351,7 +340,6 @@ export const lessons: Unit[] = [
     question: "איך מבודדים פער הקשור לארוחה משינוי אוטומטי או מרכיב תיקון?",
     aliases: "I:C יחס אינסולין פחמימות carb ratio",
     detail: "meal",
-    drill: "meal",
     steps: [
       "ודאו מה מייצגות היחידות במסך. כאשר היחס מוגדר בגרם ליחידה, ערך מספרי קטן יותר מייצג רכיב ארוחה מחושב גדול יותר לאותה כמות פחמימות, לפני התאמות.",
       "השוו שתי ארוחות דומות. בדקו שעת הזנה מול שעת אכילה, מקטע זמן, נתוני חיישן, כמות פחמימות שהוזנה ותיקון שנכלל בהצעה.",
@@ -478,7 +466,6 @@ export const lessons: Unit[] = [
     question: "מהו הרכיב החשוד ומה צריך לוודא אחרי טיפול בתקלה?",
     device: delivery,
     daily: "change",
-    drill: "change",
     aliases: "occlusion חסימה צינורית כאב אתר דבק עור",
     steps: [
       "זהו את קוד ההתראה המדויק ושעת הופעתה. בדקו האם המתן הופסק ומה הייתה הפעולה האחרונה.",
@@ -494,7 +481,6 @@ export const lessons: Unit[] = [
     question: "האם הבעיה בחיישן, בקשר למשאבה או בהעברת הנתונים לטלפון?",
     device: connections,
     detail: "lost",
-    drill: "auto",
     aliases: "CGM ניתוק נתונים חסרים limited safe basal אות קליטה תקשורת",
     steps: [
       "רשמו מתי נראתה הקריאה האחרונה בכל רכיב. בררו אם מדובר בחימום חיישן חדש, באובדן אות או בסיום חיי החיישן.",

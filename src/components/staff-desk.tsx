@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { StaffGuide } from "@/lib/staff-knowledge";
@@ -10,6 +10,14 @@ import { FACTS } from "@/lib/pump-types";
 import { PumpPortrait } from "./pump-shape";
 import { Icon } from "./icon";
 import { EVIDENCE_VERSION } from "@/lib/report";
+
+const StaffLab = dynamic(() => import("./staff-lab").then((m) => m.StaffLab), {
+  loading: () => (
+    <div className="lab-loading no-print" role="status">
+      טוענים את הסימולטור…
+    </div>
+  ),
+});
 
 type Model = StaffGuide["models"][number];
 const groups = Object.keys(sections) as Section[];
@@ -76,12 +84,14 @@ function ModelChapter({
   guide,
   solo,
   focus,
+  rehearse,
 }: {
   m: Model;
   unit: Unit;
   guide: StaffGuide;
   solo: boolean;
   focus: () => void;
+  rehearse: () => void;
 }) {
   const day = u.daily && m.daily[u.daily];
   const narrative = modelSections(m, u, guide);
@@ -135,11 +145,11 @@ function ModelChapter({
             {day.verify && <p className="verify">{day.verify}</p>}
           </div>
         )}
-        {u.drill && guide.practice && (
-          <Link className="training-link no-print" href={"/pumps/" + m.id + "/practice#" + u.drill}>
+        {guide.practice && (
+          <button className="training-link no-print" onClick={rehearse}>
             <Icon name="play" size={17} />
-            תרגול בסימולטור · <bdi>{m.short}</bdi>
-          </Link>
+            תרגול בפרק · <bdi>{m.short}</bdi>
+          </button>
         )}
       </div>
       <footer>
@@ -271,6 +281,13 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
   const reading = useRef<HTMLDivElement>(null);
   const chapter = useRef<HTMLDivElement>(null);
   const pending = useRef<{ id: string; selected: string; index: boolean } | null>(null);
+  const [device, setDevice] = useState(models[0]!.id);
+  const lab = useRef<HTMLDivElement>(null);
+  function rehearse(id: Model["id"]) {
+    setDevice(id);
+    lab.current?.focus({ preventScroll: true });
+    lab.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
   const modelIntro = useRef<HTMLDivElement>(null);
   function jumpToModels() {
     modelIntro.current?.focus({ preventScroll: true });
@@ -431,7 +448,11 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
             <>
               <nav className={"unit-index no-print" + (unit.group === "cases" ? " case-index" : "")} aria-label="פרקי הלימוד">
                 {related.map((u) => (
-                  <button key={u.id} aria-current={unit === u ? "step" : undefined} onClick={() => change(u.id)}>
+                  <button
+                    key={u.id}
+                    aria-current={unit === u ? "step" : undefined}
+                    onClick={() => change(u.id, undefined, false)}
+                  >
                     {finished(u) && <Icon name="check" size={16} />}
                     {u.title}
                   </button>
@@ -453,9 +474,17 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                   </p>
                 )}
                 {unit.quiz ? <CaseExercise unit={unit} /> : <StepList unit={unit} />}
-                <button className="jump-models no-print" onClick={jumpToModels}>
-                  לפרטים לפי משאבה <Icon name="left" size={16} />
-                </button>
+                <div className="lesson-jumps no-print">
+                  {guide.practice && (
+                    <button className="jump-models" onClick={() => rehearse(model?.id ?? device)}>
+                      <Icon name="play" size={16} />
+                      תרגול על המכשיר
+                    </button>
+                  )}
+                  <button className="jump-models" onClick={jumpToModels}>
+                    לפרטים לפי משאבה <Icon name="left" size={16} />
+                  </button>
+                </div>
                 {unit.group !== "cases" && (
                   <div className="teach-back">
                     <Icon name="message" />
@@ -470,13 +499,33 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                   </div>
                 )}
               </div>
+              {guide.practice && (
+                <div className="inline-simulator no-print" tabIndex={-1} ref={lab}>
+                  <StaffLab
+                    key={scope + unit.id}
+                    topic={unit.id}
+                    title={unit.title}
+                    models={visible}
+                    device={model?.id ?? device}
+                    choose={setDevice}
+                  />
+                </div>
+              )}
               <div className="model-intro" ref={modelIntro} tabIndex={-1}>
                 {!model && <h2>מה משתנה בין המשאבות?</h2>}
                 <p>טיוטה מקצועית · יש לאמת דגם, חיישן וגרסה מקומית לפני שימוש קליני. שינוי טיפול מחייב החלטה של הצוות המטפל.</p>
               </div>
               <div className="model-grid" data-single={!!model}>
                 {visible.map((m) => (
-                  <ModelChapter key={m.id} m={m} guide={guide} solo={!!model} unit={unit} focus={() => change(unit.id, m.id)} />
+                  <ModelChapter
+                    key={m.id}
+                    m={m}
+                    guide={guide}
+                    solo={!!model}
+                    unit={unit}
+                    focus={() => change(unit.id, m.id)}
+                    rehearse={() => rehearse(m.id)}
+                  />
                 ))}
               </div>
               <TopicSources unit={unit} />

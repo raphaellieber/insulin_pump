@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { lessons, sections, referencesByGroup } from "./staff-curriculum";
+import { atStep, walkthrough } from "./staff-walkthrough";
 import { staffGuide } from "./staff-knowledge";
 
 vi.mock("server-only", () => ({}));
@@ -40,5 +41,25 @@ test("every practice case has a review prompt, distinct choices and an explanati
   for (const [title, topic, question, explanation, options, correct] of guide.cases) {
     expect(title && guide.reviewPrompts[topic] && question && explanation && options[correct]).toBeTruthy();
     expect(new Set(options).size).toBe(2);
+  }
+});
+
+test.each(guide.models)("each lesson and case has an actionable on-device exercise for $short", (model) => {
+  const ids = [...lessons.map((u) => u.id), ...guide.cases.map((_, i) => "case-" + (i + 1))];
+  for (const topic of ids) {
+    const { goal, check, start, steps } = walkthrough(model.id, topic);
+    expect(goal && check && steps.length, topic).toBeTruthy();
+    let previous = start;
+    for (const { control, label, after } of steps) {
+      expect(control && label, topic).toBeTruthy();
+      expect(atStep(previous, after), topic + " " + control).toBe(false);
+      expect(after.screen, topic).not.toBe("done");
+      previous = after;
+    }
+    if (topic === "meal") expect(previous).toMatchObject({ screen: "review", digits: "36", lastMeal: null });
+    if (topic === "activity") expect(previous.mode).toBe("exercise");
+    if (topic === "recovery") expect(previous).toMatchObject({ screen: "panel", panel: "status", signal: "recovered" });
+    if (topic === "intro") expect(previous).toMatchObject({ screen: "graph", span: 6 });
+    if (topic === "change") expect(previous.supply).toBe(100);
   }
 });
