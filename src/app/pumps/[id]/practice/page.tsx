@@ -2,6 +2,7 @@ import { Paused } from "@/components/paused";
 import { notFound } from "next/navigation";
 import { findPump, PUMPS } from "@/lib/pumps";
 import { Simulator } from "./simulator";
+import { practiceMeals } from "@/lib/carb-examples";
 
 export const generateStaticParams = () => PUMPS.map((p) => ({ id: p.id }));
 export const dynamicParams = false;
@@ -11,7 +12,7 @@ export default async function Practice({ params }: { params: Promise<{ id: strin
   const pump = findPump((await params).id) ?? notFound();
   return (
     <article className="wrap grid max-w-5xl gap-5 practice">
-      <Simulator initial={pump.id} pumps={PUMPS} />
+      <Simulator initial={pump.id} pumps={PUMPS} meals={practiceMeals} />
     </article>
   );
 }

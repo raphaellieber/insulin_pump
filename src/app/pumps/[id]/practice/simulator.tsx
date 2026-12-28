@@ -12,7 +12,8 @@ import { Icon } from "@/components/icon";
 import { PumpScene } from "@/components/pump-scene";
 import { PumpPortrait } from "@/components/pump-shape";
 
-export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }) {
+type PracticeMeal = { id: string; title: string; grams: number };
+export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: Pump[]; meals: PracticeMeal[] }) {
   const options = useRef<HTMLDetailsElement>(null);
   function openOptions() {
     if (!options.current) return;
@@ -28,12 +29,15 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   const [free, setFree] = useState(false);
   const [model, setModel] = useState(initial);
   const [task, setTask] = useState<Task>("meal");
+  const [example, setExample] = useState<PracticeMeal>();
+  const meal = !free && task === "meal" ? example : undefined;
   const [lessons, setLessons] = useState<Record<string, Instrument[]>>({});
   const [completed, setCompleted] = useState<Record<string, Task[]>>({});
   const [equipment, setEquipment] = useState<Record<string, number>>({});
-  const sessionKey = model + (free ? "free" : task);
+  const sessionKey = model + (free ? "free" : task) + (meal?.id ?? "");
   const stack = lessons[sessionKey] ?? [];
-  const s = stack.at(-1) ?? (free ? withPatient(meter(model, true)) : { ...meter(model, true), learning: true });
+  const s = stack.at(-1) ?? (free ? withPatient(meter(model, true)) :
+    { ...meter(model, true), learning: true, mealTarget: meal?.grams.toString() });
   const index = equipment[model + task] ?? 0;
   const done = completed[model] ?? [];
   const next = nextLesson(done, task);
@@ -50,6 +54,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
     setHint(false);
   }
   function choose(topic: Task) {
+    setExample(undefined);
     setFree(false);
     setTask(topic);
     setHint(false);
@@ -63,6 +68,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   useEffect(() => {
     function readTopic() {
       const topic = window.location.hash.slice(1);
+      setExample(meals.find(item => topic === "meal-" + item.id));
       setFree(topic === "free");
       if (topic !== "free") setTask(Object.hasOwn(tasks, topic) ? (topic as Task) : "meal");
       setHint(false);
@@ -70,13 +76,13 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
     readTopic();
     window.addEventListener("hashchange", readTopic);
     return () => window.removeEventListener("hashchange", readTopic);
-  }, []);
+  }, [meals]);
 
   function changeMode(explore: boolean) {
     closeOptions();
     setFree(explore);
     options.current?.scrollIntoView({ block: "nearest" });
-    window.history.replaceState(null, "", explore ? "#free" : "#" + task);
+    window.history.replaceState(null, "", explore ? "#free" : example ? "#meal-" + example.id : "#" + task);
   }
 
   const pump = pumps.find((p) => p.id === model)!;
@@ -103,6 +109,10 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
         </Link>
       </div>
       <PracticeMode free={free} change={changeMode} />
+      {meal && <div className="flex flex-wrap justify-between gap-2 rounded-xl bg-mint p-3">
+        <strong>{meal.title} · {meal.grams} גרם פחמימות בתרגיל</strong>
+        <Link className="link" href={"/carbs/practice#" + meal.id}>חזרה לתרגיל</Link>
+      </div>}
       <p className="text-sm text-soft">
         הדמיה לימודית עם נתונים בדויים. אין חיבור למכשיר, חישוב מינון או מתן אינסולין. המסכים מקוצרים.
       </p>
@@ -126,7 +136,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
                 onClick={() => {
                   setModel(p.id);
                   closeOptions();
-                  window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "#free" : "#" + task));
+                  window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "#free" : meal ? "#meal-" + meal.id : "#" + task));
                   setHint(false);
                 }}
               >

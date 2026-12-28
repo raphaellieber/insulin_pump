@@ -1,25 +1,37 @@
 import { useState } from "react";
 import { Icon } from "@/components/icon";
-import { carbs, catalog, decimal, describe, display, maxWeight, portion, type Item } from "@/lib/carbs";
+import { carbs, catalog, decimal, describe, display, maxWeight, portion, type Ingredient as Item } from "@/lib/carbs";
 import s from "./carbs.module.css";
+import featured from "./images/featured.webp";
+import bread from "./images/page-0.webp";
+import fruit from "./images/page-1.webp";
+import dairy from "./images/page-2.webp";
+import snacks from "./images/page-3.webp";
+
+const firstPage = [0, 10, 25, 1, 50, 12, 26, 65, 2, 13, 57, 61];
+const sheets = [bread, fruit, dairy, snacks];
 
 export function FoodPhoto({ index }: { index: number }) {
+  const tile = firstPage.indexOf(index);
   return <span aria-hidden="true" className={s.photo} style={{
-    backgroundImage: `url(/carbs/foods-${Math.floor(index / 25)}.webp)`,
-    backgroundPosition: `${index % 5 * 25}% ${Math.floor(index % 25 / 5) * 25}%`,
+    backgroundImage: `url(${tile >= 0 ? featured.src : sheets[Math.floor(index / 25)]!.src})`,
+    backgroundSize: tile >= 0 ? "400% 300%" : "500% 500%",
+    backgroundPosition: tile >= 0 ? `${tile % 4 * 100 / 3}% ${Math.floor(tile / 4) * 50}%`
+      : `${index % 5 * 25}% ${Math.floor(index % 25 / 5) * 25}%`,
   }} />;
 }
 
-export function PortionEditor({ initial, editing, submit }: {
+export function PortionEditor({ initial, editing, submit, action }: {
   initial: Item;
   editing: boolean;
   submit: (item: Item) => void;
+  action?: string;
 }) {
   const food = initial.kind === "catalog" ? catalog.get(initial.id) : undefined;
   const [unit, setUnit] = useState(initial.kind === "catalog" ? initial.unit : "");
   const [weight, setWeight] = useState(initial.amount ? String(initial.amount) : "");
   const [name, setName] = useState(initial.kind === "label" ? initial.name : "");
-  const [label, setLabel] = useState(initial.kind === "label" && editing ? String(initial.carbs) : "");
+  const [label, setLabel] = useState(initial.kind === "label" && Number.isFinite(initial.carbs) ? String(initial.carbs) : "");
   const amount = decimal(weight);
   const per100 = food?.carbs ?? decimal(label);
   const item: Item = food ? { kind: "catalog", id: food.id, amount, unit }
@@ -89,7 +101,7 @@ export function PortionEditor({ initial, editing, submit }: {
         </> : "הזינו את פרטי המנה לחישוב"}
       </div>
       <button className="btn btn-main" disabled={!weightOk || !carbsOk || (!food && !name.trim())}>
-        <Icon name="check" />{editing ? "עדכון המנה" : "הוספה לארוחה"}
+        <Icon name="check" />{action ?? (editing ? "עדכון המנה" : "הוספה לארוחה")}
       </button>
     </form>
   );

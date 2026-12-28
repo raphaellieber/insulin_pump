@@ -1,6 +1,20 @@
 # Meal carbohydrate calculator
 
-The Hebrew calculator at `/carbs` is an educational prototype. It estimates carbohydrate grams for a meal and has no connection to dosing, pump controls, the simulator or patient records. A dietitian should check the food selection, nutrient definitions, serving weights, Hebrew labels and examples before patient use.
+The Hebrew [calculator](https://insulinpump.vercel.app/carbs) is an educational prototype. It estimates carbohydrate grams without calculating doses or sending information to a pump or patient record. A dietitian should check the food selection, nutrient definitions, serving weights, Hebrew labels and examples before patient use.
+
+## Practice and recipes
+
+The [six photo exercises](https://insulinpump.vercel.app/carbs/practice) use the portions in `src/lib/carb-examples.ts`. After estimating the meal, compare it with the ingredients and the calculation. Only a predefined exercise ID goes into the link to a practice device. Each simulator looks up the fictional target rounded to whole grams. Unknown IDs fall back to the usual lesson. The user's estimate, calculator entries, saved meals, images and transcripts are never passed to the simulator.
+
+For a recipe, enter the entire ingredient list, then choose **חלוקת מתכון למנות**. Divide by the number of equal servings or by the final cooked weight excluding the container, and multiply by the amount eaten. The calculation assumes evenly distributed ingredients. Review the ingredients before grouping them. A saved recipe keeps its ingredient list, yield and selected quantity. You can change the quantity or yield later. Recipes cannot be nested.
+
+## Assisted input
+
+- **כתיבה או הכתבה** accepts Hebrew food names, quantities, fractions and common measures. Separate foods with commas. A local parser matches them to the catalog. Dictation uses the browser's Hebrew speech recognizer where available, after an explicit start. The browser may use an external speech service. Typed entry works independently of microphone permission.
+- **סריקת תווית** uses Tesseract.js with local Hebrew and English data to suggest values from carbohydrate rows. Scanning can reverse columns, drop a decimal point or miss text. Compare with the photo, choose the number per 100 g and enter the actual portion weight. Manual entry is always available.
+- **צילום צלחת** uses the [MobileNet V2 ONNX model](https://huggingface.co/onnx-community/mobilenet_v2_1.0_224/tree/c5903ea5f5bb219f02c85a778af0fedf14f502d8) in a browser worker. It compares predictions on overlapping crops with features from the catalog and maps some direct ImageNet matches. Results can include unrelated foods or omit ingredients. The model cannot measure weight or tell recipes apart. Portions are editable database examples. Users confirm each addition.
+
+The photo tools start only after file selection. Image pixels and recognized text stay in the browser. The first plate scan downloads model weights from Hugging Face and may cache the model locally. OCR and ONNX runtime assets come from this site. The npm lifecycle scripts run `scripts/prepare-carbs.mjs` before development and production builds. To refresh the catalog features, download `onnx/model_fp16.onnx` from the pinned model and run `node scripts/index-plates.mjs path/to/model_fp16.onnx`. Changing the model requires matching changes to the worker's URL, size, preprocessing and cache key.
 
 ## Source and calculation
 
@@ -24,7 +38,7 @@ Meals are stored only after an explicit save. The browser's localStorage key is 
 
 ## Food artwork
 
-The built-in image generation tool produced four square sprite sheets. The WebP files in `public/carbs/` are indexed left to right, then top to bottom. Related variants can share a picture. The pictures identify foods and do not represent measured portions, preparation state, brand or ingredient details. The fraction controls use separate diagrams. The homepage reuses `public/meals.webp`.
+The built-in image generation tool produced four square sprite sheets. The WebP files in `public/carbs/` are indexed left to right, then top to bottom. Related variants can share a picture. The pictures identify foods and do not represent measured portions, preparation state, brand or ingredient details. The fraction controls use separate diagrams. The homepage and calculator use compact, content-hashed assets in `src/app/carbs/images/`. The first 12 tiles are preloaded as `featured.webp`. The other sheets load when needed.
 
 The generation prompts used this shared opening followed by the corresponding rows below.
 
@@ -77,3 +91,16 @@ Row 3: yellow puffy peanut corn snacks, potato chips, popcorn, small pretzels, r
 Row 4: honey in glass jar, strawberry jam in jar, white sugar cubes, chocolate spread in glass jar, creamy peanut butter in jar.
 
 Row 5: almonds, walnuts, peanuts, green olives, olive oil in small glass cruet.
+
+### Exercise photographs
+
+The built-in image generation tool created the following contact sheet. Its six panels are saved as `src/app/carbs/images/meal-0.webp` through `meal-5.webp`.
+
+Landscape 3:2 contact sheet of SIX professional realistic editorial food photographs. Exactly 2 equal columns and 3 equal rows with no gaps or borders, so every cell is a wide 9:4 horizontal photo. Each image is an overhead photograph of ONE different specified meal, centered in its cell in soft natural window light, realistic scale, appetizing Israeli food on a pale warm beige stone table, slightly rustic teal rim white ceramic plate fully visible in each photo, subtle linen napkin at the side. Do not add any extra food, no labels, text, numbers, logos, hands, no cutlery. Crop-safe, all food in the center of each image with negative space at left and right. Strictly in this order:
+TOP LEFT: one small red apple and one small whole yellow banana, on a plate.
+TOP RIGHT: two slices of brown whole wheat bread next to a small white ramekin of white cottage cheese and one whole tomato.
+MIDDLE LEFT: one half-circle pita (one semicircular half only, straight cut edge clearly visible), with a dollop of hummus and a little chopped cucumber tomato Israeli salad next to it.
+MIDDLE RIGHT: a mound of plain cooked white rice, one grilled chicken breast, and some broccoli florets on a dinner plate.
+BOTTOM LEFT: one whole round pita, exactly THREE fried falafel balls, a little tahini sauce in a cup and a side of diced cucumber tomato salad, served separately.
+BOTTOM RIGHT: a dinner plate of baked salmon with roasted orange sweet potato, beside it two small slices of braided challah bread and a small glass of orange juice.
+Make exact regular grid, no collage overlaps.

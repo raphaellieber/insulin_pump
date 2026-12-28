@@ -134,3 +134,54 @@
   .stack, .stack label { grid-template-columns:minmax(0,1fr); }
   .stack select { min-width:0; }
 }
+.commands, .assist { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; }
+.assist { margin-top:.85rem; gap:.6rem; }
+.assist button {
+  display:flex; align-items:center; justify-content:center; gap:.5rem; flex:1; min-height:46px;
+  color:var(--color-brand-deep); font-weight:550; padding:.5rem; border-radius:.95rem;
+  background:#e0f2eb; border:1px solid transparent;
+}
+.assist button:nth-child(2) { background:#e3f1fb; color:#154a75; }
+.assist button:last-child { background:#fff0d2; color:#6f4606; }
+.assist button:is(:focus-visible,:hover) { border-color:currentColor; }
+.stack[hidden] { display:none; }
+.stack > *, .lesson > * { min-width:0; }
+.dialog textarea { resize:vertical; }
+.dialog input[type=file]::file-selector-button { color:var(--color-brand); cursor:pointer; font-weight:550; margin-inline-end:.65rem; }
+.previewPhoto { max-height:15rem; max-width:100%; margin:auto; object-fit:contain; }
+.suggestion { border:1px solid var(--color-line); border-radius:1rem; padding:.5rem; display:flex; align-items:center; gap:.8rem; text-align:start; }
+.suggestion:hover { border-color:var(--color-brand); }
+.suggestion .photo { width:3.4rem; }
+.suggestion small, .suggestion strong { display:block; }
+.suggestion small { color:var(--color-soft); }
+.practice h1 { margin:1rem 0; font-size:clamp(1.9rem,3.5vw,2.65rem); }
+.lesson { display:grid; grid-template-columns:1.15fr 1fr; gap:2rem; align-items:start; }
+.lesson figure { border-radius:1.5rem; overflow:hidden; background:white; }
+.lesson img { width:100%; height:auto; }
+.lesson figcaption { padding:1.3rem; display:grid; gap:.7rem; }
+.lesson figcaption p:first-of-type { font-size:1.1rem; }
+.lesson summary { cursor:pointer; font-weight:550; padding-block:.6rem; }
+.lesson .commands { margin-top:.6rem; }
+.calculation { display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; padding-block:.6rem; border-bottom:1px solid var(--color-line); }
+.calculation bdi { font-size:.9rem; color:var(--color-brand-deep); }
+@media(max-width:850px) {
+  .lesson { grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .title .commands { gap:.45rem; }
+  .title .commands > * { font-size:.9rem; padding:.45rem .75rem; min-height:44px; }
+}
+@media(max-width:560px) {
+  .assist { gap:.35rem; }
+  .assist button { flex-direction:column; font-size:.85rem; gap:.2rem; padding:.4rem .2rem; min-height:62px; }
+  .tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem; }
+  .tools button { margin:0; padding:.4rem .7rem; font-size:.84rem; }
+  .tools button span { display:none; }
+  .search input::placeholder { color:transparent; }
+  .search:has(input:placeholder-shown)::after { content:"חיפוש מזון"; position:absolute; top:50%; translate:0 -50%; right:2.6rem; font-size:.9rem; color:var(--color-soft); pointer-events:none; }
+  .title .commands > * { font-size:.85rem; padding:.5rem .65rem; gap:.32rem; }
+}
+@container (width < 20rem) {
+  .title .commands svg { display:none; }
+  .tools { grid-template-columns:minmax(0,1fr); }
+  .assist { display:grid; grid-template-columns:minmax(0,1fr); }
+  .assist button { flex-direction:row; gap:.45rem; min-height:44px; }
+}

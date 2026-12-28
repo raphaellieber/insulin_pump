@@ -24,25 +24,31 @@ export const storageKey = "carb-meals-v1";
 export const maxWeight = 10000;
 const amount = z.number().positive().max(maxWeight);
 const name = z.string().trim().min(1).max(60);
-const item = z.discriminatedUnion("kind", [
+const ingredient = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("catalog"), id: z.number(), unit: z.string(), amount }),
   z.object({ kind: z.literal("label"), name, carbs: z.number().min(0).max(100), amount }),
 ]);
-export type Item = z.infer<typeof item>;
+export type Ingredient = z.infer<typeof ingredient>;
+const recipe = z.object({
+  kind: z.literal("recipe"), name, basis: z.enum(["grams", "servings"]),
+  ingredients: z.array(ingredient.refine(validItem)).min(1), yield: amount, amount,
+}).refine(r => r.amount <= r.yield && (r.basis === "grams" || Number.isInteger(r.yield)));
+export type Recipe = z.infer<typeof recipe>;
+export type Item = Ingredient | Recipe;
 
 export function portion(food: Food, unit: string) {
   return food.portions.find(p => p.label === unit);
 }
 
 // Stored meals refer to source foods by code and measure, never by list position.
-export function describe(line: Item) {
+export function describe(line: Ingredient) {
   if (line.kind === "label") return { name: line.name, grams: line.amount, per100: line.carbs };
   const food = catalog.get(line.id)!;
   const grams = line.amount * (line.unit ? portion(food, line.unit)!.grams : 1);
   return { name: food.name, grams, per100: food.carbs };
 }
 
-export function validItem(line: Item) {
+export function validItem(line: Ingredient) {
   if (line.kind === "catalog") {
     const food = catalog.get(line.id);
     if (!food || (line.unit && !portion(food, line.unit))) return false;
@@ -50,18 +56,19 @@ export function validItem(line: Item) {
   return describe(line).grams <= maxWeight;
 }
 
-const saved = z.array(z.object({ name, items: z.array(item.refine(validItem)).min(1) }));
+const saved = z.array(z.object({ name, items: z.array(z.union([ingredient.refine(validItem), recipe])).min(1) }));
 export type Meal = z.infer<typeof saved>[number];
 export function readMeals(value: string | null): Meal[] {
   return saved.parse(value === null ? [] : JSON.parse(value));
 }
 
-export function carbs(line: Item) {
+export function carbs(line: Item): number {
+  if (line.kind === "recipe") return total(line.ingredients) * line.amount / line.yield;
   const { grams, per100 } = describe(line);
   return grams * per100 / 100;
 }
 
-export function total(items: Item[]) {
+export function total(items: Item[]): number {
   return items.reduce((sum, line) => sum + carbs(line), 0);
 }
 
@@ -75,7 +82,7 @@ export function decimal(value: string) {
   return /^(?:\d+\.?\d{0,3}|\.\d{1,3})$/.test(text) ? Number(text) : NaN;
 }
 
-export function serving(food: Food): Item {
+export function serving(food: Food): Ingredient {
   const first = food.portions[0];
   return { kind: "catalog", id: food.id, unit: first?.label ?? "", amount: first ? 1 : 100 };
 }

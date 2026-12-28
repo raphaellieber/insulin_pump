@@ -7,6 +7,8 @@ import { SizeLineup } from "@/components/pump-shape";
 import { openPilot } from "@/lib/pilot";
 import { PUMPS } from "@/lib/pumps";
 import styles from "./home.module.css";
+import sunlight from "./carbs/images/sunlight.webp";
+import plates from "./carbs/images/meals.webp";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +71,7 @@ export default function Home() {
           </div>
         </div>
         <div className={styles.art}>
-          <Image src="/sunlight.webp" alt="" fill sizes="(max-width: 800px) 100vw, 60vw" preload />
+          <Image src={sunlight} alt="" fill unoptimized placeholder="blur" preload />
           <svg className={styles.sweep} viewBox="0 0 300 600" preserveAspectRatio="none" aria-hidden="true">
             <path d="M131 -2C-65 223 290 341 6 603H303V-2Z" fill="currentColor" />
             <path d="M108 -4C-86 228 268 338 -20 606" stroke="#fff8df" strokeWidth="2" fill="none" />
@@ -81,14 +83,14 @@ export default function Home() {
       </section>
 
       <div className="wrap">
-        <Link href="/carbs" className={styles.carbs}>
-          <Image src="/meals.webp" alt="" width={1008} height={336} sizes="(max-width: 700px) 196px, 310px" />
+        <a href="/carbs" className={styles.carbs}>
+          <Image src={plates} alt="" unoptimized placeholder="blur" loading="eager" />
           <div>
             <h2>מחשבון פחמימות</h2>
             <p>כמה פחמימות יש בארוחה? בחרו מזונות וכמויות או הזינו נתונים מהתווית.</p>
           </div>
           <span className="btn btn-main">למחשבון <Icon name="left" size={19} /></span>
-        </Link>
+        </a>
         <section aria-labelledby="steps" className={styles.steps}>
           <SectionTitle>
             <h2 id="steps">שלושה צעדים לבחירה</h2>

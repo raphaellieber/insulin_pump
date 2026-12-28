@@ -23,7 +23,7 @@ import {
   miniPress,
   modeTitle,
   route,
-  sample,
+  guidedGrams,
   setSignal,
   type Instrument,
   type Key,
@@ -49,6 +49,7 @@ const labels: Record<string, string> = {
   reconnect: "נתונים חוזרים",
 };
 function instruction(s: Instrument, next: string, task: Task) {
+  const sample = guidedGrams(s);
   const mini = s.id === "minimed-780g";
   if (s.screen === "asleep" && s.id === "tandem-tslim") return "לחצו על הכפתור העליון כדי להדליק את המסך.";
   if (s.screen === "lock") return "פתחו את הנעילה לפי הסדר 1, 2, 3.";
@@ -253,7 +254,7 @@ export function DeviceConsole({
   }
   const goal =
     task === "meal"
-      ? "פתחו את מחשבון הארוחה ובדקו את מסך הסיכום. בדוגמה יש " + sample + " גרם פחמימות."
+      ? "פתחו את מחשבון הארוחה ובדקו את מסך הסיכום. בדוגמה יש " + guidedGrams(s) + " גרם פחמימות."
       : task === "sport"
         ? mini
           ? "מצאו את היעד הזמני ב־SmartGuard והפעילו אותו בדוגמה."

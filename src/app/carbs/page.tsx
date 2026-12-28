@@ -1,9 +1,12 @@
 import { Calculator } from "./calculator";
 import styles from "./carbs.module.css";
+import { preload } from "react-dom";
+import featured from "./images/featured.webp";
 
 export const metadata = { title: "מחשבון פחמימות לארוחה" };
 
 export default function CarbsPage() {
+  preload(featured.src, { as: "image", fetchPriority: "high" });
   return (
     <div className={`wrap ${styles.page}`}>
       <Calculator />

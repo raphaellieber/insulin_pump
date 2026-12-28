@@ -60,6 +60,51 @@ export async function checkCarbs(browser: Browser, base: string) {
     await button("הגדלת כמות").click();
     await button("הוספה לארוחה").click();
     assert.match(await summary.innerText(), /65\.9/);
+    await button("חלוקת מתכון למנות").click();
+    await page.getByLabel("שם המתכון").fill("תרגיל");
+    await page.getByLabel("מספר המנות במתכון").fill("2");
+    await button("עדכון הארוחה").click();
+    assert.match(await summary.innerText(), /32\.9/);
+    await button("עריכת תרגיל").click();
+    await button("לפי משקל").click();
+    await page.getByLabel("משקל התבשיל המוכן ללא הכלי בגרמים").fill("300");
+    await page.getByLabel("משקל המנה בגרמים").fill("100");
+    await button("עדכון הארוחה").click();
+    assert.match(await summary.innerText(), /22 גרם/);
+    await button("כתיבה או הכתבה").click();
+    await page.getByLabel("מה אכלתם?").fill("חצי פיתה ובננה");
+    await button("זיהוי מזונות").click();
+    await page.locator("dialog").getByRole("button", { name: /חצי פיתה/ }).click();
+    assert.match(await summary.innerText(), /22 גרם/);
+    await button("אישור והוספה לארוחה").click();
+    await button("סיום").click();
+    assert.match(await summary.innerText(), /47\.1/);
+    // Pass the browser fixture as source so tsx does not inject class-name helpers.
+    await page.evaluate(`
+      Object.defineProperty(window, "SpeechRecognition", { value: class {
+        lang = "";
+        start() {
+          if (this.lang !== "he-IL") throw Error("wrong language");
+          this.onresult({ results: [[{ transcript: "חצי כוס אורז" }]] });
+          this.onend();
+        }
+      } });
+    `);
+    await button("כתיבה או הכתבה").click();
+    await button("הכתבה בעברית").click();
+    await page.locator("dialog").getByRole("button", { name: /79 גרם/ }).waitFor();
+    await page.keyboard.press("Escape");
+    assert.match(await summary.innerText(), /47\.1/);
+    await page.getByRole("link", { name: "תרגול עם תמונות" }).click();
+    await page.getByLabel("ההערכה שלי בגרם פחמימות").fill("25");
+    await button("בדיקת ההערכה").click();
+    await page.locator("main details summary").click();
+    await page.locator('a[href*="omnipod-5/practice"]').click();
+    await page.getByText(/31 גרם פחמימות בתרגיל/).waitFor();
+    for (const key of ["bolus", "carbs", "3", "1", "accept", "review", "confirm"]) {
+      await page.locator(`button[data-control="${key}"][data-glow=true]`).click();
+    }
+    await page.locator(".finish-lesson").waitFor();
     assert.deepEqual(errors, []);
     console.log("ok   carbohydrate calculator, local meals and mobile layout");
   } finally {

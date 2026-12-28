@@ -1,4 +1,4 @@
-import { achieved, sample, type Instrument } from "./instrument";
+import { achieved, guidedGrams, type Instrument } from "./instrument";
 import { tasks, type Task } from "./practice";
 
 export const curriculum = Object.keys(tasks) as Task[];
@@ -14,7 +14,7 @@ export function trainingStage(s: Instrument, task: Task) {
   const { screen, panel } = s;
   if (task === "meal") {
     const index =
-      screen === "review" || (s.digits === sample && screen === "bolus") ? 2 : screen === "carbs" || screen === "bolus" ? 1 : 0;
+      screen === "review" || (s.digits === guidedGrams(s) && screen === "bolus") ? 2 : screen === "carbs" || screen === "bolus" ? 1 : 0;
     return { index, labels: ["מציאת המחשבון", "הזנת פחמימות", "בדיקת הסיכום"] };
   }
   if (task === "auto")

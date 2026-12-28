@@ -7,4 +7,5 @@ next-env.d.ts
 !.env.example
 .vercel/
 test-results/
+public/carbs/runtime/
 .claude/settings.local.json

@@ -1,14 +1,19 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import plates from "./images/meals.webp";
+import { Assist, blankLabel, type Method } from "./assist";
+import { RecipeEditor } from "./recipe";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { carbs, categories, describe, display, readMeals, searchFoods, serving, storageKey, total,
-  type Item, type Meal } from "@/lib/carbs";
+  type Item, type Meal, type Ingredient, type Recipe } from "@/lib/carbs";
 import { FoodPhoto, PortionEditor } from "./portion";
 import s from "./carbs.module.css";
 
-type Panel = { mode: "portion"; item: Item; index?: number } | { mode: "save" | "saved" | "clear" };
+type Panel = { mode: "portion"; item: Ingredient; index?: number } | { mode: "save" | "saved" | "clear" }
+  | { mode: "recipe"; recipe: Recipe; index?: number } | { mode: "assist"; method: Method };
 
 function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -28,7 +33,7 @@ function Modal({ title, children, close }: { title: string; children: ReactNode;
   );
 }
 
-function Library({ edit, children }: { edit: (item: Item) => void; children: ReactNode }) {
+function Library({ edit, assist, children }: { edit: (item: Item) => void; assist: (method: Method) => void; children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [limit, setLimit] = useState(12);
@@ -43,9 +48,14 @@ function Library({ edit, children }: { edit: (item: Item) => void; children: Rea
           <input type="search" aria-label="חיפוש מזון" placeholder="חיפוש מזון, למשל אורז או פיתה" value={query}
             onChange={event => { setQuery(event.target.value); setCategory(""); setLimit(12); }} />
         </label>
-        <button className="btn btn-quiet" onClick={() => edit({ kind: "label", name: "", carbs: 0, amount: 0 })}>
+        <button className="btn btn-quiet" onClick={() => edit(blankLabel)}>
           <span aria-hidden="true">＋</span> הוספה לפי תווית
         </button>
+      </div>
+      <div className={s.assist}>
+        <button onClick={() => assist("voice")}><Icon name="message" size={18} />כתיבה או הכתבה</button>
+        <button onClick={() => assist("plate")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>צילום צלחת</button>
+        <button onClick={() => assist("label")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M6 9h12M6 13h12M6 17h8"/></svg>סריקת תווית</button>
       </div>
       <div className={s.filters} role="group" aria-label="סינון לפי קטגוריה">
         {["", ...categories].map(option =>
@@ -130,7 +140,7 @@ function SavedMeals({ saving, items, done }: {
         {items.length > 0 && <p>פתיחת ארוחה תחליף את הפריטים שבמחשבון.</p>}
         {meals.map(meal => <div key={meal.name} className={s.saved}>
           <strong>{meal.name} · <bdi>{display(total(meal.items))}</bdi> ג׳ פחמימות</strong>
-          <p>{meal.items.map(line => describe(line).name).join(", ")}</p>
+          <p>{meal.items.map(line => line.kind === "recipe" ? line.name : describe(line).name).join(", ")}</p>
           {pending === meal ? <>
             <button className="btn btn-quiet" onClick={() => setPending(null)}>ביטול</button>
             <button className={s.error} onClick={() => update(meal, true)}>אישור מחיקה</button>
@@ -150,7 +160,9 @@ export function Calculator() {
   const [message, setMessage] = useState("");
   const sum = display(total(items));
   const close = () => setPanel(null);
-  const edit = (item: Item, index?: number) => setPanel({ mode: "portion", item, index });
+  const edit = (item: Item, index?: number) => setPanel(item.kind === "recipe" ?
+    { mode: "recipe", recipe: item, index } : { mode: "portion", item, index });
+  const ingredients = items.filter(item => item.kind !== "recipe");
 
   function change(next: Item[]) {
     setItems(next);
@@ -164,15 +176,18 @@ export function Calculator() {
           <h1>מחשבון פחמימות</h1>
           <p>בחרו מזון וכמות לאומדן הפחמימות בארוחה. הכלי מיועד ללמידה בלבד.</p>
         </div>
+        <div className={s.commands}>
+        <Link className="btn btn-main" href="/carbs/practice"><Icon name="play" size={19} />תרגול עם תמונות</Link>
         <button className="btn btn-quiet" onClick={() => setPanel({ mode: "saved" })}>
           <svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M2 20V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z"/>
           </svg>
           ארוחות שמורות
         </button>
+        </div>
       </div>
       <div className={s.layout}>
-        <Library edit={edit}>
+        <Library edit={edit} assist={method => setPanel({ mode: "assist", method })}>
           {!!items.length && <a className={s.mobile} href="#meal">לארוחה שלי ({items.length}) <strong><bdi>{sum}</bdi> ג׳ פחמימות</strong></a>}
         </Library>
         <section id="meal" aria-labelledby="meal-heading" className={s.meal}>
@@ -183,13 +198,14 @@ export function Calculator() {
           {items.length ? (
             <ul className={s.lines}>
               {items.map((item, index) => {
-                const { name, grams } = describe(item);
+                const name = item.kind === "recipe" ? item.name : describe(item).name;
                 return (
                   <li key={index}>
                     <button className={s.edit} onClick={() => edit(item, index)} aria-label={`עריכת ${name}`}>
                       <strong>{name}</strong>
-                      <span>{item.kind === "label" ? "לפי תווית · " : item.unit ? <><bdi>{item.amount}</bdi> × {item.unit} · </> : null}
-                        <bdi>{display(grams)}</bdi> גרם</span>
+                      {item.kind === "recipe" ? <span>{item.amount} מתוך {item.yield} {item.basis === "grams" ? "גרם" : "מנות"}</span> :
+                        <span>{item.kind === "label" ? "לפי תווית · " : item.unit ? <><bdi>{item.amount}</bdi> × {item.unit} · </> : null}
+                          <bdi>{display(describe(item).grams)}</bdi> גרם</span>}
                       <span className="link">עריכה</span>
                     </button>
                     <b><bdi>{display(carbs(item))}</bdi> ג׳</b>
@@ -199,7 +215,7 @@ export function Calculator() {
               })}
             </ul>
           ) : <div className={s.empty}>
-            <Image src="/meals.webp" width={225} height={75} alt="" />
+            <Image src={plates} unoptimized placeholder="blur" width={225} height={75} alt="" />
             <p>בחרו מזון מהרשימה או הוסיפו מוצר לפי התווית שעל האריזה.</p>
           </div>}
           <div className={s.total} role="status">
@@ -207,11 +223,22 @@ export function Calculator() {
             <strong><bdi>{sum}</bdi> גרם</strong>
           </div>
           <p className={s.safety}>אומדן ללמידה בלבד. המחשבון טרם עבר אישור קליני ואין להשתמש בו לקביעת מינון אינסולין.</p>
+          {ingredients.length > 0 && ingredients.length === items.length ?
+            <button className="btn btn-quiet" onClick={() => edit({ kind: "recipe", ingredients, basis: "servings", yield: 0, amount: 1, name: "" })}>
+              חלוקת מתכון למנות
+            </button> : !items.length && <p className={s.safety}>לחישוב מתכון הוסיפו את כל המרכיבים ובחרו ״חלוקת מתכון למנות״.</p>}
           {!!items.length && <button className="btn btn-main" onClick={() => setPanel({ mode: "save" })}>שמירת הארוחה</button>}
           {message && <p role="status">{message}</p>}
           <a className={`link ${s.back}`} href="#foods">חזרה לבחירת מזון</a>
         </section>
       </div>
+      {panel?.mode === "assist" && <Modal close={close} title={{ voice: "תיאור הארוחה", plate: "זיהוי מהצלחת", label: "סריקת תווית" }[panel.method]}>
+        <Assist method={panel.method} close={close} add={item => { setItems(prev => [...prev, item]); setMessage(""); }} />
+      </Modal>}
+      {panel?.mode === "recipe" && <Modal close={close} title="חלוקת מתכון למנות">
+        <RecipeEditor initial={panel.recipe} submit={recipe => change(panel.index === undefined ? [recipe] :
+          items.map((old, i) => i === panel.index ? recipe : old))} />
+      </Modal>}
       {panel?.mode === "portion" && (
         <Modal close={close} title={panel.item.kind === "catalog" ? describe(panel.item).name : "חישוב לפי תווית"}>
           <PortionEditor initial={panel.item} editing={panel.index !== undefined} submit={item =>

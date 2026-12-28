@@ -29,6 +29,7 @@ export type Mode = "regular" | "exercise" | "sleep";
 export type Signal = "online" | "missing" | "recovered";
 export type Instrument = Simulation & {
   learning: boolean;
+  mealTarget?: string;
   stack: { screen: Screen; cursor: number; panel: Panel }[];
   panel: Panel;
   id: PumpId;
@@ -87,6 +88,7 @@ export const keyName: Record<Key, string> = {
   graph: "גרף",
 };
 export const sample = "36";
+export const guidedGrams = (s: Instrument) => s.mealTarget ?? sample;
 export const modeTitle = (s: Instrument) =>
   s.mode === "regular" ? "שגרה" : s.mode === "sleep" ? "שינה" : s.id === "minimed-780g" ? "יעד זמני" : "פעילות";
 export function go(s: Instrument, screen: Screen): Instrument {
@@ -140,7 +142,7 @@ export function setMode(s: Instrument, mode: Mode) {
   if (mode === "sleep" && (s.id === "minimed-780g" || s.id === "omnipod-5")) return s;
   return s.live ? activity(go(s, "home"), mode) : { ...go(s, "home"), mode };
 }
-export const validCarbs = (s: Instrument) => (s.live && !s.learning ? /^[1-9][0-9]{0,2}$/.test(s.digits) : s.digits === sample);
+export const validCarbs = (s: Instrument) => (s.live && !s.learning ? /^[1-9][0-9]{0,2}$/.test(s.digits) : s.digits === guidedGrams(s));
 // Only fictional food entries. Guided practice uses a fixed example.
 export function digit(s: Instrument, value: string): Instrument {
   if (s.screen !== "carbs") return s;
@@ -151,7 +153,7 @@ export function digit(s: Instrument, value: string): Instrument {
       ? { ...s, digits, notice: "" }
       : { ...s, notice: "הזינו מספר שלם חיובי עד שלוש ספרות." };
   }
-  if (value !== sample[s.digits.length]) return { ...s, notice: "בתרגול מזינים רק את המספר שמופיע בדוגמה." };
+  if (value !== guidedGrams(s)[s.digits.length]) return { ...s, notice: "בתרגול מזינים רק את המספר שמופיע בדוגמה." };
   return { ...s, digits: s.digits + value, notice: "" };
 }
 export function back(s: Instrument) {
@@ -271,7 +273,7 @@ export function miniPress(s: Instrument, key: Key): Instrument {
   }
   if (screen === "carbs") {
     if (key === "up" || key === "down") {
-      const n = Math.min(s.live && !s.learning ? 999 : 36, Math.max(0, Number(s.digits) + (key === "up" ? 1 : -1)));
+      const n = Math.min(s.live && !s.learning ? 999 : Number(guidedGrams(s)), Math.max(0, Number(s.digits) + (key === "up" ? 1 : -1)));
       return { ...s, digits: n ? String(n) : "", notice: "" };
     }
     if (key === "select" && validCarbs(s)) return { ...go(s, "bolus"), cursor: 1 };
@@ -291,7 +293,7 @@ export function miniPress(s: Instrument, key: Key): Instrument {
       return setMode(s, s.mode === "exercise" ? "regular" : "exercise");
     case "bolus":
       return cursor === 0
-        ? { ...go(s, "carbs"), digits: s.digits || "33" }
+        ? { ...go(s, "carbs"), digits: s.digits || String(Math.max(0, Number(guidedGrams(s)) - 3)) }
         : validCarbs(s)
           ? go(s, "review")
           : { ...s, notice: "בחרו תחילה בשורת הפחמימות." };
@@ -312,6 +314,7 @@ export function nextSpan(span: number, noHour = false) {
 }
 
 export function route(s: Instrument, task?: Task): string {
+  const sample = guidedGrams(s);
   if (!task) return "";
   const mini = s.id === "minimed-780g",
     pod = s.id === "omnipod-5",

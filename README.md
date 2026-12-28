@@ -19,7 +19,7 @@ Start at `/pumps` without signing in. From a fictional patient record under `/st
 
 ## Carbohydrate calculator
 
-Open `/carbs` from the homepage without signing in. The [calculator notes](docs/carbs.md) cover the Ministry of Health data, serving weights, local storage, and clinical review needed before patient use.
+Open the [calculator](https://insulinpump.vercel.app/carbs) or [photo exercises](https://insulinpump.vercel.app/carbs/practice) without signing in. The [calculator notes](docs/carbs.md) cover Ministry of Health data, recipes, assisted input, local storage and clinical review. To exercise the actual OCR and photo models, run `node scripts/check-food-photos.mjs http://localhost:3000` against a running site with network access.
 
 ## Check it
 
