@@ -1,3 +1,4 @@
+import { RecordDialog } from "../../record-dialog";
 import { staffGuide } from "@/lib/staff-knowledge";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -124,10 +125,9 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             )}
             {isCurrent(latest, patient.revision) && <Results staff guide={process.env.PAUSE_STAFF_LIBRARY==="1"?undefined:staffGuide()} report={latest.report} />}
             {history.slice(isCurrent(latest, patient.revision) ? 1 : 0).map((r) => (
-              <details key={r.id} className="panel">
-                <summary>תוצאה קודמת · {formatDayTime(r.createdAt)}</summary>
+              <RecordDialog key={r.id} title={"תוצאה קודמת · "+formatDayTime(r.createdAt)}>
                 <Results staff guide={process.env.PAUSE_STAFF_LIBRARY==="1"?undefined:staffGuide()} report={r.report} />
-              </details>
+              </RecordDialog>
             ))}
           </>
         ) : (
@@ -157,14 +157,13 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           בחירת המשאבה
         </h2>
         {choices.length > 1 && (
-          <details>
-            <summary>בחירות קודמות</summary>
+          <RecordDialog title="בחירות קודמות">
             {choices.slice(1).map((c) => (
               <p key={c.id}>
                 {formatDayTime(c.createdAt)} · {findPump(c.pump)?.short} · {c.reason}
               </p>
             ))}
-          </details>
+          </RecordDialog>
         )}
         {patient.chosenPump && (
           <p className="mb-4 text-lg">
@@ -190,8 +189,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             התשובות בשאלון
           </h2>
           {patient.previousDraft && (
-            <details>
-              <summary>טיוטה מהשאלון הקודם</summary>
+            <RecordDialog title="טיוטה מהשאלון הקודם">
               {Object.entries(patient.previousDraft).map(([key, v]) => {
                 const q = summaryQuestions({}, 1).find((x) => x.id === key);
                 return q ? (
@@ -200,7 +198,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
                   </p>
                 ) : null;
               })}
-            </details>
+            </RecordDialog>
           )}
           <dl className="divide-y divide-line">
             {summaryQuestions(patient.answers, patient.questionnaireVersion).map((q) => (
@@ -219,17 +217,15 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             סוכרת {DIABETES_TYPES[c.diabetesType]}. {c.dailyUnits ? `${c.dailyUnits} יחידות ביום` : "לא הוזן מינון יומי"}.{" "}
             {c.weightKg ? `${c.weightKg} ק״ג` : "לא הוזן משקל"}. {c.pregnancy !== "no" && `${PREGNANCY[c.pregnancy]}.`}
           </p>
-          <details className="no-print">
-            <summary className="link cursor-pointer py-1">עריכה</summary>
+          <RecordDialog key={patient.revision} title="עריכה">
             <div className="pt-4">
               <ClinicalForm patientId={patient.id} value={c} />
             </div>
-          </details>
+          </RecordDialog>
         </section>
       </div>
 
-      <details className="panel no-print">
-        <summary className="cursor-pointer text-lg font-medium">הודעות ויומן גישה</summary>
+      <RecordDialog title="הודעות ויומן גישה">
         <div className="grid gap-6 pt-4 lg:grid-cols-2">
           <div>
             <h3 className="mb-2">הודעות (הדמיה, לא נשלחו)</h3>
@@ -257,7 +253,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             </ul>
           </div>
         </div>
-      </details>
+      </RecordDialog>
       <p className="no-print text-sm text-soft">השלב האחרון שנרשם: {stepLabel(events.at(-1)?.type ?? "created")}</p>
     </div>
   );

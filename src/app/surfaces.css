@@ -150,26 +150,12 @@ details.panel[open] > summary { color:var(--color-brand-deep); }
 .registry > ul { overflow:hidden; }
 .registry li a { transition:background .2s; border-inline-start:4px solid transparent; }
 .registry li a:is(:focus-visible,:hover) { background:#edf8f4; border-color:var(--color-brand); outline-offset:-4px; }
-.knowledge > header { max-width:49rem; }
-.knowledge-card { padding:1rem; }
-.knowledge-card .device-art { min-height:8rem; max-width:10rem; flex:0 0 33%; border-radius:1rem; }
-.knowledge-card h2 { font-size:1.4rem; margin-bottom:.3rem; }
-.knowledge nav { padding-bottom:1.25rem; border-bottom:1px solid var(--color-line); }
-.knowledge .btn { min-height:44px; padding:.5rem 1rem; border-radius:.85rem; }
-.knowledge .clinical-sheet { padding:clamp(1.1rem,2.4vw,2rem); border-top:5px solid var(--sea, #67cbc1); line-height:1.75; }
-.clinical-sheet dd, .clinical-sheet ol p { max-width:52rem; }
-.clinical-sheet dt { font-size:1.08rem; }
-.clinical-sheet dl div:target { background:var(--color-sun-pale); padding:.85rem; border-radius:1rem; }
-.clinical-sheet a { justify-self:start; }
 @media(max-width:700px) {
   :root:has(.staff-nav) { scroll-padding-top:calc(var(--nav-height) + 8rem); }
   .staff-nav { gap:.2rem 1rem; padding-block:.35rem; }
   .staff-tabs { width:100%; justify-content:space-between; gap:.2rem; }
   .staff-tabs a { font-size:.91rem; padding-inline:.5rem; }
   .staff-nav > span { margin-inline:0 auto; }
-  .knowledge-card { gap:.7rem; padding:.75rem; }
-  .knowledge-card h2 { font-size:1.15rem; }
-  .knowledge-card .device-art { min-height:6.5rem; }
 }
 @media(max-height:540px) {
   .staff-nav { position:static; }

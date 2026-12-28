@@ -1,21 +1,28 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { usePilotRecords } from "./pilot-store";
 
-const tabs = [
-  ["/staff", "מטופלים"],
-  ["/staff/knowledge", "מרכז ידע"],
-  ["/staff/rules", "כללי ההתאמה"],
-] as const;
-
-export function StaffTabs() {
+export function StaffTabs({ pilot, library }: { pilot: boolean; library: boolean }) {
   const path = usePathname();
+  const records = usePilotRecords();
+  const hub = path === "/staff" && pilot && library && !records;
+  const tabs: [string, string, boolean][] = [
+    ["/staff/knowledge", "מרכז ידע", hub || path.startsWith("/staff/knowledge")],
+    [
+      pilot ? "/staff?view=patients" : "/staff",
+      pilot ? "תיקי הדגמה" : "מטופלים",
+      (!hub && path === "/staff") || path.startsWith("/staff/patients/"),
+    ],
+    ["/staff/rules", "כללי התאמה", path === "/staff/rules"],
+  ];
   return (
     <div className="staff-tabs">
-      {tabs.map(([href, title]) => {
-        const active = href === "/staff" ? path === href || path.startsWith("/staff/patients/") : path.startsWith(href);
-        return <Link href={href} key={href} aria-current={active ? "location" : undefined}>{title}</Link>;
-      })}
+      {tabs.map(([href, title, active]) => (
+        <Link key={href} href={href} aria-current={active ? "location" : undefined}>
+          {title}
+        </Link>
+      ))}
     </div>
   );
 }

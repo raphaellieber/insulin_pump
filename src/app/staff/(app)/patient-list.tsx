@@ -1,4 +1,5 @@
 "use client";
+import { ChoiceGroup } from "./choices";
 import Link from "next/link";
 import { useState } from "react";
 import { STEPS, stepIndex, stepLabel } from "@/lib/progress";
@@ -20,16 +21,12 @@ export function PatientList({ rows, clinics }: { rows: Row[]; clinics: { id: str
   if (!rows.length) return <p className="panel">עדיין אין כאן מטופלים. אפשר להתחיל בפתיחת תיק חדש.</p>;
   return (
     <div className="grid gap-4 registry">
-      <div className="panel grid items-end gap-4 md:grid-flow-col md:auto-cols-fr">
+      <div className="panel grid gap-4">
         <label className="field"><span>חיפוש לפי שם</span><input value={text} onChange={(e) => setText(e.target.value)} type="search" /></label>
         {clinics.length > 1 && (
-          <label className="field"><span>מרפאה</span>
-            <select value={clinic} onChange={(e) => setClinic(e.target.value)}><option value="">כל המרפאות</option>{clinics.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-          </label>
+          <ChoiceGroup label="מרפאה" name="clinic" value={clinic} choose={setClinic} options={[{id:"",name:"כל המרפאות"},...clinics]}/>
         )}
-        <label className="field"><span>שלב</span>
-          <select value={step} onChange={(e) => setStep(e.target.value)}><option value="">כל השלבים</option>{STEPS.map((s) => <option key={s.type} value={s.type}>{s.label}</option>)}</select>
-        </label>
+        <ChoiceGroup label="שלב" name="step" value={step} choose={setStep} options={[{id:"",name:"כל השלבים"},...STEPS.map(s=>({id:s.type,name:s.label}))]}/>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />רק באחריותי</label>
       </div>
       <p role="status" className="text-sm text-soft">מוצגים {shown.length} מתוך {rows.length}</p>

@@ -1,15 +1,12 @@
+import { ChoiceGroup } from "./choices";
 import { CRITERIA, DIABETES_TYPES, PREGNANCY, type ClinicalFacts } from "@/lib/clinical";
 
 export function ClinicalFields({ value }: { value?: ClinicalFacts }) {
   return (
     <div className="grid gap-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="field"><span>סוג סוכרת</span>
-          <select name="diabetesType" defaultValue={value?.diabetesType ?? "type1"}>{Object.entries(DIABETES_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        </label>
-        <label className="field"><span>היריון</span>
-          <select name="pregnancy" defaultValue={value?.pregnancy ?? "no"}>{Object.entries(PREGNANCY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        </label>
+        <ChoiceGroup label="סוג סוכרת" name="diabetesType" value={value?.diabetesType??"type1"} options={Object.entries(DIABETES_TYPES).map(([id,name])=>({id,name}))} required/>
+        <ChoiceGroup label="היריון" name="pregnancy" value={value?.pregnancy??"no"} options={Object.entries(PREGNANCY).map(([id,name])=>({id,name}))} required/>
         <label className="field"><span>מינון אינסולין יומי כולל (יחידות)</span><input name="dailyUnits" type="number" inputMode="decimal" min="1" max="400" step="any" defaultValue={value?.dailyUnits ?? ""} /></label>
         <label className="field"><span>משקל (ק״ג)</span><input name="weightKg" type="number" inputMode="decimal" min="5" max="350" step="any" defaultValue={value?.weightKg ?? ""} /></label>
       </div>

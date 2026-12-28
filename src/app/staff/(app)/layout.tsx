@@ -1,3 +1,4 @@
+import "../../staff-guide.css";
 import { openPilot } from "@/lib/pilot";
 import { StaffTabs } from "@/components/staff-tabs";
 import { requireStaff } from "@/lib/staff-auth";
@@ -13,7 +14,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         aria-label="אזור הצוות"
         className="staff-nav no-print flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line py-1"
       >
-        <StaffTabs />
+        <StaffTabs pilot={openPilot()} library={process.env.PAUSE_STAFF_LIBRARY!=="1"}/>
         {me ? (
           <>
             <span className="ms-auto text-sm text-soft">

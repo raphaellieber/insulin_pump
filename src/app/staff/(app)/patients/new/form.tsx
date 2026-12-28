@@ -1,14 +1,15 @@
 "use client";
 import { startTransition, useActionState } from "react";
 import { addPatient } from "@/app/staff/actions";
-import { BirthDate } from "@/components/birth-date";
+import { ChoiceGroup } from "../../choices";
 import { ClinicalFields } from "../../clinical-fields";
 
 export function NewPatientForm({ staff, me }: { staff: { id: string; name: string; title: string }[]; me: string }) {
   const [error, action, pending] = useActionState(addPatient, null);
   return (
     // Submitted by hand because a form action clears every field when the server returns an error.
-    <form onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => action(data)); }} className="grid gap-6">
+    <form onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget);
+        for(const key of ["month","day"]) data.set(key,String(data.get(key)).padStart(2,"0")); startTransition(() => action(data)); }} className="grid gap-6">
       <section className="panel grid gap-4">
         <h2>פרטים אישיים</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -16,13 +17,15 @@ export function NewPatientForm({ staff, me }: { staff: { id: string; name: strin
           <label className="field"><span>שם משפחה</span><input name="lastName" required maxLength={60} autoComplete="off" /></label>
           <label className="field"><span>טלפון נייד</span><input name="phone" type="tel" dir="ltr" autoComplete="off" /></label>
           <label className="field"><span>אימייל</span><input name="email" type="email" dir="ltr" autoComplete="off" /></label>
-          <BirthDate />
-          <label className="field"><span>באחריות</span>
-            <select name="responsibleId" defaultValue={staff.some((s) => s.id === me) ? me : ""} required>
-              <option value="" disabled>בחרו</option>
-              {staff.map((s) => <option key={s.id} value={s.id}>{s.name}, {s.title}</option>)}
-            </select>
-          </label>
+          <fieldset className="field">
+            <legend className="mb-1 font-medium">תאריך לידה</legend>
+            <div className="grid grid-cols-[1fr_1fr_1.35fr] gap-2" dir="ltr">
+              <input name="day" placeholder="יום" aria-label="יום" inputMode="numeric" maxLength={2} pattern="0?[1-9]|[12][0-9]|3[01]" required/>
+              <input name="month" placeholder="חודש" aria-label="חודש" inputMode="numeric" maxLength={2} pattern="0?[1-9]|1[0-2]" required/>
+              <input name="year" placeholder="שנה" aria-label="שנה" type="number" min={new Date().getFullYear()-104} max={new Date().getFullYear()} inputMode="numeric" required/>
+            </div>
+          </fieldset>
+          <ChoiceGroup label="באחריות" name="responsibleId" value={me} options={staff.map(s=>({id:s.id,name:s.name+", "+s.title}))} required/>
         </div>
         <p className="text-sm text-soft">תאריך הלידה משמש לחישוב הגיל. אין צורך במספר תעודת זהות.</p>
       </section>

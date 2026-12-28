@@ -1,4 +1,5 @@
 import "server-only";
+import { GUIDES } from "./guides";
 import { PUMPS } from "./pumps";
 import type { PumpId } from "./pump-types";
 import { systems, TANDEM_CORRECTION } from "./systems";
@@ -68,16 +69,21 @@ export function chapter(id: PumpId): Record<Topic, string> {
 }
 export function references(id: PumpId) {
   const s = systems[id];
-  const refs = [
+  const refs: [label: string, url: string, topics?: string[]][] = [
     [s.edition + " · " + s.chapters, s.source],
-    ["מערכת הנתונים", s.platformSource],
+    ["מערכת הנתונים", s.platformSource, ["reports", "platform", "family"]],
   ];
   if (id === "minimed-780g")
     refs.push(
-      ["יעד זמני ותיקונים · MiniMed", "https://www.minimed.com/en-us/support/product-support/780g/temp-target"],
+      [
+        "יעד זמני ותיקונים · MiniMed",
+        "https://www.minimed.com/en-us/support/product-support/780g/temp-target",
+        ["activity", "targets", "correction"],
+      ],
       [
         "חישוב האינסולין הפעיל · MiniMed",
         "https://www.minimed.com/en-us/support/product-support/780g/adjusting-active-insulin-time",
+        ["duration", "starting", "settings", "adapt", "correction"],
       ],
     );
   if (id === "omnipod-5")
@@ -85,14 +91,33 @@ export function references(id: PumpId) {
       "מדריך טכני בעברית · Omnipod 5",
       "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf",
     ]);
+  if (id === "minimed-780g")
+    refs.push([
+      "SmartGuard Checklist",
+      "https://www.minimed.com/en-us/support/product-support/780g/smartguard-checklist",
+      ["intro", "learn", "lost", "recovery", "starting"],
+    ]);
+  if (id === "tandem-mobi")
+    refs.push([
+      "קישוריות ובטיחות Mobi",
+      "https://www.tandemdiabetes.com/legal/important-safety-information/tandem-mobi-control-iq-plus",
+      ["teach", "phone", "water", "trouble", "power", "travel"],
+    ]);
+  if (id === "tandem-tslim")
+    refs.push([
+      "התרעת חסימה",
+      "https://www.tandemdiabetes.com/support-center/pumps-and-supplies/infusion-sets/article/troubleshooting-occlusion-alarm-on-tslimx2",
+      ["delivery", "occlusion", "change", "backup"],
+    ]);
   if (id.startsWith("tandem-"))
     refs.push(
-      ["מנגנון התיקון", TANDEM_CORRECTION],
+      ["מנגנון התיקון", TANDEM_CORRECTION, ["correction", "activity", "sleep", "learn", "settings"]],
       [
         "הגדרות התחלה · ארה״ב",
         "https://www.tandemdiabetes.com/healthcare-professionals/resources/starting-settings-for-tandem-aid-systems",
+        ["settings", "starting", "adapt"],
       ],
-      ["מחקר תצפיתי · t:slim", "https://pubmed.ncbi.nlm.nih.gov/37751154/"],
+      ["מחקר תצפיתי · t:slim", "https://pubmed.ncbi.nlm.nih.gov/37751154/", ["factor", "adapt", "evidence"]],
     );
   return refs;
 }
@@ -103,72 +128,96 @@ export const cases = [
     "correction",
     "בדוגמה מופיעה עלייה בגרף בשעה 02:10. יש שינוי בקצב הבזאלי, אך שורת הבולוסים ריקה. בדקו מה היה מצב המערכת באותה דקה, מתי ניתן הבולוס הקודם והאם היו נתוני חיישן רציפים.",
     "ב־Tandem בדקו אם מצב השינה היה פעיל בפועל. ב־780G חפשו יעד זמני ובדקו את מתג התיקונים. ב־Omnipod בדקו את רצף המתן האוטומטי. היעדר אירוע בולוס לבדו אינו מוכיח שהמערכת לא הגיבה.",
+    ["מצב הפעולה ושעת הבולוס הקודם", "ממוצע הסוכר של כל הלילה"],
+    0,
   ],
   [
     "הגרף נקטע בזמן אימון",
     "lost",
     "בדוגמה הקריאה האחרונה היא ב־16:00 והקריאה הבאה ב־16:35. בדקו היכן רואים את הפער, מה נרשם במשאבה עצמה ואיזו התראה הופיעה ראשונה. בחנו גם את מצב הפעילות לפני הפער ואחריו.",
     "אם הנתונים חסרים רק בדוח המשותף, בדקו את הסנכרון. אם חסרות קריאות גם במשאבה, זהו את מצב הבקרה לפי היומן. אין להשלים ערכי סוכר חסרים לפי צורת הקו.",
+    ["רצף המדידות במשאבה מול הדוח", "זמן העלאת הדוח לבדו"],
+    0,
   ],
   [
     "שני מחשבונים מציגים הצעות שונות לאותה ארוחה",
     "meal",
     "בשני אירועים הוזנה אותה כמות פחמימות. השוו בין שעות האירועים, היחס שהיה בתוקף, נתוני החיישן והמגמה, האינסולין הפעיל ושורת ההתאמה במסך הסיכום.",
     "הפרידו בין הצעת המחשבון, מה שאושר ומה שנרשם כמתן בפועל. בדקו כל רכיב מול דגם המשאבה. אי אפשר להסיק מהסכום לבדו שהיחס שגוי.",
+    ["היחס לפחמימות לבדו", "פירוט רכיבי ההצעה והמתן בפועל"],
+    1,
   ],
   [
     "זמן האינסולין הפעיל שונה אחרי מעבר דגם",
     "duration",
     "במפגש קליטה השוו את משך הפעילות המוצג במצב הידני לזה שמופיע לאחר הפעלת האוטומציה. בררו אילו מנות נכנסות לחישוב במערכת הנוכחית.",
     "בקשו מהמטופל לזהות במסך את האינסולין הפעיל ואת מצב הפעולה. תעדו איזו הגדרה שייכת למחשבון ואיזו לבקרה. אין להעתיק ערך בין מערכות לפי שם השדה בלבד.",
+    ["שמות השדות בלבד", "סוגי המנות הנכללים בכל חישוב"],
+    1,
   ],
   [
     "עלייה אחרי ארוחה",
     "meal",
     "בדקו את שעת הזנת הפחמימות, שעת האישור ומה ניתן בפועל. השוו לארוחות דומות ולרכיב התיקון בדוח.",
     "הבדילו בין מנה שלא אושרה לבין מנה שהמחשבון הקטין.",
+    ["ציר הזמן של הארוחה והאישור", "סך הפחמימות בכל היממה"],
+    0,
   ],
   [
     "ירידות בלילה",
     "sleep",
     "סמנו בדוח את מצב הפעולה, שעת הבולוס האחרון, רצף נתוני החיישן והתרעות הלילה.",
     "בדקו אם הדפוס חוזר ואם הופעל לוח השינה המתוכנן. ירידות חוזרות מצריכות הערכת הצוות.",
+    ["שעות השינה המדווחות בלבד", "המצב בפועל בשעת הירידה והמתן שקדם לה"],
+    1,
   ],
   [
     "פעילות גופנית",
     "activity",
     "השוו את זמן הפעילות לזמן הפעלת המצב המיוחד ולכמות האינסולין הפעיל המוצגת.",
     "בדקו אם הציפייה לגבי תיקונים בזמן פעילות תואמת למערכת.",
+    ["זמן הפעלת המצב לעומת האימון בפועל", "משך האימון לבדו"],
+    0,
   ],
   [
     "ארוחה שלא הוזנה",
     "correction",
     "בדקו אם תועדה ארוחה, אם התקבלה תזכורת ואם הופיע תיקון נפרד.",
     "תיקון שהמערכת נתנה אינו עדות להזנת ארוחה. עברו על יומן הפעולות יחד.",
+    ["האם הופיע תיקון כלשהו", "האם קיים ביומן רישום פחמימות לאותה ארוחה"],
+    1,
   ],
   [
     "יציאות חוזרות מאוטומציה",
     "lost",
     "זהו את ההתראה הראשונה ברצף, פערי נתונים ומועד החזרה. השוו לדוח החיישן.",
     "בדקו אם הבעיה היא בתקשורת עם החיישן או רק בהצגה בטלפון. בתקלות חוזרות פנו לתמיכה.",
+    ["ההתראה הראשונה ורצף נתוני החיישן", "מספר ההתראות הכולל"],
+    0,
   ],
   [
     "מעבר ממשאבה אחרת",
     "learn",
     "בררו מה עבר עם ההגדרות ומה נלמד מחדש. זהו את גרסת התוכנה והחיישן הפעיל.",
     "בקשו הדגמה של פעולה מוכרת בממשק החדש לפני סיום ההדרכה.",
+    ["אילו נתונים נלמדים מחדש בדגם החדש", "הדמיון בין שמות התפריטים"],
+    0,
   ],
   [
     "הגדרה לא צפויה",
     "settings",
     "השוו את הפרופיל הפעיל לתוכנית המתועדת, לרבות השעה, יחידות המדידה ומצב הפעולה.",
     "במקרה של פער, בררו את הסיבה מול הצוות האחראי לפני שינוי הגדרות.",
+    ["שם הפרופיל האחרון שנערך", "הפרופיל ומקטע הזמן הפעילים בזמן האירוע"],
+    1,
   ],
   [
     "חסרים נתונים בדוח",
     "platform",
     "ודאו שהחשבון משויך למרפאה בהסכמה. בדקו את שעת הסנכרון, טווח התאריכים וימי הכיסוי.",
     "הבדילו בין פער בהעלאה לבין הפסקת מדידה. אין להסיק ממקטע חסר שלא ניתן אינסולין.",
+    ["הזמן של ההעלאה האחרונה מול יומן המכשיר", "ממוצע הסוכר בימים החסרים"],
+    0,
   ],
 ] as const;
 
@@ -190,9 +239,12 @@ export function staffGuide() {
     topics,
     cases,
     reviewPrompts,
+    practice: process.env.PAUSE_PRACTICE !== "1" && process.env.PAUSE_GUIDES !== "1",
     models: PUMPS.map((p) => ({
       id: p.id,
       short: p.short,
+      daily: GUIDES[p.id].topics,
+      facts: p.facts,
       system: systems[p.id],
       data: chapter(p.id),
       refs: references(p.id),

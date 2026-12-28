@@ -85,26 +85,25 @@ export function Results({
                         <li key={f.rule}>
                           {f.text}
                           {staff && (
-                            <details className="my-1 text-sm">
-                              <summary className="font-medium text-brand-deep">
-                                איך זה משפיע על הדירוג? <bdi>{f.weight ? (f.kind === "plus" ? "+" : "−") + f.weight : ""}</bdi>
-                              </summary>
-                              <p className="py-1">
-                                {report.version === RULES_VERSION
-                                  ? RULES.find((r) => r.id === f.rule)?.describe
-                                  : "הדוח נוצר בגרסה קודמת של הכללים."}
-                              </p>
-                              <p className="text-soft">
-                                {f.kind === "check"
-                                  ? "נדרש בירור בלי קשר לניקוד."
-                                  : f.kind === "block"
-                                    ? "האפשרות מחוץ לדירוג גם אם היא תואמת להעדפות."
-                                    : "הניקוד משפיע על הסדר רק בין משאבות שעברו את בדיקות ההתאמה."}
-                              </p>
+                            <div className="mt-1 mb-2 text-sm text-soft">
                               <Link className="link" href={"/staff/rules#" + f.rule}>
-                                לכלל הנוכחי · <bdi>{f.rule}</bdi>
+                                <bdi>{f.rule}</bdi>
                               </Link>
-                            </details>
+                              {" · "}
+                              <strong>
+                                <bdi>
+                                  {f.weight
+                                    ? (f.kind === "plus" ? "+" : "−") + f.weight
+                                    : f.kind === "block"
+                                      ? "מחוץ לדירוג"
+                                      : "לבירור"}
+                                </bdi>
+                              </strong>
+                              {" · "}
+                              {report.version === RULES_VERSION
+                                ? RULES.find((r) => r.id === f.rule)?.describe
+                                : "הדוח נוצר בגרסה קודמת של הכללים."}
+                            </div>
                           )}
                         </li>
                       ))}
@@ -128,23 +127,24 @@ export function Results({
                 guide.models
                   .filter((m) => m.id === pump.id)
                   .map((m) => (
-                    <details className="rounded-xl bg-paper p-3" key={m.id}>
-                      <summary className="font-semibold text-brand-deep">
+                    <section className="grid gap-2 rounded-xl bg-paper p-4" key={m.id}>
+                      <h4 className="font-semibold text-brand-deep">
                         מנגנון והגדרות · <bdi>{m.system.name}</bdi>
-                      </summary>
-                      <p className="mt-2">{m.system.regular}</p>
+                      </h4>
+                      <p>{m.system.regular}</p>
+                      <p>{m.data.settings}</p>
+                      <p>{m.data.correction}</p>
                       <p className="text-sm text-soft">
-                        טיוטה מקצועית · <bdi>{m.system.edition}</bdi>. יש לאמת גרסה מקומית לפני שימוש קליני.
+                        <bdi>{m.system.edition}</bdi> · יש לאמת את הגרסה המקומית
                       </p>
-                      {(
-                        ["learn", "settings", "duration", "correction", "meal", "activity", "sleep", "lost", "recovery"] as const
-                      ).map((k) => (
-                        <div className="mt-3" key={k}>
-                          <strong>{guide.topics[k]}</strong>
-                          <p>{m.data[k]}</p>
-                        </div>
-                      ))}
-                    </details>
+                      <div className="flex flex-wrap gap-3">
+                        {(["meal", "duration", "lost"] as const).map((k) => (
+                          <Link className="link text-sm" href={"/staff/knowledge/" + m.id + "?topic=" + k} key={k}>
+                            {guide.topics[k]}
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
                   ))}
               <Link className="link" href={staff ? "/staff/knowledge/" + pump.id : "/pumps/" + pump.id}>
                 {staff ? "למדריך המלא ולמקורות" : "להיכרות עם המשאבה"}
@@ -153,7 +153,13 @@ export function Results({
           );
         })}
       </ol>
-      {top.length === 2 && (
+      {staff && top.length === 2 && (
+        <section className="grid gap-3">
+          <h2>השוואה בין שתי המשאבות הראשונות</h2>
+          <CompareTable pumps={top} fixed />
+        </section>
+      )}
+      {!staff && top.length === 2 && (
         <details className="no-print min-w-0">
           <summary className="cursor-pointer py-3 text-lg font-semibold text-brand-deep">השוואה בין שתי המשאבות הראשונות</summary>
           <CompareTable pumps={top} />

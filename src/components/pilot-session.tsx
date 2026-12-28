@@ -1,15 +1,18 @@
 "use client";
 
-import { StaffDesk } from "./staff-desk";
+import { read, save, usePilotState, usePilotRecords } from "./pilot-store";
+import dynamic from "next/dynamic";
 import type { StaffGuide } from "@/lib/staff-knowledge";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Wizard } from "@/app/questionnaire/wizard";
-import { cleanAnswer, missingAnswers, withAnswer, type Answers } from "@/lib/questions";
+import { missingAnswers, withAnswer, type Answers } from "@/lib/questions";
 import { makeReport } from "@/lib/report";
 import { Results } from "./results";
 import { AnswerList } from "./answer-list";
 import { PrintButton } from "./print-button";
+
+const StaffDesk = dynamic(() => import("./staff-desk").then((mod) => mod.StaffDesk));
 
 const example: Answers = {
   dailyBand: "low",
@@ -27,51 +30,6 @@ const example: Answers = {
   keepSensor: "open",
 };
 
-type Draft = { answers: Answers; finished?: string };
-const storageKey = "pump-pilot-draft-v1";
-const listeners = new Set<() => void>();
-let draft: Draft | undefined;
-
-function subscribe(fn: () => void) {
-  listeners.add(fn);
-  return () => {
-    listeners.delete(fn);
-  };
-}
-function read() {
-  if (!draft) {
-    draft = { answers: {} };
-    try {
-      const raw = sessionStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        const answers: Answers = {};
-        for (const [key, v] of Object.entries(parsed.answers)) {
-          const clean = cleanAnswer(key, v);
-          if (clean != null) answers[key] = clean;
-        }
-        const finished =
-          typeof parsed.finished === "string" && Number.isFinite(Date.parse(parsed.finished)) && !missingAnswers(answers).length
-            ? parsed.finished
-            : undefined;
-        draft = { answers, finished };
-      }
-    } catch {
-      /* Storage can be disabled. The in-memory draft still works. */
-    }
-  }
-  return draft;
-}
-function save(next: Draft) {
-  draft = next;
-  try {
-    if (Object.keys(next.answers).length) sessionStorage.setItem(storageKey, JSON.stringify(next));
-    else sessionStorage.removeItem(storageKey);
-  } catch {
-    /* This tab can still switch views. */
-  }
-  listeners.forEach((fn) => fn());
-}
 function DemoReport({
   answers,
   staff,
@@ -111,7 +69,8 @@ function DemoReport({
 }
 
 export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide; staff: boolean; showResults: boolean }) {
-  const state = useSyncExternalStore(subscribe, read, () => undefined);
+  const state = usePilotState();
+  const showRecords = usePilotRecords();
   const [sample, setSample] = useState(false);
   const [generation, setGeneration] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -126,6 +85,7 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
     );
   const { answers, finished } = state;
   const started = Object.keys(answers).length > 0;
+  if (staff && guide && !showRecords) return <StaffDesk guide={guide} />;
   if (staff)
     return (
       <div className="grid min-w-0 gap-6">
@@ -152,14 +112,12 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
           <Link href="/questionnaire" className="btn btn-main">
             {finished ? "לתוצאות בתצוגת מטופלים" : started ? "להמשך השאלון" : "למילוי השאלון"}
           </Link>
-          {guide && (sample || finished || started) && (
-            <details className="w-full min-w-0">
-              <summary className="font-semibold text-brand-deep py-2">השוואה טכנית ומקרים מהמרפאה</summary>
-              <StaffDesk guide={guide} />
-            </details>
+          {guide && (
+            <Link className="btn btn-quiet" href="/staff/knowledge">
+              מרכז ידע לצוות
+            </Link>
           )}
         </div>
-        {guide && !sample && !finished && !started && <StaffDesk guide={guide} />}
         {sample || finished ? (
           showResults ? (
             <DemoReport staff guide={guide} answers={sample ? example : answers} finished={sample ? undefined : finished} />

@@ -257,8 +257,3 @@ summary {cursor:pointer;}
   .navigation { padding-inline:.55rem .25rem; }
 }
 @media print { .section-title svg, .kicker {display:none;} }
-
-.staff-desk select { width: 100%; min-width: 0; text-overflow: ellipsis; }
-.staff-desk summary, .result-list summary, .clinical-sheet summary { cursor: pointer; }
-.staff-desk, .clinical-sheet { overflow-wrap: anywhere; }
-.staff-desk .desk-model { background: linear-gradient(165deg, #f4faf8, var(--color-surface) 10rem); }

@@ -41,7 +41,9 @@ Use the clock controls to advance through a missing signal, an alert or the end 
 
 The default pilot opens the [questionnaire](https://insulinpump.vercel.app/questionnaire), [staff examples](https://insulinpump.vercel.app/staff), technical library and matching rules without an account. The old sign-in and activation routes redirect into the demo. Use fictional answers only. The demo calculates matches locally against an illustrative adult profile. Drafts and completed answers use session storage in this tab. If browser storage is disabled, they last only while the application stays loaded.
 
-The staff dashboard and knowledge library include an inline comparison by model, topic and clinic case. Expand each scoring finding to see the rule and its effect on ranking. Technical chapters and references remain available without leaving the comparison.
+Open the [staff learning centre](https://insulinpump.vercel.app/staff/knowledge) to compare all four models or follow a single pump across 32 lessons and 12 practice cases. Select a topic or search in Hebrew or English, work through the checks and use the teach-back prompt. Cases offer feedback on the first step. Print the selected lesson for a session. The edition and source links appear under each model. Clinical content is pending review against locally supplied devices.
+
+The URL tracks the selected model and lesson. Search runs locally. Lesson completion is kept in this tab by model and content version, separately from the questionnaire. Checklist ticks reset on changing lessons. Use the records tab for questionnaire examples. A completed questionnaire opens its results on switching to staff, with the rules and ranking explanations visible inline.
 
 Choose **צוות** after completing the questionnaire to inspect the same answers and scoring. A prepared example is also available. Choose **מטופלים** to return. Use **התחלה מחדש** to clear the answers before sharing this tab. Feedback stays separate from questionnaire answers.
 

@@ -41,9 +41,9 @@ async function signIn(page: Page, username: string, pass = password) {
   await page.click("main form button");
 }
 async function birth(page: Page, d: string, m: string, y: string) {
-  await page.selectOption("[name=day]", d);
-  await page.selectOption("[name=month]", m);
-  await page.selectOption("[name=year]", y);
+  await page.fill("[name=day]", d);
+  await page.fill("[name=month]", m);
+  await page.fill("[name=year]", y);
 }
 
 try {
@@ -776,13 +776,14 @@ try {
   const first = await staff.locator("section[aria-labelledby=matches] li h3").first().textContent();
   check("the swimmer who wants no tubing sees Omnipod 5 first", first === "Omnipod 5");
   check("the patient's question reached the staff", await staff.getByText("אפשר לשחות עם זה?").isVisible());
-  await staff.click("summary:has-text('הודעות ויומן גישה')");
-  const messages = (await staff.locator("details:has-text('הודעות ויומן גישה')").textContent()) ?? "";
+  await staff.click("button:has-text('הודעות ויומן גישה')");
+  const messages = (await staff.locator("dialog:has-text('הודעות ויומן גישה')").textContent()) ?? "";
+  await staff.keyboard.press("Escape");
   check("the staff email has no patient name", messages.includes("שאלון חדש ממתין לך") && !messages.includes("תמר"));
   check("the stored message hides the personal link", !messages.includes("/p/"));
   await staff.click("text=סימון כבוצע: התקיימה שיחה");
   await staff.waitForSelector("text=סימון כבוצע: התקיימה שיחה", { state: "detached" });
-  await staff.selectOption("[name=pump]", "omnipod-5");
+  await staff.check('[name=pump][value="omnipod-5"]');
   await staff.fill("[name=reason]", "שוחה הרבה");
   await staff.click("text=שמירת הבחירה");
   await staff.waitForSelector("text=סימון כבוצע: המשאבה הוזמנה");
@@ -817,7 +818,7 @@ try {
     check("knowledge available " + section, (await staff.locator("main article").count()) === 1);
   }
   await staff.goto(file);
-  await staff.locator("summary:has-text('עריכה')").click();
+  await staff.locator("button:has-text('עריכה')").click();
   await staff.fill("[name=dailyUnits]", "43");
   await staff.locator("form:has(input[name=dailyUnits]) button").click();
   await staff.waitForSelector("text=חישוב מחדש לפי הנתונים המעודכנים");

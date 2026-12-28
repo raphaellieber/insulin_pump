@@ -2,6 +2,7 @@
 import { useActionState, useState, useTransition } from "react";
 import { choosePump, disablePatient, sendLink, updateClinical, type Sent } from "@/app/staff/actions";
 import type { ClinicalFacts } from "@/lib/clinical";
+import { ChoiceGroup } from "../../choices";
 import { ClinicalFields } from "../../clinical-fields";
 
 export function SendPanel({
@@ -114,19 +115,7 @@ export function ChooseForm({
   return (
     <form action={action} key={`${chosen}|${reason}`} className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-        <label className="field">
-          <span>משאבה</span>
-          <select name="pump" defaultValue={chosen ?? ""}>
-            <option value="" disabled>
-              בחרו
-            </option>
-            {options.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoiceGroup label="משאבה" name="pump" options={options} value={chosen ?? ""} required />
         <label className="field">
           <span>למה בחרתם בה?</span>
           <input name="reason" maxLength={500} defaultValue={reason ?? ""} />

@@ -59,7 +59,7 @@ function PumpPicker({ count, children }: { count: number; children: React.ReactN
 }
 
 /** Wide screens keep the pump names pinned. Phones pin the topic and repeat names alongside each fact. */
-export function CompareTable({ pumps, heading = false }: { pumps: Pump[]; heading?: boolean }) {
+export function CompareTable({ pumps, heading = false, fixed = false }: { pumps: Pump[]; heading?: boolean; fixed?: boolean }) {
   const [hidden, setHidden] = useState<string[]>([]);
   useEffect(() => {
     if (pumps.length !== 4) return;
@@ -103,7 +103,7 @@ export function CompareTable({ pumps, heading = false }: { pumps: Pump[]; headin
 
   return (
     <div className="grid gap-4">
-      {heading ? (
+      {fixed ? null : heading ? (
         <div className="flex items-center justify-between gap-2">
           <h1>השוואה בין המשאבות</h1>
           <p className="hidden text-sm text-soft md:block">ארבע מערכות היברידיות שבהסכם עם מכבי</p>
@@ -124,9 +124,7 @@ export function CompareTable({ pumps, heading = false }: { pumps: Pump[]; headin
           className="sticky top-(--nav-height) z-10 hidden bg-surface shadow-[0_2px_0_#b6dcd5,0_6px_12px_#172e480d] md:table-header-group print:static print:shadow-none"
         >
           <tr role="row">
-            <td className="w-36 px-3 py-2">
-              <PumpPicker count={shown.length}>{choices}</PumpPicker>
-            </td>
+            <td className="w-36 px-3 py-2">{fixed ? "מאפיין" : <PumpPicker count={shown.length}>{choices}</PumpPicker>}</td>
             {shown.map((p) => (
               <th
                 role="columnheader"
