@@ -64,6 +64,7 @@ test.each(guide.models)("each lesson and case has an actionable on-device exerci
   for (const topic of ids) {
     const { goal, check, start, steps } = walkthrough(model.id, topic);
     expect(goal && check && steps.length, topic).toBeTruthy();
+    expect(start.digits, topic).toBe("");
     let previous = start;
     for (const { control, label, after } of steps) {
       expect(control && label, topic).toBeTruthy();
@@ -77,4 +78,38 @@ test.each(guide.models)("each lesson and case has an actionable on-device exerci
     if (topic === "intro") expect(previous).toMatchObject({ screen: "graph", span: 6 });
     if (topic === "change") expect(previous.supply).toBe(100);
   }
+});
+
+test.each(guide.models)("clinical cases preserve timestamps and distinguish a signal from automation on $short", ({ id }) => {
+  const last = (topic: string) => walkthrough(id, topic).steps.at(-1)!.after;
+  const gap = last("case-2");
+  expect(gap.minute).toBe(16 * 60 + 35);
+  expect(gap.signal).toBe("recovered");
+  expect(gap.readings.slice(-7, -1)).toEqual(Array(6).fill(null));
+  expect(gap.readings.at(-8)).not.toBeNull();
+  expect(last("case-9").selectedEvent?.text).toBe("אין נתוני חיישן");
+  const recovery = last("recovery");
+  expect(recovery.manual).toBe(id === "minimed-780g");
+  expect(atStep({ ...recovery, manual: !recovery.manual }, recovery)).toBe(false);
+  expect(atStep({ ...recovery, suspended: true }, recovery)).toBe(false);
+  for (const topic of ["low", "case-1", "case-6", "case-2"]) {
+    const s = last(topic);
+    expect(s.log.every((event) => event.minute <= s.minute)).toBe(true);
+  }
+  const event = last("case-8");
+  expect(event.selectedEvent?.text).toContain("תיקון");
+  expect(atStep({ ...event, selectedEvent: { ...event.selectedEvent!, minute: 0 } }, event)).toBe(false);
+});
+
+test.each(guide.models)("safety simulations agree with the clinical stems on $short", ({ id }) => {
+  const scenario = (topic: string) => walkthrough(id, "safety-" + topic).start;
+  expect(scenario("sick").readings.at(-1)).toBe(165);
+  expect(scenario("low").readings.at(-1)).toBeLessThan(70);
+  expect(scenario("restart")).toMatchObject({ manual: true, suspended: true });
+  const leaking = scenario("delivery");
+  expect(leaking.readings.at(-1)).toBeGreaterThan(180);
+  expect(leaking.suspended).toBe(false);
+  expect(leaking.log.some((event) => event.text.includes("חסימה"))).toBe(false);
+  expect(scenario("duplicate").mealTimes).toHaveLength(1);
+  expect(scenario("mismatch").readings.slice(-3)).toEqual([119, 119, 119]);
 });

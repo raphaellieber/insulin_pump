@@ -1,8 +1,8 @@
 import type { PumpId } from "./pump-types";
 
-export const OMNI_MANUAL = "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_qa-english.pdf";
+export const OMNI_MANUAL = "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf";
 export const MINI_MANUAL =
-  "https://origin.medtronicdiabetes.com/sites/default/files/library/download-library/user-guides/MiniMed-780G-system-user-guide-with-Guardian-4-sensor.pdf";
+  "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf";
 export const TSLIM_MANUAL =
   "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf";
 export const MOBI_MANUAL =
@@ -36,8 +36,8 @@ const tandem = {
   separateCorrection: true,
   sleep: "במצב שינה הטווח הוא 112.5 עד 120 מ״ג/ד״ל. קצב האינסולין הבזאלי משתנה ואין תיקונים אוטומטיים.",
   activity: "במצב פעילות הטווח הוא 140 עד 160 מ״ג/ד״ל. עדיין ייתכנו תיקונים אוטומטיים.",
-  lost: "אחרי 20 דקות בלי נתוני חיישן, ההתאמה האוטומטית נפסקת. המשאבה חוזרת לקצב הבזאלי שהוגדר בפרופיל האישי.",
-  recovery: "כששוב מתקבלים נתונים מהחיישן, ההתאמה האוטומטית מתחדשת אם המצב האוטומטי מופעל.",
+  lost: "בניתוק בין המשאבה לחיישן ייתכנו התאמות עד 20 דקות מהקריאה האחרונה. לאחר מכן, אם המתן פעיל, המשאבה פועלת לפי הקצב הבזאלי בפרופיל הפעיל. בדקו את המתן בפועל.",
+  recovery: "כששוב מתקבלים נתונים מהחיישן, ההתאמה האוטומטית מתחדשת אם הבקרה והמתן פעילים. ודאו קריאה עדכנית, מצב בקרה וחידוש מתן בנפרד.",
   correction: "תיקון אוטומטי נפרד אפשרי לכל היותר פעם בשעה, למעט במצב שינה.",
   platform: "Tandem Source לשיתוף דוחות עם המרפאה. זמינות החיבור תלויה במדינה ובגרסה.",
   platformSource:
@@ -58,16 +58,16 @@ export const systems: Record<PumpId, System> = {
   },
   "omnipod-5": {
     name: "SmartAdjust",
-    edition: "Omnipod 5 · מדריך בינלאומי (קטאר)",
+    edition: "Omnipod 5 · ישראל · מדריך טכני בעברית",
     source: OMNI_MANUAL,
-    chapters: "17, 21",
+    chapters: "18, 22–24",
     modes: "פעילות גופנית. אפשר להגדיר יעד שונה לשעות הלילה",
     extended: false,
     separateCorrection: false,
     regular: "יעד לבחירה מ־110 עד 150 מ״ג/ד״ל, במרווחים של 10, עד שמונה פרקי זמן ביום",
     sleep: "אפשר לקבוע יעד לשעות הלילה בתוכנית היעדים. אין מצב שינה נפרד.",
     activity: "מצב פעילות מעלה את היעד ל־150 מ״ג/ד״ל ומפחית את מתן האינסולין.",
-    lost: "אחרי 20 דקות בלי נתוני חיישן מופיע בשלט מצב מוגבל (Limited). הקצב לא מותאם לסוכר. המערכת משווה בין הקצב הבזאלי שלמדה לבין הקצב הידני לאותה שעה ובוחרת בנמוך מביניהם. אם מתן האינסולין כבר נעצר, ההפסקה עשויה להימשך.",
+    lost: "אחרי 20 דקות בלי נתוני חיישן ב־Pod המערכת עוברת למצב אוטומטי מוגבל (Limited). הקצב לא מותאם לסוכר. המערכת משווה בין הקצב הבזאלי שלמדה לבין הקצב הידני לאותה שעה ובוחרת בנמוך מביניהם. אם הבקרה עצרה מתן לפני אובדן האות, העצירה עשויה להימשך עוד עד 40 דקות לפני מעבר לקצב הנמוך. בהשהיה ידנית צריך לחדש מתן במפורש.",
     recovery: "כשהנתונים חוזרים, המערכת יכולה לחזור להתאמה לפי הסוכר. מצב מוגבל בגלל חוסר בנתונים לא מעביר כשלעצמו למצב ידני.",
     correction: "אין מנת תיקון אוטומטית נפרדת. כדי לקבל הצעה לתיקון פותחים את המחשבון בשלט. אתם מחליטים אם לאשר.",
     platform: "Omnipod Discover לצפייה בנתונים ולשיתוף עם המרפאה לאחר קישור החשבון.",
@@ -75,7 +75,7 @@ export const systems: Record<PumpId, System> = {
   },
   "minimed-780g": {
     name: "SmartGuard",
-    edition: "MiniMed 780G · מדריך ארה״ב עם Guardian 4",
+    edition: "MiniMed 780G · אוסטרליה · M078921C001_2 · mmol/L",
     source: MINI_MANUAL,
     chapters: "SmartGuard, Active Insulin Time, System specifications",
     modes: "יעד זמני לפעילות גופנית",
@@ -84,8 +84,8 @@ export const systems: Record<PumpId, System> = {
     regular: "יעד לבחירה של 100, 110 או 120 מ״ג/ד״ל",
     sleep: "אין מצב שינה נפרד. כל עוד SmartGuard פעיל, ההגדרות ממשיכות לחול גם בלילה.",
     activity: "ביעד זמני של 150 מ״ג/ד״ל לא ניתנות מנות תיקון אוטומטיות.",
-    lost: "כשנדרשת פעולה כדי להישאר במצב אוטומטי, המשאבה יכולה לתת אינסולין בקצב בזאלי קבוע למשך עד ארבע שעות.",
-    recovery: "אם הבעיה לא נפתרת בזמן, המשאבה עוברת למצב ידני. בדקו במסך SmartGuard מה נדרש לחזרה, למשל בדיקת סוכר מהאצבע.",
+    lost: "אם חלפו יותר מחמש דקות בלי קריאת חיישן בדקו את מצב החיישן והודעות המשאבה. כשמתחילה ספירה לקראת יציאה מ־SmartGuard ייתכן קצב בזאלי קבוע לפי ההיסטוריה למשך עד ארבע שעות. אין להמתין לסוף הספירה כדי לטפל בבעיה.",
+    recovery: "בסיום הספירה ללא פתרון עוברים לידני. גם כיבוי תכונת החיישן או השהיה ידנית של ארבע שעות ומעלה מוציאים מ־SmartGuard. חזרת הקריאה לבדה אינה מוכיחה חזרה לבקרה. בדקו מתן, הודעות ו־SmartGuard Checklist, כולל בדיקת סוכר באצבע אם נדרשת. ודאו שמופיע שוב מגן SmartGuard.",
     correction: "תיקון אוטומטי אפשרי עד פעם בחמש דקות כשהאפשרות מופעלת ואין יעד זמני.",
     platform: "CareLink לדוחות ולשיתוף עם המרפאה. אפליקציית CareLink Connect מיועדת למעקב של בני המשפחה.",
     platformSource: "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",

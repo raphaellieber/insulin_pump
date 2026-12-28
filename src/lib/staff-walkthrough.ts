@@ -17,7 +17,12 @@ import { activity, advance, connection, logMeal, record, startScene } from "./si
 
 export type WalkStep = { control: string; label: string; after: Instrument };
 type Exercise = { path: string[]; goal: string; check: string; outside?: string };
-const exercise = (path: string[], goal: string, check: string, outside?: string): Exercise => ({ path, goal, check, outside });
+const exercise = (path: string[], goal: string, check: string, outside?: string): Exercise => ({
+  path,
+  goal,
+  check,
+  outside,
+});
 
 // The device exercise is only the part of a staff lesson that can be performed on screen.
 function exerciseFor(id: PumpId, topic: string): Exercise {
@@ -38,7 +43,7 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
   const sensor = mini ? ["up", "sensor"] : mobi ? ["status", "sensor"] : ["menu", "sensor"];
   const history = mini ? ["select", "@0", "history"] : mobi ? ["status", "app", "history"] : ["menu", "history"];
   const log = [...history, ...(pod ? [] : ["pumpHistory"]), "log"];
-  const alerts = [...history, "pastAlerts"];
+  const alerts = [...history, ...(tandem ? ["pumpHistory"] : []), "pastAlerts"];
   const guard = mini
     ? ["select", "@1"]
     : pod
@@ -51,7 +56,11 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
     : pod
       ? ["menu", "bolusSettings"]
       : [mobi ? "status" : "menu", "pump", "profiles", "profile-0", "segments"];
-  const field = (key: string) => [...settings, ...(tandem ? [key === "Insulin Duration" ? "bolusSettings" : "day"] : []), key];
+  const field = (key: string) => [
+    ...settings,
+    ...(tandem ? [key === "Insulin Duration" ? "bolusSettings" : "day"] : []),
+    key,
+  ];
   const mode = mini
     ? [...guard, "exercise", "select"]
     : pod
@@ -70,6 +79,12 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
       ? "הפרידו בין הגדרות המחשבון לבין הגדרות SmartGuard."
       : "הבדילו בין הגדרות המחשבון ליעד המשמש גם את הבקרה.";
   switch (topic) {
+    case "safety-delivery":
+      return exercise(
+        status,
+        "לאחר הפעלת תוכנית הגיבוי, אתרו את מצב המתן. אין התרעת חסימה בדוגמה.",
+        "מדוע דיווח על מתן פעיל אינו שולל דליפה? תעדו בדיקת סוכר וקטונים חוזרת.",
+      );
     case "sick":
     case "hospital":
       return exercise(
@@ -146,7 +161,9 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
       return exercise(
         meal,
         "הזינו ארוחה בדויה של 36 גרם פחמימות ועצרו במסך הסקירה.",
-        "זהו את הפחמימות ובדקו אם קריאת הסוכר עדכנית. סקירה אינה אישור מתן.",
+        mini
+          ? "בדקו את כמות הפחמימות. בדוגמה לא מוצגת הצעת מינון. אילו נתונים היה צריך לאמת לפני אישור?"
+          : "זהו את הפחמימות ובדקו אם קריאת הסוכר עדכנית. סקירה אינה אישור מתן.",
       );
     case "extended":
       return exercise(
@@ -166,7 +183,9 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
         [...load, mini ? "both" : "replace", mini ? "confirm" : "new"],
         "תרגלו החלפה מדומה של " + (pod ? "Pod." : mini ? "מכל וסט." : "מחסנית."),
         "ודאו שהיתרה בדוגמה התעדכנה. הפעולה במסך אינה מאמתת חיבור תקין.",
-        "שלבי ההחלפה הפיזיים מקוצרים בהדמיה. תרגלו אותם בנפרד עם ציוד הדרכה ובהתאם להוראות היצרן.",
+        pod
+          ? "בציוד הדרכה בלבד, זהו נטרול, הסרה, מילוי, אתר חדש והפעלה. בדקו חלונית, הודעות, מצב מתן ומועד בדיקת סוכר חוזרת."
+          : "בציוד הדרכה בלבד, מדגימים מילוי צינורית במנותק מהגוף. בדקו הוצאת אוויר, אתר חדש, מילוי קנולה לפי סוג הסט, חידוש מתן ובדיקת סוכר חוזרת.",
       );
     case "activity":
     case "case-7":
@@ -184,7 +203,11 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
             : mobi
               ? ["activity", "sleep"]
               : ["menu", "activity", "sleep", "start"],
-        tandem ? "הפעילו את מצב השינה בדוגמה." : pod ? "אתרו את יעד הסוכר הרלוונטי ללילה." : "בדקו את הגדרות SmartGuard ללילה.",
+        tandem
+          ? "הפעילו את מצב השינה בדוגמה."
+          : pod
+            ? "אתרו את יעד הסוכר הרלוונטי ללילה."
+            : "בדקו את הגדרות SmartGuard ללילה.",
         tandem
           ? "זהו את סימן השינה. מה ההבדל בין הפעלה עכשיו לבין לוח זמנים?"
           : "אין מצב שינה נפרד בדגם זה. הסבירו איזו בקרה פעילה בלילה.",
@@ -240,7 +263,11 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
             : "הבחינו בין יעד SmartGuard ליעד זמני.",
       );
     case "ratio":
-      return exercise(field("Carb Ratio"), "אתרו את יחס האינסולין לפחמימה.", profile + " איזו שעה משויכת לארוחה שבודקים?");
+      return exercise(
+        field("Carb Ratio"),
+        "אתרו את יחס האינסולין לפחמימה.",
+        profile + " איזו שעה משויכת לארוחה שבודקים?",
+      );
     case "factor":
       return exercise(
         field("Correction Factor"),
@@ -293,8 +320,13 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
         "בדקו בדיעבד את מגמת הירידה בחלון של שש שעות.",
         "זהו את שעת השפל והשוו למצב הפעיל באותו זמן. באירוע פעיל פועלים מיד לפי תוכנית הטיפול.",
       );
-    case "lost":
     case "case-2":
+      return exercise(
+        graph,
+        "אתרו את הפער בזמן האימון ואת חזרת הקריאות ב־16:35.",
+        "בדוגמה הפער קיים גם במכשיר. איזה מצב מתועד ביומן? מה היה שונה אילו חסר רק השיתוף?",
+      );
+    case "lost":
       return exercise(
         [...sensor, "sensorInfo"],
         "בדקו את מצב הקשר לחיישן ואת שעת הקריאה האחרונה.",
@@ -304,7 +336,9 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
       return exercise(
         [...sensor, "connect", "back", ...(mini ? [] : ["back", ...status])],
         "דמו חזרת אות ובדקו בנפרד את מצב האוטומציה.",
-        "זהו את מצב המערכת לאחר חזרת הקריאה. חידוש האות הוא אירוע מדומה, לא הוראת צימוד.",
+        mini
+          ? "הקריאה חזרה אך המשאבה עדיין בידני. עברו על SmartGuard Checklist ואמתו כיסוי, מתן וחזרה לבקרה בנפרד."
+          : "זהו את מצב המערכת לאחר חזרת הקריאה. ודאו מתן וקריאה עדכנית. חזרת האות בדוגמה אינה הוראת צימוד.",
       );
     case "phone":
       return exercise(
@@ -347,8 +381,8 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
       );
     case "case-9":
       return exercise(
-        [...alerts, "item-0"],
-        "בדקו את ההתרעה שקדמה ליציאה מהמצב האוטומטי.",
+        [...alerts, mini ? "item-2" : "item-1"],
+        "מצאו את ההתרעה הראשונה ברצף. בדקו אם הייתה יציאה או שינוי באופן הבקרה.",
         "השוו את שעת ההתראה לפער בגרף ולמועד חזרת האות.",
       );
     default:
@@ -357,8 +391,29 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
 }
 
 function initial(id: PumpId, topic: string) {
-  let s: Instrument = { ...meter(id, true), learning: true };
+  const minute =
+    topic === "case-2"
+      ? 960
+      : ["case-6", "low"].includes(topic)
+        ? 120
+        : ["correction", "case-1"].includes(topic)
+          ? 130
+          : undefined;
+  const s: Instrument = { ...meter(id, true, minute), learning: true };
   switch (topic) {
+    case "safety-sick":
+      return { ...s, readings: [...s.readings.slice(0, -4), 154, 161, 163, 165] };
+    case "safety-delivery":
+      // Wet site and ketones without an occlusion alert or a recorded suspension.
+      return advance(startScene({ ...s, replacedAt: s.minute, lastSet: s.minute }, "meal"), 7);
+    case "safety-low":
+      return advance(startScene(s, "low"), 4);
+    case "safety-duplicate":
+      return record(go(logMeal({ ...s, digits: "36" }), "home"), "דיווח נוסף · אין אישור למתן נוסף");
+    case "safety-mismatch":
+      return { ...s, readings: [...s.readings.slice(0, -3), 119, 119, 119] };
+    case "safety-restart":
+      return record({ ...s, manual: true, suspended: true }, "משאבה חלופית · היסטוריה חסרה");
     case "power":
       return record({ ...s, battery: 10 }, "סוללה חלשה בדוגמה", true);
     case "occlusion":
@@ -370,29 +425,39 @@ function initial(id: PumpId, topic: string) {
     case "change":
       return { ...s, supply: 8 };
     case "lost":
-    case "recovery":
-    case "case-9":
       return advance(connection(s, "missing"), 6);
+    case "recovery":
+    case "case-9": {
+      // The first warning remains identifiable even after a later mode transition.
+      const gap = advance(connection(s, "missing"), id === "minimed-780g" ? 48 : 6);
+      return topic === "case-9" ? connection(gap, "recovered") : gap;
+    }
     case "case-2":
-      return advance(connection(activity({ ...s, minute: 960 }, "exercise"), "missing"), 7);
+      return connection(advance(connection(activity(s, "exercise"), "missing"), 7), "recovered");
     case "case-6":
     case "low":
-      return advance(startScene({ ...s, minute: 120 }, "low"), 9);
+      return advance(startScene(s, "low"), 9);
     case "extended":
-      return record(s, "בולוס ממושך · בוטל בדוגמה");
+      return id.startsWith("tandem") ? record(s, "בולוס ממושך · בוטל בדוגמה") : s;
     case "correction":
     case "case-1":
       return record(
-        { ...s, minute: 130, mode: id.startsWith("tandem") ? "sleep" : "regular" },
+        {
+          ...s,
+          mode: id.startsWith("tandem") ? "sleep" : "regular",
+          readings: [...s.readings.slice(0, -4), 150, 162, 171, 177],
+        },
         id.startsWith("tandem") ? "שינה · שינוי בזאל בדוגמה" : "התאמת בזאל בדוגמה",
       );
+    case "case-5":
+      return record(advance(startScene(s, "meal"), 7), "סקירת ארוחה · בוטלה לפני אישור");
     case "case-8":
-      return record(advance(startScene(s, "meal"), 8), "אירוע חיישן · עלייה");
+      return record(advance(startScene(s, "meal"), 8), "תיקון ביוזמת משתמש · ללא רישום פחמימות");
     case "support":
     case "distress":
     case "handoff":
     case "duplicate":
-    case "case-5":
+    case "safety-distress":
     case "review":
     case "platform":
     case "case-12":
@@ -406,9 +471,11 @@ function initial(id: PumpId, topic: string) {
 // The resulting snapshots are also used for replay, hint recovery and checking the actual pump.
 export function walkthrough(id: PumpId, topic: string) {
   // Safety cases rehearse the device skill from the corresponding lesson, after triage.
-  topic = topic.replace(/^safety-/, "");
-  const plan = exerciseFor(id, topic);
+  const review = topic.replace(/^safety-/, "");
+  const plan = exerciseFor(id, topic === "safety-delivery" ? topic : review);
+  if (topic !== review) plan.goal = "לאחר המענה הקליני בלבד. " + plan.goal;
   const start = initial(id, topic);
+  if (topic === "safety-duplicate") plan.goal = "לאחר הפנייה הדחופה והסדרת השגחה, בדקו מה נרשם ומה ידוע רק מדיווח.";
   let s = start;
   const steps: WalkStep[] = [];
   const mini = id === "minimed-780g",
@@ -422,7 +489,8 @@ export function walkthrough(id: PumpId, topic: string) {
   function press(key: Key, extra?: string) {
     const next = miniPress(s, key);
     const title =
-      extra ?? (next.screen === "menu" ? gridLabels[next.cursor] : next.screen === "carbs" ? next.digits + " g" : undefined);
+      extra ??
+      (next.screen === "menu" ? gridLabels[next.cursor] : next.screen === "carbs" ? next.digits + " g" : undefined);
     push(key, keyName[key] + (title ? " · " + title : ""), next);
   }
   for (const token of plan.path) {
@@ -545,6 +613,9 @@ export function atStep(s: Instrument, target: Instrument) {
     s.screen === target.screen &&
     s.cursor === target.cursor &&
     (s.screen !== "panel" || (s.panel === target.panel && s.editor?.key === target.editor?.key)) &&
+    s.manual === target.manual &&
+    s.suspended === target.suspended &&
+    s.sensorStopped === target.sensorStopped &&
     s.mode === target.mode &&
     s.signal === target.signal &&
     s.digits === target.digits &&
@@ -553,6 +624,7 @@ export function atStep(s: Instrument, target: Instrument) {
     s.notice === target.notice &&
     s.selectedProfile === target.selectedProfile &&
     s.segment === target.segment &&
+    s.selectedEvent?.minute === target.selectedEvent?.minute &&
     s.selectedEvent?.text === target.selectedEvent?.text
   );
 }

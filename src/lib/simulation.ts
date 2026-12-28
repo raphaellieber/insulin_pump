@@ -17,8 +17,7 @@ export const scenarios = {
 export type Scenario = keyof typeof scenarios;
 export type LogItem = { minute: number; text: string; alert: boolean; pending?: boolean };
 export type Simulation = ReturnType<typeof initialSimulation>;
-export function initialSimulation(live: boolean) {
-  const minute = 12 * 60 + 30;
+export function initialSimulation(live: boolean, minute = 12 * 60 + 30) {
   const readings: (number | null)[] = Array.from({ length: 289 }, (_, i) => {
     const t = i - 288;
     return Math.round(124 + Math.sin(t / 8) * 15 + Math.sin(t / 22) * 19 + Math.sin(t / 3) * 3);
@@ -38,6 +37,7 @@ export function initialSimulation(live: boolean) {
     lost: 0,
     manual: false,
     suspended: false,
+    pausedMinutes: 0,
     sound: false,
     vibration: false,
     quickEnabled: false,
@@ -113,7 +113,8 @@ export function trend(s: Instrument) {
 export function status(s: Instrument) {
   if (s.suspended) return "מושהה";
   if (s.manual) return "ידני";
-  if (s.lost >= 20) return s.id === "omnipod-5" ? "אוטומטי מוגבל" : s.id === "minimed-780g" ? "בדיקת SmartGuard" : "לפי הפרופיל";
+  if (s.id === "minimed-780g" && s.lost > 5) return "בדיקת SmartGuard";
+  if (s.lost >= 20) return s.id === "omnipod-5" ? "אוטומטי מוגבל" : "לפי הפרופיל";
   if (s.signal === "missing") return "ממתינים לחיישן";
   return s.mode === "sleep" ? "שינה" : s.mode === "exercise" ? (s.id === "minimed-780g" ? "יעד זמני" : "פעילות") : "אוטומטי";
 }
@@ -142,7 +143,8 @@ export function connection(s: Instrument, signal: Signal): Instrument {
   if (s.signal === signal) return s;
   const missing = signal === "missing";
   const last = s.readings.at(-1) ?? scenarios[s.scenario].curve[s.step]!;
-  const readings = [...s.readings.slice(0, -1), missing ? null : last];
+  // Keep the last received point. Only a missed sample creates a gap.
+  const readings = missing ? s.readings : [...s.readings.slice(0, -1), last];
   return record({ ...s, signal, lost: 0, readings }, missing ? "אין נתוני חיישן" : "החיישן מחובר", missing);
 }
 export function activity(s: Instrument, mode: Mode): Instrument {
@@ -189,13 +191,18 @@ export function advance(state: Instrument, ticks = 1): Instrument {
     const lost = missing ? s.lost + 5 : 0;
     const battery = Math.max(1, s.battery - Number(minute % 60 === 0));
     const supply = Math.max(1, s.supply - Number(!s.suspended && minute % 45 === 0));
-    s = { ...s, minute, step, scenario, lost, battery, supply, readings: [...s.readings.slice(1), next] };
+    const pausedMinutes = s.suspended ? s.pausedMinutes + 5 : 0;
+    s = { ...s, minute, step, scenario, lost, pausedMinutes, battery, supply, readings: [...s.readings.slice(1), next] };
     if (s.prefs.highAlert && next !== null && next > 180 && (before ?? 0) <= 180) s = record(s, "ערך גבוה בדוגמה", true);
     if (s.prefs.lowAlert && next !== null && next < 70 && (before ?? 100) >= 70) s = record(s, "ערך נמוך בדוגמה", true);
-    if (s.prefs.lostAlert && lost === 20) s = record(s, "20 דקות ללא נתונים · " + status(s), true);
+    // Scripted review cue at the first five-minute tick beyond five minutes.
+    // This is not an alarm delay or a prediction of the pump's exit timer.
+    const mini = s.id === "minimed-780g";
+    if (s.prefs.lostAlert && lost === (mini ? 10 : 20))
+      s = record(s, "תרגול · " + lost + " דקות ללא נתונים · " + status(s), true);
     if (battery === 10 && minute % 60 === 0) s = record(s, "סוללה חלשה בדוגמה", true);
     if (s.prefs.lowSupply && supply === 8 && minute % 45 === 0 && !s.suspended) s = record(s, "יתרה נמוכה בדוגמה", true);
-    if (lost === 240 && s.id === "minimed-780g" && !s.manual)
+    if ((lost === 240 || pausedMinutes === 240) && mini && !s.manual)
       s = record({ ...s, manual: true, until: 0, mode: "regular" }, "מעבר לידני בדוגמה", true);
     if (s.remindAt && minute >= s.remindAt) s = record({ ...s, remindAt: 0 }, "תזכורת · ההשהיה עדיין פעילה", true);
     if (s.siteReminder && minute >= s.siteReminder) s = record({ ...s, siteReminder: 0 }, "תזכורת להחלפת סט בדוגמה", true);

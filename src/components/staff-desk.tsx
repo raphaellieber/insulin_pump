@@ -108,7 +108,7 @@ function ModelChapter({
   guide: StaffGuide;
   solo: boolean;
   focus: () => void;
-  rehearse: () => void;
+  rehearse?: () => void;
 }) {
   const day = u.daily && m.daily[u.daily];
   const narrative = modelSections(m, u, guide);
@@ -117,7 +117,7 @@ function ModelChapter({
   for (const k of factKeys) sources.set(m.facts[k].source, FACTS[k]);
   if (day) day.sources.forEach((url, index) => sources.set(url, "הדרכה " + (index + 1)));
   const links = m.refs.filter(
-    ([, , topics]) => !topics || topics.some((key) => key === u.id || key === u.detail || key === u.group),
+    ([, , topics]) => !topics || topics.some((key) => key === u.id || key === u.reviewId || key === u.detail || key === u.group),
   );
   links.forEach(([label, url]) => sources.set(url, label));
   return (
@@ -162,7 +162,7 @@ function ModelChapter({
             {day.verify && <p className="verify">{day.verify}</p>}
           </div>
         )}
-        {guide.practice && (
+        {rehearse && (
           <button className="training-link no-print" onClick={rehearse}>
             <Icon name="play" size={17} />
             תרגול בפרק · <bdi>{m.short}</bdi>
@@ -225,6 +225,7 @@ function CaseExercise({
         {answered && (
           <p className="case-reason" data-correct={choice === correct}>
             <strong>{choice === correct ? "נכון. " : "נסו שוב. "}</strong>
+            {unit.group === "safety" && choice !== correct && <>{answers[correct]}. </>}
             {unit.check}
           </p>
         )}
@@ -399,6 +400,7 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
   }
   const finished = (u: Unit) =>
     u.quiz ? attempts[scope + u.id]?.latest === u.quiz.correct : done.includes(scope + u.id);
+  const showLab = guide.practice && (unit.group !== "safety" || finished(unit));
   const answered = related.filter((u) => attempts[scope + u.id]);
   const firstCorrect = answered.filter((u) => attempts[scope + u.id]?.first === u.quiz?.correct);
   const retry = answered.find((u) => !finished(u));
@@ -563,7 +565,7 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                   </button>
                 ))}
               </nav>
-              <div className="chapter-sheet" ref={chapter} tabIndex={-1} key={scope + unit.id}>
+              <div className="chapter-sheet" data-lesson={unit.id} ref={chapter} tabIndex={-1} key={scope + unit.id}>
                 <div className="chapter-lead">
                   <div className="chapter-kicker">
                     {sections[unit.group]}
@@ -593,7 +595,7 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                   <StepList unit={unit} />
                 )}
                 <div className="lesson-jumps no-print">
-                  {guide.practice && (
+                  {showLab && (
                     <button className="jump-models" onClick={() => rehearse(model?.id ?? device)}>
                       <Icon name="play" size={16} />
                       תרגול על המכשיר
@@ -633,7 +635,10 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                   )}
                 </nav>
               )}
-              {guide.practice && (
+              {guide.practice && !showLab && (
+                <p className="no-print">בחרו תחילה את הפעולה הבטוחה. לאחר התשובה הנכונה ייפתח תרגול המכשיר לשלב שאחרי המענה הקליני.</p>
+              )}
+              {showLab && (
                 <div className="inline-simulator no-print" tabIndex={-1} ref={lab}>
                   <StaffLab
                     key={scope + unit.id}
@@ -661,7 +666,7 @@ export function StaffDesk({ guide, section = "" }: { guide: StaffGuide; section?
                     solo={!!model}
                     unit={unit}
                     focus={() => change(unit.id, m.id)}
-                    rehearse={() => rehearse(m.id)}
+                    rehearse={showLab ? () => rehearse(m.id) : undefined}
                   />
                 ))}
               </div>

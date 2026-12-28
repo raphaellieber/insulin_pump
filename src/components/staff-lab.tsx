@@ -41,7 +41,7 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
           ? "געו במסך האפליקציה."
           : "געו במסך המשאבה.";
   function update(next: Session) {
-    setSessions((prev) => ({ ...prev, [key]: { ...next, complete: next.step === plan.steps.length } }));
+    setSessions((prev) => ({ ...prev, [key]: { ...next, complete: !next.demo && next.step === plan.steps.length } }));
   }
   function press(next: Instrument) {
     if (!current) {
@@ -55,8 +55,8 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
       }
       update({ s: next, step: step + 1, mistake: false, demo });
     } else {
-      const position = plan.steps.findLastIndex((item) => atStep(next, item.after));
-      update({ s: next, step: position < 0 ? step : position + 1, mistake: false, demo });
+      // Allow detours, but require each checkpoint in order even when screens repeat.
+      update({ s: next, step: atStep(next, current.after) ? step + 1 : step, mistake: false, demo });
     }
   }
   // Reveal the active row within the controller itself. Never move the lesson page.
@@ -78,6 +78,7 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
       <header className="lab-heading">
         <div>
           <h2>תרגול על המכשיר</h2>
+          <p>הדמיה מקוצרת בלבד. המסכים, הערכים וזמני ההתראות בדויים. אין לבצע במקביל על משאבה טיפולית.</p>
           <p>
             {title} · <bdi>{model.short}</bdi>
           </p>

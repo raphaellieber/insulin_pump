@@ -261,9 +261,9 @@ function MiniScreen({ state: s }: { state: Instrument }) {
       {screen === "done" && <small>No insulin delivered</small>}
       {screen === "status" && (
         <small>
-          SmartGuard · {missing ? "Check" : "On"}
+          SmartGuard · {s.suspended ? "Paused" : s.manual ? "Off" : missing ? "Check" : "On"}
           <br />
-          Battery · 80%
+          Battery · {s.battery}%
         </small>
       )}
       {(screen === "more" || screen === "basal") && (
@@ -873,7 +873,7 @@ function Touch({ state: s, update, hint }: Props) {
               </>
             ) : (
               <>
-                <b>{s.suspended ? "מושהה" : s.manual ? "מצב ידני" : "מצב אוטומטי פעיל"}</b>
+                <b>{mode}</b>
                 <i className="pod-orbit" />
                 {s.live ? tap("history", "אירועים אחרונים", panel("history")) : <small>אירועים אחרונים</small>}
               </>
@@ -928,7 +928,7 @@ function Touch({ state: s, update, hint }: Props) {
               </span>
             </div>
             <div className="activity-band">
-              ◈　{missing ? "CGM unavailable" : s.mode === "regular" && !s.manual && !s.suspended ? "Control-IQ+: ON" : mode}
+              ◈　{missing && !s.suspended && !s.manual && s.lost < 20 ? "CGM unavailable" : s.mode === "regular" && !s.manual && !s.suspended && !missing ? "Control-IQ+: ON" : mode}
             </div>
             {graph}
             {s.live &&

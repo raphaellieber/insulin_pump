@@ -246,3 +246,30 @@ it("retains the prior display setting on Back and applies it only on Save", () =
   expect(back(changed).prefs.timeout).toBe(0);
   expect(pick(changed, "save")).toMatchObject({ panel: "screen", prefs: { timeout: 30 }, editor: null });
 });
+
+it.each(PUMPS)("$id retains the last point and separates a gap from suspension and manual control", ({ id }) => {
+  const start = meter(id, true);
+  const gap = setSignal(start, "missing");
+  expect(gap.readings.at(-1)).toBe(value(start));
+  expect(value(gap)).toBeNull();
+  expect(status(advance(gap, 1))).toBe("ממתינים לחיישן");
+  expect(status(advance(gap, 2))).toBe(id === "minimed-780g" ? "בדיקת SmartGuard" : "ממתינים לחיישן");
+  expect(status(advance({ ...gap, manual: true }, 4))).toBe("ידני");
+  expect(status(advance({ ...gap, suspended: true }, 4))).toBe("מושהה");
+});
+
+it("MiniMed tracks the suspension separately and requires a checklist after exit", () => {
+  const paused = pick(openPanel(meter("minimed-780g", true), "suspend"), "toggle");
+  const before = advance(paused, 47);
+  expect(before.manual).toBe(false);
+  expect(pick(openPanel(before, "suspend"), "toggle").pausedMinutes).toBe(0);
+  const exit = advance(before);
+  expect(exit).toMatchObject({ manual: true, suspended: true });
+  const resumed = pick(openPanel(exit, "suspend"), "toggle");
+  expect(status(resumed)).toBe("ידני");
+  const checklist = pick(openPanel(resumed, "automation"), "toggle");
+  expect(checklist).toMatchObject({ manual: true, panel: "checklist" });
+  expect(pick(pick(checklist, "automation"), "toggle").manual).toBe(false);
+  const stopped = pick(openPanel(meter("minimed-780g", true), "connectSensor"), "confirm");
+  expect(stopped).toMatchObject({ manual: true, sensorStopped: true });
+});

@@ -44,8 +44,8 @@ export type Instrument = Simulation & {
   unlock: number;
   notice: string;
 };
-export const meter = (id: PumpId, live = false): Instrument => ({
-  ...initialSimulation(live),
+export const meter = (id: PumpId, live = false, minute?: number): Instrument => ({
+  ...initialSimulation(live, minute),
   learning: false,
   duration: id === "tandem-tslim" ? 30 : 60,
   stack: [],

@@ -162,7 +162,7 @@ export function menuFor(s: Instrument): Menu {
   const alerts = link("alerts", "Alerts (" + s.unread + ")", "התראות (" + s.unread + ")");
   const load = link("load", mobi ? "Load Cartridge" : "Load", "ניהול Pod");
   const profiles = link("profiles", mini ? "Basal Patterns" : "Personal Profiles", "תוכניות בזאל");
-  const automation = link("automation", mini ? "SmartGuard " + on(!s.manual) : "Control-IQ+", "החלפת מצב");
+  const automation = link("automation", mini ? "SmartGuard · " + status(s) : "Control-IQ+", "החלפת מצב");
   const exercise = nav("exercise", mini ? "Temp Target" : "Exercise", "פעילות");
   const sleep = nav("sleep", "Sleep");
   const toggleMode = (mode: "exercise" | "sleep"): Entry => ({
@@ -441,13 +441,16 @@ export function menuFor(s: Instrument): Menu {
     case "connectSensor":
       return confirm(s.sensorStopped ? tr("Start sensor?", "להפעיל חיישן?") : tr("Stop sensor?", "לעצור חיישן?"), () => {
         const stopped = !s.sensorStopped;
-        const updated = connection({ ...s, sensorStopped: stopped }, stopped ? "missing" : "recovered");
-        return record(closePanel(updated), stopped ? "עצירת חיישן בדוגמה" : "הפעלת חיישן בדוגמה");
+        const updated = connection(
+          { ...s, sensorStopped: stopped, ...(mini && stopped ? { manual: true, mode: "regular" as const, until: 0 } : {}) },
+          stopped ? "missing" : "recovered",
+        );
+        return record(closePanel(updated), stopped ? "עצירת חיישן בדוגמה" : "חזרת קריאות בדוגמה · אתחול חיישן דולג");
       });
     case "sensorInfo":
       return display(
         tr("CGM Info", "מידע על החיישן"),
-        row("model", mini ? "Guardian · Demo" : "Dexcom G" + s.prefs.sensorType),
+        row("model", mini ? "Simplera Sync · Demo" : "Dexcom G" + s.prefs.sensorType),
         row(
           "link",
           s.sensorStopped
@@ -471,7 +474,7 @@ export function menuFor(s: Instrument): Menu {
       return display(
         s.panel === "fillTubing" ? "Fill Tubing" : "Fill Cannula",
         row("demo", "Simulation only"),
-        row("dry", "No insulin delivery"),
+        row("dry", s.panel === "fillTubing" ? "Disconnect from body first" : "No insulin delivery"),
         row("finish", "Finish demo", () => record(closePanel(s), s.panel === "fillTubing" ? "הדגמת צינורית" : "הדגמת קנולה")),
         cancel,
       );
@@ -649,7 +652,7 @@ export function menuFor(s: Instrument): Menu {
       return display(
         "SmartGuard",
         row("cgm", s.signal === "missing" ? "Sensor · no data" : "Sensor · connected"),
-        row("active", s.suspended ? "Suspended" : s.manual ? "Manual mode" : "SmartGuard on"),
+        row("active", s.suspended ? "Suspended" : s.manual ? "Manual mode" : s.signal === "missing" ? "Check SmartGuard" : "SmartGuard on"),
         sensor,
         automation,
       );
@@ -730,7 +733,7 @@ export function menuFor(s: Instrument): Menu {
           ? [
               row(
                 "connect",
-                s.signal === "missing" ? tr("Reconnect", "חיבור מחדש") : tr("Signal loss · Demo", "אובדן אות לדוגמה"),
+                s.signal === "missing" ? tr("Restore signal · Demo", "חזרת אות בדוגמה") : tr("Signal loss · Demo", "אובדן אות לדוגמה"),
                 () => connection(s, s.signal === "missing" ? "recovered" : "missing"),
               ),
             ]
@@ -823,9 +826,11 @@ export function menuFor(s: Instrument): Menu {
       return display(
         tr(mini ? "SmartGuard" : "Control-IQ+", "החלפת מצב"),
         row("mode", status(s)),
-        row("toggle", s.manual ? tr("Turn On", "מעבר לאוטומטי") : tr("Turn Off", "מעבר לידני"), () => {
+        row("toggle", s.manual ? tr(mini ? "Check / On · Demo" : "Turn On", "מעבר לאוטומטי") : tr("Turn Off", "מעבר לידני"), () => {
           if (s.suspended || (s.manual && s.signal === "missing"))
             return { ...s, notice: "אפשר לחזור לאוטומטי בהדגמה כשהחיישן מחובר והפעולה אינה מושהית." };
+          if (mini && s.manual && !s.stack.some((item) => item.panel === "checklist"))
+            return openPanel(s, "checklist");
           return done(
             { ...s, manual: !s.manual, mode: "regular", until: 0, scheduledSleep: false },
             s.manual ? "מעבר לאוטומטי" : "מעבר לידני",
@@ -848,6 +853,7 @@ export function menuFor(s: Instrument): Menu {
             {
               ...s,
               suspended: !s.suspended,
+              pausedMinutes: 0,
               mode: "regular",
               until: 0,
               quickTaps: null,

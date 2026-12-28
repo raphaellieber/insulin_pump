@@ -2,9 +2,11 @@
 
 **Release decision · Hold for independent clinical and educational review**
 
-Hebrew pilot · curriculum IL-2026-12-28.1 · reviewed for technical and educational readiness 28 December 2026.
+Hebrew pilot · curriculum IL-2026-12-28.2 · reviewed for technical and educational readiness 28 December 2026.
 
 The [staff centre](https://insulinpump.vercel.app/staff/knowledge) is suitable for supervised evaluation with fictional cases. No accreditor, local clinical signatory, credit hours, learner identity or completion record has been established. Keep treatment use and credit claims on hold. A correct answer is one piece of feedback. Anyone can read the key in print and repeat a case.
+
+The [clinical audit](staff-clinical-audit.md) lists sources, corrections and open checks for every lesson and case.
 
 ## What the review found
 
@@ -19,7 +21,7 @@ The [staff centre](https://insulinpump.vercel.app/staff/knowledge) is suitable f
 
 ## Engineering evidence for this revision
 
-Node 24 and Microsoft Edge, production build, fictional records only. The 93 automated tests include source and lesson links, answer keys and all 248 combinations of 62 topics and four device walkthroughs. Browser regression covers both access modes, urgent navigation on a phone, remediation, print visibility and separate progress for each model.
+Node 24 and Microsoft Edge, production build, fictional records only. The 107 automated tests include source and lesson links, answer keys and all 248 combinations of 62 topics and four device walkthroughs. Browser regression covers both access modes, urgent navigation on a phone, remediation, print visibility and separate progress for each model.
 
 Additional browser checks opened all 62 topics at 320 CSS pixels with the four model cards and a simulator. No document required horizontal scrolling. A keyboard-only run answered all 20 cases incorrectly, then correctly. After reload both sections retained zero correct first attempts and 20 completed cases in total. These checks leave human comprehension, assistive technology, physical device performance, clinical accuracy and educational validity open.
 
