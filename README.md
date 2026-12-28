@@ -17,6 +17,10 @@ The first start creates a local database in `.data/` with invented patients. Sta
 
 Start at `/pumps` without signing in. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
 
+## Carbohydrate calculator
+
+Open `/carbs` from the homepage without signing in. The [calculator notes](docs/carbs.md) cover the Ministry of Health data, serving weights, local storage, and clinical review needed before patient use.
+
 ## Check it
 
 - `npm run check`: types, rule tests and a production build

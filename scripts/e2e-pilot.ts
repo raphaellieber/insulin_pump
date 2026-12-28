@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { checkPatientPhones } from "./patient-phones";
+import { checkCarbs } from "./carbs-browser";
 
 const port = process.env.E2E_PILOT_PORT || "3188";
 const base = "http://localhost:" + port;
@@ -30,6 +31,7 @@ try {
     i++
   )
     await new Promise((r) => setTimeout(r, 250));
+  await checkCarbs(browser, base);
   await checkPatientPhones(browser, base);
   const context = await browser.newContext({ viewport: { width: 375, height: 820 }, locale: "he-IL" });
   const page = await context.newPage();

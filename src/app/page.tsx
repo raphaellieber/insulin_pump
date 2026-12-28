@@ -81,6 +81,14 @@ export default function Home() {
       </section>
 
       <div className="wrap">
+        <Link href="/carbs" className={styles.carbs}>
+          <Image src="/meals.webp" alt="" width={1008} height={336} sizes="(max-width: 700px) 196px, 310px" />
+          <div>
+            <h2>מחשבון פחמימות</h2>
+            <p>כמה פחמימות יש בארוחה? בחרו מזונות וכמויות או הזינו נתונים מהתווית.</p>
+          </div>
+          <span className="btn btn-main">למחשבון <Icon name="left" size={19} /></span>
+        </Link>
         <section aria-labelledby="steps" className={styles.steps}>
           <SectionTitle>
             <h2 id="steps">שלושה צעדים לבחירה</h2>

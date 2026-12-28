@@ -1,0 +1,81 @@
+import { z } from "zod";
+import foods from "./carbs-foods.json";
+
+export type Food = (typeof foods)[number];
+export const catalog = new Map(foods.map(food => [food.id, food]));
+export const categories = [...new Set(foods.map(food => food.category))];
+const featured = [1955, 2721, 3201, 1995, 1640, 8552, 3225, 15, 1958, 2625, 3895, 815];
+export const library = [...featured.map(id => catalog.get(id)!), ...foods.filter(f => !featured.includes(f.id))];
+
+function normalize(text: string) {
+  return text.replace(/[׳״'".,\u0591-\u05c7]/g, "").replace(/יי/g, "י").trim().toLowerCase();
+}
+
+export function searchFoods(query: string, category: string) {
+  const tokens = normalize(query).split(/\s+/);
+  return library.filter(food => {
+    if (category && food.category !== category) return false;
+    const words = normalize(food.name + " " + food.source);
+    return tokens.every(token => words.includes(token));
+  });
+}
+
+export const storageKey = "carb-meals-v1";
+export const maxWeight = 10000;
+const amount = z.number().positive().max(maxWeight);
+const name = z.string().trim().min(1).max(60);
+const item = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("catalog"), id: z.number(), unit: z.string(), amount }),
+  z.object({ kind: z.literal("label"), name, carbs: z.number().min(0).max(100), amount }),
+]);
+export type Item = z.infer<typeof item>;
+
+export function portion(food: Food, unit: string) {
+  return food.portions.find(p => p.label === unit);
+}
+
+// Stored meals refer to source foods by code and measure, never by list position.
+export function describe(line: Item) {
+  if (line.kind === "label") return { name: line.name, grams: line.amount, per100: line.carbs };
+  const food = catalog.get(line.id)!;
+  const grams = line.amount * (line.unit ? portion(food, line.unit)!.grams : 1);
+  return { name: food.name, grams, per100: food.carbs };
+}
+
+export function validItem(line: Item) {
+  if (line.kind === "catalog") {
+    const food = catalog.get(line.id);
+    if (!food || (line.unit && !portion(food, line.unit))) return false;
+  }
+  return describe(line).grams <= maxWeight;
+}
+
+const saved = z.array(z.object({ name, items: z.array(item.refine(validItem)).min(1) }));
+export type Meal = z.infer<typeof saved>[number];
+export function readMeals(value: string | null): Meal[] {
+  return saved.parse(value === null ? [] : JSON.parse(value));
+}
+
+export function carbs(line: Item) {
+  const { grams, per100 } = describe(line);
+  return grams * per100 / 100;
+}
+
+export function total(items: Item[]) {
+  return items.reduce((sum, line) => sum + carbs(line), 0);
+}
+
+export function display(value: number) {
+  if (value > 0 && value < 0.05) return "<0.1";
+  return String(Math.round((value + 1e-10) * 10) / 10);
+}
+
+export function decimal(value: string) {
+  const text = value.trim().replace(",", ".");
+  return /^(?:\d+\.?\d{0,3}|\.\d{1,3})$/.test(text) ? Number(text) : NaN;
+}
+
+export function serving(food: Food): Item {
+  const first = food.portions[0];
+  return { kind: "catalog", id: food.id, unit: first?.label ?? "", amount: first ? 1 : 100 };
+}

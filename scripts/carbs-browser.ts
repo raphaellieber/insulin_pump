@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import type { Browser } from "playwright-core";
+
+export async function checkCarbs(browser: Browser, base: string) {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, locale: "he-IL" });
+  page.setDefaultTimeout(7500);
+  const errors: string[] = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("request", r => { if (r.method() === "POST") errors.push(r.url()); });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const summary = page.locator("#meal [role=status]").first();
+  try {
+    await page.goto(base);
+    await page.locator('main a[href="/carbs"]').tap();
+    await page.waitForURL(base + "/carbs");
+    await page.locator("#foods li button").first().tap();
+    await button("½").tap();
+    await button("הוספה לארוחה").tap();
+    assert.match(await summary.innerText(), /25\.1/);
+    await button("הוספה לפי תווית").tap();
+    await page.getByLabel("שם המוצר").fill("דוגמה");
+    const label = page.getByLabel("גרם פחמימות ל־100 גרם מוצר");
+    await label.fill("105");
+    await page.getByLabel("משקל המנה בגרמים").fill("40");
+    assert.ok(await button("הוספה לארוחה").isDisabled());
+    await label.fill("12,5");
+    await button("הוספה לארוחה").tap();
+    assert.match(await summary.innerText(), /30\.1/);
+    await page.locator('a[href="#meal"]').tap();
+    await button("עריכת פיתה").tap();
+    await page.locator("dialog select").selectOption("");
+    assert.equal(await page.locator("#portion-amount").inputValue(), "50");
+    await page.locator("#portion-amount").fill("100");
+    await button("עדכון המנה").tap();
+    assert.match(await summary.innerText(), /55\.2/);
+    await button("שמירת הארוחה").tap();
+    await page.getByLabel("שם הארוחה").fill("בדיקה");
+    await button("שמירה").tap();
+    await page.getByText("הארוחה נשמרה בדפדפן הזה.").waitFor();
+    await page.reload();
+    await button("ארוחות שמורות").tap();
+    await button("פתיחת הארוחה").tap();
+    assert.match(await summary.innerText(), /55\.2/);
+    await button("הסרת פיתה").tap();
+    assert.match(await summary.innerText(), /5 גרם/);
+    await button("ניקוי").tap();
+    await button("ניקוי הארוחה").tap();
+    await button("ארוחות שמורות").tap();
+    await button("מחיקה").tap();
+    await button("אישור מחיקה").tap();
+    await page.getByText("עדיין אין ארוחות שמורות", { exact: false }).waitFor();
+    await page.keyboard.press("Escape");
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      await fit();
+    }
+    await page.getByLabel("חיפוש מזון").fill("אורז לבן");
+    await page.getByRole("button", { name: /אורז לבן מבושל/ }).click();
+    await button("הגדלת כמות").click();
+    await button("הוספה לארוחה").click();
+    assert.match(await summary.innerText(), /65\.9/);
+    assert.deepEqual(errors, []);
+    console.log("ok   carbohydrate calculator, local meals and mobile layout");
+  } finally {
+    await page.close();
+  }
+}
