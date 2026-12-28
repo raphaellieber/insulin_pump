@@ -1,6 +1,6 @@
 # Clinical review of the Hebrew staff centre
 
-**28 December 2026 · IL-2026-12-28.2 · Hold for local clinical sign-off**
+**28 December 2026 · IL-2026-12-28.3 · Hold for local clinical sign-off**
 
 This is a source review and software test record for the [staff centre](https://insulinpump.vercel.app/staff/knowledge). The review covered 42 lessons and 20 cases on each of four models, including the patient guide excerpts that appear in staff lessons. Use fictional data under supervision. Independent clinical assessment, physical pump testing, Israeli protocol approval and accreditation remain open. The review does not validate patient matching, eligibility, personal prescriptions, insulin delivery or a specific hospital protocol.
 
@@ -14,8 +14,10 @@ Open a topic with `/staff/knowledge/<model>?topic=<id>`. Use `omnipod-5`, `minim
 | --- | --- | --- |
 | t:slim X2 | [Israel library](https://www.tandemdiabetes.com/en-IL/support/resources/documents) · [7.10.4 AW-1020200](https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf) · PDF pp. 26–35, 120, 331 and Control-IQ+ chapter | Confirm software, insulin-specific change intervals, pregnancy-compatible sensor, caregiver PIN and Quick Bolus, alarm and tubing disconnection. Verify phone functions on the supplied app. |
 | Tandem Mobi | [Israel 7.9 AW-1016151](https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf) · PDF pp. 28–35, 118, 143, 148, 189, 282–293 | Check disconnected cancellation, partial delivery, stopped pump, load completion, lights, phone compatibility and exercise stop. The pregnancy indication in the X2 document cannot be transferred to Mobi. |
-| MiniMed 780G | [Australian M078921C001_2](https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf) pp. 37–39, 95, 122, 185–207, 257, 342 · [international Simplera Sync mg/dL M018856C023_2](https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-02/ifu_mm780g_sy_mg_m018856c023doc1_b_final_web.pdf) · [Israel product information](https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system) | Replaced the US Guardian 4 reference. Australian units are mmol/L. The site teaches mg/dL. Obtain the exact local manual for the sensor, firmware, alerts, eligibility and pregnancy before release. A demonstration cue after 5 minutes of missing readings and an example exit at 4 hours represent one scenario. A real countdown depends on the pump state. |
-| Omnipod 5 | [Israel library](https://www.omnipod.com/en-il/current-podders/resources/paperless) · [Hebrew technical guide](https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf) chapters 18, 22–24 · [Insulet warnings and Limited mode](https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide.pdf#page=389) | Israel indexing and selected pages were available. Direct retrieval of the entire Hebrew PDF failed. Verify the revision, target steps, sensor pairing, calculator during Activity, alarm wording and controller behavior on the issued Israeli configuration. Displaced the Qatar reference. Foreign safety notices require local lot and territory confirmation. |
+| MiniMed 780G | [Hebrew Simplera Sync system M060261C008_1](https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf) pp. 24–42, 69–70, 160–179, 220, 283 · [Guardian 4 M060263C019_1](https://www.medtronic.com/content/dam/emanuals/diabetes/M060263C019DOC1_A_FINAL_WEB.pdf) · [Simplera Sync M056003C002_1](https://www.medtronic.com/content/dam/emanuals/diabetes/M056003C002DOC1_A_FINAL_WEB.pdf) | Verified Hebrew system texts. Hold pregnancy and adult abdominal placement for the displayed sensor. Confirm the contradictory temporary target note. The ten-minute exercise cue represents a gap longer than five minutes. The separate communication warning is at 30 minutes. Four hours is a conditional limit. |
+| Omnipod 5 | [Israel library](https://www.omnipod.com/en-il/current-podders/resources/paperless) · [PT-003176-AW Rev. 01, Hebrew](https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf) pp. 6–9, 88, 209–210, 222, 256, 296–313, 343–368, 426–429 | Verified full 472-page guide for PDM-M001-G-MG. Check the actual Pod packaging, sensor pairing, controller build, advisory responses and lot notices in Israel. |
+
+See the [Israeli verification record](israel-manual-verification.md) for edition dates, page mapping, R1–R11 decisions, three unresolved manufacturer discrepancies and owners of all remaining checks.
 
 Use manufacturer warnings and local labeling before interpreting general education pages. For example, an hourly maximum alone cannot predict a Tandem correction. The Israeli guides specify the forecast, rate state, lockouts, extended delivery exception and upper bound. Removed the blanket US percentage and starting formulas. International literature on injected insulin and pump accounting must be reconciled with the device instructions. The course does not teach entering fictitious boluses or resuming automation after a fixed interval.
 
@@ -94,14 +96,14 @@ The eight safety exercises require a correct immediate decision before the on-sc
 | case-6 | Compare three nights against the setting actually active, prior exercise and possible artifacts. One simulated night illustrates the inspection. |
 | case-7 | Compare start, intensity, timer, active insulin and later lows across activities. |
 | case-8 | A user correction without a carbohydrate record leaves the meal history unresolved. |
-| case-9 | Find the earliest warning despite later alerts. Distinguish limited operation, profile fallback and true exit. |
+| case-9 | Find the earliest actual warning despite later alerts. Separate the initial gap, the mode change and the warning. Explain why the two Pod advisories have different responses. |
 | case-10 | Demonstrate one task on the new interface and identify which history transfers. |
 | case-11 | Verify the active profile, time segment and order before changing anything. |
 | case-12 | Compare a dated local event against the most recent upload. Missing cloud data cannot establish interrupted insulin. |
 
 ## Verification and release
 
-The production build passed 107 automated tests. Edge completed 62 guided and 62 independent paths per model, 496 runs in total. A stale carbohydrate field in the Mobi duplicate-dose case blocked progression during testing. The corrected scenario starts with an empty entry field and preserves the earlier event in history.
+The production build passed 122 automated tests. Edge completed 62 guided and 62 independent paths per model, 496 runs in total. A stale carbohydrate field in the Mobi duplicate-dose case blocked progression during testing. The corrected scenario starts with an empty entry field and preserves the earlier event in history.
 
 Run `npm run check`, `npm run e2e` and `npx tsx scripts/e2e-staff.ts` on the production build with Edge. The last command exercises rendered controls in guided and independent modes, traverses the case decisions and checks that the safety branch stays closed until the correct answer. It replays DOM events. The pilot suite samples physical clicks and mobile interaction. Neither exercise measures human proficiency, alarm response times or physiological outcomes.
 

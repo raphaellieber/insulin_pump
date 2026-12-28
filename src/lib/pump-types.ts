@@ -22,7 +22,7 @@ export type Pump = {
   /** Set when the pump cannot be run without this kind of phone. */
   needsPhone: "iphone" | null;
   /** What the maker's material for Israel says about pregnancy. */
-  pregnancyLabel: "covered" | "not-evaluated" | "warned";
+  pregnancyLabel: "covered" | "not-evaluated" | "warned" | "sensor-warning";
   /** Condition shown to staff next to the pregnancy reason. */
   pregnancyNote?: string;
   minAge: number;

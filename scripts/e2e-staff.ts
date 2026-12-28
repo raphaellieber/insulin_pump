@@ -93,7 +93,10 @@ try {
       if (topic === "safety-low" || topic === "case-1") {
         const buttons = page.locator(".unit-index button");
         for (let i = 1; i < (await buttons.count()); i++) {
+          // The URL change can precede the lesson render. Wait for the selected
+          // case before counting choices or checking its safety gate.
           await buttons.nth(i).evaluate((el: HTMLElement) => el.click());
+          await page.locator(`.unit-index button:nth-child(${i + 1})[aria-current="step"]`).waitFor();
           await run();
         }
       }

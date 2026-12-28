@@ -30,12 +30,14 @@ describe("pregnancy", () => {
     const r = run({ pregnancy: "pregnant" });
     expect(r.of("omnipod-5").level).toBe("blocked");
     expect(r.of("tandem-mobi").level).toBe("check");
-    expect(r.of("minimed-780g").level).toBe("check");
+    expect(r.of("minimed-780g").level).toBe("blocked");
+    expect(r.of("minimed-780g").findings.find(f => f.rule === "pregnancy")?.text).toContain("Simplera Sync");
     expect(r.of("tandem-tslim").level).toBe("check");
   });
   it("does not recommend any device before a pregnancy review", () => {
     const r = run({ pregnancy: "planning" }, { tubing: "tubeless", size: "very", water: "often" });
     expect(r.of("omnipod-5").level).toBe("check");
+    expect(r.of("minimed-780g").findings).toContainEqual(expect.objectContaining({rule:"pregnancy",kind:"check"}));
     expect(r.list.every(m=>m.level==="check")).toBe(true);
   });
 });

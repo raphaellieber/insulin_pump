@@ -145,7 +145,7 @@ export function connection(s: Instrument, signal: Signal): Instrument {
   const last = s.readings.at(-1) ?? scenarios[s.scenario].curve[s.step]!;
   // Keep the last received point. Only a missed sample creates a gap.
   const readings = missing ? s.readings : [...s.readings.slice(0, -1), last];
-  return record({ ...s, signal, lost: 0, readings }, missing ? "אין נתוני חיישן" : "החיישן מחובר", missing);
+  return record({ ...s, signal, lost: 0, readings }, missing ? "אין נתוני חיישן" : "החיישן מחובר", missing && s.id.startsWith("tandem"));
 }
 export function activity(s: Instrument, mode: Mode): Instrument {
   if (s.suspended || s.manual) return { ...s, notice: "מצבי הפעילות זמינים בהדגמה בזמן פעולה אוטומטית." };
@@ -198,7 +198,17 @@ export function advance(state: Instrument, ticks = 1): Instrument {
     // Scripted review cue at the first five-minute tick beyond five minutes.
     // This is not an alarm delay or a prediction of the pump's exit timer.
     const mini = s.id === "minimed-780g";
-    if (s.prefs.lostAlert && lost === (mini ? 10 : 20))
+    // Insulet PT-003176-AW pp. 353–354, 368. Limited is a state, not the missing-values advisory.
+    if (s.id === "omnipod-5") {
+      if (lost === 20 && !s.manual && !s.suspended) s = record(s, "20 דקות ללא קריאות ב־Pod · אוטומטי מוגבל");
+      // The first five-minute sample beyond one hour, then hourly if readings stay absent.
+      if (lost > 60 && (lost - 65) % 60 === 0 && !s.manual && !s.suspended)
+        s = record(s, "ערכי רמת הסוכר ממדידות החיישן חסרים · מעל שעה", true);
+    } else if (mini) {
+      // Hebrew Simplera Sync system guide pp. 166, 177–178. The gap and review cue are log entries.
+      if (lost === 10 && !s.manual && !s.suspended) s = record(s, "תרגול · בדיקת SmartGuard");
+      if (lost === 30 && !s.sensorStopped) s = record(s, "אות חיישן אבד · 30 דקות ללא תקשורת", true);
+    } else if (s.prefs.lostAlert && lost === 20)
       s = record(s, "תרגול · " + lost + " דקות ללא נתונים · " + status(s), true);
     if (battery === 10 && minute % 60 === 0) s = record(s, "סוללה חלשה בדוגמה", true);
     if (s.prefs.lowSupply && supply === 8 && minute % 45 === 0 && !s.suspended) s = record(s, "יתרה נמוכה בדוגמה", true);

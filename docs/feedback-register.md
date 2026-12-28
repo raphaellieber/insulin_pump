@@ -133,6 +133,8 @@ F11.
 
 ## Clinical review queue
 
+The [Israeli manual review](israel-manual-verification.md) records the disposition of R1–R11 for IL-2026-12-28.3, with sources, device-specific limits and open human checks. Preserve these original questions as the audit trail.
+
 Prioritize questions that could change a person's treatment expectations or remove an existing precaution. These are **hypotheses from the feedback**, including the proposed numbers. A reviewer should answer each for the local version, cite the exact source, record exceptions and mark unsupported requests explicitly. Do not use this list as a source of device facts.
 
 | ID | Question for review | Surfaces held until resolved |

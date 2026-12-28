@@ -12,7 +12,7 @@ import type { Pump } from "./pump-types";
  * check   staff must settle something before choosing it
  * plus / minus   a preference that matches or clashes; `weight` only orders the list, it is never shown
  */
-export const RULES_VERSION = "טיוטה 2";
+export const RULES_VERSION = "טיוטה 3";
 
 type Kind = "block" | "check" | "plus" | "minus";
 export type Finding = { rule: string; kind: Kind; text: string; weight: number };
@@ -126,9 +126,14 @@ export const RULES: Rule[] = [
     group: "clinical",
     source: "maker",
     describe:
-      "היריון, לפי חומרי היצרן לישראל: לפני בחירה נדרש אימות של ההתוויה, החיישן והגרסה גם אם היצרן מציין שימוש בהיריון. מערכת שלא נבדקה בהיריון מסומנת לבירור. מערכת שהיצרן מזהיר מפני השימוש בה בהיריון נפסלת אם יש היריון, ומסומנת לבירור אם מתוכנן היריון.",
+      "היריון, לפי חומרי היצרן לישראל: לפני בחירה נדרש אימות של ההתוויה, החיישן והגרסה גם אם היצרן מציין שימוש בהיריון. מערכת שלא נבדקה בהיריון מסומנת לבירור. שילוב של משאבה וחיישן שאחד מהם נושא אזהרת יצרן מפני שימוש בהיריון נפסל אם יש היריון, ומסומן לבירור אם מתוכנן היריון.",
     evaluate: ({ clinical }, p) => {
       if (clinical.pregnancy === "no") return null;
+      if (p.pregnancyLabel === "sensor-warning")
+        return {
+          kind: clinical.pregnancy === "pregnant" ? "block" : "check",
+          text: p.facts.pregnancy.text + ". יש לאמת את גרסת החיישן עם צוות סוכרת והיריון בלי להפסיק את כיסוי האינסולין.",
+        };
       if (p.pregnancyLabel === "covered")
         return { kind: "check", text: `יש לוודא שהמערכת והגרסה המקומית מתאימות להיריון. ${p.pregnancyNote ?? ""}`.trim() };
       if (p.pregnancyLabel === "not-evaluated")

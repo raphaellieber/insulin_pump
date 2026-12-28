@@ -87,7 +87,14 @@ test.each(guide.models)("clinical cases preserve timestamps and distinguish a si
   expect(gap.signal).toBe("recovered");
   expect(gap.readings.slice(-7, -1)).toEqual(Array(6).fill(null));
   expect(gap.readings.at(-8)).not.toBeNull();
-  expect(last("case-9").selectedEvent?.text).toBe("אין נתוני חיישן");
+  const warning = last("case-9").selectedEvent!;
+  if (id === "omnipod-5") {
+    expect(warning.text).toContain("חסרים");
+    expect(warning.minute - last("case-9").startedAt).toBe(65);
+  } else if (id === "minimed-780g") {
+    expect(warning.text).toContain("אות חיישן אבד");
+    expect(warning.minute - last("case-9").startedAt).toBe(30);
+  } else expect(warning.text).toBe("אין נתוני חיישן");
   const recovery = last("recovery");
   expect(recovery.manual).toBe(id === "minimed-780g");
   expect(atStep({ ...recovery, manual: !recovery.manual }, recovery)).toBe(false);
@@ -112,4 +119,16 @@ test.each(guide.models)("safety simulations agree with the clinical stems on $sh
   expect(leaking.log.some((event) => event.text.includes("חסימה"))).toBe(false);
   expect(scenario("duplicate").mealTimes).toHaveLength(1);
   expect(scenario("mismatch").readings.slice(-3)).toEqual([119, 119, 119]);
+});
+test("local warnings, editions and transition instructions stay attached to the right model", () => {
+  const mini = guide.models.find(m => m.id === "minimed-780g")!;
+  const pod = guide.models.find(m => m.id === "omnipod-5")!;
+  expect(mini.refs.some(([, url]) => url.includes("M060261C008DOC1"))).toBe(true);
+  expect(mini.refs.some(([, url, keys]) => url.includes("M056003C002DOC1") && keys?.includes("pregnancy"))).toBe(true);
+  expect(mini.data.learn).toContain("מחצות");
+  expect(mini.data.recovery).toContain("קריאת דם חדשה");
+  expect(pod.data.learn).toContain("לפחות 48");
+  expect(pod.data.activity).toContain("יעד מחשבון הבולוס");
+  expect(pod.data.recovery).toContain("חמש דקות לפחות");
+  expect(lessons.find(u => u.id === "mismatch")?.device?.[pod.id]).toContain("אין להשתמש ב־Omnipod 5 עם Dexcom");
 });

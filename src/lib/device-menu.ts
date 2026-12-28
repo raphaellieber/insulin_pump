@@ -427,7 +427,7 @@ export function menuFor(s: Instrument): Menu {
     case "alertSettings":
       return display(
         mini ? "Alert Settings" : mobi ? "Alerts & Sounds" : "Alerts & Reminders",
-        ...(mini ? [setting("highAlert"), setting("lowAlert"), setting("lostAlert")] : [link("pumpAlerts", "Pump Alerts")]),
+        ...(mini ? [setting("highAlert"), setting("lowAlert")] : [link("pumpAlerts", "Pump Alerts")]),
         link("reminders", mini ? "Reminders" : "Pump Reminders"),
         ...(mobi
           ? [link("pumpSounds", "Pump Sounds"), link("cgmAlerts", "CGM Alerts"), link("notifications", "Notifications")]

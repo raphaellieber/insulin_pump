@@ -2,7 +2,7 @@ import "server-only";
 import { GUIDES } from "./guides";
 import { PUMPS } from "./pumps";
 import type { PumpId } from "./pump-types";
-import { systems, TANDEM_CORRECTION } from "./systems";
+import { systems, TANDEM_CORRECTION, MINI_IL_LIBRARY, MINI_GUARDIAN_IL, MINI_SENSOR_IL, MINI_QUICK, MINI_EXTENDED, MINI_MOBILE } from "./systems";
 
 export const topics = {
   learn: "למידה וחיזוי",
@@ -32,20 +32,20 @@ const tandem = {
 };
 const mini = {
   learn:
-    "SmartGuard משתמש בהיסטוריית מתן אינסולין לקביעת הצורך הבזאלי ובהמשך מתאים אותו לפי נתוני החיישן. באתחול ראשון נדרשות 48 שעות לאיסוף נתוני מתן לפי המדריך. זהו שלב נפרד מאתחול החיישן. היסטוריית מינונים מהדרכה עלולה לשבש את הבקרה. אין לתרגל מתן על משאבה טיפולית. אין להסיק את תקרת הבזאל האוטומטית מהבזאל המרבי הידני.",
+    "SmartGuard משתמש בהיסטוריית מתן אינסולין לקביעת הצורך הבזאלי ובהמשך מתאים אותו לפי נתוני החיישן. באתחול ראשון נדרשות 48 שעות החל מחצות שאחרי תחילת המתן. בשלב זה לא נדרש חיישן, אך נדרשת תוכנית בסיס ידנית שמורה. ללא הגדרה עלול שלא להינתן בסיס בידני גם ללא הודעה. אם ב־21 הימים האחרונים נרשמו מנות דמה, עצרו לפני הפעלה ופנו לצוות לטיפול בהיסטוריה לפי המדריך. אין לתרגל מתן על משאבה טיפולית. אין להסיק את תקרת הבזאל האוטומטית מהבזאל המרבי הידני.",
   settings:
     "מבדילים בין יעד SmartGuard, הפעלת תיקונים אוטומטיים, יחס פחמימות וזמן אינסולין פעיל לבין הפרופיל הידני. הפקטור במחשבון הידני אינו נוסחת התיקון האוטומטי. שינוי בזמן הפעילות משפיע על אומדן האינסולין שנותר מתיקונים.",
   duration:
     "טווח ההגדרה במדריך המצוטט הוא שעתיים עד 8 שעות במרווחים של 15 דקות. ערך קצר יותר עשוי להגדיל את כמות האינסולין בתיקונים. זו הגדרה חישובית ולא מדידה פיזיולוגית.",
   starting:
-    "במדריך האוסטרלי ל־780G מופיע זמן התחלתי של שעתיים עד שלוש. בעמוד הישראלי מתוארים נתוני מחקר עם יעד 100 מ״ג/ד״ל וזמן של שעתיים. יש להבדיל בין תנאי המחקר להמלצה אישית. לא אימתנו נוסחת התחלה מקומית ליחס פחמימות או לפקטור תיקון עם Simplera Sync.",
+    "במדריך הישראלי עמ׳ 220 המלצת הפתיחה לזמן אינסולין פעיל ב־SmartGuard היא שעתיים עד שלוש. יעד הבקרה המוגדר מראש הוא 100 מ״ג/ד״ל. נדרשת הוראה אישית. לאחר איפוס מלא, עדכון תוכנה או חידוש מתן לאחר השהיה ידנית של ארבע שעות ומעלה נדרשות חמש שעות לעדכון האינסולין הפעיל. ודאו כיסוי ידני. לא אימתנו נוסחת התחלה מקומית ליחס פחמימות או לפקטור תיקון עם Simplera Sync.",
   correction:
-    "כשהאפשרות מופעלת וללא יעד זמני, המערכת יכולה לתת תיקון עד פעם בחמש דקות, בהתחשב בסוכר ובאינסולין הפעיל. יעד התיקון הוא 120 מ״ג/ד״ל. היעד לתיקון שונה מיעד הבזאל הנבחר בחלק מההגדרות.",
-  meal: "במצב ידני אין להשתמש בערך החיישן למתן בולוס. להחלטה על תיקון משתמשים במדידת דם לפי המדריך. ב־SmartGuard בהזנת פחמימות המערכת עשויה להפחית את ההצעה, גם עד אפס, אם היא מעריכה שיש סיכון לירידה בסוכר. ייתכן גם רכיב תיקון. את השינוי רואים בשורת ההתאמה. חלון חיזוי קבוע של ארבע שעות עבור Safe Meal Bolus לא אומת לגרסה המקומית. תזכורת לפי שעה וזיהוי ארוחה באלגוריתם הם מנגנונים שונים.",
+    "כשהאפשרות מופעלת וללא יעד זמני, המערכת יכולה לתת תיקון עד פעם בחמש דקות, בהתחשב בסוכר ובאינסולין הפעיל. יעד התיקון הוא 120 מ״ג/ד״ל. לפי טבלת היצרן בעמ׳ 161 תיקון אוטומטי חסום בזמן יעד זמני. בעמ׳ 176 מופיע ניסוח סותר, שנדרש לגביו אישור היצרן. בדקו את היעד ואת היסטוריית המתן.",
+  meal: "במצב ידני אין להשתמש בערך החיישן למתן בולוס. להחלטה על תיקון משתמשים במדידת דם לפי המדריך. ב־SmartGuard בהזנת פחמימות המערכת עשויה להפחית את ההצעה, גם עד אפס, אם היא מעריכה שיש סיכון לירידה בסוכר. ייתכן גם רכיב תיקון. את השינוי רואים בשורת ההתאמה. אין לערוך את המנה ב־SmartGuard או להזין קריאת חיישן כבדיקת דם. אם עברו יותר מ־12 דקות מבדיקת הדם נדרשת בדיקה חדשה לשימוש בערך דם. חלון חיזוי קבוע של ארבע שעות עבור Safe Meal Bolus לא אומת לגרסה המקומית. תזכורת לפי שעה וזיהוי ארוחה באלגוריתם הם מנגנונים שונים.",
 };
 const pod = {
   learn:
-    "התחזית היא לשעה קדימה. ב־Pod הראשון המערכת מעריכה את המינון היומי מתוך התוכנית הבזאלית הידנית ומגבילה את ההתאמות. בהחלפות הבאות הקצב הנלמד מתעדכן על סמך האינסולין שניתן בפועל, כולל מנות לארוחות ולתיקונים.",
+    "התחזית היא לשעה קדימה. ב־Pod הראשון המערכת מעריכה את המינון היומי מתוך התוכנית הבזאלית הידנית ומגבילה את ההתאמות. בהחלפה לאחר צבירה של לפחות 48 שעות היסטוריית הזלפה, המערכת מתחילה לעדכן את הקצב האדפטיבי לפי המתן בפועל. הסך היומי כולל מתן ידני ואוטומטי. בהמשך מתעדכן הקצב בהחלפות. אין להסיק שהמערכת כבר למדה את המשתמש רק מפני שהוחלף Pod.",
   settings:
     "יעד הסוכר משפיע ישירות על האוטומציה. הפרופיל הידני חשוב לאתחול ולמצב מוגבל. יחס פחמימות, פקטור תיקון, סף תיקון ומשך פעילות משפיעים על מחשבון הבולוס. שינוי בפרופיל הידני אחרי ההסתגלות אינו קובע ישירות את הקצב האוטומטי.",
   duration:
@@ -55,7 +55,7 @@ const pod = {
   correction:
     systems["omnipod-5"].correction +
     " המערכת משנה את מתן האינסולין במרווחים של חמש דקות. אין כאן אחוז קבוע של בולוס תיקון אוטומטי.",
-  meal: "SmartBolus מביא בחשבון פחמימות, סוכר, מגמה ואינסולין פעיל. בדקו אם הוזנה קריאה מהחיישן עם מגמה או ערך ידני, את סף התיקון ואת הגדרת התיקון ההפוך. הבחינו בין התאמת רכיב התיקון לבין חישוב הפחמימות. בולוס ממושך זמין רק במצב ידני.",
+  meal: "SmartBolus מביא בחשבון פחמימות, סוכר, מגמה ואינסולין פעיל. בדקו אם הוזנה קריאה מהחיישן עם מגמה או ערך ידני, את סף התיקון ואת הגדרת התיקון ההפוך. לעומת ערך דם בלבד, בעלייה מהירה המגמה יכולה להוסיף עד 30% לרכיב התיקון ובירידה מהירה להפחית ממנו עד 100%. האחוזים מתייחסים לתיקון בלבד. ייתכן צמצום בהצעה גם כשתיקון הפוך כבוי. בולוס ממושך זמין רק במצב ידני.",
 };
 export function chapter(id: PumpId): Record<Topic, string> {
   const s = systems[id];
@@ -69,9 +69,7 @@ export function chapter(id: PumpId): Record<Topic, string> {
     ...details,
     settings,
     sleep: s.sleep,
-    activity:
-      s.activity +
-      (id === "omnipod-5" ? " בדקו בנפרד את היעד המתוכנת למחשבון הבולוס, שאינו משתנה עם הפעלת Activity." : ""),
+    activity: s.activity,
     lost: s.lost,
     recovery: s.recovery,
     platform: s.platform,
@@ -92,29 +90,34 @@ export function references(id: PumpId) {
         "https://www.freestyle.abbott/en-eg/support/what-substances-could-interfere-with-the-results-generated-by-the-freestyle-libre-2-plus-system-1.html",
         ["mismatch"],
       ],
-      [
-        "Insulet · יעד המחשבון ב־Activity · ארה״ב",
-        "https://www.omnipod.com/sites/default/files/omnipod-5_iphone_dexcom-g7_user-guide_us-english.pdf#page=42",
-        ["activity"],
-      ],
-      [
-        "Insulet · אזהרות SmartAdjust · מדריך בינלאומי",
-        "https://www.omnipod.com/sites/default/files/Omnipod-5_User-guide.pdf#page=378",
-        ["fit", "pregnancy", "hospital"],
-      ],
+      ["צימוד G7 או Libre 2 Plus · עמ׳ 296–298, 310–313", s.source + "#page=305", ["change", "lost", "phone", "fit"]],
+      ["ספי תיקון וזמן פעילות · עמ׳ 426", s.source + "#page=435", ["settings", "targets", "duration", "factor"]],
+      ["SmartBolus · עמ׳ 256", s.source + "#page=265", ["meal", "ratio", "factor"]],
+      ["אוטומציה ולמידה · עמ׳ 347–352", s.source + "#page=356", ["learn", "settings", "targets", "starting", "correction"]],
+      ["תכונת הפעילות · עמ׳ 362", s.source + "#page=371", ["activity"]],
+      ["מצב מוגבל · עמ׳ 353–356", s.source + "#page=362", ["lost", "recovery", "water"]],
+      ["הגבלת הזלפה או קריאות חסרות · עמ׳ 367–368", s.source + "#page=376", ["delivery", "lost", "recovery"]],
+      ["טיסה ובידוק · עמ׳ 209–210", s.source + "#page=218", ["travel"]],
+      ["הדמיה ואשפוז · עמ׳ 222", s.source + "#page=231", ["travel", "hospital"]],
+      ["אזהרות ותרופות · עמ׳ 343–344", s.source + "#page=352", ["fit", "pregnancy", "mismatch", "restart", "duplicate", "backup", "delivery"]],
     );
   if (id === "minimed-780g")
     refs.push(
       [
-        "יעד זמני ותיקונים · MiniMed",
-        "https://www.minimed.com/en-us/support/product-support/780g/temp-target",
-        ["activity", "targets", "correction"],
+        "ספריית ישראל · חפשו MINIMED וסננו לעברית",
+        MINI_IL_LIBRARY,
       ],
-      [
-        "חישוב האינסולין הפעיל · MiniMed",
-        "https://www.minimed.com/en-us/support/product-support/780g/adjusting-active-insulin-time",
-        ["duration", "starting", "settings", "adapt", "correction"],
-      ],
+      ["Guardian 4 · מדריך נפרד לישראל · M060263C019_1", MINI_GUARDIAN_IL, ["fit", "starting", "pregnancy", "mismatch"]],
+      ["Simplera Sync · עלון חיישן MMT-5120C1 · ישראל", MINI_SENSOR_IL, ["fit", "change", "mismatch", "water", "travel", "lost", "pregnancy", "wear"]],
+      ["מידע היצרן בישראל · כניסה לבקרה והתוויות", s.platformSource, ["fit", "pregnancy", "recovery", "starting", "learn"]],
+      ["אזהרות והתוויה · עמ׳ 24–25", s.source + "#page=306", ["fit", "backup", "delivery", "restart", "duplicate"]],
+      ["יעדים והפעלת הבקרה · עמ׳ 161–165", s.source + "#page=169", ["learn", "settings", "starting", "targets", "activity", "correction"]],
+      ["פרצטמול וחישוב בולוס · עמ׳ 171–175", s.source + "#page=159", ["mismatch", "meal", "factor"]],
+      ["רשימת תיוג וחזרה · עמ׳ 177–179", s.source + "#page=153", ["lost", "recovery", "water"]],
+      ["זמן אינסולין פעיל · עמ׳ 220", s.source + "#page=110", ["duration", "starting", "settings", "adapt", "correction"]],
+      ["Quick-set ומכל · עמ׳ 39", MINI_QUICK, ["change", "delivery", "occlusion"]],
+      ["Extended ומכל · עמ׳ 41", MINI_EXTENDED, ["change", "delivery", "occlusion"]],
+      ["MiniMed Mobile · עמ׳ 8", MINI_MOBILE, ["phone", "platform", "reports", "family"]],
     );
   if (id.startsWith("tandem-"))
     refs.push([
@@ -122,17 +125,6 @@ export function references(id: PumpId) {
       id === "tandem-tslim"
         ? "https://assets.ctfassets.net/k5s5iz8jouwn/wNvqV6PscJyYU1t2sLt5Q/1e4012a3128e93eaa0ae52425790ac4a/user-guide-tslimx2-control-iq-7-10-4-mgdL-he-aw1020282.pdf"
         : "https://assets.ctfassets.net/k5s5iz8jouwn/737iPgdhnIUusz5jvxLVeO/5fb26ef6ab5bbc023a2b228256274a1f/user-guide-tandem-mobi-control-iq-7-9-mgdl-he-il-aw1017036.pdf",
-    ]);
-  if (id === "minimed-780g")
-    refs.push([
-      "Simplera Sync · mg/dL · בינלאומי M018856C023_2",
-      "https://resources.cloud.medtronic-diabetes.com/sites/prd/files/documents/2026-02/ifu_mm780g_sy_mg_m018856c023doc1_b_final_web.pdf",
-    ]);
-  if (id === "minimed-780g")
-    refs.push([
-      "SmartGuard Checklist",
-      "https://www.minimed.com/en-us/support/product-support/780g/smartguard-checklist",
-      ["intro", "learn", "lost", "recovery", "starting"],
     ]);
   if (id === "tandem-mobi")
     refs.push([

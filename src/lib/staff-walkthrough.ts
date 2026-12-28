@@ -381,9 +381,11 @@ function exerciseFor(id: PumpId, topic: string): Exercise {
       );
     case "case-9":
       return exercise(
-        [...alerts, mini ? "item-2" : "item-1"],
+        [...alerts, pod ? "item-0" : "item-1"],
         "מצאו את ההתרעה הראשונה ברצף. בדקו אם הייתה יציאה או שינוי באופן הבקרה.",
-        "השוו את שעת ההתראה לפער בגרף ולמועד חזרת האות.",
+        pod
+          ? "השוו בין מצב מוגבל לאחר 20 דקות להתרעה אחרי שעה. מה שונה אם ההודעה היא ״הגבלת הזלפה אוטומטית״?"
+          : "השוו את שעת ההתראה לפער בגרף ולמועד חזרת האות.",
       );
     default:
       throw new Error("Missing staff exercise: " + topic);
@@ -429,7 +431,8 @@ function initial(id: PumpId, topic: string) {
     case "recovery":
     case "case-9": {
       // The first warning remains identifiable even after a later mode transition.
-      const gap = advance(connection(s, "missing"), id === "minimed-780g" ? 48 : 6);
+      const ticks = id === "minimed-780g" ? 48 : id === "omnipod-5" && topic === "case-9" ? 14 : 6;
+      const gap = advance(connection(s, "missing"), ticks);
       return topic === "case-9" ? connection(gap, "recovered") : gap;
     }
     case "case-2":

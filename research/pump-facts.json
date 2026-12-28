@@ -12,21 +12,21 @@
             "d": 28
           },
           "note": "Maximums: 'no greater than 10.2 length x 5.8 width x 2.8 depth' cm. The Israeli page gives the same. Older hardware (2021 guide) is slightly smaller: 96.8 x 53.6 x 24.9 mm.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=40",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
         "weightG": {
           "value": 117,
           "note": "'Less than 117 grams' WITHOUT battery and consumables (no insulin). Older hardware: less than 106 g.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=37",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
         "reservoirUnits": {
           "value": 300,
-          "note": "3.0 mL reservoir (300 units); a 1.8 mL (180-unit) reservoir is also listed in this non-US guide. Availability of the 180-unit size in Israel not checked.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "note": "The local guide lists 300 and 180 unit reservoirs. Check supply and set compatibility.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=288",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -60,8 +60,8 @@
         },
         "phoneBolus": {
           "value": false,
-          "note": "The MiniMed Mobile app (iOS/Android) is described as 'a secondary display of insulin pump data'; no phone bolus is described. Inferred from that description, not from an explicit denial.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "note": "MiniMed Mobile is a secondary display for passive monitoring and data sync in this edition. Use the pump for dosing.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M059372C015DOC1_A_FINAL_WEB.pdf#page=31",
           "sourceType": "manufacturer",
           "confidence": "medium"
         },
@@ -81,8 +81,8 @@
         },
         "waterRating": {
           "value": "Up to 2.4 m for up to 30 minutes",
-          "note": "Current Israeli page and 2026 user guide agree. No IP code was found in them. Older guides/pages say 3.6 m (12 ft) for 24 hours (IPX8): that matches the older hardware, so check the user guide of the pump supplied.",
-          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "note": "Check the specific pump and condition of the housing. Remove before swimming or bathing as advised by Medtronic Israel.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=292",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -105,9 +105,9 @@
           "confidence": "high"
         },
         "fingerstick": {
-          "value": "Not required for calibration or treatment decisions",
-          "note": "Needed when first entering SmartGuard (Israeli page), whenever the pump asks, and when symptoms do not match the reading.",
-          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "value": "Confirm meter glucose for SmartGuard entry, prompts, mismatch and manual-mode bolus decisions",
+          "note": "Never enter sensor glucose as blood glucose. See also pp. 171–172 and 179 for paracetamol, recency and return after exit.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=169",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -120,36 +120,36 @@
               120
             ]
           },
-          "note": "SmartGuard target, default 100. Temporary target 150. The guide gives 5.5 / 6.1 / 6.7 / 8.3 mmol/L; the US guide gives mg/dL.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "note": "Default 100 mg/dL. Separate automatic correction target 120. Temporary target 150.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=169",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
         "autoCorrectionBolus": {
           "value": true,
-          "note": "As often as every 5 minutes; not during a temporary target. Meal boluses are still required.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "note": "Up to every five minutes when enabled outside a temporary target. The Hebrew note on p. 176 conflicts with the table on p. 161. Manufacturer clarification pending. Meal boluses are still required.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=169",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
         "minAgeYears": {
           "value": 2,
-          "note": "Israeli page: type 1 diabetes, age 2 and above. The CE indication also covers insulin-requiring type 2; the Israeli page does not mention type 2. US: 7+ (type 1), 18+ (type 2).",
-          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "note": "Insulin-dependent diabetes with at least 6 units daily. Coverage is a separate decision.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=305",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
         "dailyInsulinMinUnits": {
           "value": 6,
-          "note": "Required for SmartGuard. Older and US guides say 8 units.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "note": "Minimum for both the system and SmartGuard.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=305",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
         "dailyInsulinMaxUnits": {
           "value": 250,
           "note": "SmartGuard maximum per day.",
-          "source": "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=305",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -161,9 +161,9 @@
           "confidence": "low"
         },
         "pregnancyIsrael": {
-          "value": "Stated as available to women during pregnancy",
-          "note": "Hebrew original: 'ולנשים במהלך היריון'. Manufacturer's Israeli page (2026); the Ministry of Health registration was not checked.",
-          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "value": "Hold the 780G + Simplera Sync combination in pregnancy",
+          "note": "M056003C002_1 p. 157 warns against this sensor during pregnancy. The broader Israeli product page mentions pregnancy. Confirm pack revision, registration and sensor with Medtronic Israel before reconsidering.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M056003C002DOC1_A_FINAL_WEB.pdf#page=157",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -183,11 +183,21 @@
         },
         "insulins": {
           "value": [
+            "Admelog",
+            "Fiasp",
             "Humalog",
-            "NovoRapid"
+            "Insulin Aspart",
+            "Insulin Aspart Sanofi",
+            "Insulin Lispro",
+            "Insulin Lispro Sanofi",
+            "Lyumjev",
+            "NovoLog",
+            "NovoRapid",
+            "Trurapi",
+            "Truvelog"
           ],
-          "note": "Those named on the Israeli page (U-100 only). The March 2026 non-US guide also lists Fiasp, Lyumjev, Admelog, Trurapi, Truvelog, NovoLog, Insulin Aspart, Insulin Aspart Sanofi, Insulin Lispro and Insulin Lispro Sanofi. Confirm with Medtronic Israel before showing the longer list.",
-          "source": "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system",
+          "note": "U-100. The matching insulin, set and reservoir labeling may impose shorter intervals. Verify the local product and prescription independently.",
+          "source": "https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=289",
           "sourceType": "manufacturer",
           "confidence": "medium"
         }
@@ -325,7 +335,7 @@
         },
         "autoCorrectionBolus": {
           "value": true,
-          "note": "At most once every 60 minutes, aiming for 110 mg/dL, delivering 60% of the calculated dose. Not during Sleep.",
+          "note": "Israel guide PDF p. 331. Forecast at least 180 mg/dL at 30 minutes during increased or maximum delivery. Target 110 mg/dL, maximum 6 units. No Sleep corrections. Observe the 60-minute lockout after starts, cancellations or completions and the immediate-portion exception. No universal percentage assumed.",
           "source": "https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf",
           "sourceType": "manufacturer",
           "confidence": "high"
@@ -526,7 +536,7 @@
         },
         "autoCorrectionBolus": {
           "value": true,
-          "note": "Same algorithm as t:slim X2. None within 60 minutes after a manual bolus, and none during Sleep.",
+          "note": "Israel guide PDF p. 293. Forecast at least 180 mg/dL at 30 minutes during increased or maximum delivery. Target 110 mg/dL, maximum 6 units. No Sleep corrections. Observe the 60-minute lockout after starts, cancellations or completions and the immediate-portion exception. No universal percentage assumed.",
           "source": "https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf",
           "sourceType": "manufacturer",
           "confidence": "high"
@@ -639,10 +649,10 @@
           "confidence": "high"
         },
         "wearDuration": {
-          "value": "Pod up to 72 hours (3 days)",
-          "note": "",
-          "source": "https://geffenmedical.co.il/omnipod",
-          "sourceType": "distributor",
+          "value": "48–72 hours or 200 units, sooner if required",
+          "note": "Replace according to the individual plan. Do not reuse a Pod.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=97",
+          "sourceType": "manufacturer",
           "confidence": "high"
         },
         "onPumpScreen": {
@@ -654,8 +664,8 @@
         },
         "phoneBolus": {
           "value": false,
-          "note": "UK FAQ: 'currently in Europe Omnipod 5 connects with the dedicated controller and not with any smartphone.' A phone app exists in the US. No Israel-specific statement was found; confirm with Geffen.",
-          "source": "https://www.omnipod.com/en-gb/hcp/products/omnipod-5/faqs/controller",
+          "note": "Reviewed configuration uses the dedicated controller. A Dexcom phone app alone cannot initiate a pump bolus. Verify any subsequent app release locally.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=15",
           "sourceType": "manufacturer",
           "confidence": "medium"
         },
@@ -668,15 +678,15 @@
         },
         "power": {
           "value": "Pod: built-in, nothing to charge. Controller: rechargeable, about 36 hours per full charge",
-          "note": "Controller figure from the US guide, typical use.",
-          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf",
+          "note": "Controller estimate for typical use. Check battery status.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=438",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
         "waterRating": {
           "value": "Pod IP28: up to 7.6 m for up to 60 minutes. Controller is NOT waterproof",
           "note": "",
-          "source": "https://www.omnipod.com/he-il",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=436",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -699,9 +709,9 @@
           "confidence": "high"
         },
         "fingerstick": {
-          "value": "Not required unless symptoms do not match the sensor reading",
-          "note": "",
-          "source": "https://www.omnipod.com/he-il",
+          "value": "Check blood glucose for suspected inaccurate readings, missing values and alert instructions",
+          "note": "For suspected inaccurate readings switch to Manual with safe coverage. See also pp. 353 and 367–368.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=352",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -716,8 +726,8 @@
               150
             ]
           },
-          "note": "Adjustable, up to 8 segments a day (UK FAQ: 6.1-8.3 mmol/L). A 100 mg/dL target is in the US guide only, as far as was found.",
-          "source": "https://www.omnipod.com/en-gb/hcp/products/omnipod-5/faqs/smart-adjust",
+          "note": "Up to eight segments per day. Target steps of 10 mg/dL. Correct Above is a separate threshold.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=435",
           "sourceType": "manufacturer",
           "confidence": "high"
         },
@@ -738,8 +748,8 @@
         "dailyInsulinMinUnits": {
           "value": 5,
           "note": "SmartAdjust is not intended for people who need fewer than 5 units a day.",
-          "source": "https://geffenmedical.co.il/omnipod",
-          "sourceType": "distributor",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=352",
+          "sourceType": "manufacturer",
           "confidence": "high"
         },
         "dailyInsulinMaxUnits": {
@@ -758,9 +768,9 @@
         },
         "pregnancyIsrael": {
           "value": "Automated mode must NOT be used in pregnancy",
-          "note": "Hebrew original: 'אין להשתמש בטכנולוגיית SmartAdjust בנשים בהריון'. The warning is about automated mode.",
-          "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
-          "sourceType": "distributor",
+          "note": "Warning applies to SmartAdjust. Arrange specialist support for treatment transitions.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=352",
+          "sourceType": "manufacturer",
           "confidence": "high"
         },
         "pregnancyCE": {
@@ -779,16 +789,19 @@
         },
         "insulins": {
           "value": [
-            "NovoRapid/NovoLog",
-            "Humalog",
-            "Admelog / Insulin lispro Sanofi"
+            "NovoLog / NovoRapid",
+            "Humalog / Liprolog",
+            "Admelog / Insulin lispro Sanofi",
+            "Trurapi / Insulin aspart Sanofi",
+            "Kirsty"
           ],
-          "note": "U-100, up to 72 h. The Fiasp, Lyumjev and Apidra entries on the same page are for other Omnipod models, not Omnipod 5.",
-          "source": "https://geffenmedical.co.il/omnipod5/omnipod5-safety/",
-          "sourceType": "distributor",
+          "note": "Listed rapid U-100 products for up to 72 hours. Confirm local availability separately.",
+          "source": "https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=18",
+          "sourceType": "manufacturer",
           "confidence": "high"
         }
       }
     }
-  ]
+  ],
+  "israeliManualReview": "2026-12-28"
 }

@@ -1,24 +1,19 @@
-import { systems,TSLIM_MANUAL,MOBI_MANUAL } from "./systems";
+import { systems,TSLIM_MANUAL,MOBI_MANUAL,MINI_MANUAL,MINI_SENSOR_IL,OMNI_MANUAL } from "./systems";
 import type { Pump, PumpId } from "./pump-types";
 
 /**
  * The four hybrid systems compared on the site. Every fact names its source; research/pump-facts.json
  * holds the full notes. `verify` is shown to readers until the clinical team confirms the fact.
  */
-export const REVIEWED = "27.12.2026";
+export const REVIEWED = "28.12.2026";
 
 const MACCABI = "https://www.maccabi4u.co.il/eligibilites/3286/";
 const MEDTRONIC_IL = "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system";
-const MEDTRONIC_GUIDE = "https://www.medtronic-diabetes.com.au/sites/default/files/MiniMed-780G-System-User-Guide.pdf";
+const MEDTRONIC_GUIDE = MINI_MANUAL;
 const TSLIM_GUIDE = TSLIM_MANUAL;
 const TANDEM_IL = "https://tandemisrael.co.il/";
 const MOBI_GUIDE = MOBI_MANUAL;
-const OMNIPOD_US = "https://www.omnipod.com/sites/default/files/omnipod-5_important-safety-information-guide_us-english.pdf";
-const OMNIPOD_IL = "https://www.omnipod.com/he-il";
-const GEFFEN_SMART = "https://geffenmedical.co.il/omnipod5/faq-smartadjust-technology/";
-const GEFFEN = "https://geffenmedical.co.il/omnipod";
 const GEFFEN_CONTROLLER = "https://geffenmedical.co.il/omnipod5/controller/";
-const GEFFEN_SAFETY = "https://geffenmedical.co.il/omnipod5/omnipod5-safety/";
 
 // \u2066 and \u2069 keep "width × height × depth" in that order inside right-to-left text.
 function systemFacts(id:PumpId) {
@@ -43,15 +38,15 @@ export const PUMPS: Pump[] = [
     mm: { w: 39, h: 52, d: 14.5 },
     facts: {
       sensor: { text: "Dexcom G7 לעד 10 ימים או Libre 2 Plus לעד 15 ימים", source: MACCABI },
-      size: { text: "\u206639 × 52 × 14.5\u2069 מ״מ, 26 גרם בלי אינסולין", source: OMNIPOD_US },
-      reservoir: { text: "עד 200 יחידות. בכל מילוי צריך להכניס לפחות 85 יחידות", source: GEFFEN_SAFETY },
-      tubing: { text: "בלי צינורית. מודבקת על העור, ומחליפים את כולה אחרי 3 ימים לכל היותר", source: GEFFEN },
+      size: { text: "\u206639 × 52 × 14.5\u2069 מ״מ, 26 גרם בלי אינסולין", source: OMNI_MANUAL + "#page=436" },
+      reservoir: { text: "עד 200 יחידות. בכל מילוי צריך להכניס לפחות 85 יחידות", source: OMNI_MANUAL },
+      tubing: { text: "בלי צינורית. מודבקת על העור, ומחליפים אותה תוך 48 עד 72 שעות או קודם לפי הצורך", source: OMNI_MANUAL },
       control: { text: "בשלט נפרד (בקר) שמקבלים עם המשאבה. בישראל עדיין אי אפשר להפעיל אותה מהטלפון. עם Dexcom G7 צריך גם טלפון מתאים, בשביל החיישן", source: GEFFEN_CONTROLLER },
       ...systemFacts("omnipod-5"),
-      water: { text: "ה־Pod עמיד עד עומק של 7.6 מטרים למשך שעה. השלט נשאר מחוץ למים", source: OMNIPOD_IL },
-      power: { text: "את המשאבה לא צריך להטעין, רק את השלט", source: OMNIPOD_US },
+      water: { text: "ה־Pod עמיד עד עומק של 7.6 מטרים למשך שעה. השלט נשאר מחוץ למים", source: OMNI_MANUAL + "#page=436" },
+      power: { text: "את המשאבה לא צריך להטעין, רק את השלט", source: OMNI_MANUAL + "#page=438" },
       age: { text: "מגיל שנתיים", source: MACCABI },
-      pregnancy: { text: "אין להשתמש במצב האוטומטי בהיריון", source: GEFFEN_SAFETY },
+      pregnancy: { text: "אין להשתמש במצב האוטומטי בהיריון", source: OMNI_MANUAL + "#page=352" },
     },
   },
   {
@@ -105,7 +100,7 @@ export const PUMPS: Pump[] = [
     tubeless: false, detachable: true, reservoirUnits: 300, wearDays: 3,
     sensors: ["medtronic"],
     bolusFrom: { iphone: false, android: false, pump: true, controller: false }, needsPhone: null,
-    power: "battery", swim: "no", pregnancyLabel: "covered", pregnancyNote: "יש לאשר את ההתוויה המדויקת.", minAge: 2, dose: { min: 6, max: 250 }, minWeightKg: null,
+    power: "battery", swim: "no", pregnancyLabel: "sensor-warning", minAge: 2, dose: { min: 6, max: 250 }, minWeightKg: null,
     mm: { w: 58, h: 102, d: 28 },
     facts: {
       sensor: { text: "Simplera Sync לעד 7 ימים", source: MACCABI },
@@ -116,8 +111,8 @@ export const PUMPS: Pump[] = [
       ...systemFacts("minimed-780g"),
       water: { text: "מומלץ לנתק לפני שחייה או רחצה גם אם המשאבה עמידה במים. עמידות המשאבה עלולה להיפגע עם הזמן", source: MEDTRONIC_IL },
       power: { text: "סוללת AA אחת. כשהיא נגמרת, מחליפים אותה", source: MEDTRONIC_IL },
-      age: { text: "מגיל שנתיים", source: MACCABI },
-      pregnancy: { text: "לפי המידע לישראל המערכת מתאימה גם לנשים בהיריון", source: MEDTRONIC_IL, verify: "צריך לאשר את ההתוויה המדויקת" },
+      age: { text: "מגיל שנתיים ולפחות 6 יחידות אינסולין ביממה", source: MINI_MANUAL + "#page=305" },
+      pregnancy: { text: "לפי עלון Simplera Sync ‏M056003C002_1 אין להשתמש בחיישן בהיריון. האזהרה מתייחסת לשילוב המוצג כאן", source: MINI_SENSOR_IL + "#page=157", verify: "יש לאמת את העלון שבאריזה עם צוות סוכרת והיריון ולתכנן רצף טיפול" },
     },
   },
 ];

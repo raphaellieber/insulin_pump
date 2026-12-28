@@ -251,6 +251,11 @@ it.each(PUMPS)("$id retains the last point and separates a gap from suspension a
   const start = meter(id, true);
   const gap = setSignal(start, "missing");
   expect(gap.readings.at(-1)).toBe(value(start));
+  if (id === "minimed-780g") {
+    expect(advance(gap, 5).unread).toBe(0);
+    expect(advance(gap, 6).log[0]?.text).toContain("אות חיישן אבד");
+    expect(advance(setSignal(advance(gap, 5), "recovered"), 1).unread).toBe(0);
+  }
   expect(value(gap)).toBeNull();
   expect(status(advance(gap, 1))).toBe("ממתינים לחיישן");
   expect(status(advance(gap, 2))).toBe(id === "minimed-780g" ? "בדיקת SmartGuard" : "ממתינים לחיישן");
@@ -272,4 +277,21 @@ it("MiniMed tracks the suspension separately and requires a checklist after exit
   expect(pick(pick(checklist, "automation"), "toggle").manual).toBe(false);
   const stopped = pick(openPanel(meter("minimed-780g", true), "connectSensor"), "confirm");
   expect(stopped).toMatchObject({ manual: true, sensorStopped: true });
+});
+
+it("distinguishes Omnipod Limited mode from its missing-values advisory and manual pause", () => {
+  const gap = setSignal(meter("omnipod-5", true), "missing");
+  const limited = advance(gap, 4);
+  expect(status(limited)).toBe("אוטומטי מוגבל");
+  expect(limited.unread).toBe(0);
+  expect(advance(gap, 12).unread).toBe(0);
+  const advisory = advance(gap, 13);
+  expect(advisory.unread).toBe(1);
+  expect(advance(advisory, 12).unread).toBe(2);
+  expect(advisory.log[0]?.text).toContain("חסרים");
+  expect(status(setSignal(advisory, "recovered"))).toBe("אוטומטי");
+  expect(advance(setSignal(limited, "recovered"), 12).unread).toBe(0);
+  const paused = advance({ ...gap, manual: true, suspended: true }, 13);
+  expect(paused.unread).toBe(0);
+  expect(status(setSignal(paused, "recovered"))).toBe("מושהה");
 });

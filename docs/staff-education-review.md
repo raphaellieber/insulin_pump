@@ -2,7 +2,7 @@
 
 **Release decision · Hold for independent clinical and educational review**
 
-Hebrew pilot · curriculum IL-2026-12-28.2 · reviewed for technical and educational readiness 28 December 2026.
+Hebrew pilot · curriculum IL-2026-12-28.3 · reviewed for technical and educational readiness 28 December 2026.
 
 The [staff centre](https://insulinpump.vercel.app/staff/knowledge) is suitable for supervised evaluation with fictional cases. No accreditor, local clinical signatory, credit hours, learner identity or completion record has been established. Keep treatment use and credit claims on hold. A correct answer is one piece of feedback. Anyone can read the key in print and repeat a case.
 
@@ -13,7 +13,7 @@ The [clinical audit](staff-clinical-audit.md) lists sources, corrections and ope
 | Priority | Finding | Change and remaining evidence |
 | --- | --- | --- |
 | Critical | On a phone the only urgent shortcut disappeared. The draft notice came after the lesson. | Three visible routes from the top, a draft notice before the content and explicit escalation for emergencies. Observe a first-time user reaching the right section under time pressure. |
-| Critical | Device-specific teaching could be mistaken for a local order, particularly at transfer, after backup injections and in pregnancy. | Added clinical decision points and handoffs. Obtain local approvals for the actual pump, sensor, insulin, algorithm and clinical pathway. Resolve [R1–R11](feedback-register.md) before releasing the affected content. |
+| Critical | Device-specific teaching could be mistaken for a local order, particularly at transfer, after backup injections and in pregnancy. | Added clinical decision points and handoffs. Obtain local approvals for the actual pump, sensor, insulin, algorithm and clinical pathway. Record the outstanding [clinical sign-offs for R1–R11](israel-manual-verification.md) before release. |
 | High | Many cases prompted the answer and allowed completion without a response. | Revised the twelve stems, added eight safety decisions, retained first choices and linked feedback to remediation. Test independent performance on a fresh case. |
 | High | Device operation received more attention than barriers to safe use. | Observe assisted use, cost and supply issues, distress, missed insulin and transfer of responsibility. Include patients and carers in usability testing. |
 | High | Progress is local to a browser tab. | Use the institution’s approved training record for assessed performance. Close the tab between learners. The website holds no verified identity, attendance, approval or score history across sessions. |
@@ -21,7 +21,7 @@ The [clinical audit](staff-clinical-audit.md) lists sources, corrections and ope
 
 ## Engineering evidence for this revision
 
-Node 24 and Microsoft Edge, production build, fictional records only. The 107 automated tests include source and lesson links, answer keys and all 248 combinations of 62 topics and four device walkthroughs. Browser regression covers both access modes, urgent navigation on a phone, remediation, print visibility and separate progress for each model.
+Node 24 and Microsoft Edge, production build, fictional records only. The 122 automated tests include source and lesson links, answer keys and all 248 combinations of 62 topics and four device walkthroughs. Browser regression covers both access modes, urgent navigation on a phone, remediation, print visibility and separate progress for each model.
 
 Additional browser checks opened all 62 topics at 320 CSS pixels with the four model cards and a simulator. No document required horizontal scrolling. A keyboard-only run answered all 20 cases incorrectly, then correctly. After reload both sections retained zero correct first attempts and 20 completed cases in total. These checks leave human comprehension, assistive technology, physical device performance, clinical accuracy and educational validity open.
 
