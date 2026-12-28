@@ -2,6 +2,8 @@
 
 A Hebrew website that helps people with diabetes learn about insulin pumps and choose one together with their clinic. **This is a prototype: every patient in it is invented, and the medical content and rules have not been clinically approved.**
 
+Read the [patient education and usability review](docs/patient-review/README.md) for release blockers, mobile screenshots and tasks to test with patients.
+
 See the [pilot release notes](docs/pilot-release.md) for sign-in, rollout controls and clinical review holds. The [implementation plan](docs/implementation-plan.md) describes the proposed public, patient and staff experiences. The [feedback register](docs/feedback-register.md) tracks the detailed requests and questions for clinical review.
 
 ## Run it
