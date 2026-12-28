@@ -2,9 +2,9 @@
 import { redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { clinics, events, outbox, patients, results, staff } from "@/lib/db/schema";
+import { events, outbox, patients, results, staff } from "@/lib/db/schema";
 import { closePatientSession, currentPatient } from "@/lib/invites";
-import { cleanAnswer, missingAnswers, visibleQuestions, withAnswer, EXTRAS } from "@/lib/questions";
+import { cleanAnswer, missingAnswers, visibleQuestions, withAnswer, EXTRAS, QUESTIONNAIRE_VERSION } from "@/lib/questions";
 import { makeReport } from "@/lib/report";
 
 export async function saveAnswer(owner: string, revision: number, id: string, value: unknown) {
@@ -21,7 +21,7 @@ export async function saveAnswer(owner: string, revision: number, id: string, va
       .set({
         answers: withAnswer(previous, id, clean),
         revision: revision + 1,
-        questionnaireVersion: 2,
+        questionnaireVersion: QUESTIONNAIRE_VERSION,
         previousDraft: patient.questionnaireVersion === 1 ? patient.answers : patient.previousDraft,
       })
       .where(and(eq(patients.id, patient.id), eq(patients.revision, revision), isNull(patients.submittedAt)))
@@ -40,7 +40,7 @@ export async function submitAnswers(
   if (!patient || patient.id !== owner) redirect("/patient/login");
   if (patient.submittedAt) redirect("/questionnaire/done");
   const fail = { missing: [], failed: true };
-  if (patient.revision !== revision || patient.questionnaireVersion !== 2 || !extras || typeof extras !== "object") return fail;
+  if (patient.revision !== revision || patient.questionnaireVersion !== QUESTIONNAIRE_VERSION || !extras || typeof extras !== "object") return fail;
   const answers = { ...patient.answers };
   const missing = missingAnswers(answers).map((q) => q.id);
   if (missing.length) return { missing };
@@ -75,8 +75,7 @@ export async function submitAnswers(
       const [owner] = await tx
         .select({ email: staff.email })
         .from(staff)
-        .innerJoin(clinics, eq(clinics.id, row.clinicId))
-        .where(eq(staff.id, row.responsibleId));
+        .where(and(eq(staff.id, row.responsibleId), eq(staff.clinicId, row.clinicId), eq(staff.active, true)));
       if (owner)
         await tx
           .insert(outbox)

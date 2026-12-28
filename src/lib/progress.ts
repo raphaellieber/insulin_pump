@@ -14,12 +14,16 @@ export const STEPS = [
 
 export type StepType = (typeof STEPS)[number]["type"];
 
+export function nextManualStep(done: ReadonlySet<string> | ReadonlyMap<string, unknown>) {
+  return STEPS.find((step, i) => "manual" in step && !done.has(step.type) && done.has(STEPS[i - 1]!.type));
+}
+
 export const stepIndex = (type: string) => STEPS.findIndex((s) => s.type === type);
 export const stepLabel = (type: string) => type==="review" ? "בדיקה חוזרת" : STEPS[stepIndex(type)]?.label ?? type;
 
 /** The furthest step reached, whatever order the steps were recorded in. */
 export function currentStep(types: string[]): StepType {
-  const furthest = Math.max(0, ...types.map(stepIndex));
+  const furthest = types.reduce((index, type) => Math.max(index, stepIndex(type)), 0);
   return STEPS[furthest]!.type;
 }
 

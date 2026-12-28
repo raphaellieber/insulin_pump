@@ -8,7 +8,7 @@ import { chromium, type Page } from "playwright-core";
 import { SCENE_IDS, TOPICS } from "../src/lib/guide-types";
 import { GUIDES } from "../src/lib/guides";
 import { SCENES } from "../src/lib/lesson";
-import { tasks } from "../src/lib/practice";
+import { practice, tasks } from "../src/lib/practice";
 import { PUMPS } from "../src/lib/pumps";
 import { simulatorGuide } from "../src/lib/simulator-guide";
 
@@ -162,6 +162,10 @@ try {
   }
   await phone.waitForFunction(() => document.querySelector<HTMLAudioElement>(".lesson audio")?.ended);
   check("narration finishes on the last chapter", (await chapters.last().getAttribute("aria-current")) === "step");
+  await phone.getByRole("button", { name: "שוב", exact: true }).click();
+  await phone.locator(".lesson[data-playing=true][data-started=true]").waitFor();
+  check("replay restarts the illustration", (await chapters.first().getAttribute("aria-current")) === "step");
+  await phone.locator(".lesson .playback button").first().click();
 
   await phone.locator('main a[href="/compare"]').click();
   await phone.waitForURL("**/compare");
@@ -230,7 +234,7 @@ try {
     await noOverflow(phone, name);
     await phone.screenshot({ path: path.join(shots, `m-${name}.png`), fullPage: true });
   }
-  // Each pump's own page, side by side: every topic opens, and the story plays by itself without a voice.
+  // Each pump's own page, side by side: every topic opens and each chapter advances.
   await Promise.all(
     PUMPS.map(async (pump) => {
       const guide = GUIDES[pump.id];
@@ -255,15 +259,15 @@ try {
       await page.locator(".lesson button.btn-main").click();
       for (const id of SCENE_IDS) {
         await page.locator(".lesson h2", { hasText: guide.scenes[id].title }).waitFor();
-        await page.waitForTimeout(150); // lets the scene start its timer or recording
         if (id === "meal" || id === "auto") {
-          check(
-            pump.id + " " + id + " uses its own controls",
-            (await page.locator('.screen-film [data-pump="' + pump.id + '"]').count()) === 1,
-          );
+          await page.locator('.screen-film [data-pump="' + pump.id + '"]').waitFor();
         }
         const audio = page.locator(".lesson audio");
         if (await audio.count()) {
+          await page.waitForFunction((id) => {
+            const el = document.querySelector<HTMLAudioElement>(".lesson audio");
+            return el && !el.paused && el.currentSrc.includes("/" + id + ".mp3");
+          }, id);
           check(
             `${pump.id}: ${id} has a playable recording`,
             await audio.evaluate(
@@ -279,6 +283,24 @@ try {
         `${pump.id}: story ends on its last scene`,
         (await page.locator(".lesson [aria-current=step]").getAttribute("title")) === guide.scenes.power.title,
       );
+      if (pump.id === "omnipod-5") {
+        await page.locator(".lesson audio").dispatchEvent("error");
+        await page.locator(".lesson [role=group] button").nth(1).click();
+        const play = page.locator(".lesson .playback button").first();
+        const caption = page.locator(".film-caption strong");
+        await play.click();
+        await page.clock.fastForward(4000);
+        await caption.filter({ hasText: "פחמימות לדוגמה" }).waitFor();
+        await play.click();
+        await page.clock.fastForward(15000);
+        check("silent lesson stays paused", (await caption.innerText()) === "פחמימות לדוגמה");
+        await play.click();
+        await page.clock.fastForward(4000);
+        await caption.filter({ hasText: "בדיקת ההצעה" }).waitFor();
+        await page.clock.fastForward(4000);
+        await page.locator(".lesson h2", { hasText: guide.scenes.auto.title }).waitFor();
+        check("silent lesson resumes at the same cue and advances", true);
+      }
       await context.close();
     }),
   );
@@ -613,8 +635,15 @@ try {
       );
       await bench.getByRole("button", { name: "סיום תרגול", exact: true }).click();
     }
+    await modes.first().click();
+    const power = practice(p).scenarios.power.steps;
+    await phone.getByRole("button", { name: power[0]!.action, exact: true }).click();
+    await modes.last().click();
     await phone.getByRole("button", { name: "איפוס ההדגמה" }).click();
     check("reset clears " + p.id, (await phone.locator(".event-log li").count()) === 1);
+    await modes.first().click();
+    check("freestyle reset preserves training " + p.id, await phone.getByText(power[1]!.cue, { exact: true }).first().isVisible());
+    await modes.last().click();
 
     await phone.getByRole("button", { name: "עצירת השעון" }).click();
     const sequence = async (...keys: string[]) => {
@@ -948,6 +977,10 @@ try {
   await staff.fill("[name=reason]", "שוחה הרבה");
   await staff.click("text=שמירת הבחירה");
   await staff.waitForSelector("text=סימון כבוצע: המשאבה הוזמנה");
+  await staff.reload();
+  await staff.getByRole("button", { name: "עדכון הבחירה" }).click();
+  await staff.locator("section[aria-labelledby=choice] [role=status]").waitFor();
+  check("saving an unchanged choice creates no duplicate", !(await staff.getByText("בחירות קודמות").count()));
   check("choosing a pump moves the patient forward", true);
   await staff.screenshot({ path: path.join(shots, "d-patient.png"), fullPage: true });
 
@@ -980,13 +1013,25 @@ try {
   }
   await staff.goto(file);
   await staff.locator("button:has-text('עריכה')").click();
+  await staff.locator("form:has(input[name=dailyUnits]) button").click();
+  await staff.locator("dialog form:has(input[name=dailyUnits]) [role=status]").waitFor();
+  await staff.keyboard.press("Escape");
+  check("saving unchanged data keeps the report current", await staff.locator("section.result-list").isVisible());
+  await staff.locator("button:has-text('עריכה')").click();
   await staff.fill("[name=dailyUnits]", "43");
   await staff.locator("form:has(input[name=dailyUnits]) button").click();
   await staff.waitForSelector("text=חישוב מחדש לפי הנתונים המעודכנים");
   await phone.reload();
   check("outdated result held", !(await phone.locator("section.result-list").count()));
+  await staff.goto(BASE + "/staff");
+  const registryRow = staff.locator('main a[href="' + new URL(file).pathname + '"]');
+  check("registry flags a stale result", (await registryRow.innerText()).includes("בדיקה חוזרת"));
+  await registryRow.click();
   await staff.click("text=חישוב מחדש לפי הנתונים המעודכנים");
   await staff.waitForSelector("text=תוצאה קודמת");
+  await staff.goto(BASE + "/staff");
+  check("registry uses only the newest report", !(await registryRow.innerText()).includes("בדיקה חוזרת"));
+  await registryRow.click();
   await phone.reload();
   await phone.locator("section.result-list").waitFor();
   staff.once("dialog", (d) => d.accept());

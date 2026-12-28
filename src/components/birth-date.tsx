@@ -1,9 +1,11 @@
+import { clinicDate } from "@/lib/dates";
+
 const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
 
 /** Three plain lists: quicker than a calendar for a date decades ago. */
 export function BirthDate({ value }: { value?: string }) {
   const [y, m, d] = value?.split("-") ?? [];
-  const thisYear = new Date().getFullYear();
+  const thisYear = Number(clinicDate().slice(0, 4));
   const two = (n: number) => String(n).padStart(2, "0");
   return (
     <fieldset className="field">

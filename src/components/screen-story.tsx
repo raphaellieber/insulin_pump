@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Pump } from "@/lib/pump-types";
-import { go, meter, miniPress, route, type Instrument } from "@/lib/instrument";
+import { go, meter, miniPress, route, sample, type Instrument } from "@/lib/instrument";
 import { systems } from "@/lib/systems";
 import { InstrumentView } from "./instrument";
 import { PumpPortrait } from "./pump-shape";
@@ -15,12 +15,12 @@ function mealFrames(s: Instrument) {
       frames.push(miniPress(frames.at(-1)!, key));
     return frames;
   }
-  const filled = { ...s, digits: "36" };
+  const filled = { ...s, digits: sample };
   return [
     s,
     go(s, "bolus"),
     go(s, "carbs"),
-    go({ ...s, digits: "3" }, "carbs"),
+    go({ ...s, digits: sample.slice(0, 1) }, "carbs"),
     go(filled, "carbs"),
     go(filled, "bolus"),
     go(filled, "review"),
@@ -41,18 +41,22 @@ export function ScreenStory({ pump, meal, time }: { pump: Pump; meal: boolean; t
     watch.observe(ref.current!);
     return () => watch.disconnect();
   }, [slim, mini]);
-  const s = meter(pump.id);
-  const frames = mealFrames(s);
-  const i = Math.min(frames.length - 1, Math.floor(time * frames.length * 1.46));
-  const state = meal
-    ? frames[i]!
-    : time < 0.24
-      ? s
-      : time > 0.74 && pump.tubeless
-        ? go(s, "bolus")
-        : time > 0.72 && mini
-          ? { ...s, mode: "exercise" as const }
-          : go({ ...s, signal: slim && time > 0.73 ? ("missing" as const) : ("online" as const) }, "graph");
+  const frames = useMemo(() => {
+    const s = meter(pump.id);
+    if (meal) return mealFrames(s);
+    const graph = go(s, "graph");
+    const last = pump.tubeless ? go(s, "bolus")
+      : mini ? { ...s, mode: "exercise" as const }
+      : slim ? { ...graph, signal: "missing" as const } : graph;
+    return [s, graph, last];
+  }, [pump.id, pump.tubeless, meal, mini, slim]);
+  const i = meal
+    ? Math.min(frames.length - 1, Math.floor(time * frames.length * 1.46))
+    : time < 0.24 ? 0 : time > (mini ? 0.72 : slim ? 0.73 : 0.74) ? 2 : 1;
+  const state = frames[i]!;
+  const display = useMemo(() => (
+    <InstrumentView state={state} hint={meal ? route(state, "meal") : ""} update={() => {}} />
+  ), [state, meal]);
   const label = meal
     ? state.screen === "review"
       ? "בדיקת ההצעה"
@@ -76,7 +80,7 @@ export function ScreenStory({ pump, meal, time }: { pump: Pump; meal: boolean; t
       </div>
       <div ref={ref} className="film-device">
         <div style={{ width: slim ? 430 : 255, transform: "translate(-50%,-50%) scale(" + scale + ")" }}>
-          <InstrumentView state={state} hint={meal ? route(state, "meal") : ""} update={() => {}} />
+          {display}
         </div>
       </div>
     </div>

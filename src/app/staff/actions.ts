@@ -2,17 +2,19 @@
 import { openPilot } from "@/lib/pilot";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { eq, desc, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import QRCode from "qrcode";
 import { z } from "zod";
 import { clinicalSchema } from "@/lib/clinical";
 import { birthDateFrom } from "@/lib/dates";
 import { getDb } from "@/lib/db/client";
 import { isCurrent, makeReport } from "@/lib/report";
+import { resultHistory } from "@/lib/results";
+import { QUESTIONNAIRE_VERSION } from "@/lib/questions";
 import { outbox, patients, decisions, results, events } from "@/lib/db/schema";
 import { changeAccess } from "@/lib/invites";
-import { assignableStaff, audit, findPatient, recordStep } from "@/lib/patients";
-import { STEPS } from "@/lib/progress";
+import { assignableStaff, audit, findPatient, recordFirstStep } from "@/lib/patients";
+import { nextManualStep } from "@/lib/progress";
 import { findPump } from "@/lib/pumps";
 import { requireStaff, signIn, signOut } from "@/lib/staff-auth";
 
@@ -72,24 +74,23 @@ export async function addPatient(_: string | null, form: FormData): Promise<stri
   if (!owner?.clinicId) return "צריך לבחור באחריות מי התיק.";
 
   const { phone, email, ...names } = details.data;
-  const [row] = await (
-    await getDb()
-  )
-    .insert(patients)
-    .values({
+  const clinicId = owner.clinicId;
+  const patientId = await (await getDb()).transaction(async (tx) => {
+    const [row] = await tx.insert(patients).values({
       ...names,
-      questionnaireVersion: 2,
+      questionnaireVersion: QUESTIONNAIRE_VERSION,
       phone: phone || null,
       email: email || null,
       birthDate,
       clinical: clinical.data,
-      clinicId: owner.clinicId,
+      clinicId,
       responsibleId: owner.id,
-    })
-    .returning({ id: patients.id });
-  await recordStep(row!.id, "created", { staffId: me.id });
-  await audit(me.id, row!.id, "פתיחת תיק");
-  redirect(`/staff/patients/${row!.id}`);
+    }).returning({ id: patients.id });
+    await tx.insert(events).values({ patientId: row!.id, type: "created", staffId: me.id });
+    await audit(me.id, row!.id, "פתיחת תיק", tx);
+    return row!.id;
+  });
+  redirect(`/staff/patients/${patientId}`);
 }
 
 async function allowed(patientId: string) {
@@ -103,13 +104,13 @@ export async function updateClinical(patientId: string, _: string | null, form: 
   const { me } = await allowed(patientId);
   const clinical = clinicalFrom(form);
   if (!clinical.success) return CLINICAL_ERROR;
-  await (
-    await getDb()
-  )
-    .update(patients)
-    .set({ clinical: clinical.data, revision: sql`${patients.revision}+1` })
-    .where(eq(patients.id, patientId));
-  await audit(me.id, patientId, "עדכון נתונים רפואיים");
+  await (await getDb()).transaction(async (tx) => {
+    const [changed] = await tx.update(patients)
+      .set({ clinical: clinical.data, revision: sql`${patients.revision}+1` })
+      .where(and(eq(patients.id, patientId), sql`${patients.clinical} is distinct from ${JSON.stringify(clinical.data)}::jsonb`))
+      .returning({ id: patients.id });
+    if (changed) await audit(me.id, patientId, "עדכון נתונים רפואיים", tx);
+  });
   revalidatePath(`/staff/patients/${patientId}`);
   return "saved";
 }
@@ -140,7 +141,7 @@ export async function sendLink(patientId: string, channel: "qr" | "sms" | "email
     });
   }
   const label = { qr: "קוד QR", sms: "SMS (הדמיה)", email: "אימייל (הדמיה)" }[channel];
-  await recordStep(patientId, "sent", { staffId: me.id, detail: label });
+  await (await getDb()).insert(events).values({ patientId, type: "sent", staffId: me.id, detail: label });
   await audit(me.id, patientId, `יצירת קישור: ${label}`);
   revalidatePath(`/staff/patients/${patientId}`);
   return {
@@ -155,10 +156,14 @@ export async function sendLink(patientId: string, channel: "qr" | "sms" | "email
 
 export async function markStep(patientId: string, form: FormData) {
   const { me } = await allowed(patientId);
-  const step = STEPS.find((s) => s.type === form.get("step") && "manual" in s);
-  if (!step) return;
-  await recordStep(patientId, step.type, { staffId: me.id });
-  await audit(me.id, patientId, `סימון שלב: ${step.label}`);
+  await (await getDb()).transaction(async (tx) => {
+    await tx.select({ id: patients.id }).from(patients).where(eq(patients.id, patientId)).for("update");
+    const history = await tx.select({ type: events.type }).from(events).where(eq(events.patientId, patientId));
+    const step = nextManualStep(new Set(history.map((event) => event.type)));
+    if (!step || step.type !== form.get("step")) return;
+    await tx.insert(events).values({ patientId, type: step.type, staffId: me.id });
+    await audit(me.id, patientId, `סימון שלב: ${step.label}`, tx);
+  });
   revalidatePath(`/staff/patients/${patientId}`);
 }
 
@@ -170,32 +175,20 @@ export async function choosePump(patientId: string, _: string | null, form: Form
     .slice(0, 500);
   if (!pump) return "צריך לבחור משאבה.";
   if (!reason) return "כתבו בקצרה למה נבחרה המשאבה, כדי שנוכל ללמוד מזה.";
-  await (
-    await getDb()
-  ).transaction(async (tx) => {
-    const [updated] = await tx
-      .update(patients)
-      .set({ chosenPump: pump.id, chosenReason: reason })
-      .where(eq(patients.id, patientId))
-      .returning({ revision: patients.revision });
-    const [last] = await tx
-      .select()
-      .from(results)
-      .where(eq(results.patientId, patientId))
-      .orderBy(desc(results.createdAt))
-      .limit(1);
-    await tx
-      .insert(decisions)
-      .values({
-        patientId,
-        resultId: last && isCurrent(last, updated!.revision) ? last.id : null,
-        staffId: me.id,
-        pump: pump.id,
-        reason,
-      });
+  await (await getDb()).transaction(async (tx) => {
+    const [patient] = await tx.select({ revision: patients.revision }).from(patients)
+      .where(eq(patients.id, patientId)).for("update");
+    const [last] = await resultHistory(tx, patientId).limit(1);
+    const resultId = last && isCurrent(last, patient!.revision) ? last.id : null;
+    const [previous] = await tx.select().from(decisions).where(eq(decisions.patientId, patientId))
+      .orderBy(desc(decisions.createdAt)).limit(1);
+    if (previous?.pump === pump.id && previous.reason === reason && previous.staffId === me.id && previous.resultId === resultId)
+      return;
+    await tx.update(patients).set({ chosenPump: pump.id, chosenReason: reason }).where(eq(patients.id, patientId));
+    await tx.insert(decisions).values({ patientId, resultId, staffId: me.id, pump: pump.id, reason });
+    await recordFirstStep(tx, patientId, "chosen", me.id, pump.short);
+    await audit(me.id, patientId, `בחירת משאבה: ${pump.short}`, tx);
   });
-  await recordStep(patientId, "chosen", { staffId: me.id, detail: pump.short });
-  await audit(me.id, patientId, `בחירת משאבה: ${pump.short}`);
   revalidatePath(`/staff/patients/${patientId}`);
   return "saved";
 }
@@ -207,19 +200,19 @@ export async function disablePatient(patientId: string) {
   revalidatePath("/staff/patients/" + patientId);
 }
 
-export async function reassess(patientId: string) {
+export async function reassess(patientId: string, revision: number) {
   const { me } = await allowed(patientId);
-  await (
-    await getDb()
-  ).transaction(async (tx) => {
+  await (await getDb()).transaction(async (tx) => {
     const [p] = await tx.select().from(patients).where(eq(patients.id, patientId)).for("update");
-    if (!p?.submittedAt || p.questionnaireVersion !== 2) return;
+    if (!p?.submittedAt || p.revision !== revision || p.questionnaireVersion !== QUESTIONNAIRE_VERSION) return;
+    const [latest] = await resultHistory(tx, patientId).limit(1);
+    if (latest && isCurrent(latest, p.revision)) return;
     const report = makeReport(p.clinical, p.birthDate, p.answers);
     await tx
       .insert(results)
       .values({ patientId, revision: p.revision, reviewer: me.id, answers: p.answers, clinical: p.clinical, report });
     await tx.insert(events).values({ patientId, type: "review", staffId: me.id });
+    await audit(me.id, patientId, "בדיקה חוזרת של ההתאמה", tx);
   });
-  await audit(me.id, patientId, "בדיקה חוזרת של ההתאמה");
   revalidatePath("/staff/patients/" + patientId);
 }

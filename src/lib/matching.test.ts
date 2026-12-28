@@ -4,7 +4,7 @@ import { ageOn } from "./clinical";
 import { RULES, matchPumps } from "./matching";
 import type { Answers } from "./questions";
 import { cleanAnswer } from "./questions";
-import { attention, currentStep, trialDaysLeft } from "./progress";
+import { attention, currentStep, nextManualStep, trialDaysLeft } from "./progress";
 
 const today = new Date("2026-12-22T10:00:00Z");
 const adult: ClinicalFacts = { diabetesType: "type1", dailyUnits: 40, weightKg: 70, rapidInsulin6m: true, regularCgm: true, pregnancy: "no", criteria: ["hba1c"] };
@@ -85,6 +85,16 @@ describe("small helpers", () => {
     expect(cleanAnswer("nope", "x")).toBeNull();
     expect(cleanAnswer("handling", ["vision", "x", "vision"])).toEqual(["vision"]);
     expect(cleanAnswer("questions", "a".repeat(2000))).toHaveLength(1000);
+  });
+  it("only offers a manual step once its prerequisite is recorded", () => {
+    const done = new Set(["created", "sent", "opened"]);
+    expect(nextManualStep(done)).toBeUndefined();
+    done.add("submitted");
+    expect(nextManualStep(done)?.type).toBe("discussed");
+    done.add("discussed");
+    expect(nextManualStep(done)).toBeUndefined();
+    done.add("chosen");
+    expect(nextManualStep(done)?.type).toBe("ordered");
   });
   it("finds the furthest step and what needs attention", () => {
     const ago = (d: number) => new Date(today.getTime() - d * 86_400_000);

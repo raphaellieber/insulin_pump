@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { usePilotRecords } from "./pilot-store";
+import { usePilotView } from "./pilot-store";
 
 export function StaffTabs({ pilot, library }: { pilot: boolean; library: boolean }) {
   const path = usePathname();
-  const records = usePilotRecords();
-  const hub = path === "/staff" && pilot && library && !records;
+  const { showRecords } = usePilotView();
+  const hub = path === "/staff" && pilot && library && !showRecords;
   const tabs: [string, string, boolean][] = [
     ["/staff/knowledge", "מרכז ידע", hub || path.startsWith("/staff/knowledge")],
     [

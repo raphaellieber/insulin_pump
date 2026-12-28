@@ -1,9 +1,15 @@
-/** Reads the three birth date lists; null when they do not form a real, past date. */
-export function birthDateFrom(form: FormData): string | null {
+// Compare calendar dates in the same time zone used by the clinic's records.
+const clinicCalendar = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit",
+});
+export const clinicDate = (date = new Date()) => clinicCalendar.format(date);
+
+/** Reads the three birth date lists; reject impossible and future dates. */
+export function birthDateFrom(form: FormData, now = new Date()): string | null {
   const value = `${form.get("year")}-${form.get("month")}-${form.get("day")}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || date > new Date()) return null;
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || value > clinicDate(now)) return null;
   return value;
 }
 

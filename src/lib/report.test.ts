@@ -47,6 +47,8 @@ test("ties, missing clinical values and outdated versions stay explicit", () => 
   const report = makeReport(adult, birth, { dailyBand: "low", planning: "skip", cycle: "skip" });
   expect(report.entries.map((e) => e.rank)).toEqual([1, 1, 1, 1]);
   expect(isCurrent({ report, revision: 4 }, 5)).toBe(false);
+  expect(isCurrent({ report, revision: 4 }, 4)).toBe(true);
+  expect(isCurrent({ report: { ...report, questionnaire: 1 }, revision: 4 }, 4)).toBe(false);
   expect(isCurrent({ report: { ...report, evidence: "prior" }, revision: 4 }, 4)).toBe(false);
   for (const units of [66, null])
     expect(makeReport({ ...adult, dailyUnits: units }, birth, { dailyBand: "low" }).entries.every((e) => e.rank === null)).toBe(true);

@@ -1,6 +1,6 @@
 import { matchPumps, RULES_VERSION, type Match } from "./matching";
 import type { ClinicalFacts } from "./clinical";
-import type { Answers } from "./questions";
+import { QUESTIONNAIRE_VERSION, type Answers } from "./questions";
 
 export const EVIDENCE_VERSION = "IL-2026-12-28.3";
 export type Report = {
@@ -16,7 +16,7 @@ export function makeReport(clinical: ClinicalFacts, birth: string, answers: Answ
   return {
     version: RULES_VERSION,
     evidence: EVIDENCE_VERSION,
-    questionnaire: 2,
+    questionnaire: QUESTIONNAIRE_VERSION,
     evaluated: date.toISOString(),
     entries: matches.map(({ pump, ...m }) => ({
       ...m,
@@ -30,6 +30,8 @@ export function comparisonEntries(entries: Report["entries"]) {
   return entries.filter((entry) => entry.rank !== null && entry.rank <= 2);
 }
 
-export function isCurrent(result: { revision: number; report: Report }, revision: number) {
-  return result.revision === revision && result.report.version === RULES_VERSION && result.report.evidence === EVIDENCE_VERSION;
+export function isCurrent(result: { revision: number; report: Pick<Report, "version" | "evidence" | "questionnaire"> }, revision: number) {
+  const { report } = result;
+  return result.revision === revision && report.version === RULES_VERSION &&
+    report.evidence === EVIDENCE_VERSION && report.questionnaire === QUESTIONNAIRE_VERSION;
 }

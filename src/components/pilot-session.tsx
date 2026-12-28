@@ -1,12 +1,12 @@
 "use client";
 
-import { read, save, usePilotState, usePilotRecords } from "./pilot-store";
+import { read, save, usePilotView } from "./pilot-store";
 import dynamic from "next/dynamic";
 import type { StaffGuide } from "@/lib/staff-knowledge";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Wizard } from "@/app/questionnaire/wizard";
-import { missingAnswers, withAnswer, type Answers } from "@/lib/questions";
+import { missingAnswers, withAnswer, QUESTIONNAIRE_VERSION, type Answers } from "@/lib/questions";
 import { makeReport } from "@/lib/report";
 import { Results } from "./results";
 import { AnswerList } from "./answer-list";
@@ -55,7 +55,7 @@ function DemoReport({ answers, staff, finished, guide }: { guide?: StaffGuide; a
         </aside>
       )}
       <Results report={report} staff={staff} guide={guide} pilot />
-      <AnswerList answers={answers} version={2} sample={!finished} />
+      <AnswerList answers={answers} version={QUESTIONNAIRE_VERSION} sample={!finished} />
       {!staff && (
         <details className="example-profile text-soft">
           <summary className="cursor-pointer py-3 font-medium">אילו נתונים בדויים נוספו לדוגמה?</summary>
@@ -70,8 +70,7 @@ function DemoReport({ answers, staff, finished, guide }: { guide?: StaffGuide; a
 }
 
 export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide; staff: boolean; showResults: boolean }) {
-  const state = usePilotState();
-  const showRecords = usePilotRecords();
+  const { state, started, showRecords } = usePilotView();
   const [sample, setSample] = useState(false);
   const [generation, setGeneration] = useState(0);
   const [reviewFirst, setReviewFirst] = useState(false);
@@ -96,7 +95,6 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
       </div>
     );
   const { answers, finished } = state;
-  const started = Object.keys(answers).length > 0;
   if (staff && guide && !showRecords) return <StaffDesk guide={guide} />;
   if (staff)
     return (
@@ -142,7 +140,7 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
             <p>הצגת התוצאות מושהית.</p>
           )
         ) : started ? (
-          <AnswerList answers={answers} version={2} />
+          <AnswerList answers={answers} version={QUESTIONNAIRE_VERSION} />
         ) : (
           <p>לאחר מילוי השאלון תוכלו לראות כאן את הדירוג ואת ההסבר המקצועי לכל משאבה.</p>
         )}

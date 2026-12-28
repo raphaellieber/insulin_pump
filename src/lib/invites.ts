@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { and, eq, gt, lt, isNotNull, sql } from "drizzle-orm";
 import { getDb } from "./db/client";
+import { recordFirstStep } from "./patients";
 import { accounts, invites, patientSessions, patients } from "./db/schema";
 import { hashPassword, verifyPassword, hashToken, newToken } from "./crypto";
 
@@ -117,6 +118,7 @@ export async function patientLogin(username: string, password: string) {
     await tx
       .insert(patientSessions)
       .values({ tokenHash: hashToken(token), patientId: a.patientId, generation: a.generation, expiresAt });
+    await recordFirstStep(tx, a.patientId, "opened");
     return true;
   });
   if (!ok) return false;

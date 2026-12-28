@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { clinicDate } from "./dates";
 
 /** Maccabi's published criteria for a pump, any one of which is enough for type 1. */
 export const CRITERIA = {
@@ -29,7 +30,7 @@ export const clinicalSchema = z.object({
 export type ClinicalFacts = z.infer<typeof clinicalSchema>;
 
 export function ageOn(birthDate: string, today = new Date()): number {
-  const [y = 0, m = 1, d = 1] = birthDate.split("-").map(Number);
-  const beforeBirthday = today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d);
-  return today.getFullYear() - y - (beforeBirthday ? 1 : 0);
+  const date = clinicDate(today);
+  const years = Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return years - Number(date.slice(5) < birthDate.slice(5));
 }

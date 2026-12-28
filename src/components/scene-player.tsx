@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "./icon";
 
@@ -33,18 +33,18 @@ export function ScenePlayer({
   const [muted, setMuted] = useState(false);
   const player = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
+  const elapsed = useRef(0);
   const scene = scenes[index]!;
   const last = index === scenes.length - 1;
 
   function go(next: number) {
     if (!scenes[next]) return;
+    elapsed.current = 0;
     setProgress(0);
     if (next === index) {
       if (audio.current) audio.current.currentTime = 0;
       return;
     }
-    // A chapter opened while stopped should show its completed illustration.
-    if (!playing) setStarted(false);
     setFinished(false);
     setIndex(next);
   }
@@ -58,32 +58,45 @@ export function ScenePlayer({
 
   function ended() {
     if (!last) return go(index + 1);
+    setProgress(1);
     setPlaying(false);
     setFinished(true);
   }
 
-  // Starts the scene's recording, or its reading time, whenever playing begins or the scene changes.
+  function audioFailed() {
+    setPlaying(false);
+    setStarted(false);
+    setProgress(0);
+    setProblem(true);
+  }
+
+  const finishSilentScene = useEffectEvent(ended);
   useEffect(() => {
     const el = audio.current;
     if (!playing) return el?.pause();
     if (!el) {
-      const timer = setTimeout(ended, readingTime(scene.text));
-      return () => clearTimeout(timer);
+      // Use elapsed time rather than counting ticks, so pausing and delayed timers keep the same cues.
+      const duration = readingTime(scene.text);
+      const start = performance.now() - elapsed.current;
+      const timer = window.setInterval(() => {
+        elapsed.current = performance.now() - start;
+        if (elapsed.current >= duration) {
+          window.clearInterval(timer);
+          finishSilentScene();
+        } else setProgress(elapsed.current / duration);
+      }, 250);
+      return () => window.clearInterval(timer);
     }
+    let active = true;
     el.play().catch((e: unknown) => {
-      if (e instanceof DOMException && e.name === "AbortError") return;
-      setPlaying(false);
-      setStarted(false);
-      setProblem(true);
+      if (active && !(e instanceof DOMException && e.name === "AbortError")) audioFailed();
     });
-  }, [playing, index]);
+    return () => { active = false; };
+  }, [playing, index, scene.text, problem]);
 
   function toggle() {
     setStarted(true);
-    if (!playing && finished) {
-      setIndex(0);
-      setProgress(0);
-    }
+    if (finished) go(0);
     setFinished(false);
     setPlaying(!playing);
   }
@@ -102,11 +115,7 @@ export function ScenePlayer({
         <audio
           ref={audio}
           muted={muted}
-          onError={() => {
-            setProblem(true);
-            setStarted(false);
-            setPlaying(false);
-          }}
+          onError={audioFailed}
           src={recording(scene.id)}
           preload="auto"
           onTimeUpdate={(e) => {
@@ -131,7 +140,7 @@ export function ScenePlayer({
               <span
                 className={`h-1.5 w-full rounded-full group-hover:bg-sun ${i <= index ? "bg-brand" : "bg-line"}`}
                 style={
-                  i === index && recording && !problem && started
+                  i === index && started
                     ? {
                         background: `linear-gradient(to left,var(--color-brand) ${progress * 100}%,var(--color-line) ${progress * 100}%)`,
                       }
@@ -185,7 +194,7 @@ export function ScenePlayer({
         </div>
         {last && nextAction}
         {practicePath && (
-          <Link className="action-link" href={practicePath + "#" + scene.id}>
+          <Link prefetch={false} className="action-link" href={practicePath + "#" + scene.id}>
             לתרגול הפרק <Icon name="left" size={17} />
           </Link>
         )}

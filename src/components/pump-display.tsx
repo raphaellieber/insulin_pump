@@ -1,6 +1,6 @@
 import { pumpClock } from "@/lib/pump-preferences";
 import type { Instrument } from "@/lib/instrument";
-import { timeLabel, trend, value } from "@/lib/simulation";
+import { trend, value } from "@/lib/simulation";
 
 // Display geometry follows the two Tandem displays. Only pre-scripted CGM
 // readings and timestamps go on the graph. Never infer a rate or dose.

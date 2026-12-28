@@ -46,7 +46,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   }
   function reset() {
     setLessons((prev) => ({ ...prev, [sessionKey]: [] }));
-    setEquipment((prev) => ({ ...prev, [model + task]: 0 }));
+    if (!free) setEquipment((prev) => ({ ...prev, [model + task]: 0 }));
     setHint(false);
   }
   function choose(topic: Task) {
@@ -137,7 +137,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
           </div>
           {!free && (
             <div className="practice-topics flex flex-wrap gap-2">
-              {(Object.keys(tasks) as Task[]).map((k) => (
+              {curriculum.map((k) => (
                 <button
                   key={k}
                   aria-pressed={k === task}

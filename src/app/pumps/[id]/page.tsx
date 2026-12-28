@@ -54,11 +54,11 @@ export default async function PumpPage({ params }: Props) {
           {pump.tubeless && <p>כדי שהגוף לא יחסום את התקשורת, החיישן והמשאבה צריכים להיות באותו צד של הגוף. לזה קוראים ״קו ראייה״.</p>}
           <GuideLinks />
           <div className="flex flex-wrap items-center gap-4">
-            <Link className="btn btn-main" href={"/pumps/" + pump.id + "/practice"}>
+            <Link prefetch={false} className="btn btn-main" href={"/pumps/" + pump.id + "/practice"}>
               תרגול עם הדרכה
               <Icon name="left" size={18} />
             </Link>
-            <Link className="btn btn-quiet" href={"/pumps/" + pump.id + "/practice#free"}>
+            <Link prefetch={false} className="btn btn-quiet" href={"/pumps/" + pump.id + "/practice#free"}>
               תרגול עצמאי
             </Link>
             <Link className="link" href="/compare">

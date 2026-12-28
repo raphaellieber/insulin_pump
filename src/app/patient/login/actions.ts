@@ -1,8 +1,7 @@
 "use server";
 import { openPilot } from "@/lib/pilot";
 import { redirect } from "next/navigation";
-import { activate, patientLogin, currentPatient } from "@/lib/invites";
-import { recordStep } from "@/lib/patients";
+import { activate, patientLogin } from "@/lib/invites";
 
 export async function authenticate(token: string | null, _: string | null, data: FormData) {
   if (openPilot()) redirect("/questionnaire");
@@ -19,7 +18,5 @@ export async function authenticate(token: string | null, _: string | null, data:
   }
   if (!(await patientLogin(username, password)))
     return "לא הצלחנו להיכנס. בדקו את הפרטים. אחרי כמה ניסיונות שגויים צריך להמתין 15 דקות.";
-  const patient = await currentPatient();
-  if (patient) await recordStep(patient.id, "opened");
   redirect("/questionnaire");
 }

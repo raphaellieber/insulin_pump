@@ -3,11 +3,12 @@ import { staffGuide } from "@/lib/staff-knowledge";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/print-button";
+import { AnswerRows } from "@/components/answer-list";
 import { DIABETES_TYPES, PREGNANCY, ageOn } from "@/lib/clinical";
 import { formatBirth, formatDayTime } from "@/lib/dates";
 import { RULES_VERSION, matchPumps, talkingPoints, type Match } from "@/lib/matching";
 import { audit, findPatient, patientHistory } from "@/lib/patients";
-import { STEPS, stepLabel, trialDaysLeft } from "@/lib/progress";
+import { nextManualStep, STEPS, stepLabel, trialDaysLeft } from "@/lib/progress";
 import { SENSOR_PAIRING, findPump } from "@/lib/pumps";
 import { summaryQuestions, answerLabel } from "@/lib/questions";
 import { requireStaff } from "@/lib/staff-auth";
@@ -34,17 +35,22 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   if (!found) notFound();
   const { patient, clinic, responsible } = found;
   await audit(me.id, patient.id, "צפייה");
-  const { events, messages, audit: log } = await patientHistory(patient.id);
-  const done = new Map(events.map((e) => [e.type, e]));
-  const history = await resultHistory(patient.id);
-  const latest = history[0];
   const db = await getDb();
-  const [account] = await db.select({ active: accounts.active }).from(accounts).where(eq(accounts.patientId, patient.id));
-  const choices = await db.select().from(decisions).where(eq(decisions.patientId, patient.id)).orderBy(desc(decisions.createdAt));
+  const [{ events, messages, audit: log }, history, [account], choices] = await Promise.all([
+    patientHistory(patient.id),
+    resultHistory(db, patient.id),
+    db.select({ active: accounts.active }).from(accounts).where(eq(accounts.patientId, patient.id)),
+    db.select({ id: decisions.id, createdAt: decisions.createdAt, pump: decisions.pump, reason: decisions.reason })
+      .from(decisions).where(eq(decisions.patientId, patient.id)).orderBy(desc(decisions.createdAt)),
+  ]);
+  const done = new Map(events.map((e) => [e.type, e]));
+  const latest = history[0];
+  const current = latest && isCurrent(latest, patient.revision);
+  const guide = latest && process.env.PAUSE_STAFF_LIBRARY !== "1" ? staffGuide() : undefined;
   const matches = matchPumps(patient.clinical, patient.birthDate, patient.answers);
   const points = talkingPoints(patient.answers);
   const c = patient.clinical;
-  const next = STEPS.find((s, i) => "manual" in s && !done.has(s.type) && done.has(STEPS[i - 1]!.type));
+  const next = nextManualStep(done);
   const left = trialDaysLeft(done.get("connected")?.at);
 
   return (
@@ -109,7 +115,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         </div>
         {latest ? (
           <>
-            {!isCurrent(latest, patient.revision) && (
+            {!current && (
               <div className="panel grid gap-3">
                 <p role="alert">הנתונים או הכללים השתנו. התוצאה הקודמת מוסתרת מהמטופלים עד לבדיקה חוזרת.</p>
                 <h3>תצוגה מקדימה לפי הנתונים החדשים</h3>
@@ -118,15 +124,15 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
                     <MatchCard key={m.pump.id} match={m} />
                   ))}
                 </ul>
-                <form action={reassess.bind(null, patient.id)}>
+                <form action={reassess.bind(null, patient.id, patient.revision)}>
                   <button className="btn btn-main">חישוב מחדש לפי הנתונים המעודכנים</button>
                 </form>
               </div>
             )}
-            {isCurrent(latest, patient.revision) && <Results staff guide={process.env.PAUSE_STAFF_LIBRARY==="1"?undefined:staffGuide()} report={latest.report} />}
-            {history.slice(isCurrent(latest, patient.revision) ? 1 : 0).map((r) => (
+            {current && <Results staff guide={guide} report={latest.report} />}
+            {history.slice(current ? 1 : 0).map((r) => (
               <RecordDialog key={r.id} title={"תוצאה קודמת · "+formatDayTime(r.createdAt)}>
-                <Results staff guide={process.env.PAUSE_STAFF_LIBRARY==="1"?undefined:staffGuide()} report={r.report} />
+                <Results staff guide={guide} report={r.report} />
               </RecordDialog>
             ))}
           </>
@@ -200,14 +206,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               })}
             </RecordDialog>
           )}
-          <dl className="divide-y divide-line">
-            {summaryQuestions(patient.answers, patient.questionnaireVersion).map((q) => (
-              <div key={q.id} className="py-2">
-                <dt className="text-sm text-soft">{q.title}</dt>
-                <dd className="font-medium whitespace-pre-wrap">{answerLabel(q, patient.answers[q.id])}</dd>
-              </div>
-            ))}
-          </dl>
+          <AnswerRows answers={patient.answers} version={patient.questionnaireVersion} />
         </section>
         <section className="panel" aria-labelledby="clinical">
           <h2 id="clinical" className="mb-3">

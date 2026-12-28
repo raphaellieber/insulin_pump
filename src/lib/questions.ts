@@ -11,6 +11,7 @@ export type Question = {
 };
 
 export type Answers = Record<string, string | string[]>;
+export const QUESTIONNAIRE_VERSION = 2;
 
 export const LEGACY: Question[] = [
   {
@@ -243,10 +244,11 @@ export function withAnswer(a: Answers, id: string, value: string | string[]) {
 }
 
 const MAX_TEXT = 1000;
+const questionById = new Map([...QUESTIONS, ...EXTRAS].map((q) => [q.id, q]));
 
 /** Keeps only known questions and known options, so stored answers are always readable. */
 export function cleanAnswer(id: string, value: unknown): string | string[] | null {
-  const q = [...QUESTIONS, ...EXTRAS].find((item) => item.id === id);
+  const q = questionById.get(id);
   if (!q) return null;
   if (q.text) return typeof value === "string" ? value.slice(0, MAX_TEXT) : null;
   const known = (v: unknown): v is string => typeof v === "string" && q.options.some((o) => o.value === v);
@@ -273,5 +275,5 @@ export function answerLabel(q: Question, value: string | string[] | undefined): 
 export const answersText = (answers: Answers) =>
   [
     "התשובות שלי לשאלון לקראת בחירת משאבה",
-    ...[...QUESTIONS, ...EXTRAS].map((q) => `${q.title}\n${answerLabel(q, answers[q.id])}`),
+    ...summaryQuestions(answers, QUESTIONNAIRE_VERSION).map((q) => `${q.title}\n${answerLabel(q, answers[q.id])}`),
   ].join("\n\n");

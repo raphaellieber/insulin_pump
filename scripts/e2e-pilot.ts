@@ -195,13 +195,14 @@ try {
       answers: {
         dailyBand: "unknown", language: "flexible", extended: "unknown", control: ["any"],
         phone: "iphone", tubing: "unsure", size: "not", planning: "skip", cycle: "skip",
-        intervention: "any", water: "rarely", sensor: "none",
+        intervention: "any", water: "rarely", sensor: "none", keepSensor: "important",
       },
       finished: new Date().toISOString(),
     }));
   });
   await separate.reload();
   await separate.locator(".result-list summary").click();
+  assert.equal(await separate.evaluate(() => JSON.parse(sessionStorage.getItem("pump-pilot-draft-v1")!).answers.keepSensor), undefined);
   assert.equal(await separate.locator(".result-list input:visible:checked").count(), 4);
   assert.equal(await separate.locator(".result-list [data-rank]").count(), 0);
   await separate.locator(".view-switch a").click();
