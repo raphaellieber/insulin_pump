@@ -1,7 +1,7 @@
 import type { PumpId } from "./pump-types";
 import type { Task } from "./practice";
 
-import { durationLabel, activity, connection, initialSimulation, logMeal, type Simulation } from "./simulation";
+import { durationLabel, activity, advance, connection, initialSimulation, logMeal, value, type Simulation } from "./simulation";
 import { closePanel, menuFor, openPanel, type Panel } from "./device-menu";
 
 export type Screen =
@@ -108,13 +108,21 @@ export function go(s: Instrument, screen: Screen): Instrument {
     digits: screen === "home" || screen === "lock" ? "" : s.digits,
   };
 }
+// The guided clock is paused. Skip ahead only in the graph exercise so a
+// disconnect/reconnect pair leaves visible missing samples, even on a fast tap.
+export const graphSkipMinutes = 30;
 export function setSignal(s: Instrument, signal: Signal) {
   if (!s.live) return { ...go(s, s.screen === "graph" ? "graph" : "home"), signal };
   if (s.signal === signal) return s;
+  if (s.learning && s.screen === "graph" && signal === "missing")
+    return advance(connection({ ...s, offset: 0 }, signal), graphSkipMinutes / 5);
   const exit =
     ["bolus", "carbs", "review", "done"].includes(s.screen) ||
     (s.screen === "panel" && (s.panel === "glucose" || s.panel === "calculation"));
   return connection(exit ? go(s, "home") : s, signal);
+}
+export function inspectedReading(s: Instrument) {
+  return s.offset === 0 ? value(s) : (s.readings.at(-1 - s.offset) ?? null);
 }
 export function setMode(s: Instrument, mode: Mode) {
   if (mode === "sleep" && (s.id === "minimed-780g" || s.id === "omnipod-5")) return s;
@@ -342,7 +350,7 @@ export function achieved(s: Instrument, task?: Task) {
     case "meal":
       return s.screen === "done";
     case "auto":
-      return s.signal === "recovered";
+      return s.signal === "recovered" && (!s.learning || s.readings.includes(null));
     case "sport":
       return s.mode === "exercise";
     case "sleep":

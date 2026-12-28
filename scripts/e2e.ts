@@ -10,6 +10,7 @@ import { GUIDES } from "../src/lib/guides";
 import { SCENES } from "../src/lib/lesson";
 import { tasks } from "../src/lib/practice";
 import { PUMPS } from "../src/lib/pumps";
+import { simulatorGuide } from "../src/lib/simulator-guide";
 
 const PORT = Number(process.env.E2E_ACCOUNT_PORT || 3187);
 const BASE = `http://localhost:${PORT}`;
@@ -302,9 +303,10 @@ try {
   await box.getByRole("button", { name: "שליחה" }).click();
   check(
     "a long comment is saved",
+    // This first write also creates, migrates and seeds the disposable PGlite database.
     await box
       .getByRole("status")
-      .waitFor()
+      .waitFor({ timeout: 30_000 })
       .then(
         () => true,
         () => false,
@@ -382,7 +384,13 @@ try {
       }
       if (task === "auto") {
         await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
+        const graphReading = bench.locator(".mini-graph small, .inspect-graph strong");
+        check("guided graph loses current value " + p.id, (await graphReading.innerText()).includes("—"));
         await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
+        check(
+          "guided graph resumes after a gap " + p.id,
+          !(await graphReading.innerText()).includes("—") && (await bench.locator(".trace polyline").count()) === 2,
+        );
       }
       await phone.locator(".brief").getByText("התרגול הושלם").waitFor();
       check("device controls " + p.id + " " + task, true);
@@ -394,7 +402,29 @@ try {
     }
     await phone.locator(".practice-options summary").click();
     await phone.getByRole("button", { name: /תרגול עצמאי/ }).click();
+    const guide = simulatorGuide[p.id];
+    const tips = bench.locator(".control-guide select");
+    check("official demo link " + p.id, (await phone.locator(".lab-tools a").last().getAttribute("href")) === guide.url);
+    for (const [control, , explanation] of guide.tips) {
+      await tips.selectOption(control);
+      check(
+        "preview without activating " + p.id + " " + control,
+        (await bench.locator('[data-glow=true]').getAttribute("data-control")) === control &&
+          (await bench.locator(".control-guide p").innerText()) === explanation,
+      );
+    }
+    await noOverflow(phone, "control guide " + p.id);
+    await bench.getByRole("button", { name: "סגירת ההסבר" }).click();
+    check("preview clears " + p.id, !(await bench.locator("[data-glow=true]").count()));
     const picker = phone.locator(".case-picker select");
+    if (p.needsPhone) {
+      await picker.selectOption("meal");
+      await hit("last");
+      check("Mobi last meal opens the matching event log", (await bench.locator(".device-list").innerText()).includes("36"));
+      await hit("home");
+      await hit("bolus");
+      check("Mobi Next waits for carbs", await bench.locator("[data-control=review]").isDisabled());
+    }
     await picker.selectOption("signal");
     const review = phone.locator(".case-review");
     await review.locator("summary").click();
@@ -601,6 +631,10 @@ try {
       await sequence("schedule", "enabled", "save", "exercise");
       if (p.needsPhone) {
         check("Mobi exercise is a switch", (await bench.locator("[data-control=exercise]").getAttribute("aria-checked")) === "true");
+        await hit("home");
+        const band = await bench.locator(".activity-band").innerText();
+        check("Mobi distinguishes automation and exercise", band.includes("Control-IQ+") && band.includes("Exercise"));
+        await hit("activity");
         await sequence("sleep", "sleep", "home");
         await phone.locator("[data-signal=missing]").click();
         await play.locator('[data-minutes="30"]').click();

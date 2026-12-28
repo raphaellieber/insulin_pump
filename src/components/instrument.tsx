@@ -7,6 +7,7 @@ import {
   digit,
   go,
   gridLabels,
+  inspectedReading,
   keyName,
   keys,
   miniItems,
@@ -180,7 +181,7 @@ function MiniScreen({ state: s }: { state: Instrument }) {
         <b>SG · {s.span} hr</b>
         <Graph state={s} blue />
         <small>
-          {pumpClock(s, s.minute - s.offset * 5)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
+          {pumpClock(s, s.minute - s.offset * 5)} · {inspectedReading(s) ?? "—"} mg/dL
         </small>
       </div>
     );
@@ -419,6 +420,7 @@ function Touch({ state: s, update, hint }: Props) {
             : pod
               ? "אוטומטי"
               : "Control-IQ+";
+  const mobiActivity = !s.manual && !s.suspended && s.mode !== "regular";
   const panel = (name: Panel) => () => update(openPanel(s, name));
   const rootTab = (name: Panel) => () => update(openPanel(go(s, "home"), name));
   const nav = (screen: Screen) => () => {
@@ -441,6 +443,7 @@ function Touch({ state: s, update, hint }: Props) {
       key={name}
       type="button"
       data-control={name}
+      disabled={mobi && name === "review" && !validCarbs(s)}
       className={cls}
       aria-label={title}
       data-glow={name === hint}
@@ -928,7 +931,13 @@ function Touch({ state: s, update, hint }: Props) {
               </span>
             </div>
             <div className="activity-band">
-              ◈　{missing && !s.suspended && !s.manual && s.lost < 20 ? "CGM unavailable" : s.mode === "regular" && !s.manual && !s.suspended && !missing ? "Control-IQ+: ON" : mode}
+              ◈　{s.manual || s.suspended || s.lost >= 20 ? mode : missing ? "CGM unavailable" : "Control-IQ+: ON"}
+              {mobiActivity && (
+                <span>
+                  <MobiIcon name={s.mode} />
+                  {s.mode === "exercise" ? "Exercise" : "Sleep"}
+                </span>
+              )}
             </div>
             {graph}
             {s.live &&
@@ -945,8 +954,15 @@ function Touch({ state: s, update, hint }: Props) {
               )}
             <div className="mobi-status">
               {s.live ? tap("pump-status", <b>Current Status　›</b>, panel("status")) : <b>Current Status</b>}
+              {s.live && tap(
+                "last",
+                <>Last meal · Demo <b>{s.lastMeal === null ? "—" : pumpClock(s, s.lastMeal)}　›</b></>,
+                panel("log"),
+                "last-meal",
+              )}
               <span>Battery　{s.battery}%</span>
               <span>Profile　{s.profiles[s.profile]}</span>
+              <span>CGM　{s.sensorStopped ? "Stopped" : missing ? "No data" : "Connected"}</span>
             </div>
           </div>
         </>
@@ -984,10 +1000,10 @@ function Touch({ state: s, update, hint }: Props) {
                 value={s.span * 12 - s.offset}
                 onChange={(e) => update({ ...s, offset: s.span * 12 - Number(e.target.value) })}
                 aria-label="בחירת זמן בגרף"
-                aria-valuetext={pumpClock(s, s.minute - 5 * s.offset)}
+                aria-valuetext={pumpClock(s, s.minute - 5 * s.offset) + " · " + (inspectedReading(s) ?? "אין נתון")}
               />
               <strong>
-                {pumpClock(s, s.minute - 5 * s.offset)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
+                {pumpClock(s, s.minute - 5 * s.offset)} · {inspectedReading(s) ?? "—"} mg/dL
               </strong>
             </div>
           ) : (

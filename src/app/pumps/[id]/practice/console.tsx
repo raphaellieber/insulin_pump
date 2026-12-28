@@ -9,9 +9,11 @@ import { InstrumentView } from "@/components/instrument";
 import { PumpPortrait } from "@/components/pump-shape";
 import type { Pump } from "@/lib/pump-types";
 import { systems } from "@/lib/systems";
+import { simulatorGuide } from "@/lib/simulator-guide";
 import { practice, tasks, type Task } from "@/lib/practice";
 import {
   go,
+  graphSkipMinutes,
   achieved,
   keyName,
   keys,
@@ -47,7 +49,8 @@ const labels: Record<string, string> = {
 function instruction(s: Instrument, next: string, task: Task) {
   const mini = s.id === "minimed-780g";
   if (s.screen === "lock") return "פתחו את הנעילה לפי הסדר 1, 2, 3.";
-  if (next === "disconnect" || next === "reconnect") return "בבקרת החיישן בחרו באפשרות ״" + labels[next] + "״.";
+  if (next === "disconnect") return "בחרו ״אין נתונים״. שעון ההדגמה יתקדם ב־" + graphSkipMinutes + " דקות.";
+  if (next === "reconnect") return "שימו לב לפער בקצה הגרף. בחרו ״נתונים חוזרים״ ובדקו מה השתנה.";
   if (mini) {
     const action = keyName[next as Key] || labels[next];
     if (s.screen === "panel" && s.panel === "guard" && next === "select") return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
@@ -175,6 +178,13 @@ export function DeviceConsole({
     return () => window.clearInterval(handle);
   }, [p.id, s.speed, task]);
   const [coach, show] = useState(true);
+  const [control, highlight] = useState("");
+  const guide = simulatorGuide[p.id];
+  const canExplore = !task && !s.challenge && s.screen === "home" && (!p.needsPhone || s.phone) && s.quickTaps === null;
+  const tip = canExplore ? guide.tips.find(([key]) => key === control) : undefined;
+  useEffect(() => {
+    highlight("");
+  }, [p.id, canExplore]);
   const [lit, light] = useState(false);
   useEffect(() => {
     light(false);
@@ -271,6 +281,7 @@ export function DeviceConsole({
             {completed && task ? (
               <div className="note">
                 <strong>התרגול הושלם</strong>
+                {task === "auto" && <p>הקריאות התחדשו. הפער בגרף נשאר במקום שבו חסרות קריאות בדוגמה.</p>}
                 <p>{scenarios[task].summary}</p>
                 <button className="btn btn-main mt-3" onClick={onOptions}>
                   לבחירת תרגול נוסף
@@ -439,6 +450,9 @@ export function DeviceConsole({
           <a className="link" href={manual[p.id]} target="_blank" rel="noreferrer">
             מדריך היצרן
           </a>
+          <a className="link" href={guide.url} target="_blank" rel="noreferrer">
+            הדמיית היצרן באנגלית · {guide.region} ↗
+          </a>
         </div>
       </div>
       <div className="bench">
@@ -458,7 +472,23 @@ export function DeviceConsole({
             <span>{s.signal === "missing" ? s.lost + " דק׳ ללא חיישן" : "חיישן מחובר"}</span>
           </div>
         )}
-        <InstrumentView key={s.id} state={s} update={press} hint={coach ? next : ""} />
+        {canExplore && (
+          <div className="control-guide" dir="rtl">
+            <select
+              aria-label="הסבר והדגשה של כפתור במסך הבית"
+              value={control}
+              onChange={(e) => highlight(e.target.value)}
+            >
+              <option value="">מה עושה כל כפתור?</option>
+              {guide.tips.map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+            </select>
+            <div role="status">
+              {tip && <p>{tip[2]}</p>}
+            </div>
+            {tip && <button type="button" className="link" onClick={() => highlight("")}>סגירת ההסבר</button>}
+          </div>
+        )}
+        <InstrumentView key={s.id} state={s} update={press} hint={tip?.[0] ?? (coach ? next : "")} />
         {!task && s.notice && (
           <p dir="rtl" role="status" className="bench-message">
             {s.notice}

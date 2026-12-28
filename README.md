@@ -44,7 +44,9 @@ On Windows, `npm run narration` creates local speech previews in `test-results/w
 
 ## Device practice and animated chapters
 
-The public practice routes use only fictional examples. They never pair with a device, read real glucose, calculate a dose or transmit a command. The meal example accepts a preset value. The MiniMed exercise starts close to that value to keep the number of presses manageable. The review screen ends the rehearsal. Authentication, clinical settings, alarms and delivery confirmations are outside the simulation.
+The public practice routes use only fictional examples. They never pair with a device, read real glucose, calculate a dose or transmit a command. Guided meals use a preset value. The MiniMed exercise starts close to that value to keep the number of presses manageable. Free practice accepts fictional carbohydrate entries. Finishing a review logs a simulated meal. The same scripted glucose curve plays regardless of the amount.
+
+The [manufacturer simulator review](docs/manufacturer-simulators.md) records which demos we could test, regional differences to check and the comparisons behind our controls. In free practice, use the Hebrew control guide above the device to highlight home screen features. Each model also links to its manufacturer's simulator page.
 
 - The screen state and guidance are in `src/lib/instrument.ts`. The instrument controls are in `src/components/instrument.tsx` and `src/app/instrument.css`. The physical profiles are drawn in `pump-shape.tsx`.
 - The meal and automation scenes in `screen-story.tsx` reuse the instrument view and advance with the narration. The remaining daily-life scenes use `pump-scene.tsx`. Direct links support a chapter fragment, for example `/pumps/tandem-mobi/practice#sleep`.
