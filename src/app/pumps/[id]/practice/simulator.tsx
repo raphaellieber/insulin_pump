@@ -172,6 +172,11 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
                     )}
                   </div>
                   <div className="grid gap-3">
+                    {!current && (
+                      <button className="btn btn-quiet" onClick={openOptions}>
+                        לבחירת תרגול נוסף
+                      </button>
+                    )}
                     {actions.map((a) => (
                       <button
                         className="rounded-xl bg-white px-3 py-3 font-medium text-[#142f45] hover:bg-[#c5f2ec]"

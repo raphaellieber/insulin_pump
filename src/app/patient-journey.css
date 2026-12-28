@@ -43,6 +43,33 @@
     display: none;
   }
 }
+.lesson.panel {
+  scroll-margin-top: var(--nav-height);
+}
+.lesson .scene-steps .btn {
+  font-size: 0.95rem;
+  gap: 0.2rem;
+  padding-inline: 0.5rem !important;
+  min-height: 44px;
+}
+.comparison .inline-details summary {
+  padding-block: 0.35rem;
+  min-height: 44px;
+}
+@media (max-width: 767px) {
+  .comparison tbody th {
+    padding-block: 0.35rem;
+  }
+  .comparison .model-picker:has([aria-expanded="true"]) {
+    flex-basis: 100%;
+  }
+  .comparison .model-picker [aria-expanded] + div {
+    position: static;
+    width: 100%;
+    max-height: none;
+    box-shadow: none;
+  }
+}
 .guide .guide-hero .btn {
   margin: 0;
 }
@@ -87,6 +114,26 @@
   .guide {
     gap: 1.25rem;
   }
+  .lesson.panel {
+    scroll-margin-top: var(--nav-height);
+  }
+  .lesson .scene-steps .btn {
+    font-size: 0.95rem;
+    gap: 0.2rem;
+    padding-inline: 0.5rem !important;
+    min-height: 44px;
+  }
+  .comparison .inline-details summary {
+    padding-block: 0.2rem;
+  }
+  @media (max-width: 767px) {
+    .comparison tbody th {
+      padding-block: 0.35rem;
+    }
+    .comparison .inline-details {
+      display: inline;
+    }
+  }
   .guide .guide-hero .btn {
     padding-inline: 0.75rem;
   }
@@ -105,10 +152,18 @@
     box-shadow: 0 3px 8px #17374915;
   }
   .practice .cue-label {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.2rem;
     font-size: 0.83rem;
     font-weight: 550;
     margin-bottom: 0.15rem;
+  }
+  .practice .cue-label button {
+    min-height: 32px;
+    font-size: inherit;
   }
   .practice .lab:has(.lab-copy > .tip) .bench {
     grid-row: 3;
@@ -171,6 +226,21 @@
       padding-inline: 0.55rem;
       max-width: 100%;
     }
+    .comparison tbody th {
+      position: static;
+    }
+    .comparison tbody th > div {
+      flex-wrap: wrap;
+    }
+    .comparison .model-picker fieldset label {
+      flex-wrap: wrap;
+    }
+    .comparison .model-picker fieldset > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .comparison .model-picker fieldset svg {
+      display: none;
+    }
     .comparison h1 {
       flex-basis: 100%;
     }
@@ -201,6 +271,11 @@
     .lesson .btn-main {
       flex-basis: 100%;
     }
+    .lesson .scene-steps > span {
+      flex-basis: 100%;
+      order: -1;
+      text-align: center;
+    }
     .lesson .btn-quiet {
       flex: 1;
     }
@@ -222,17 +297,33 @@
   }
 }
 @media (max-width: 760px) {
-  body:has(.survey, .review, .receipt, .welcome, .practice) .feedback-box:not(:has(details[open])) {
+  #main .survey {
+    gap: 0.9rem;
+    padding-block: 0.6rem 1rem;
+  }
+  .survey .choice {
+    min-height: 52px;
+    padding: 0.55rem 0.8rem;
+    line-height: 1.35;
+  }
+  .survey [role="radiogroup"],
+  .survey [role="group"] {
+    gap: 0.5rem;
+  }
+  .survey-head:has(+ .survey) {
+    padding-block: 0.3rem !important;
+  }
+  body:not(:has(.staff-nav, .staff-desk)) .feedback-box:not(:has(details[open])) {
     position: static;
     margin: 0.75rem auto;
   }
-  body:has(.survey, .review, .receipt, .welcome, .practice) .feedback-tab {
+  body:not(:has(.staff-nav, .staff-desk)) .feedback-tab {
     width: auto;
     writing-mode: horizontal-tb;
     padding-inline: 1rem;
     border-radius: 2rem;
   }
-  body:has(.survey, .review, .receipt, .welcome, .practice) .feedback-tab span {
+  body:not(:has(.staff-nav, .staff-desk)) .feedback-tab span {
     display: inline;
   }
 }

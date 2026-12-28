@@ -13,7 +13,7 @@ const pages = [
   ["/learn", "איך זה עובד", "play"],
   ["/pumps", "המשאבות", "pump"],
   ["/compare", "השוואת משאבות", "compare"],
-  ["/questionnaire", "שאלון התאמה", "staff"],
+  ["/questionnaire", "שאלון לפגישה", "staff"],
 ] as const;
 
 export function Navigation({ pilot }: { pilot: boolean }) {

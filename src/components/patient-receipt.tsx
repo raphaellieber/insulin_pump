@@ -5,7 +5,7 @@ import { resultHistory } from "@/lib/results";
 import { isCurrent } from "@/lib/report";
 import { AnswerList } from "@/components/answer-list";
 import { Icon } from "@/components/icon";
-import { VisitSummary } from "./visit-summary";
+import { VisitSummary, PrintSummary } from "./visit-summary";
 
 type Patient = Pick<typeof patients.$inferSelect, "id" | "revision" | "answers" | "questionnaireVersion">;
 
@@ -45,6 +45,7 @@ export async function PatientReceipt({
         <p className="panel">את תוצאות ההתאמה תוכלו לברר עם צוות המרפאה.</p>
       )}
       <AnswerList version={patient.questionnaireVersion} answers={patient.answers} />
+      <PrintSummary />
       <div className="no-print flex flex-wrap gap-3">
         <Link href="/compare" className="btn btn-quiet">
           להשוואה בין המשאבות

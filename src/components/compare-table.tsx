@@ -6,6 +6,13 @@ import { FACTS, type FactId, type Pump } from "@/lib/pump-types";
 import { Icon } from "./icon";
 import { PumpPortrait } from "./pump-shape";
 
+const terms: Partial<Record<FactId, string>> = {
+  tubing: "סט עירוי הוא הצינורית והחלק שמחבר אותה לגוף.",
+  sensor: "חיישן סוכר מודד את רמת הסוכר לאורך היום והלילה ושולח את הנתונים למשאבה.",
+  extended: "בולוס הוא מנת אינסולין נוספת, למשל לארוחה. בבולוס ממושך מקבלים את המנה בהדרגה.",
+  automation: "במצב אוטומטי המשאבה מתאימה את כמות האינסולין לפי נתוני חיישן הסוכר.",
+};
+
 /** The desktop picker occupies the corner of the sticky header, leaving the full width for facts. */
 function PumpPicker({ count, children }: { count: number; children: React.ReactNode }) {
   const id = useId();
@@ -45,7 +52,7 @@ function PumpPicker({ count, children }: { count: number; children: React.ReactN
         onClick={() => setOpen(!open)}
       >
         <Icon name="filters" size={18} />
-        משאבות ({count})
+        בחירת משאבות ({count})
       </button>
       <div
         id={id}
@@ -53,6 +60,16 @@ function PumpPicker({ count, children }: { count: number; children: React.ReactN
         className="absolute z-20 end-0 md:end-auto md:start-0 top-full mt-2 max-h-[70dvh] w-[min(22rem,calc(100vw-2rem))] md:w-64 overflow-auto rounded-2xl border border-line bg-white p-3 shadow-xl"
       >
         {children}
+        <button
+          type="button"
+          className="btn btn-main mt-3 w-full"
+          onClick={() => {
+            setOpen(false);
+            button.current?.focus();
+          }}
+        >
+          סיום הבחירה
+        </button>
       </div>
     </div>
   );
@@ -73,6 +90,7 @@ export function CompareTable({
   const [topic, setTopic] = useState(
     initialTopic && (Object.hasOwn(FACTS, initialTopic) || initialTopic === "all") ? initialTopic : "daily",
   );
+  const selector = useRef<HTMLSelectElement>(null);
   const daily: FactId[] = ["tubing", "control", "sensor", "water", "power"];
   const topics = fixed || topic === "all" ? (Object.keys(FACTS) as FactId[]) : topic === "daily" ? daily : [topic as FactId];
   const [hidden, setHidden] = useState<string[]>([]);
@@ -112,16 +130,21 @@ export function CompareTable({
           </label>
         ))}
       </div>
+      {shown.length === 1 && (
+        <p role="status" className="mt-2 text-sm">
+          צריך להשאיר לפחות משאבה אחת. כדי להחליף אותה, בחרו קודם משאבה נוספת.
+        </p>
+      )}
     </fieldset>
   );
 
   return (
     <div className="grid min-w-0 gap-4">
       {fixed ? null : heading ? (
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h1>השוואה בין המשאבות</h1>
           <p className="hidden text-sm text-soft md:block">ארבע מערכות היברידיות שבהסכם עם מכבי</p>
-          <div className="relative z-20 shrink-0 md:hidden">
+          <div className="model-picker relative z-20 shrink-0 md:hidden">
             <PumpPicker count={shown.length}>{choices}</PumpPicker>
           </div>
         </div>
@@ -133,6 +156,7 @@ export function CompareTable({
           <label className="flex min-w-0 flex-wrap items-center gap-2 font-medium">
             מה להשוות?
             <select
+              ref={selector}
               className="max-w-full min-h-11"
               value={topic}
               onChange={(event) => {
@@ -157,6 +181,7 @@ export function CompareTable({
           )}
         </div>
       )}
+      {heading && topic === "daily" && <p className="text-soft">מוצגים חמישה נושאים. אפשר לבחור גם נושא אחד.</p>}
       <table role="table" className="panel block w-full border-separate border-spacing-0 !p-0 md:table md:table-fixed">
         <caption className="sr-only">השוואה בין משאבות אינסולין</caption>
         <thead
@@ -195,7 +220,22 @@ export function CompareTable({
                 scope="row"
                 className="sticky top-(--nav-height) z-10 -mx-4 mb-1 block bg-mint px-4 py-2.5 text-start text-lg font-semibold text-brand-deep md:static md:m-0 md:table-cell md:border-t md:border-line md:bg-transparent md:p-4 md:align-top md:text-base print:static"
               >
-                {FACTS[f]}
+                <div className="flex items-center justify-between gap-2">
+                  {FACTS[f]}
+                  {heading && (
+                    <button
+                      type="button"
+                      className="link shrink-0 text-sm min-h-11 md:hidden no-print"
+                      onClick={() => {
+                        selector.current?.focus({ preventScroll: true });
+                        selector.current?.scrollIntoView({ block: "center", behavior: "instant" });
+                      }}
+                    >
+                      שינוי נושא
+                    </button>
+                  )}
+                </div>
+                {heading && terms[f] && <span className="block text-sm font-normal text-ink">{terms[f]}</span>}
               </th>
               {shown.map((p) => (
                 <td role="cell" key={p.id} className="block py-1.5 md:table-cell md:border-t md:border-line md:p-4 md:align-top">
@@ -205,7 +245,19 @@ export function CompareTable({
                     </Link>
                     :{" "}
                   </span>
-                  {p.facts[f].text}
+                  {heading && topic === "daily" && f === "tubing" ? (
+                    <details className="inline-details">
+                      <summary className="cursor-pointer font-medium">
+                        {p.tubeless ? "בלי צינורית" : "עם צינורית"}{" "}
+                        <span className="text-sm text-brand underline">
+                          חיבור והחלפה<span className="sr-only"> · {p.short}</span>
+                        </span>
+                      </summary>
+                      <p>{p.facts[f].text}</p>
+                    </details>
+                  ) : (
+                    p.facts[f].text
+                  )}
                   {p.facts[f].verify && <span className="tag tag-warn mt-1 ms-1 md:ms-0 md:mt-2">{p.facts[f].verify}</span>}
                 </td>
               ))}

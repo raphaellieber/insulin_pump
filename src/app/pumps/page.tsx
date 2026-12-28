@@ -50,8 +50,8 @@ export default function Directory() {
           <h2>הגדלים זה לצד זה</h2>
         </SectionTitle>
         <SizeLineup pumps={PUMPS} />
-        <Link className="btn btn-quiet justify-self-center" href="/compare">
-          השוואת משאבות
+        <Link className="btn btn-quiet justify-self-center" href="/compare?topic=size">
+          להשוואת גודל ומשקל
         </Link>
       </section>
     </div>

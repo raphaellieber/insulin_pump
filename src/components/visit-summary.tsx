@@ -2,7 +2,7 @@ import type { Answers } from "@/lib/questions";
 import { PrintButton } from "./print-button";
 
 // Only non-sensitive discussion topics belong in the default take-home sheet.
-export function VisitSummary({ answers }: { answers: Answers }) {
+export function VisitSummary({ answers, sample = false }: { answers: Answers; sample?: boolean }) {
   const priorities = [
     answers.tubing === "tubeless" && "בלי צינורית",
     answers.tubing === "detachable" && "אפשרות לנתק את המשאבה",
@@ -40,13 +40,25 @@ export function VisitSummary({ answers }: { answers: Answers }) {
           <li key={q}>{q}</li>
         ))}
       </ul>
-      <div className="no-print grid justify-items-start gap-2">
-        <label className="flex min-h-11 items-center gap-2">
-          <input className="print-details" type="checkbox" autoComplete="off" />
-          להדפיס גם את כל התשובות והפירוט על הדגמים, כולל מידע אישי
-        </label>
-        <PrintButton label="הדפסת הסיכום" />
-      </div>
+      {!sample && (
+        <a href="#print-summary" className="link no-print inline-flex min-h-11 items-center justify-self-start">
+          לאפשרויות ההדפסה
+        </a>
+      )}
     </section>
+  );
+}
+
+export function PrintSummary() {
+  return (
+    <div id="print-summary" className="no-print grid justify-items-start gap-2">
+      <h2>הדפסה לפגישה</h2>
+      <p>ההדפסה כוללת את הסיכום הקצר ואת השאלות לפגישה.</p>
+      <label className="flex min-h-11 items-center gap-2">
+        <input className="print-details" type="checkbox" autoComplete="off" />
+        להדפיס גם את כל התשובות והפירוט על הדגמים, כולל מידע אישי
+      </label>
+      <PrintButton label="הדפסת הסיכום" />
+    </div>
   );
 }

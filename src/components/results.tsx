@@ -23,7 +23,7 @@ export function Results({
   const first = fits[0];
   const tied = first && fits[1]?.rank === 1;
   return (
-    <section className="grid min-w-0 gap-4 result-list" aria-label="תוצאות ההתאמה">
+    <section className="grid min-w-0 gap-4 result-list" aria-label={staff ? "תוצאות ההתאמה" : "משאבות לשיחה במרפאה"}>
       {staff ? (
         <div className="rounded-3xl bg-mint p-5 sm:p-7">
           <p className="text-sm text-brand-deep">
@@ -75,9 +75,11 @@ export function Results({
                         : "לשיחה במרפאה"
                       : e.level === "check"
                         ? "נדרש בירור"
-                        : pilot
-                          ? "לא זמינה בדוגמה"
-                          : "לא זמינה כרגע"}
+                        : !staff
+                          ? "מגבלה שצריך לברר"
+                          : pilot
+                            ? "לא זמינה בדוגמה"
+                            : "לא זמינה כרגע"}
                   </span>
                   <h3 className="mt-2 text-xl">
                     <bdi>{pump.short}</bdi>
@@ -93,7 +95,7 @@ export function Results({
                     <strong>
                       {
                         {
-                          block: "מה מונע בחירה כרגע",
+                          block: staff ? "מה מונע בחירה כרגע" : "מה עלול למנוע את הבחירה בדגם הזה",
                           check: "מה לברר עם הצוות",
                           plus: "מה מתאים להעדפות בשאלון",
                           minus: "מה פחות מתאים להעדפות בשאלון",

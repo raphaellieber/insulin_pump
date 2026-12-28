@@ -10,7 +10,7 @@ import { missingAnswers, withAnswer, type Answers } from "@/lib/questions";
 import { makeReport } from "@/lib/report";
 import { Results } from "./results";
 import { AnswerList } from "./answer-list";
-import { VisitSummary } from "./visit-summary";
+import { VisitSummary, PrintSummary } from "./visit-summary";
 
 const StaffDesk = dynamic(() => import("./staff-desk").then((mod) => mod.StaffDesk));
 
@@ -48,12 +48,23 @@ function DemoReport({ answers, staff, finished, guide }: { guide?: StaffGuide; a
   );
   return (
     <>
-      <aside className="example-profile text-sm text-soft">
-        <strong>נתוני הדמות הבדויה בלבד</strong> · אדם בוגר עם סוכרת מסוג 1, במשקל 66 ק״ג. בדוגמה השתמשנו ב־{dailyUnits} יחידות ביום.
-        המספר בדוי ואינו המלצה.
-      </aside>
+      {staff && (
+        <aside className="example-profile text-sm text-soft">
+          <strong>נתוני הדמות הבדויה בלבד</strong> · אדם בוגר עם סוכרת מסוג 1, במשקל 66 ק״ג. בדוגמה השתמשנו ב־{dailyUnits} יחידות ביום.
+          המספר בדוי ואינו המלצה.
+        </aside>
+      )}
       <Results report={report} staff={staff} guide={guide} pilot />
-      <AnswerList answers={answers} version={2} />
+      <AnswerList answers={answers} version={2} sample={!finished} />
+      {!staff && (
+        <details className="example-profile text-soft">
+          <summary className="cursor-pointer py-3 font-medium">אילו נתונים בדויים נוספו לדוגמה?</summary>
+          <p>
+            לצורך ההדגמה בלבד השתמשנו במשקל של 66 ק״ג וב־{dailyUnits} יחידות אינסולין ביום. אלה נתונים בדויים, גם אם סימנתם שהכמות לא
+            ידועה. אין כאן המלצה למינון.
+          </p>
+        </details>
+      )}
     </>
   );
 }
@@ -73,8 +84,11 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
   }
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (!staff && state?.finished) heading.current?.focus();
-  }, [staff, state?.finished]);
+    if (!staff && (state?.finished || sample)) {
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [staff, state?.finished, sample]);
   if (!state)
     return (
       <div className="wrap" role="status">
@@ -134,6 +148,23 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
         )}
       </div>
     );
+  if (sample && !started && showResults)
+    return (
+      <div className="wrap grid max-w-5xl gap-5 receipt">
+        <h1 ref={heading} tabIndex={-1}>
+          סיכום לדוגמה
+        </h1>
+        <p>זו דוגמה מוכנה לאדם בוגר ששוחה לעיתים קרובות ומעדיף משאבה בלי צינורית. התשובות בדויות ולא יישמרו בשאלון.</p>
+        <button className="btn btn-quiet justify-self-start no-print" onClick={() => setSample(false)}>
+          חזרה לשאלון
+        </button>
+        <VisitSummary answers={example} sample />
+        <DemoReport staff={false} answers={example} />
+        <button className="btn btn-main no-print" onClick={() => setSample(false)}>
+          חזרה לשאלון
+        </button>
+      </div>
+    );
   if (finished)
     return (
       <div className="wrap grid max-w-5xl gap-6 receipt">
@@ -141,27 +172,29 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
           סיכום שאלון ההדגמה
         </h1>
         <p>זו דוגמה למבוגרים בלבד. התשובות גלויות גם בתצוגת צוות בלשונית הזו. שום מידע לא נשלח למרפאה.</p>
+        <button
+          className="link min-h-11 no-print justify-self-start"
+          onClick={() => {
+            setReviewFirst(true);
+            save({ answers });
+          }}
+        >
+          עריכת התשובות
+        </button>
         <VisitSummary answers={answers} />
+        {showResults ? <DemoReport staff={false} answers={answers} finished={finished} /> : <p>הצגת התוצאות מושהית.</p>}
+        <PrintSummary />
         <div className="flex flex-wrap gap-3 no-print">
-          <button
-            className="btn btn-quiet"
-            onClick={() => {
-              setReviewFirst(true);
-              save({ answers });
-            }}
-          >
-            עריכת התשובות
-          </button>
           <button className="btn btn-quiet" onClick={reset}>
             התחלה מחדש
           </button>
         </div>
-        {showResults ? <DemoReport staff={false} answers={answers} finished={finished} /> : <p>הצגת התוצאות מושהית.</p>}
       </div>
     );
   return (
     <Wizard
       pilot
+      onExample={showResults ? () => setSample(true) : undefined}
       key={generation}
       onReset={reset}
       reviewFirst={reviewFirst}

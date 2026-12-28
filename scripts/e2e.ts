@@ -138,6 +138,9 @@ try {
   await phone.waitForURL("**/learn");
   check("menu closes after navigation", await phone.getByRole("button", { name: "תפריט", exact: true, expanded: false }).isVisible());
   const chapters = phone.locator(".lesson [role=group] button");
+  await phone.getByRole("button", { name: "השתקה", exact: true }).click();
+  check("muting before playback updates the start button", await phone.getByRole("button", { name: "הפעלה ללא קול" }).isVisible());
+  await phone.getByRole("button", { name: "הפעלת קול", exact: true }).click();
   await chapters.last().click();
   check("last chapter selected", await phone.getByText("חלק 7 מתוך 7").isVisible());
   await phone.getByRole("button", { name: "הקודם" }).click();
@@ -149,7 +152,7 @@ try {
     audio.muted = true;
     audio.defaultPlaybackRate = audio.playbackRate = 8;
   });
-  await phone.locator(".lesson .btn-main").click();
+  await phone.locator(".lesson button.btn-main").click();
   for (const scene of SCENES) {
     await phone.waitForFunction((src) => {
       const audio = document.querySelector<HTMLAudioElement>(".lesson audio");
@@ -169,7 +172,11 @@ try {
   await models.first().check();
   check("models can be restored", (await phone.getByRole("row").first().getByRole("cell").count()) === 2);
 
-  await phone.keyboard.press("Escape");
+  await phone.getByRole("button", { name: "סיום הבחירה" }).click();
+  check(
+    "done restores focus to the phone model picker",
+    await phone.getByRole("button", { name: "בחירת משאבות (2)" }).evaluate((button) => document.activeElement === button),
+  );
   await phone.goto(BASE + "/learn");
   await phone.locator("main summary").filter({ hasText: "מקלחת, בריכה וים" }).click();
   await phone.locator('a[href="/compare?topic=water"]').click();
@@ -244,7 +251,7 @@ try {
       check(`${pump.id}: topics open`, await page.getByText(guide.topics.backup.more[0]!).isVisible());
       await noOverflow(page, `${pump.id} with topics open`);
 
-      await page.locator(".lesson .btn-main").click();
+      await page.locator(".lesson button.btn-main").click();
       for (const id of SCENE_IDS) {
         await page.locator(".lesson h2", { hasText: guide.scenes[id].title }).waitFor();
         await page.waitForTimeout(150); // lets the scene start its timer or recording
@@ -278,9 +285,10 @@ try {
   await phone.goto(`${BASE}/compare`);
   const box = phone.locator("aside details");
   const tab = box.locator("summary");
-  const beforeScroll = await tab.boundingBox();
-  await phone.evaluate(() => window.scrollBy({ top: 600, behavior: "instant" }));
-  check("feedback stays on the side while scrolling", (await tab.boundingBox())?.y === beforeScroll?.y && beforeScroll?.x === 0);
+  check(
+    "mobile feedback follows the content without covering it",
+    await tab.evaluate((el) => el.getBoundingClientRect().top >= document.querySelector("main")!.getBoundingClientRect().bottom),
+  );
   await tab.click();
   await box.locator("textarea").fill("בדיקה");
   await phone.keyboard.press("Escape");
@@ -729,6 +737,10 @@ try {
   const picks = ["low", "flexible", "flexible", "any", "android", "tubeless", "very", "skip", "skip", "any", "often", "g7", "open"];
   for (const [i, value] of picks.entries()) {
     await phone.waitForSelector(`text=שאלה ${i + 1} מתוך`);
+    if (value === "skip") {
+      await phone.getByRole("button", { name: "דילוג על השאלה" }).click();
+      continue;
+    }
     const input = phone.locator("label.choice input");
     await phone.locator('label.choice input[value="' + value + '"]').check();
     check(
@@ -825,11 +837,11 @@ try {
   await staff.locator("form:has(input[name=dailyUnits]) button").click();
   await staff.waitForSelector("text=חישוב מחדש לפי הנתונים המעודכנים");
   await phone.reload();
-  check("outdated result held", !(await phone.locator("section[aria-label='תוצאות ההתאמה']").count()));
+  check("outdated result held", !(await phone.locator("section.result-list").count()));
   await staff.click("text=חישוב מחדש לפי הנתונים המעודכנים");
   await staff.waitForSelector("text=תוצאה קודמת");
   await phone.reload();
-  await phone.locator("section[aria-label='תוצאות ההתאמה']").waitFor();
+  await phone.locator("section.result-list").waitFor();
   staff.once("dialog", (d) => d.accept());
   await staff.click("text=ביטול גישה");
   await staff.waitForSelector("text=ביטול גישה לחשבון", { state: "attached" });

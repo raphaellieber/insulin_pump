@@ -15,11 +15,13 @@ export function ScenePlayer({
   art,
   audio: recording,
   practicePath,
+  nextAction,
 }: {
   label: string;
   scenes: readonly Scene[];
   art: (id: string, progress: number) => ReactNode;
   practicePath?: string;
+  nextAction?: ReactNode;
   audio?: (id: string) => string;
 }) {
   const [index, setIndex] = useState(0);
@@ -29,6 +31,7 @@ export function ScenePlayer({
   const [finished, setFinished] = useState(false);
   const [problem, setProblem] = useState(false);
   const [muted, setMuted] = useState(false);
+  const player = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const scene = scenes[index]!;
   const last = index === scenes.length - 1;
@@ -62,13 +65,13 @@ export function ScenePlayer({
     el.play().catch((e: unknown) => {
       if (e instanceof DOMException && e.name === "AbortError") return;
       setPlaying(false);
+      setStarted(false);
       setProblem(true);
     });
   }, [playing, index]);
 
   function toggle() {
     setStarted(true);
-    setProblem(false);
     if (!playing && finished) {
       setIndex(0);
       setProgress(0);
@@ -78,14 +81,22 @@ export function ScenePlayer({
   }
 
   return (
-    <section aria-label={label} className="lesson panel overflow-hidden !p-0" data-playing={playing} data-started={started}>
+    <section
+      ref={player}
+      tabIndex={-1}
+      aria-label={label}
+      className="lesson panel overflow-hidden !p-0"
+      data-playing={playing}
+      data-started={started}
+    >
       <div key={scene.id}>{art(scene.id, progress)}</div>
-      {recording && (
+      {recording && !problem && (
         <audio
           ref={audio}
           muted={muted}
           onError={() => {
             setProblem(true);
+            setStarted(false);
             setPlaying(false);
           }}
           src={recording(scene.id)}
@@ -97,7 +108,7 @@ export function ScenePlayer({
           onEnded={ended}
         />
       )}
-      <div className="grid gap-3 px-4 pb-5 sm:px-6">
+      <div className="grid gap-2 px-3 pb-4 sm:gap-3 sm:px-6">
         <div role="group" aria-label="מעבר בין חלקי הסרטון" className="flex gap-1">
           {scenes.map((part, i) => (
             <button
@@ -105,14 +116,14 @@ export function ScenePlayer({
               key={part.id}
               className="group flex h-11 flex-1 items-center"
               title={part.title}
-              aria-label={part.title}
+              aria-label={`חלק ${i + 1} · ${part.title}`}
               aria-current={i === index ? "step" : undefined}
               onClick={() => go(i)}
             >
               <span
                 className={`h-1.5 w-full rounded-full group-hover:bg-sun ${i <= index ? "bg-brand" : "bg-line"}`}
                 style={
-                  i === index && recording && started
+                  i === index && recording && !problem && started
                     ? {
                         background: `linear-gradient(to left,var(--color-brand) ${progress * 100}%,var(--color-line) ${progress * 100}%)`,
                       }
@@ -122,60 +133,74 @@ export function ScenePlayer({
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" className="btn btn-main me-auto !px-4" onClick={toggle}>
-            <Icon name={playing ? "pause" : "play"} />
-            {playing ? "עצירה" : finished ? "שוב" : started ? "המשך" : recording ? "הפעלה עם קול" : "הפעלה"}
-          </button>
-          <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index - 1)} disabled={index === 0}>
-            <Icon name="right" size={17} />
-            <span className="sr-only sm:not-sr-only">הקודם</span>
-          </button>
-          <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index + 1)} disabled={last}>
-            <span className="sr-only sm:not-sr-only">הבא</span>
-            <Icon name="left" size={17} />
-          </button>
-        </div>
-        <div className="min-h-36 sm:min-h-32" aria-live={playing ? "off" : "polite"}>
-          <p className="mb-1 text-sm font-medium text-brand">
-            חלק {index + 1} מתוך {scenes.length}
-          </p>
-          <h2>{scene.title}</h2>
-          <p className="mt-2 text-soft sm:text-lg">{scene.text}</p>
-        </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {recording && (
-            <button
-              type="button"
-              className="link min-h-11 justify-self-start"
-              aria-pressed={muted}
-              onClick={() => setMuted(!muted)}
-            >
+          <button type="button" className={`btn ${last && nextAction && !playing ? "btn-quiet" : "btn-main"} !px-4`} onClick={toggle}>
+            <Icon name={playing ? "pause" : "play"} />
+            {playing
+              ? "עצירה"
+              : finished
+                ? "שוב"
+                : started
+                  ? "המשך"
+                  : recording && !muted && !problem
+                    ? "הפעלה עם קול"
+                    : "הפעלה ללא קול"}
+          </button>
+          {recording && !problem && (
+            <button type="button" className="link min-h-11 justify-self-start" onClick={() => setMuted(!muted)}>
               {muted ? "הפעלת קול" : "השתקה"}
             </button>
           )}
-          {practicePath && (
-            <Link className="action-link" href={practicePath + "#" + scene.id}>
-              לתרגול הפרק <Icon name="left" size={17} />
-            </Link>
-          )}
         </div>
+        <div className="scene-steps flex flex-wrap items-center justify-between gap-1">
+          <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index - 1)} disabled={index === 0}>
+            <Icon name="right" size={17} />
+            <span>הקודם</span>
+          </button>
+          <span className="text-sm font-medium text-brand">
+            חלק {index + 1} מתוך {scenes.length}
+          </span>
+          <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index + 1)} disabled={last}>
+            <span>הבא</span>
+            <Icon name="left" size={17} />
+          </button>
+        </div>
+        {problem && (
+          <p role="alert" className="text-alert">
+            הקול לא זמין. אפשר לקרוא ולעבור בין החלקים או להפעיל ללא קול.
+          </p>
+        )}
+
+        <div aria-live={playing ? "off" : "polite"}>
+          <h2>{scene.title}</h2>
+          <p className="mt-1 text-soft sm:text-lg">{scene.text}</p>
+        </div>
+        {last && nextAction}
+        {practicePath && (
+          <Link className="action-link" href={practicePath + "#" + scene.id}>
+            לתרגול הפרק <Icon name="left" size={17} />
+          </Link>
+        )}
         <details className="border-t border-line pt-3">
           <summary className="font-medium text-brand-deep">התמליל המלא</summary>
           {scenes.map((part, i) => (
             <div key={part.id} className="mt-3">
-              <button className="link" onClick={() => go(i)} type="button">
+              <button
+                className="link min-h-11"
+                onClick={() => {
+                  go(i);
+                  player.current?.focus({ preventScroll: true });
+                  player.current?.scrollIntoView({ block: "start", behavior: "instant" });
+                }}
+                type="button"
+              >
                 {part.title}
               </button>
               <p>{part.text}</p>
             </div>
           ))}
         </details>
-        {problem && (
-          <p role="alert" className="text-alert">
-            לא הצלחנו להפעיל את הקול. אפשר לקרוא את הטקסט ולעבור בין החלקים.
-          </p>
-        )}
+        {!last && nextAction && <div className="grid">{nextAction}</div>}
       </div>
     </section>
   );

@@ -56,11 +56,11 @@ export default function Home() {
                 </svg>
               </span>
             </h1>
-            <p>הכירו את ארבע המשאבות, נסו אותן במצבים מחיי היום־יום וגלו מה חשוב לכם לפני הפגישה במרפאה.</p>
+            <p>משאבת אינסולין היא מכשיר קטן שנושאים על הגוף. היא מזרימה אינסולין מתחת לעור לאורך היום והלילה.</p>
             <div className={styles.actions}>
               <Link href="/learn" className="btn btn-main">
                 <Icon name="play" />
-                איך משאבה עובדת?
+                איך משאבה עובדת? · כדקה
               </Link>
               <Link href="/compare" className={styles.watch}>
                 כבר מכירים? להשוואה <Icon name="left" size={19} />
@@ -113,8 +113,8 @@ export default function Home() {
             למדריכים ולתרגול בכל דגם <Icon name="left" />
           </Link>
           <SizeLineup pumps={PUMPS} />
-          <Link href="/compare" className="btn btn-main">
-            להשוואה המלאה <Icon name="left" />
+          <Link href="/compare?topic=size" className="btn btn-main">
+            להשוואת גודל ומשקל <Icon name="left" />
           </Link>
         </section>
       </div>

@@ -39,7 +39,10 @@ function instruction(s: Instrument, next: string, task: Task) {
     const action = keyName[next as Key] || labels[next];
     if (s.screen === "panel" && s.panel === "guard" && next === "select") return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
     if (s.screen === "bolus" && s.cursor === 0) return "לחצו במרכז כדי לערוך את שורת הפחמימות בדוגמה.";
-    if (s.screen === "carbs") return "הדוגמה מתחילה ב־33 גרם. הגיעו ל־36 בעזרת החץ למעלה ולחצו על הכפתור המרכזי.";
+    if (s.screen === "carbs")
+      return next === "select"
+        ? "הגעתם ל־" + sample + " גרם פחמימות. לחצו במרכז לאישור."
+        : "בדוגמה יש " + sample + " גרם פחמימות. כרגע מוצגים " + (s.digits || "0") + ". לחצו על החץ למעלה.";
     if (s.screen === "menu")
       return (
         "בתפריט חפשו את " + (task === "meal" ? "סמל בקבוקון האינסולין" : "המגן של SmartGuard") + ". הכפתור הבא הוא ״" + action + "״."
@@ -50,7 +53,16 @@ function instruction(s: Instrument, next: string, task: Task) {
   if (s.id === "tandem-mobi" && (next === "exercise" || next === "sleep"))
     return "הפעלת המתג משנה את המצב מיד. בחרו " + (next === "exercise" ? "Exercise" : "Sleep") + ".";
   if (next === "back") return "חזרו למסך הקודם כדי להמשיך בשיעור.";
-  if (next === "bolus" && !s.id.startsWith("omnipod")) return "לחצו על Bolus בתחתית המסך.";
+  if (next === "bolus")
+    return s.id === "omnipod-5"
+      ? "לפתיחת מחשבון הארוחה לחצו על הכפתור הסגול עם סמל הבקבוקון."
+      : "לפתיחת מחשבון הארוחה לחצו על Bolus בתחתית המסך.";
+  if (next === "carbs")
+    return s.id === "omnipod-5"
+      ? "לחצו על שדה הפחמימות כדי להזין את הכמות בארוחה לדוגמה."
+      : "לחצו על Carbs כדי להזין את כמות הפחמימות בארוחה לדוגמה.";
+  if (s.screen === "carbs" && next === "accept") return "בדקו שמופיעים " + sample + " גרם פחמימות ולחצו על סימן האישור ✓.";
+  if (s.screen === "carbs" && /^\d$/.test(next)) return "בארוחה לדוגמה יש " + sample + " גרם פחמימות. לחצו על הספרה " + next + ".";
   if (next === "review")
     return s.id === "tandem-tslim"
       ? "לחצו על סימן האישור הכחול."
@@ -161,7 +173,7 @@ export function DeviceConsole({
   const lab = useRef<HTMLElement>(null);
   // Keep the highlighted button and its instruction together on small screens.
   useEffect(() => {
-    if (!task || !coach || !window.matchMedia("(max-width: 840px)").matches) return;
+    if (!task || (!coach && !completed) || !window.matchMedia("(max-width: 840px)").matches) return;
     const frame = requestAnimationFrame(() => {
       const root = lab.current;
       const cue = root?.querySelector(".tip");
@@ -178,7 +190,7 @@ export function DeviceConsole({
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [task, coach, next, completed, p.id]);
+  }, [task, coach, next, completed, p.id, s.notice]);
   const goal =
     task === "meal"
       ? "פתחו את מחשבון הארוחה ובדקו את מסך הסיכום. בדוגמה יש " + sample + " גרם פחמימות."
@@ -229,6 +241,9 @@ export function DeviceConsole({
               <div className="note">
                 <strong>התרגול הושלם</strong>
                 <p>{scenarios[task].summary}</p>
+                <button className="btn btn-main mt-3" onClick={onOptions}>
+                  לבחירת תרגול נוסף
+                </button>
               </div>
             ) : (
               <>
@@ -248,14 +263,20 @@ export function DeviceConsole({
                 פתיחת התפריטים בסימולטור החופשי
               </button>
             )}
-            {task && s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
+            {task && (!coach || !next) && s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
           </div>
         </div>
         {task && coach && next && (
           <div className="tip" role="status">
             <span className="cue-label">
-              <bdi>{p.short}</bdi> · {tasks[task]} · הדמיה בלבד
+              <span>
+                <bdi>{p.short}</bdi> · {tasks[task]} · הדמיה בלבד
+              </span>
+              <button type="button" className="link" onClick={onOptions}>
+                שינוי תרגול
+              </button>
             </span>
+            {s.notice && <p className="font-medium text-alert">{s.notice}</p>}
             {instruction(s, next, task)}
           </div>
         )}

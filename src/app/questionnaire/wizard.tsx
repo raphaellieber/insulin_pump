@@ -13,6 +13,7 @@ type Props = {
   migrated?: boolean;
   pilot?: boolean;
   onReset?: () => void;
+  onExample?: () => void;
   reviewFirst?: boolean;
 } & (
   | { preview: true; save?: never; submit?: never }
@@ -23,7 +24,19 @@ type Props = {
     }
 );
 
-export function Wizard({ revision, saved, save, submit, firstName, migrated, preview, pilot, onReset, reviewFirst }: Props) {
+export function Wizard({
+  revision,
+  saved,
+  save,
+  submit,
+  firstName,
+  migrated,
+  preview,
+  pilot,
+  onReset,
+  onExample,
+  reviewFirst,
+}: Props) {
   const current = useRef(revision);
   const [answers, setAnswers] = useState<Answers>(saved);
   const [step, setStep] = useState(reviewFirst ? visibleQuestions(saved).length : START);
@@ -38,13 +51,16 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
 
   // Move focus to the new heading so keyboard and screen reader users follow the change of screen.
   useEffect(() => {
-    if (step === START || pending || failed) return;
+    if (pending || failed) return;
     const row = returnTo.current;
     const editButton = row !== null && document.getElementById("edit-answer-" + row);
     if (editButton) {
       editButton.focus();
       returnTo.current = null;
-    } else heading.current?.focus();
+    } else {
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }, [step, pending, failed]);
 
   const QUESTIONS = visibleQuestions(answers);
@@ -53,15 +69,16 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
   const [extras, setExtras] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  function next() {
+  function next(skip = false) {
     if (!q) return;
-    const value = answers[q.id];
+    const value = skip ? "skip" : answers[q.id];
     if (value == null) return setStep(step + 1);
     start(async () => {
       const { ok } = preview ? { ok: true } : await save(current.current, q.id, value).catch(() => ({ ok: false }));
       setFailed(!ok);
       if (ok) {
         current.current++;
+        if (skip) setAnswers(withAnswer(answers, q.id, value));
         const savedNow = withAnswer(stored, q.id, value);
         setStored(savedNow);
         const missingIndex = visibleQuestions(savedNow).findIndex((item) => !savedNow[item.id]);
@@ -84,7 +101,9 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
     const first = QUESTIONS.findIndex((item) => !stored[item.id]);
     return (
       <div className="wrap grid max-w-xl gap-5 welcome !pt-6">
-        <h1>{pilot ? "שאלון לדוגמה למבוגרים" : <>שלום {firstName}</>}</h1>
+        <h1 ref={heading} tabIndex={-1} className="outline-none">
+          {pilot ? "שאלון לדוגמה למבוגרים" : <>שלום {firstName}</>}
+        </h1>
         <div className="grid gap-3 text-lg">
           <p>
             עד 13 שאלות יעזרו לכם להתכונן לפגישה במרפאה. {pilot ? "אפשר לערוך את התשובות גם בסוף." : "אפשר לשנות כל תשובה עד השליחה."}
@@ -105,6 +124,11 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
         <button type="button" className="btn btn-main justify-self-start" onClick={() => setStep(first === -1 ? REVIEW : first)}>
           {resume ? "המשך מהמקום שבו עצרתי" : "מתחילים"}
         </button>
+        {onExample && !resume && (
+          <button type="button" className="btn btn-quiet justify-self-start" onClick={onExample}>
+            הצגת סיכום לדוגמה בלי למלא שאלון
+          </button>
+        )}
         <Link href={preview ? "/learn" : "/learn?from=questionnaire"} className="link justify-self-start py-1">
           איך משאבה עובדת? סרטון של כדקה
         </Link>
@@ -141,6 +165,12 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
         <h1 ref={heading} tabIndex={-1} className="outline-none">
           {pilot ? "בדיקת התשובות" : "רגע לפני ששולחים"}
         </h1>
+        <p>
+          אפשר לשנות כל תשובה. בסוף הרשימה אפשר להוסיף העדפות {pilot ? "ולראות סיכום עם שאלות לפגישה." : "ולשלוח את השאלון למרפאה."}{" "}
+          <a className="link inline-flex min-h-11 items-center" href="#review-end">
+            לסוף הרשימה
+          </a>
+        </p>
         <ul className="panel divide-y divide-line !py-0">
           {QUESTIONS.map((item, i) => (
             <li key={item.id} className="flex items-start justify-between gap-4 py-3">
@@ -166,7 +196,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
             </li>
           ))}
         </ul>
-        <details className="panel" open={extras} onToggle={(e) => setExtras(e.currentTarget.open)}>
+        <details id="review-end" className="panel" open={extras} onToggle={(e) => setExtras(e.currentTarget.open)}>
           <summary className="cursor-pointer font-semibold">
             {pilot ? "עוד העדפות לדוגמה (לא חובה)" : "עוד דברים שחשוב לספר לצוות (לא חובה)"}
           </summary>
@@ -200,7 +230,8 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
     );
   }
 
-  const help = q.help;
+  const optional = q.options.some((option) => option.value === "skip");
+  const skip = optional && (!answers[q.id] || answers[q.id] === "skip");
   return (
     <div className="wrap grid max-w-xl gap-6 survey">
       <div className="grid gap-2">
@@ -214,16 +245,21 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
             </button>
           )}
         </div>
+        {pilot && <p className="text-sm font-medium text-brand-deep">הדגמה · השתמשו בפרטים בדויים בלבד</p>}
         <progress value={step + 1} max={QUESTIONS.length} className="bar" aria-label="התקדמות בשאלון" />
       </div>
       <div className="grid gap-2">
         <h1 ref={heading} tabIndex={-1} id={"question-" + q.id} className="!text-2xl outline-none sm:!text-3xl">
           {q.title}
         </h1>
-        {help && <p className="text-soft">{help}</p>}
+        {q.help && <p className="text-soft">{q.help}</p>}
       </div>
       <fieldset disabled={pending}>
-        <Field q={q} value={answers[q.id]} onChange={(v) => setAnswers(withAnswer(answers, q.id, v))} />
+        <Field
+          q={optional ? { ...q, options: q.options.filter((o) => o.value !== "skip") } : q}
+          value={answers[q.id]}
+          onChange={(v) => setAnswers(withAnswer(answers, q.id, v))}
+        />
       </fieldset>
       {failed && (
         <p role="alert" className="text-alert">
@@ -247,9 +283,19 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
         >
           {editing ? "ביטול וחזרה לסיכום" : "חזרה"}
         </button>
-        <button type="button" className="btn btn-main flex-1" onClick={next} disabled={pending || (!q.text && !answers[q.id]?.length)}>
-          {pending ? "שומרים…" : editing ? "שמירת השינוי" : "המשך"}
+        <button
+          type="button"
+          className="btn btn-main flex-1"
+          onClick={() => next(skip)}
+          disabled={pending || (!skip && !q.text && !answers[q.id]?.length)}
+        >
+          {pending ? "שומרים…" : skip ? "דילוג על השאלה" : editing ? "שמירת השינוי" : "המשך"}
         </button>
+        {optional && !skip && (
+          <button className="link min-h-11" type="button" disabled={pending} onClick={() => next(true)}>
+            דילוג על השאלה
+          </button>
+        )}
       </div>
     </div>
   );

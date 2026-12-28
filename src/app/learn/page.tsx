@@ -1,5 +1,5 @@
 import { JourneyArt } from "@/components/journey-art";
-import { PageIntro } from "@/components/coast";
+import { PUMPS } from "@/lib/pumps";
 import { Paused } from "@/components/paused";
 import { allRecorded } from "@/lib/recording";
 import recordings from "@/lib/recordings.json";
@@ -9,17 +9,15 @@ import { LessonPlayer } from "@/components/lesson-player";
 import { Icon } from "@/components/icon";
 import { SCENES, TOPICS } from "@/lib/lesson";
 
-export const metadata: Metadata = { title: "איך משאבת אינסולין עובדת? | elevenlabs.io" };
+export const metadata: Metadata = { title: "איך משאבת אינסולין עובדת?" };
 
 export default async function Learn({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const returning = (await searchParams).from === "questionnaire";
   if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
-    <div className="wrap grid items-start gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
+    <div className="wrap grid items-start gap-4 !pt-4 sm:gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
       <div className="flex items-center justify-between lg:col-span-2">
-        <PageIntro label="סרטון היכרות">
-          <h1>איך משאבת אינסולין עובדת?</h1>
-        </PageIntro>
+        <h1 className="max-sm:!text-2xl">איך משאבת אינסולין עובדת?</h1>
         <JourneyArt art="video" className="hidden sm:block" />
       </div>
       <div className="grid gap-4">
@@ -28,10 +26,11 @@ export default async function Learn({ searchParams }: { searchParams: Promise<{ 
             חזרה לשאלון <Icon name="left" />
           </Link>
         )}
-        <LessonPlayer voiced={allRecorded(SCENES, "", recordings)} />
-        <Link href={returning ? "/questionnaire" : "/compare"} className="btn btn-main">
-          {returning ? "חזרה לשאלון" : "להשוואת המשאבות"} <Icon name="left" />
-        </Link>
+        <LessonPlayer voiced={allRecorded(SCENES, "", recordings)}>
+          <Link href={returning ? "/questionnaire" : "/compare"} className="btn btn-main lesson-next">
+            {returning ? "חזרה לשאלון" : "להשוואת המשאבות"} <Icon name="left" />
+          </Link>
+        </LessonPlayer>
       </div>
       <section aria-labelledby="daily" className="grid gap-4">
         <h2 id="daily" className="scroll-mt-8">
@@ -53,6 +52,16 @@ export default async function Learn({ searchParams }: { searchParams: Promise<{ 
                 {t.text.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
+                {t.title === "תקלה וגיבוי" && (
+                  <>
+                    <h3>מה בודקים בכל דגם?</h3>
+                    {PUMPS.map((pump) => (
+                      <Link key={pump.id} className="action-link" href={"/pumps/" + pump.id + "#backup"}>
+                        <bdi>{pump.short}</bdi> <Icon name="left" />
+                      </Link>
+                    ))}
+                  </>
+                )}
                 {t.title === "מקלחת, בריכה וים" && (
                   <Link href="/compare?topic=water" className="action-link">
                     להשוואה בנושא שחייה ומים <Icon name="left" />
