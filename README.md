@@ -44,7 +44,9 @@ On Windows, `npm run narration` creates local speech previews in `test-results/w
 
 ## Device practice and animated chapters
 
-The public practice routes use only fictional examples. They never pair with a device, read real glucose, calculate a dose or transmit a command. Guided meals use a preset value. The MiniMed exercise starts close to that value to keep the number of presses manageable. Free practice accepts fictional carbohydrate entries. Finishing a review logs a simulated meal. The same scripted glucose curve plays regardless of the amount.
+The public practice routes use only fictional examples. They never pair with a device, read real glucose, calculate a dose or transmit a command. Guided meals use a preset value. The MiniMed exercise starts close to that value to keep the number of presses manageable. An optional experiment after the meal lesson compares two fictional sensor histories as time and insulin sensitivity change.
+
+Freestyle starts with a [virtual patient](docs/virtual-patients.md). The amount of fictional carbohydrate affects the glucose curve. At meal review, food alone is the default. A virtual bolus is a separate choice, also available independently in the patient panel. The paired comparison repeats the same background delivery, food and activity without boluses. Mass, sensitivity and digestion presets are teaching examples. Never use the model to choose a dose or predict an individual's response.
 
 The [manufacturer simulator review](docs/manufacturer-simulators.md) records which demos we could test, regional differences to check and the comparisons behind our controls. In free practice, use the Hebrew control guide above the device to highlight home screen features. Each model also links to its manufacturer's simulator page.
 
@@ -52,7 +54,7 @@ The [manufacturer simulator review](docs/manufacturer-simulators.md) records whi
 
 **Freestyle** opens directly at `/pumps/minimed-780g/practice#free` or from either mode switch. A staff chapter starts with its example already loaded. Users can explore other controls without following that chapter's sequence. Switching modes pauses the inactive exercise and preserves each model's place while the page is mounted. A checkpoint lasts until leaving that Freestyle view. Reloading clears practice progress.
 
-The shared clock adds a fictional sample every five simulated minutes. Choose 1×, 50× or 200×, pause or advance by hand. Automatic events repeat daily. A custom trace takes priority over scheduled events until it ends. The monitor can inspect up to 24 hours, with missing readings excluded from percentages. No insulin response, glucose prediction or clinical alarm timing is modeled. The simulator pauses playback in a hidden tab.
+The shared clock adds a fictional sample every five simulated minutes. Choose 1×, 50× or 200×, pause or advance by hand. Automatic events repeat daily. Starting a scripted rise, fall or custom trace ends the physiology run. Save a checkpoint first to return to the same virtual patient. The monitor can inspect up to 24 hours, with missing readings excluded from percentages. The model omits manufacturer dosing algorithms and clinical alarm timing. The simulator pauses playback in a hidden tab.
 
 - The screen state and guidance are in `src/lib/instrument.ts`. The instrument controls are in `src/components/instrument.tsx` and `src/app/instrument.css`. The physical profiles are drawn in `pump-shape.tsx`.
 - The meal and automation scenes in `screen-story.tsx` reuse the instrument view and advance with the narration. The remaining daily-life scenes use `pump-scene.tsx`. Direct links support a chapter fragment, for example `/pumps/tandem-mobi/practice#sleep`.

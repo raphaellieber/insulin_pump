@@ -552,7 +552,7 @@ export function menuFor(s: Instrument): Menu {
     case "supplyHistory": {
       const meals = s.panel === "mealHistory";
       const rows = s.log
-        .filter((e) => (meals ? e.text.includes("ארוחה לדוגמה") : e.text.includes("החלפת")))
+        .filter((e) => (meals ? e.text.includes("ארוחה לדוגמה") || e.text.startsWith("בולוס מדומה") : e.text.includes("החלפת")))
         .map((e, i) => row("entry-" + i, pumpClock(s, e.minute) + " · " + e.text));
       return display(meals ? "Bolus History" : "Load History", ...(rows.length ? rows : [row("empty", "No events")]));
     }

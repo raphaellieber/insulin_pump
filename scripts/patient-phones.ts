@@ -91,8 +91,13 @@ export async function checkPatientPhones(browser: Browser, base: string) {
       await key.tap();
     }
     await page.locator(".brief .note").waitFor();
-    await page.locator(".finish-lesson summary").tap();
-    assert.ok(await page.locator(".finish-lesson details p").isVisible());
+    await page.locator(".finish-lesson details:first-child summary").tap();
+    assert.ok(await page.locator(".finish-lesson details:first-child p").isVisible());
+    await page.locator(".meal-comparison summary").tap();
+    await page.locator(".meal-comparison input").fill("120");
+    const readings = await page.locator(".lesson-pair b").allTextContents();
+    assert.ok(parseInt(readings[0]!) < parseInt(readings[1]!));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.locator(".finish-lesson .btn-main").tap();
     assert.ok(page.url().endsWith("#auto"));
     assert.match(await page.locator(".course-count").innerText(), /1 מתוך 8/);
@@ -116,7 +121,7 @@ export async function checkPatientPhones(browser: Browser, base: string) {
     await page.clock.fastForward(1500);
     await page.locator(".telemetry time", { hasText: "12:40" }).waitFor();
     assert.deepEqual(errors, []);
-    console.log("ok   five phone journeys with enlarged text, manual reading, swimming, draft recovery guided keys and monitor playback");
+    console.log("ok   five phone journeys with enlarged text, manual reading, swimming, draft recovery, guided keys, insulin comparison and monitor playback");
   } finally {
     await page.close();
   }

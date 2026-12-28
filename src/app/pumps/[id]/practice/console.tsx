@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import Link from "next/link";
+import { MealPulse } from "@/components/virtual-patient";
 import { SimulationControls, DeviceEvents, PracticeCases } from "@/components/simulation-controls";
 import { acknowledge, durationLabel, advance, record, status, tickMs, trend, value } from "@/lib/simulation";
 import { trainingStage } from "@/lib/training";
@@ -380,7 +381,7 @@ export function DeviceConsole({
               <button onClick={() => jump(".instrument")}>
                 מכשיר<bdi>{pumpClock(s)}</bdi>
               </button>
-              <button onClick={() => jump(".scene-switch")}>אירועים</button>
+              <button onClick={() => jump(".virtual-patient")}>אירועים</button>
               <button onClick={() => jump(".device-events")}>יומן</button>
             </nav>
             <SimulationControls state={s} update={update} />
@@ -553,14 +554,17 @@ export function DeviceConsole({
           </div>
         )}
         <InstrumentView key={s.id} state={s} update={press} hint={tip?.[0] ?? (coach ? next : "")} />
-        {!task && ["bolus", "carbs", "review"].includes(s.screen) && (
+        {!task && s.patient && s.screen === "review" && <MealPulse state={s} update={update} />}
+        {!task && (s.patient ? ["bolus", "carbs"] : ["bolus", "carbs", "review"]).includes(s.screen) && (
           <p className="bench-message" dir="rtl">
-            אפשר להזין כמות פחמימות בדויה. כל ארוחה תפעיל את אותו גרף לדוגמה, ללא חישוב מינון.
+            {s.patient
+              ? "הזינו כמות פחמימות בדויה. במסך הסקירה תוכלו להוסיף בולוס מדומה מתחת למכשיר."
+              : "תרגיל גרף בלבד · אין הדמיית ספיגה או השפעת אינסולין."}
           </p>
         )}
         {!task && s.screen === "done" && (
           <p className="bench-message" dir="rtl">
-            התרגול הסתיים. לא חושב מינון ולא ניתן אינסולין.
+            התרגול הסתיים. הארוחה נרשמה בדוגמה בלבד. לא ניתן אינסולין אמיתי.
           </p>
         )}
         {!task && s.notice && (

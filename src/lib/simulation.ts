@@ -2,8 +2,20 @@ import type { CaseId } from "./practice-cases";
 import { defaults, type Choice } from "./pump-preferences";
 import type { Instrument, Mode, Signal } from "./instrument";
 
-// Fictional playback only. These curves never depend on a dose, body metric,
-// carb amount or therapy setting. The menus and chart share one five-minute clock.
+import {
+  bolus,
+  createPatient,
+  displayGlucose,
+  eat,
+  progressPatient,
+  referencePatient,
+  walk,
+  type Patient,
+  type Pulse,
+  type Traits,
+} from "./physiology";
+
+// Scripted curves for guided lessons and explicit graph drills only.
 export const scenarios = {
   routine: { label: "שגרה", curve: [124, 126, 127, 131, 133, 129, 126, 121, 116, 113, 117, 120] },
   meal: {
@@ -39,6 +51,9 @@ export function initialSimulation(live: boolean, minute = 12 * 60 + 30) {
   });
   return {
     live,
+    patient: null as Patient | null,
+    traits: referencePatient,
+    mealPulse: 0 as 0 | Pulse,
     challenge: null as CaseId | null,
     startedAt: minute,
     checkedHistory: false,
@@ -149,17 +164,62 @@ export function acknowledge(s: Instrument, item?: LogItem): Instrument {
     cursor: s.screen === "panel" && s.panel === "alerts" ? 0 : s.cursor,
   };
 }
+export function withPatient(s: Instrument, traits: Traits = referencePatient): Instrument {
+  const glucose = s.readings.at(-1) ?? s.simulated;
+  return {
+    ...s,
+    traits,
+    simulated: glucose,
+    patient: { ...createPatient(traits, glucose), comparison: [s.signal === "missing" ? null : glucose] },
+    learning: false,
+    mealPulse: 0,
+    ramp: null,
+  };
+}
+
+export function hasFlow(s: Instrument) {
+  // The generic model reacts to explicit suspension. Supply indicators and Pod reminders
+  // are display exercises and cannot establish the timing of a real interruption.
+  return !s.suspended;
+}
+
+export function simulateBolus(s: Instrument, units: Pulse): Instrument {
+  if (!s.patient || !hasFlow(s) || s.learning) return s;
+  const patient = bolus(s.patient, units, s.minute);
+  if (patient === s.patient) return s;
+  return record({ ...s, patient }, "בולוס מדומה · " + units + " U");
+}
+
+function scripted(s: Instrument): Instrument {
+  return s.patient ? record({ ...s, patient: null, mealPulse: 0 }, "מעבר לתרגיל גרף · המודל הפיזיולוגי הסתיים") : s;
+}
+function food(s: Instrument, grams: number): Instrument {
+  if (!s.patient) return s;
+  return { ...s, patient: eat(s.patient, grams), mealTimes: [...s.mealTimes.slice(-59), s.minute] };
+}
+function dayEvent(s: Instrument, scenario: Scenario): Instrument {
+  if (!s.patient) return s;
+  if (scenario === "walk") return { ...s, patient: walk(s.patient) };
+  if (scenario === "meal") return food(s, 36);
+  return s;
+}
+
 export function startScene(s: Instrument, scenario: Scenario): Instrument {
   if (scenario === "night") {
     const local = (s.minute + s.prefs.offset) % 1440;
     if (local >= 360 && local < 1320) s = advance(s, (1320 - local) / 5);
   }
-  return record({ ...s, scenario, ramp: null, step: 0 }, scenarios[scenario].label);
+  if (scenario === "low" || scenario === "high") s = scripted(s);
+  s = dayEvent(s, scenario);
+  return record(
+    { ...s, scenario, ramp: null, step: 0 },
+    scenarios[scenario].label + (s.patient && scenario === "meal" ? " · 36 גרם" : ""),
+  );
 }
 export function rampTo(s: Instrument, to: number, minutes: number): Instrument {
   if (!Number.isInteger(to) || to < 40 || to > 400 || ![15, 30, 60, 120].includes(minutes)) return s;
   return record(
-    { ...s, scenario: "routine", step: 0, ramp: { from: s.simulated, to, start: s.minute, end: s.minute + minutes } },
+    { ...scripted(s), scenario: "routine", step: 0, ramp: { from: s.simulated, to, start: s.minute, end: s.minute + minutes } },
     "מסלול בדוי · " + to + " mg/dL בעוד " + minutes + " דקות",
   );
 }
@@ -170,8 +230,12 @@ export function connection(s: Instrument, signal: Signal): Instrument {
   const last = s.readings.at(-1) ?? s.simulated;
   // Keep the last received point. Only a missed sample creates a gap.
   const readings = missing ? s.readings : [...s.readings.slice(0, -1), last];
+  const patient =
+    !missing && s.patient && s.patient.comparison.at(-1) === null
+      ? { ...s.patient, comparison: [...s.patient.comparison.slice(0, -1), displayGlucose(s.patient.withoutBolus.sensor)] }
+      : s.patient;
   return record(
-    { ...s, signal, lost: 0, readings },
+    { ...s, patient, signal, lost: 0, readings },
     missing ? "אין נתוני חיישן" : "החיישן מחובר",
     missing && s.id.startsWith("tandem"),
   );
@@ -210,15 +274,24 @@ export function advance(state: Instrument, ticks = 1): Instrument {
     const before = value(s);
     const minute = s.minute + 5;
     const local = (minute + s.prefs.offset) % 1440;
+    const missing = s.signal === "missing";
+    // Finish the interval before applying a scheduled meal or walk at its endpoint.
+    const evolved = s.patient ? progressPatient(s.patient, hasFlow(s), missing) : null;
+    if (evolved) s = { ...s, patient: evolved };
     const event = s.dayRunning && dayPlan.find(([at]) => at === local);
-    if (event && !s.ramp) s = record({ ...s, minute, scenario: event[1], step: 0 }, "יום לדוגמה · " + event[2]);
+    if (event && !s.ramp) {
+      s = record(
+        { ...s, minute, scenario: event[1], step: 0 },
+        "יום לדוגמה · " + event[2] + (s.patient && event[1] === "meal" ? " · 36 גרם" : ""),
+      );
+      s = dayEvent(s, event[1]);
+    }
     let scenario = s.scenario,
       step = s.step + 1;
     if (step === scenarios[scenario].curve.length) {
       if (scenario !== "night" || (local >= 360 && local < 1320)) scenario = "routine";
       step = 0;
     }
-    const missing = s.signal === "missing";
     // Keep an independent hidden sample during gaps. Missing readings are never backfilled.
     const ramp = s.ramp;
     const baseline = scenarios[scenario].curve[step]!;
@@ -227,9 +300,12 @@ export function advance(state: Instrument, ticks = 1): Instrument {
     const calm = scenario === "routine" || scenario === "night";
     const limit = calm ? 6 : scenario === "low" ? 20 : 16;
     const delta = baseline + (calm ? ambient : 0) - s.simulated;
-    const simulated = ramp
-      ? Math.round(ramp.from + ((ramp.to - ramp.from) * (minute - ramp.start)) / (ramp.end - ramp.start))
-      : s.simulated + Math.max(-limit, Math.min(limit, delta));
+    const patient = s.patient;
+    const simulated = patient
+      ? displayGlucose(patient.body.sensor)
+      : ramp
+        ? Math.round(ramp.from + ((ramp.to - ramp.from) * (minute - ramp.start)) / (ramp.end - ramp.start))
+        : s.simulated + Math.max(-limit, Math.min(limit, delta));
     const next = missing ? null : simulated;
     const lost = missing ? s.lost + 5 : 0;
     const battery = Math.max(1, s.battery - Number(minute % 60 === 0));
@@ -245,6 +321,7 @@ export function advance(state: Instrument, ticks = 1): Instrument {
       battery,
       supply,
       simulated,
+      patient,
       ramp: ramp && minute < ramp.end ? ramp : null,
       readings: [...s.readings.slice(1), next],
     };
@@ -289,9 +366,11 @@ export function advance(state: Instrument, ticks = 1): Instrument {
 }
 export function logMeal(s: Instrument) {
   if (s.suspended) return { ...s, notice: "ההדגמה מושהית. חזרו לתפריט כדי לחדש אותה." };
-  return record(
+  const meal = record(
     {
       ...s,
+      patient: s.patient ? eat(s.patient, Number(s.digits)) : null,
+      mealPulse: 0,
       scenario: "meal",
       ramp: null,
       step: 0,
@@ -301,4 +380,5 @@ export function logMeal(s: Instrument) {
     },
     "ארוחה לדוגמה · " + s.digits + " גרם",
   );
+  return s.mealPulse ? simulateBolus(meal, s.mealPulse) : meal;
 }

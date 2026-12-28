@@ -2,10 +2,12 @@
 import { useMemo, useLayoutEffect, useRef, useState } from "react";
 import type { StaffGuide } from "@/lib/staff-knowledge";
 import type { PumpId } from "@/lib/pump-types";
+import { withPatient } from "@/lib/simulation";
 import { atStep, walkthrough } from "@/lib/staff-walkthrough";
 import type { Instrument } from "@/lib/instrument";
 import { findPump } from "@/lib/pumps";
 import { DeviceConsole } from "@/app/pumps/[id]/practice/console";
+import { MealComparison } from "./virtual-patient";
 import { PracticeMode } from "./practice-mode";
 import { InstrumentView } from "./instrument";
 import { Icon } from "./icon";
@@ -26,7 +28,12 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
   const key = device + mode;
   const plan = useMemo(() => walkthrough(device, topic), [device, topic]);
   const guided = mode === "learn";
-  const initial = { s: { ...plan.start, learning: guided, speed: 1 }, step: 0, mistake: false, demo: false };
+  const initial = {
+    s: { ...(guided ? plan.start : withPatient(plan.start)), learning: guided, speed: 1 },
+    step: 0,
+    mistake: false,
+    demo: false,
+  };
   const session = sessions[key] ?? initial;
   const { s, step, mistake, demo } = session;
   const current = plan.steps[step];
@@ -172,6 +179,7 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
             {!current && <button onClick={() => setMode("practice")}>נסו בלי הכוונה</button>}
           </div>
           <div className="lab-explanation">
+            {!current && topic === "meal" && <MealComparison />}
             {s.notice && <p role="status">{s.notice}</p>}
             {hints && (
               <ol ref={list} className="lab-steps" aria-label="שלבי התרגול">

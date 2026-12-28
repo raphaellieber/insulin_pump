@@ -1,4 +1,5 @@
 "use client";
+import { withPatient } from "@/lib/simulation";
 import { PracticeMode, FinishLesson } from "@/components/practice-mode";
 import { meter, achieved, type Instrument } from "@/lib/instrument";
 import { curriculum, nextLesson } from "@/lib/training";
@@ -32,7 +33,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   const [equipment, setEquipment] = useState<Record<string, number>>({});
   const sessionKey = model + (free ? "free" : task);
   const stack = lessons[sessionKey] ?? [];
-  const s = stack.at(-1) ?? { ...meter(model, true), learning: !free };
+  const s = stack.at(-1) ?? (free ? withPatient(meter(model, true)) : { ...meter(model, true), learning: true });
   const index = equipment[model + task] ?? 0;
   const done = completed[model] ?? [];
   const next = nextLesson(done, task);

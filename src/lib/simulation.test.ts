@@ -1,7 +1,7 @@
 import { beginCase, reviewCase } from "./practice-cases";
 import { it, expect } from "vitest";
 import { back, digit, go, meter, miniPress, setMode, setSignal, type Instrument } from "./instrument";
-import { advance, durationLabel, rangeStats, timeLabel, value, startScene, status } from "./simulation";
+import { advance, durationLabel, rangeStats, timeLabel, value, startScene, status, withPatient } from "./simulation";
 import { menuFor, openPanel, type Panel } from "./device-menu";
 import { PUMPS } from "./pumps";
 
@@ -11,19 +11,19 @@ function pick(s: Instrument, key: string) {
   return row!.run!();
 }
 
-it.each(PUMPS)("$id keeps free practice independent from guided practice and uses the same meal trace for any example", (p) => {
+it.each(PUMPS)("$id models the amount entered in freestyle and keeps guided entries fixed", (p) => {
   const meal = (n: string) => {
-    const s = go(meter(p.id, true), "carbs");
+    const s = go(withPatient(meter(p.id, true)), "carbs");
     const filled = n.split("").reduce(digit, s);
     expect(filled.digits).toBe(n);
     return advance(go(go(filled, "review"), "done"), 7);
   };
   const a = meal("18"),
     b = meal("120");
-  expect(a.readings).toEqual(b.readings);
-  expect(value(a)).toBeGreaterThan(180);
-  expect(a.log[1]?.text).toContain("18");
-  expect(a.unread).toBe(1);
+  expect(value(b)).toBeGreaterThan(value(a)!);
+  expect(value(a)).toBeGreaterThan(124);
+  expect(a.log[0]?.text).toContain("18");
+  expect(b.unread).toBe(1);
   expect(digit(go(meter(p.id), "carbs"), "1").digits).toBe("");
 });
 
@@ -222,8 +222,8 @@ it.each(PUMPS)("restores a cancelled carb edit on $id without adding a meal", (p
   }
 });
 
-it.each(PUMPS)("$id reviews actions in separate practice cases without assuming a treatment response", (p) => {
-  const base = { ...meter(p.id, true), speed: 0 };
+it.each(PUMPS)("$id resets the virtual patient between independent cases", (p) => {
+  const base = { ...withPatient(meter(p.id, true)), speed: 0 };
   const meal = beginCase(base, "meal");
   expect(meal.mealTimes).toHaveLength(1);
   expect(reviewCase(go({ ...meal, digits: "36" }, "done"))).toContain("שתי ארוחות");

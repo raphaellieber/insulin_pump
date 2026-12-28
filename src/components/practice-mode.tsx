@@ -1,3 +1,4 @@
+import { MealComparison } from "./virtual-patient";
 import { Icon } from "./icon";
 import { tasks, type Task } from "@/lib/practice";
 import { reflection } from "@/lib/training";
@@ -41,6 +42,7 @@ export function FinishLesson({
         <summary>{question}</summary>
         <p>{answer}</p>
       </details>
+      {task === "meal" && <MealComparison />}
       <div>
         {next ? (
           <button className="btn btn-main" onClick={() => choose(next)}>

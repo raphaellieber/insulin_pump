@@ -478,8 +478,41 @@ try {
       check("Mobi has two status lights", (await bench.locator("[data-lit=true] .light-a,[data-lit=true] .light-b").count()) === 2);
       await phone.getByLabel("הטלפון זמין").check();
     }
-    for (const key of meal) await hit(key);
+    await phone.getByRole("button", { name: "עצירת השעון" }).click();
+    await phone.getByRole("button", { name: "שמירת נקודת חזרה" }).click();
+    for (const key of meal.slice(0, -1)) await hit(key);
+    await bench.locator('[data-meal-pulse="2"]').click();
+    check("no virtual bolus before confirmation " + p.id, !(await phone.locator(".comparison-key").count()));
+    await hit(meal.at(-1)!);
     await phone.getByText("התרגול הסתיים.", { exact: false }).waitFor();
+    await phone.locator("[data-minutes='60']").click();
+    await phone.locator("[data-minutes='60']").click();
+    const [withPulse, withoutPulse] = (await phone.locator(".comparison-values bdi").allTextContents()).map(Number);
+    check("paired physiological response " + p.id, withPulse! < withoutPulse! && withPulse! > 124);
+    check("virtual bolus reaches history " + p.id, (await phone.locator(".event-log").innerText()).includes("בולוס מדומה"));
+    await phone.locator(".chart-period button").nth(1).click();
+    await phone.locator(".sim-jump button").first().click();
+    await phone.locator(".telemetry").screenshot({ path: path.join(shots, p.id + "-response.png"), scale: "css" });
+    await phone.locator(".sim-checkpoint button").last().click();
+    check("restoring clears later boluses " + p.id, !(await phone.locator(".comparison-key").count()));
+    if (p.tubeless) {
+      const patient = phone.locator(".virtual-patient");
+      await patient.locator("summary").click();
+      await patient.locator("details select").nth(1).selectOption("high");
+      await patient.locator("details button").click();
+      await phone.locator('[data-scene="meal"]').click();
+      await patient.locator(".patient-pulse select").selectOption("2");
+      await patient.locator(".patient-pulse button").click();
+      await phone.locator("[data-minutes='60']").click();
+      await phone.locator("[data-minutes='60']").click();
+      check("virtual patient has a stronger response after changing sensitivity", Number(await phone.locator(".comparison-values bdi").first().innerText()) < withPulse!);
+      await noOverflow(phone, "virtual patient");
+      await patient.screenshot({ path: path.join(shots, "virtual-patient.png"), scale: "css" });
+      await phone.locator(".sim-checkpoint button").last().click();
+    }
+    for (const key of meal) await hit(key);
+    check("food alone does not log a bolus " + p.id, !(await phone.locator(".comparison-key").count()));
+    await phone.getByRole("button", { name: "הפעלת השעון" }).click();
     await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
     await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
     await bench.screenshot({ path: path.join(shots, p.id + "-practice.png") });

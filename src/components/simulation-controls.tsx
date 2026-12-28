@@ -18,6 +18,7 @@ import {
   type Scenario,
 } from "@/lib/simulation";
 import { beginCase, cases, reviewCase, type CaseId } from "@/lib/practice-cases";
+import { VirtualPatient } from "./virtual-patient";
 import { Icon } from "./icon";
 
 type Props = { state: Instrument; update: (next: Instrument) => void };
@@ -68,6 +69,7 @@ export function PracticeCases({ state: s, update }: Props) {
   );
 }
 export function SimulationControls({ state: s, update }: Props) {
+  const [compare, setCompare] = useState(true);
   const [hours, setHours] = useState(3);
   const [selected, inspect] = useState<number | null>(null);
   const [lastSpeed, setLastSpeed] = useState(s.speed || 50);
@@ -77,12 +79,16 @@ export function SimulationControls({ state: s, update }: Props) {
   const length = hours * 12;
   const dots = s.readings.slice(-length - 1);
   const x = (n: number) => 34 + (352 * n) / length;
-  const high = Math.max(220, Math.ceil(Math.max(...dots.map((n) => n ?? 0)) / 50) * 50);
+  const lastPulse = s.patient?.boluses.at(-1);
+  const reference = lastPulse && compare ? s.patient!.comparison.slice(-length - 1) : [];
+  const start = dots.length - reference.length;
+  const high = Math.max(220, Math.ceil(Math.max(...[...dots, ...reference].map((n) => n ?? 0)) / 50) * 50);
   const y = (n: number) => 95 - ((n - 40) * 86) / (high - 40);
   const stats = rangeStats(s, hours);
   const point = selected === null ? length : length - (s.minute - selected) / 5;
   const focus = point >= 0 && point < length ? point : length;
   const detail = dots[focus];
+  const paired = reference[focus - start];
   function selectPoint(index: number) {
     inspect(index === length ? null : s.minute - (length - index) * 5);
   }
@@ -99,14 +105,18 @@ export function SimulationControls({ state: s, update }: Props) {
   const upcoming = dayPlan.find(([minute]) => minute > local) ?? dayPlan[0]!;
   const gap = s.signal === "missing";
   const review =
-    pumpClock(s, at) + " · " + (detail == null ? "אין קריאה" : detail + " mg/dL") + (s.mealTimes.includes(at) ? " · ארוחה" : "");
+    pumpClock(s, at) +
+    " · " +
+    (detail == null ? "אין קריאה" : detail + " mg/dL") +
+    (s.mealTimes.includes(at) ? " · ארוחה" : "") +
+    (s.patient?.boluses.some((e) => e.minute === at) ? " · בולוס מדומה" : "");
   const elapsed = Math.floor((s.minute + s.prefs.offset) / 1440) - Math.floor((s.startedAt + s.prefs.offset) / 1440);
   return (
     <>
       <section className="telemetry" aria-label="נתוני ההדמיה">
         <div className="telemetry-row">
           <div>
-            <span className="meter-caption">{gap ? "אין נתוני חיישן" : "סוכר בדוגמה"}</span>
+            <span className="meter-caption">{gap ? "אין נתוני חיישן" : s.patient ? "חיישן מדומה" : "תרגיל גרף"}</span>
             <div dir="ltr" className="meter-reading">
               <b>
                 {reading ?? "—"} {trend(s)}
@@ -129,6 +139,11 @@ export function SimulationControls({ state: s, update }: Props) {
             </time>
           </div>
         </div>
+        {s.patient && !gap && (s.patient.body.sensor > 400 || s.patient.body.sensor < 40) && (
+          <p>
+            מחוץ לגבולות התצוגה · <bdi>40–400 mg/dL</bdi>
+          </p>
+        )}
         <div className="chart-period" role="group" aria-label="טווח הגרף במוניטור">
           {[1, 3, 6, 12, 24].map((h) => (
             <button
@@ -166,6 +181,24 @@ export function SimulationControls({ state: s, update }: Props) {
               </text>
             </g>
           ))}
+          {reference.length > 0 && (
+            <path
+              className="without-bolus"
+              d={reference
+                .map((v, i) => (v == null ? "" : (reference[i - 1] == null ? "M" : "L") + x(start + i) + " " + y(v)))
+                .join(" ")}
+              fill="none"
+              stroke="#dac3ff"
+              strokeWidth="2.5"
+              strokeDasharray="5 4"
+            />
+          )}
+          {s.patient?.boluses.map(
+            ({ minute }, i) =>
+              minute >= s.minute - length * 5 && (
+                <path key={i} d="M-5 0H5L0 7Z" transform={`translate(${x(length - (s.minute - minute) / 5)} 1)`} fill="#fff" />
+              ),
+          )}
           {dots.map((v, i) => {
             const prev = dots[i - 1];
             if (v === null) return null;
@@ -223,6 +256,30 @@ export function SimulationControls({ state: s, update }: Props) {
             </>
           )}
         </div>
+        {lastPulse && (
+          <div className="comparison-key">
+            <label>
+              <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />
+              השוואה ללא בולוסים
+            </label>
+            {compare && (
+              <div>
+                אותה ארוחה ופעילות · <bdi>{pumpClock(s, at)}</bdi>
+                <div className="comparison-values">
+                  <span>
+                    עם בולוסים <bdi>{focus === length && gap ? "—" : (detail ?? "—")}</bdi>
+                  </span>
+                  <span>
+                    ללא בולוסים <bdi>{focus === length && gap ? "—" : (paired ?? "—")}</bdi>
+                  </span>
+                </div>
+                <span>
+                  ▼ בולוס מדומה　◆ ארוחה　·　<bdi>mg/dL</bdi>
+                </span>
+              </div>
+            )}
+          </div>
+        )}
         <div className="clock-row">
           <button
             onClick={() => {
@@ -259,21 +316,35 @@ export function SimulationControls({ state: s, update }: Props) {
           בדקות
         </p>
       </section>
+      <VirtualPatient
+        key={[s.traits.kg, s.traits.sensitivity, s.traits.digestion, !!s.patient, s.challenge].join("-")}
+        state={s}
+        update={update}
+      />
       <div className="scene-switch">
         <h3>מה קורה עכשיו?</h3>
         <div className="flex flex-wrap gap-2">
-          {(Object.keys(scenarios) as Scenario[]).map((key) => (
-            <button
-              key={key}
-              data-scene={key}
-              aria-pressed={!s.ramp && s.scenario === key}
-              onClick={() => update(advance(startScene(s, key)))}
-            >
-              {scenarios[key].label}
-            </button>
-          ))}
+          {(Object.keys(scenarios) as Scenario[])
+            .filter((key) => key !== "high" && key !== "low")
+            .map((key) => (
+              <button
+                key={key}
+                data-scene={key}
+                aria-pressed={!s.ramp && s.scenario === key}
+                onClick={() => update(advance(startScene(s, key)))}
+              >
+                {s.patient && key === "meal"
+                  ? "ארוחה · 36 גרם"
+                  : s.patient && key === "walk"
+                    ? "הליכה · 30 דקות"
+                    : scenarios[key].label}
+              </button>
+            ))}
         </div>
-        <p>בחירה מקדמת את ההדמיה ב־5 דקות. לילה מדלג לשעות הלילה.</p>
+        <p>
+          בחירה מקדמת את ההדמיה ב־5 דקות. לילה מדלג לשעות הלילה.{" "}
+          {s.patient && "ארוחה כאן מוסיפה מזון בלבד. הליכה מדמה מאמץ בנפרד ממצב הפעילות במכשיר."}
+        </p>
         <label className="day-toggle">
           <input
             type="checkbox"
@@ -286,10 +357,26 @@ export function SimulationControls({ state: s, update }: Props) {
         </label>
         {s.dayRunning && (
           <p>
-            האירוע הבא · {upcoming[2]} ב־<bdi>{pumpClock(s, upcoming[0] - s.prefs.offset)}</bdi>. האירועים משנים את הגרף בלבד.
-            מסלול מותאם מקבל קדימות.
+            האירוע הבא · {upcoming[2]} ב־<bdi>{pumpClock(s, upcoming[0] - s.prefs.offset)}</bdi>.{" "}
+            {s.patient ? "בכל ארוחה נוספות 36 גרם פחמימות ללא בולוס." : "מסלול מותאם מקבל קדימות."}
           </p>
         )}
+        <div className="graph-drills">
+          <h3>תרגילי גרף מתוכננים מראש</h3>
+          {s.patient && <p>בחירת תרגיל או התחלת מסלול תסיים את ההדמיה הפיזיולוגית. כדי לחזור אליה אפשר לשמור קודם נקודת חזרה.</p>}
+          <div className="flex flex-wrap gap-2">
+            {(["high", "low"] as const).map((key) => (
+              <button
+                key={key}
+                data-scene={key}
+                aria-pressed={!s.patient && s.scenario === key}
+                onClick={() => update(advance(startScene(s, key)))}
+              >
+                {scenarios[key].label}
+              </button>
+            ))}
+          </div>
+        </div>
         <details className="custom-trace">
           <summary>יצירת מסלול סוכר בדוי</summary>
           <label>

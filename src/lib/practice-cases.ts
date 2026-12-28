@@ -1,5 +1,5 @@
 import { meter, setSignal, type Instrument } from "./instrument";
-import { advance, logMeal, record, startScene } from "./simulation";
+import { advance, logMeal, record, startScene, withPatient } from "./simulation";
 
 export const cases = {
   meal: ["ארוחה בהפסקה", "חזרתם לשולחן אחרי שיחת טלפון. לא ברור אם הארוחה כבר נרשמה. מה תעשו?"],
@@ -10,7 +10,7 @@ export const cases = {
 } as const;
 export type CaseId = keyof typeof cases;
 export function beginCase(previous: Instrument, id: CaseId | null) {
-  let s = { ...meter(previous.id, true), speed: previous.speed };
+  let s = withPatient({ ...meter(previous.id, true), speed: previous.speed }, previous.traits);
   switch (id) {
     case "meal":
       s = advance(logMeal({ ...s, digits: "36" }), 2);
@@ -35,7 +35,8 @@ export function beginCase(previous: Instrument, id: CaseId | null) {
 export function reviewCase(s: Instrument) {
   switch (s.challenge) {
     case "meal":
-      if (s.mealTimes.length > 1) return "נרשמו שתי ארוחות עבור אותה ארוחה. ביומן כבר היה רישום קודם. בתרגול אין מתן אינסולין.";
+      if (s.mealTimes.length > 1)
+        return "נרשמו שתי ארוחות עבור אותה ארוחה. ביומן כבר היה רישום קודם. רישום ארוחה לבדו אינו מעיד על בולוס.";
       return s.checkedHistory
         ? "בדקתם את ההיסטוריה. הארוחה נרשמה פעם אחת בלבד."
         : "הארוחה כבר הופיעה ביומן. בהדגמה לא פתחתם את ההיסטוריה במכשיר כדי לוודא זאת.";

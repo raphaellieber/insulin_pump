@@ -98,6 +98,7 @@ export function go(s: Instrument, screen: Screen): Instrument {
   const clear = screen === "home" || off;
   return {
     ...s,
+    mealPulse: 0,
     offset: 0,
     span: s.id === "tandem-tslim" && off ? 3 : s.span,
     editor: null,

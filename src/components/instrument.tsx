@@ -348,10 +348,10 @@ function MiniScreen({ state: s }: { state: Instrument }) {
       {screen === "review" && (
         <>
           <span>Carbs　{s.digits} g</span>
-          <span data-selected>Finish demo</span>
+          <span data-selected>{s.mealPulse ? "Demo + "+s.mealPulse+" U" : "Finish demo"}</span>
         </>
       )}
-      {screen === "done" && <small>No insulin delivered</small>}
+      {screen === "done" && <small>No real insulin</small>}
       {screen === "status" && (
         <small>
           SmartGuard · {s.suspended ? "Paused" : s.manual ? "Off" : missing ? "Check" : "On"}
@@ -1368,19 +1368,19 @@ function Touch({ state: s, update, hint }: Props) {
                   <bdi>{glucose === null ? "—" : glucose + " mg/dL"}</bdi>
                 </span>
                 <span>
-                  {pod ? "סך הכול" : "Total Bolus"} <bdi>— U</bdi>
+                  {pod ? "סך הכול" : "Total Bolus"} <bdi>{s.mealPulse||"—"} U</bdi>
                 </span>
-                <small dir="rtl">הנתונים בדויים. אין מינון בתרגול.</small>
+                <small dir="rtl">{s.patient?"הדמיה בלבד · בחירה מתחת למכשיר":"הנתונים בדויים. אין מינון בתרגול."}</small>
               </>
             )}
           </div>
-          {tap("confirm", "סיום ההדגמה", nav("done"), "primary")}
+          {tap("confirm", s.mealPulse ? "הדמיה עם בולוס · "+s.mealPulse+" U" : "סיום ההדגמה", nav("done"), "primary")}
         </>
       );
     return (
       <>
         <strong dir="rtl">התרגול הושלם</strong>
-        <span dir="rtl">לא ניתן אינסולין</span>
+        <span dir="rtl">לא ניתן אינסולין אמיתי</span>
         {home}
       </>
     );
