@@ -31,6 +31,9 @@ export async function checkCarbs(browser: Browser, base: string) {
     await button("עריכת פיתה").tap();
     await page.locator("dialog select").selectOption("");
     assert.equal(await page.locator("#portion-amount").inputValue(), "50");
+    await page.locator("dialog select").selectOption({ index: 0 });
+    assert.equal(await page.locator("#portion-amount").inputValue(), "0.5");
+    await page.locator("dialog select").selectOption("");
     await page.locator("#portion-amount").fill("100");
     await button("עדכון המנה").tap();
     assert.match(await summary.innerText(), /55\.2/);

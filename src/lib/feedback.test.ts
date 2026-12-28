@@ -11,6 +11,8 @@ test("a comment never stores a personal link or a patient's file", () => {
 
 test("other pages keep their address", () => {
   for (const path of ["/", "/pumps/omnipod-5", "/questionnaire/open", "/staff/patients/new"]) expect(pageLabel(path)).toBe(path);
+  expect(pageLabel("/lab?meal=example")).toBe("/lab");
+  expect(pageLabel("/family/123")).toBe("?");
   expect(pageLabel("/compare?a=b#c")).toBe("/compare");
   expect(pageLabel("not a page")).toBe("?");
 });

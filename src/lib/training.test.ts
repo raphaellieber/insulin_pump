@@ -45,6 +45,12 @@ it("keeps gaps missing while the underlying example continues without an invente
   expect(back.readings.slice(-12, -1).every((v) => v === null)).toBe(true);
 });
 
+it("keeps the preloaded history out of the exercise statistic", () => {
+  expect(rangeStats(base, 24, true).count).toBe(0);
+  expect(rangeStats(advance(base, 12), 24, true).count).toBe(12);
+  expect(rangeStats(advance(connection(base, "missing"), 12), 24, true).count).toBe(0);
+});
+
 it("runs a day across midnight, keeps the rolling window and leaves delivery and meal logs alone", () => {
   const day = { ...base, dayRunning: true };
   expect(advance(day, 3).scenario).toBe("meal");

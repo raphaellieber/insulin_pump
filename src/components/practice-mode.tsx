@@ -3,7 +3,7 @@ import { Icon } from "./icon";
 import { tasks, type Task } from "@/lib/practice";
 import { reflection } from "@/lib/training";
 
-export function PracticeMode({ free, change }: { free: boolean; change: (free: boolean) => void }) {
+export function PracticeMode({ free, change, compact, simple }: { free: boolean; change: (free: boolean) => void; compact?: boolean; simple?:()=>void }) {
   return (
     <div className="lab-switch mode-picker" role="group" aria-label="אופן התרגול">
       <button type="button" aria-pressed={!free} onClick={() => change(false)}>
@@ -12,10 +12,13 @@ export function PracticeMode({ free, change }: { free: boolean; change: (free: b
           הדרכה<small>צעד אחר צעד</small>
         </span>
       </button>
-      <button type="button" aria-pressed={free} onClick={() => change(true)}>
+      {simple && <button type="button" aria-pressed={free && !!compact} onClick={simple}>
+        <span>תרגול עצמאי<small>המכשיר והשעון</small></span>
+      </button>}
+      <button type="button" aria-pressed={free && !compact} onClick={() => change(true)}>
         <Icon name="filters" size={20} />
         <span>
-          תרגול עצמאי<small>הדמיה חופשית</small>
+          {simple?"מעבדה":"תרגול עצמאי"}<small>הדמיה חופשית</small>
         </span>
       </button>
     </div>

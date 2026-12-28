@@ -14,6 +14,8 @@ export function StaffTabs({ pilot, library }: { pilot: boolean; library: boolean
       pilot ? "תיקי הדגמה" : "מטופלים",
       (!hub && path === "/staff") || path.startsWith("/staff/patients/"),
     ],
+    ["/lab?staff=1", "ארבע משאבות", false],
+    ["/staff/evidence", "בקרת תוכן", path==="/staff/evidence"],
     ["/staff/rules", "כללי התאמה", path === "/staff/rules"],
     ["/staff/usability", "בדיקת שימושיות", path === "/staff/usability"],
   ];

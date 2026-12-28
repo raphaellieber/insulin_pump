@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDay } from "@/lib/dates";
 import { listPatients, visibleClinics } from "@/lib/patients";
+import { queueFor } from "@/lib/follow-up";
 import { attention, currentStep, trialDaysLeft } from "@/lib/progress";
 import { findPump } from "@/lib/pumps";
 import { requireStaff } from "@/lib/staff-auth";
@@ -20,6 +21,7 @@ export default async function StaffHome() {
     const connected = p.events.findLast((e) => e.type === "connected")?.at;
     const left = trialDaysLeft(connected);
     return {
+      tasks:queueFor(p.events,p.needsReview),
       id: p.id, name: `${p.firstName} ${p.lastName}`, clinicId: p.clinicId, clinic: p.clinic,
       responsible: p.responsible, mine: p.responsibleId === me.id, step: currentStep(p.events.map((e) => e.type)),
       updated: formatDay(p.events.at(-1)?.at ?? p.createdAt), pump: findPump(p.chosenPump)?.short ?? null,

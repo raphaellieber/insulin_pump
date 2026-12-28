@@ -1,3 +1,5 @@
+import {Care} from "../../care";
+import {planLabel} from "@/lib/follow-up";
 import { RecordDialog } from "../../record-dialog";
 import { staffGuide } from "@/lib/staff-knowledge";
 import type { Metadata } from "next";
@@ -24,7 +26,7 @@ import { ChooseForm, ClinicalForm, SendPanel } from "./panels";
 export const metadata: Metadata = { title: "תיק" };
 
 const LEVEL = {
-  fits: { label: "מתאימה לפי הכללים", tag: "tag" },
+  fits: { label: "לא נמצאה מגבלה בכללי הטיוטה", tag: "tag" },
   check: { label: "צריך לברר", tag: "tag tag-warn" },
   blocked: { label: "לא מתאימה כרגע", tag: "tag tag-stop" },
 } as const;
@@ -101,6 +103,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         )}
       </section>
 
+      <Care id={patient.id} chosen={!!patient.chosenPump} events={events}/>
       <SendPanel active={!!account?.active} patientId={patient.id} hasPhone={!!patient.phone} hasEmail={!!patient.email} />
 
       <section aria-labelledby="matches" className="grid gap-4">
@@ -108,7 +111,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           <h2 id="matches">התאמת המשאבות</h2>
           <p className="text-soft">
             {patient.submittedAt
-              ? "הסדר נקבע לפי הנתונים הרפואיים והתשובות בשאלון."
+              ? "הדגמים מוצגים בסדר קבוע, ללא דירוג."
               : "השאלון עדיין לא התקבל, ולכן התמונה חלקית."}{" "}
             זו הצעה לשיחה, לא החלטה. הכללים ({RULES_VERSION}) עדיין לא אושרו.
           </p>
@@ -253,7 +256,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
       </RecordDialog>
-      <p className="no-print text-sm text-soft">השלב האחרון שנרשם: {stepLabel(events.at(-1)?.type ?? "created")}</p>
+      <p className="no-print text-sm text-soft">השלב האחרון שנרשם: {planLabel(events.at(-1)?.type??"")??stepLabel(events.at(-1)?.type ?? "created")}</p>
     </div>
   );
 }
@@ -267,7 +270,7 @@ function MatchCard({ match: { pump, level, findings } }: { match: Match }) {
     { title: "נגד", items: group("minus"), mark: "text-soft" },
   ].filter((s) => s.items.length);
   return (
-    <li className={`panel grid content-start gap-3 ${level === "fits" ? "!border-brand" : ""}`}>
+    <li className="panel grid content-start gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xl">
           <bdi>{pump.short}</bdi>

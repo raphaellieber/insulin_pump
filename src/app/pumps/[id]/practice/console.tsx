@@ -112,6 +112,7 @@ const manual = {
 };
 export function DeviceConsole({
   pump: p,
+  compact=false,
   task,
   state: s,
   update,
@@ -123,6 +124,7 @@ export function DeviceConsole({
   undo,
 }: {
   pump: Pump;
+  compact?:boolean;
   task?: Task;
   state: Instrument;
   update: (next: Instrument) => void;
@@ -285,7 +287,7 @@ export function DeviceConsole({
             : sys.sleep;
   const showConnection = !task || task === "auto" || s.signal === "missing";
   return (
-    <section ref={lab} className="lab live-lab" data-guided={!!task} aria-label="הדמיית המכשיר">
+    <section ref={lab} className="lab live-lab" data-guided={!!task} data-compact={compact} aria-label="הדמיית המכשיר">
       <div className="lab-copy">
         {task && (
           <div className="brief">
@@ -373,7 +375,7 @@ export function DeviceConsole({
         {!task && (
           <>
             <nav className="sim-jump" aria-label="מעבר בין חלקי ההדמיה">
-              <button onClick={() => jump(".telemetry")}>
+              <button onClick={() => jump(compact?".q-mini":".telemetry")}>
                 ניטור
                 <bdi dir="ltr">
                   {value(s) ?? "—"} {trend(s)} <span className="sr-only">mg/dL</span>
@@ -382,10 +384,14 @@ export function DeviceConsole({
               <button onClick={() => jump(".instrument")}>
                 מכשיר<bdi>{pumpClock(s)}</bdi>
               </button>
-              <button onClick={() => jump(".virtual-patient")}>אירועים</button>
+              {!compact && <button onClick={() => jump(".virtual-patient")}>אירועים</button>}
               <button onClick={() => jump(".device-events")}>יומן</button>
             </nav>
-            <SimulationControls state={s} update={update} />
+            {compact ? <div className="q-mini">
+              <strong><bdi>{pumpClock(s)} · {value(s)??"—"} mg/dL</bdi></strong>
+              <button onClick={()=>update({...s,speed:s.speed?0:50})}>{s.speed?"השהיה":"הפעלת השעון"}</button>
+              <button onClick={()=>update(advance(s,6))}>עוד חצי שעה</button>
+            </div> : <SimulationControls state={s} update={update} />}
             <div className="sim-checkpoint">
               <button onClick={() => save(s)}>שמירת נקודת חזרה</button>
               <button disabled={!checkpoint} onClick={() => checkpoint && update(checkpoint)}>

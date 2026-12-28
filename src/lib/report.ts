@@ -1,3 +1,5 @@
+import { clinicDate } from "./dates";
+import { PUMPS } from "./pumps";
 import { matchPumps, RULES_VERSION, type Match } from "./matching";
 import type { ClinicalFacts } from "./clinical";
 import { QUESTIONNAIRE_VERSION, type Answers } from "./questions";
@@ -8,6 +10,7 @@ export type Report = {
   evidence: string;
   questionnaire: number;
   evaluated: string;
+  reviewOn: string | null;
   entries: (Omit<Match, "pump"> & { id: Match["pump"]["id"]; rank: number | null })[];
 };
 
@@ -18,10 +21,15 @@ export function makeReport(clinical: ClinicalFacts, birth: string, answers: Answ
     evidence: EVIDENCE_VERSION,
     questionnaire: QUESTIONNAIRE_VERSION,
     evaluated: date.toISOString(),
+    reviewOn:
+      [18, ...PUMPS.map((p) => p.minAge)]
+        .map((age) => String(Number(birth.slice(0, 4)) + age) + birth.slice(4))
+        .filter((day) => day > clinicDate(date))
+        .sort()[0] ?? null,
     entries: matches.map(({ pump, ...m }) => ({
       ...m,
       id: pump.id,
-      rank: m.level === "fits" ? 1 + matches.filter((r) => r.level === "fits" && r.score > m.score).length : null,
+      rank: null, // Pre-v4 snapshots can contain a numeric rank.
     })),
   };
 }
@@ -30,8 +38,17 @@ export function comparisonEntries(entries: Report["entries"]) {
   return entries.filter((entry) => entry.rank !== null && entry.rank <= 2);
 }
 
-export function isCurrent(result: { revision: number; report: Pick<Report, "version" | "evidence" | "questionnaire"> }, revision: number) {
+export function isCurrent(
+  result: { revision: number; report: Pick<Report, "version" | "evidence" | "questionnaire" | "reviewOn"> },
+  revision: number,
+  now = new Date(),
+) {
   const { report } = result;
-  return result.revision === revision && report.version === RULES_VERSION &&
-    report.evidence === EVIDENCE_VERSION && report.questionnaire === QUESTIONNAIRE_VERSION;
+  return (
+    (report.reviewOn === null || report.reviewOn > clinicDate(now)) &&
+    result.revision === revision &&
+    report.version === RULES_VERSION &&
+    report.evidence === EVIDENCE_VERSION &&
+    report.questionnaire === QUESTIONNAIRE_VERSION
+  );
 }

@@ -29,10 +29,16 @@ export function PortionEditor({ initial, editing, submit, action }: {
 }) {
   const food = initial.kind === "catalog" ? catalog.get(initial.id) : undefined;
   const [unit, setUnit] = useState(initial.kind === "catalog" ? initial.unit : "");
-  const [weight, setWeight] = useState(initial.amount ? String(initial.amount) : "");
+  // Round for the input only. Unit changes must preserve the exact portion.
+  const [weight, displayWeight] = useState(initial.amount ? String(Number(initial.amount.toFixed(3))) : "");
+  const [converted, setConverted] = useState<number | null>(initial.amount || null);
+  function setWeight(text: string) {
+    displayWeight(text);
+    setConverted(null);
+  }
   const [name, setName] = useState(initial.kind === "label" ? initial.name : "");
   const [label, setLabel] = useState(initial.kind === "label" && Number.isFinite(initial.carbs) ? String(initial.carbs) : "");
-  const amount = decimal(weight);
+  const amount = converted ?? decimal(weight);
   const per100 = food?.carbs ?? decimal(label);
   const item: Item = food ? { kind: "catalog", id: food.id, amount, unit }
     : { kind: "label", name: name.trim(), carbs: per100, amount };
@@ -43,7 +49,9 @@ export function PortionEditor({ initial, editing, submit, action }: {
   const gramsPerUnit = food && unit ? portion(food, unit)!.grams : 1;
 
   function changeUnit(next: string) {
-    setWeight(next ? "1" : weightOk ? String(Number(grams.toFixed(3))) : "");
+    const count = grams / (food && next ? portion(food, next)!.grams : 1);
+    setConverted(weightOk ? count : null);
+    displayWeight(weightOk ? String(Number(count.toFixed(3)) || count) : "");
     setUnit(next);
   }
 

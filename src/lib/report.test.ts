@@ -43,15 +43,15 @@ test("comparison keeps every tie at the cutoff and never promotes unranked rows"
   }
 });
 
-test("ties, missing clinical values and outdated versions stay explicit", () => {
+test("catalogue order, missing clinical values and outdated versions stay explicit", () => {
   const report = makeReport(adult, birth, { dailyBand: "low", planning: "skip", cycle: "skip" });
-  expect(report.entries.map((e) => e.rank)).toEqual([1, 1, 1, 1]);
+  expect(report.entries.map((e) => e.rank)).toEqual([null, null, null, null]);
   expect(isCurrent({ report, revision: 4 }, 5)).toBe(false);
   expect(isCurrent({ report, revision: 4 }, 4)).toBe(true);
   expect(isCurrent({ report: { ...report, questionnaire: 1 }, revision: 4 }, 4)).toBe(false);
   expect(isCurrent({ report: { ...report, evidence: "prior" }, revision: 4 }, 4)).toBe(false);
   for (const units of [66, null])
-    expect(makeReport({ ...adult, dailyUnits: units }, birth, { dailyBand: "low" }).entries.every((e) => e.rank === null)).toBe(true);
+    expect(makeReport({ ...adult, dailyUnits: units }, birth, { dailyBand: "low" }).entries.every((e) => e.level !== "fits")).toBe(true);
 });
 test("a supported control route counts once and preferences never override restrictions", () => {
   const report = makeReport({ ...adult, dailyUnits: 40 }, birth, {
@@ -61,10 +61,16 @@ test("a supported control route counts once and preferences never override restr
     sensor: "g7",
     keepSensor: "important",
   });
-  expect(report.entries[0]?.id).toBe("tandem-tslim");
-  expect(report.entries[0]?.findings.filter((f) => f.rule === "control")).toHaveLength(1);
-  expect(report.entries.find((e) => e.id === "tandem-mobi")?.rank).toBeNull();
-  expect(makeReport({ ...adult, diabetesType: "type2" }, birth, {}).entries.every((e) => e.rank === null)).toBe(true);
+  expect(report.entries.map(e=>e.id)).toEqual(PUMPS.map(p=>p.id));
+  expect(report.entries.find(e=>e.id==="tandem-tslim")?.findings.filter(f=>f.rule==="control")).toHaveLength(1);
+  expect(report.entries.find((e) => e.id === "tandem-mobi")?.level).toBe("blocked");
+  expect(makeReport({ ...adult, diabetesType: "type2" }, birth, {}).entries.every((e) => e.level === "blocked")).toBe(true);
+});
+test("reports expire at the clinic midnight when age rules change", () => {
+  const report = makeReport(adult, "2008-07-14", {}, new Date("2026-07-13T20:59Z"));
+  expect(report.reviewOn).toBe("2026-07-14");
+  expect(isCurrent({ report, revision: 1 }, 1, new Date("2026-07-13T20:59Z"))).toBe(true);
+  expect(isCurrent({ report, revision: 1 }, 1, new Date("2026-07-13T21:00Z"))).toBe(false);
 });
 test.each(PUMPS)("all $id scenarios have separate correct and retry paths and referenced facts", (p) => {
   const { scenarios } = practice(p);

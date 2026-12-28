@@ -123,8 +123,9 @@ export function timeLabel(minute: number) {
 export function durationLabel(minutes: number) {
   return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
 }
-export function rangeStats(s: Instrument, hours: number) {
-  const values = s.readings.slice(-hours * 12).filter((v): v is number => v !== null);
+export function rangeStats(s: Instrument, hours: number, exerciseOnly = false) {
+  const size = Math.min(hours * 12, exerciseOnly ? Math.max(0, (s.minute - s.startedAt) / 5) : Infinity);
+  const values = (size ? s.readings.slice(-size) : []).filter((v): v is number => v !== null);
   const percent = (n: number) => (values.length ? Math.round((n / values.length) * 100) + "%" : "—");
   return {
     count: values.length,

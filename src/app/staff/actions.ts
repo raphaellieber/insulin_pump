@@ -14,6 +14,7 @@ import { QUESTIONNAIRE_VERSION } from "@/lib/questions";
 import { outbox, patients, decisions, results, events } from "@/lib/db/schema";
 import { changeAccess } from "@/lib/invites";
 import { assignableStaff, audit, findPatient, recordFirstStep } from "@/lib/patients";
+import { experiences, plans, ratings, timeline } from "@/lib/follow-up";
 import { nextManualStep } from "@/lib/progress";
 import { findPump } from "@/lib/pumps";
 import { requireStaff, signIn, signOut } from "@/lib/staff-auth";
@@ -152,6 +153,41 @@ export async function sendLink(patientId: string, channel: "qr" | "sms" | "email
     body: channel === "qr" ? undefined : text(url),
     qr: channel === "qr" ? await QRCode.toDataURL(url, { width: 640, margin: 2, color: { dark: "#12302f" } }) : undefined,
   };
+}
+
+export async function recordCare(patientId:string,form:FormData){
+  const {me}=await allowed(patientId);
+  const code=String(form.get("care"));
+  await (await getDb()).transaction(async tx=>{
+    const [row]=await tx.select({chosen:patients.chosenPump}).from(patients).where(eq(patients.id,patientId)).for("update");
+    if(!row)return;
+    const history=await tx.select({type:events.type,at:events.at}).from(events)
+      .where(eq(events.patientId,patientId)).orderBy(desc(events.at));
+    const add=async(type:string,detail:string)=>{
+      await tx.insert(events).values({patientId,type,detail,staffId:me.id});
+      await audit(me.id,patientId,"תיעוד מעקב · "+type,tx);
+    };
+    if(Object.hasOwn(plans,code)){
+      if(row.chosen && ["later","current"].includes(code))return;
+      if(history[0]?.type==="plan-"+code)return;
+      await add("plan-"+code,plans[code as keyof typeof plans]);
+    }else{
+      const slot=timeline(history).find(s=>s.code===code);
+      if(!slot || slot.done)return;
+      const rows:string[]=[];
+      let needsHelp=false;
+      for(const [name,label] of Object.entries(experiences)){
+        const value=String(form.get(name));
+        if(!Object.hasOwn(ratings,value))return;
+        if(value==="support")needsHelp=true;
+        rows.push(label+" · "+ratings[value as keyof typeof ratings]);
+      }
+      await add(code,rows.join(" / "));
+      if(needsHelp)await add("plan-issue",plans.issue);
+    }
+  });
+  revalidatePath("/staff");
+  revalidatePath("/staff/patients/"+patientId);
 }
 
 export async function markStep(patientId: string, form: FormData) {

@@ -1,3 +1,7 @@
+.practice .lab-switch.mode-picker:has(button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.q-mini{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:.5rem;background:#073f44;color:white;border-radius:16px;padding:.65rem;scroll-margin-top:9rem}
+.q-mini button{background:#dcf6ef;color:#073f44;min-height:44px;border-radius:12px;padding:.4rem}
+@media(max-width:540px){.practice .mode-picker button svg{display:none}.practice .mode-picker small{display:none}}
 /* Shared patient and staff workspace */
 .lab-switch.mode-picker {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;

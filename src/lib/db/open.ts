@@ -11,15 +11,13 @@ const migrationsFolder = path.join(process.cwd(), "drizzle");
 
 export const databaseUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 
-/**
- * Supabase signs its certificates itself, which the driver refuses by default. The connection is still
- * encrypted, but the server's identity is not checked: fine for invented patients, not for real ones.
- */
+// Use the platform trust store or the project's Supabase root certificate.
 export function poolConfig(connectionString: string): PoolConfig {
   const url = new URL(connectionString);
   if (!/\.supabase\.(com|co)$/.test(url.hostname)) return { connectionString, max: 5 };
   for (const name of [...url.searchParams.keys()]) if (name.startsWith("ssl")) url.searchParams.delete(name);
-  return { connectionString: url.toString(), max: 5, ssl: { rejectUnauthorized: false } };
+  const ca = process.env.SUPABASE_CA_PEM?.replaceAll("\\n", "\n");
+  return { connectionString: url.toString(), max: 5, ssl: { rejectUnauthorized: true, ...(ca && { ca }) } };
 }
 
 /** A hosted database is prepared once per deployment by scripts/setup-db.ts, not on each request. */

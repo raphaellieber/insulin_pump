@@ -85,6 +85,8 @@ export function SimulationControls({ state: s, update }: Props) {
   const high = Math.max(220, Math.ceil(Math.max(...[...dots, ...reference].map((n) => n ?? 0)) / 50) * 50);
   const y = (n: number) => 95 - ((n - 40) * 86) / (high - 40);
   const stats = rangeStats(s, hours);
+  const run = rangeStats(s, 24, true);
+  const samples = Math.min(288, Math.max(0, (s.minute - s.startedAt) / 5));
   const point = selected === null ? length : length - (s.minute - selected) / 5;
   const focus = point >= 0 && point < length ? point : length;
   const detail = dots[focus];
@@ -172,6 +174,7 @@ export function SimulationControls({ state: s, update }: Props) {
           }}
           aria-label={`גרף של ${hours} שעות · ${stats.count} קריאות מתוך ${length} · ${stats.within} בטווח לדוגמה`}
         >
+          {samples < length && <rect x="34" y="0" width={x(length - samples) - 34} height="100" fill="#fbca72" opacity=".17" />}
           <rect x="34" y={y(180)} width="352" height={y(70) - y(180)} fill="#e4fff3" opacity=".1" rx="4" />
           {[high, 180, 70].map((v) => (
             <g key={v}>
@@ -256,6 +259,10 @@ export function SimulationControls({ state: s, update }: Props) {
             </>
           )}
         </div>
+        <p className="text-sm">
+          {samples < length && "הרקע הזהוב מסמן היסטוריה מוכנה מראש שנכללת בחלון הגרף. "}
+          {samples === 288 ? "ביממה האחרונה" : "מתחילת התרגול"} · {run.count ? <>{run.count} קריאות · <bdi>{run.within}</bdi> בטווח לדוגמה</> : "עדיין אין קריאות"}
+        </p>
         {lastPulse && (
           <div className="comparison-key">
             <label>

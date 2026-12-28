@@ -26,6 +26,7 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
     options.current.open = false;
     options.current.querySelector("summary")?.focus({ preventScroll: true });
   }
+  const [compact,setCompact]=useState(false);
   const [free, setFree] = useState(false);
   const [model, setModel] = useState(initial);
   const [task, setTask] = useState<Task>("meal");
@@ -34,9 +35,9 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
   const [lessons, setLessons] = useState<Record<string, Instrument[]>>({});
   const [completed, setCompleted] = useState<Record<string, Task[]>>({});
   const [equipment, setEquipment] = useState<Record<string, number>>({});
-  const sessionKey = model + (free ? "free" : task) + (meal?.id ?? "");
+  const sessionKey = model + (free ? compact ? "simple" : "free" : task) + (meal?.id ?? "");
   const stack = lessons[sessionKey] ?? [];
-  const s = stack.at(-1) ?? (free ? withPatient(meter(model, true)) :
+  const s = stack.at(-1) ?? (free ? compact ? meter(model,true) : withPatient(meter(model, true)) :
     { ...meter(model, true), learning: true, mealTarget: meal?.grams.toString() });
   const index = equipment[model + task] ?? 0;
   const done = completed[model] ?? [];
@@ -69,7 +70,8 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
     function readTopic() {
       const topic = window.location.hash.slice(1);
       setExample(meals.find(item => topic === "meal-" + item.id));
-      setFree(topic === "free");
+      setFree(topic === "free" || topic === "simple");
+      setCompact(topic === "simple");
       if (topic !== "free") setTask(Object.hasOwn(tasks, topic) ? (topic as Task) : "meal");
       setHint(false);
     }
@@ -78,11 +80,12 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
     return () => window.removeEventListener("hashchange", readTopic);
   }, [meals]);
 
-  function changeMode(explore: boolean) {
+  function changeMode(explore: boolean, simple = false) {
+    setCompact(simple);
     closeOptions();
     setFree(explore);
     options.current?.scrollIntoView({ block: "nearest" });
-    window.history.replaceState(null, "", explore ? "#free" : example ? "#meal-" + example.id : "#" + task);
+    window.history.replaceState(null, "", explore ? simple ? "#simple" : "#free" : example ? "#meal-" + example.id : "#" + task);
   }
 
   const pump = pumps.find((p) => p.id === model)!;
@@ -108,7 +111,8 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
           למדריך
         </Link>
       </div>
-      <PracticeMode free={free} change={changeMode} />
+      <PracticeMode free={free} compact={compact} simple={()=>changeMode(true,true)} change={changeMode} />
+      {free && <p className="text-sm">{compact?"בתרגול העצמאי הגרף מוכן מראש. במעבדה אפשר להתנסות גם עם דמות מדומה.":"הגרף מבוסס על מודל לימודי משותף לכל הדגמים. הוא אינו מדמה את אלגוריתם היצרן ואינו חוזה תגובה אישית."}</p>}
       {meal && <div className="flex flex-wrap justify-between gap-2 rounded-xl bg-mint p-3">
         <strong>{meal.title} · {meal.grams} גרם פחמימות בתרגיל</strong>
         <Link className="link" href={"/carbs/practice#" + meal.id}>חזרה לתרגיל</Link>
@@ -136,7 +140,7 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
                 onClick={() => {
                   setModel(p.id);
                   closeOptions();
-                  window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "#free" : meal ? "#meal-" + meal.id : "#" + task));
+                  window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? compact ? "#simple" : "#free" : meal ? "#meal-" + meal.id : "#" + task));
                   setHint(false);
                 }}
               >
@@ -164,7 +168,7 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
         </div>
       </details>
       {free ? (
-        <DeviceConsole key={sessionKey} pump={pump} onOptions={openOptions} state={s} update={update} reset={reset} />
+        <DeviceConsole compact={compact} key={sessionKey} pump={pump} onOptions={openOptions} state={s} update={update} reset={reset} />
       ) : (
         <>
           {["meal", "auto", "sport", "sleep"].includes(task) ? (

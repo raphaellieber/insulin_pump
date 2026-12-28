@@ -20,6 +20,7 @@ export default function Directory() {
           להשוואת משאבות
         </Link>
       </header>
+      <Link className="btn btn-main justify-self-start" href="/lab">תרגול משותף בארבע משאבות</Link>
       <div className="model-grid">
         {PUMPS.map((p) => (
           <article key={p.id} className="model">
@@ -38,7 +39,7 @@ export default function Directory() {
                 תרגול עם הדרכה
               </Link>
             </div>
-            <Link className="model-simulator" href={"/pumps/" + p.id + "/practice#free"}>
+            <Link className="model-simulator" href={"/pumps/" + p.id + "/practice#simple"}>
               <Icon name="play" size={18} />
               תרגול עצמאי · <bdi>{p.short}</bdi>
             </Link>

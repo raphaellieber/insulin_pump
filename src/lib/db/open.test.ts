@@ -7,7 +7,7 @@ it("encrypts Supabase connections whatever the address says about ssl", () => {
   const base = "postgres://postgres.abc:p%40ss@aws-0-eu-central-1.pooler.supabase.com:6543/postgres";
   for (const url of [base, `${base}?sslmode=require&supa=base-pooler.x`]) {
     const config = poolConfig(url);
-    expect(config.ssl).toEqual({ rejectUnauthorized: false });
+    expect(config.ssl).toMatchObject({ rejectUnauthorized: true });
     expect(config.connectionString).not.toContain("sslmode");
     expect(config.connectionString).toContain("p%40ss");
   }

@@ -360,7 +360,7 @@ try {
     await phone.setViewportSize({ width: 320, height: 640 });
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
     const modes = phone.locator(".mode-picker button");
-    check("both modes at entry " + p.id, (await modes.count()) === 2);
+    check("three modes at entry " + p.id, (await modes.count()) === 3);
     await noOverflow(phone, "mode picker " + p.id);
     await phone.screenshot({ path: path.join(shots, p.id + "-training.png"), fullPage: true, scale: "css" });
     await phone.locator(".focus-pump").click();
@@ -448,6 +448,8 @@ try {
       check(p.id + " equipment scene " + topic, (await phone.locator(".lesson svg").count()) > 0);
     }
     await phone.getByRole("button", { name: /תרגול עצמאי/ }).click();
+    check("compact clock without virtual inputs "+p.id,await phone.locator(".q-mini").isVisible() && !(await phone.locator(".virtual-patient").count()));
+    await modes.last().click();
     check("freestyle stays paused across lessons " + p.id, await phone.getByRole("button", { name: "הפעלת השעון" }).isVisible());
     await phone.getByRole("button", { name: "הפעלת השעון" }).click();
     await phone.locator(".custom-trace summary").click();
@@ -963,8 +965,8 @@ try {
   );
   await swap(staff);
   await staff.waitForURL(file);
-  const first = await staff.locator("section[aria-labelledby=matches] li h3").first().textContent();
-  check("the swimmer who wants no tubing sees Omnipod 5 first", first === "Omnipod 5");
+  const staffModels = await staff.locator("section[aria-labelledby=matches] li h3").allTextContents();
+  check("staff see every model in catalogue order", staffModels.join(",")===PUMPS.map(p=>p.short).join(","));
   check("the patient's question reached the staff", await staff.getByText("אפשר לשחות עם זה?").isVisible());
   await staff.click("button:has-text('הודעות ויומן גישה')");
   const messages = (await staff.locator("dialog:has-text('הודעות ויומן גישה')").textContent()) ?? "";
@@ -973,6 +975,9 @@ try {
   check("the stored message hides the personal link", !messages.includes("/p/"));
   await staff.click("text=סימון כבוצע: התקיימה שיחה");
   await staff.waitForSelector("text=סימון כבוצע: התקיימה שיחה", { state: "detached" });
+  await staff.selectOption('[name=care]',"later");
+  await staff.getByRole("button",{name:"שמירת תוכנית"}).click();
+  await staff.locator('section[aria-label="תוכנית ומעקב"] [role=status]').getByText(/להחליט בהמשך/).waitFor();
   await staff.check('[name=pump][value="omnipod-5"]');
   await staff.fill("[name=reason]", "שוחה הרבה");
   await staff.click("text=שמירת הבחירה");
@@ -984,6 +989,17 @@ try {
   check("choosing a pump moves the patient forward", true);
   await staff.screenshot({ path: path.join(shots, "d-patient.png"), fullPage: true });
 
+  await staff.getByRole("button",{name:/המשאבה הוזמנה/}).click();
+  await staff.getByRole("button",{name:/המשאבה חוברה/}).click();
+  const contact=staff.locator('section[aria-label="תוכנית ומעקב"] details').first();
+  await contact.locator("summary").click();
+  for(const select of await contact.locator("select").all())await select.selectOption("fine");
+  await contact.locator('[name=skin]').selectOption("support");
+  await contact.getByRole("button",{name:"תיעוד שיחה"}).click();
+  await contact.locator("summary").filter({hasText:"תועד"}).waitFor();
+  await staff.reload();
+  await staff.locator('section[aria-label="תוכנית ומעקב"] [role=status]').getByText(/קושי שדורש טיפול/).waitFor();
+  console.log("ok   deferred decision, structured follow-up and unresolved help persisted");
   // The same staff pages on a phone
   await staff.setViewportSize({ width: 375, height: 760 });
   for (const [url, name] of [

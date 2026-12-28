@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "predev": "node scripts/prepare-carbs.mjs",
-    "prebuild": "node scripts/prepare-carbs.mjs",
-    "prevercel-build": "node scripts/prepare-carbs.mjs",
+    "clinical:review": "tsx scripts/clinical-review.ts --list",
+    "prebuild": "tsx scripts/clinical-review.ts && node scripts/prepare-carbs.mjs",
+    "prevercel-build": "tsx scripts/clinical-review.ts && node scripts/prepare-carbs.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -20,6 +21,7 @@
     "audio:index": "tsx scripts/index-audio.ts",
     "narration": "tsx scripts/make-narration.ts",
     "feedback": "tsx scripts/read-feedback.ts",
+    "release:check": "npm run check && npm run db:rehearse && npm run e2e && tsx scripts/e2e-staff.ts && tsx scripts/e2e-usability.ts && tsx scripts/e2e-journey.ts",
     "e2e": "tsx scripts/e2e-pilot.ts && tsx scripts/e2e.ts"
   },
   "dependencies": {

@@ -10,23 +10,33 @@ import type { Pump } from "./pump-types";
  *
  * block   the pump is not an option as things stand
  * check   staff must settle something before choosing it
- * plus / minus   a preference that matches or clashes; `weight` only orders the list, it is never shown
+ * plus / minus   qualitative trade-offs, kept separate from eligibility and clinical checks.
  */
-export const RULES_VERSION = "טיוטה 3";
+export const RULES_VERSION = "טיוטה 4";
 
 type Kind = "block" | "check" | "plus" | "minus";
 export type Finding = { rule: string; kind: Kind; text: string; weight: number };
 export type RuleSource = "maccabi" | "maker" | "draft";
 
 type Context = { clinical: ClinicalFacts; answers: Answers; age: number };
-type Outcome = { kind: Kind; text: string; weight?: number } | null | false | undefined;
+type Outcome = { kind: Kind; text: string } | null | false | undefined;
 export type Rule = {
   id: string;
-  group: "eligibility" | "clinical" | "preference";
   source: RuleSource;
   describe: string;
-  evaluate: (c: Context, p: Pump) => Outcome;
-};
+} & (
+  | { group: "preference"; evaluate: (c: { answers: Answers }, p: Pump) => Outcome }
+  | { group: "clinical" | "eligibility"; evaluate: (c: Context, p: Pump) => Outcome }
+);
+
+export function preferences(answers: Answers, pump: Pump): Finding[] {
+  return RULES.flatMap((rule): Finding[] => {
+    if (rule.group !== "preference") return [];
+    const outcome = rule.evaluate({ answers }, pump);
+    return outcome ? [{ rule: rule.id, kind: outcome.kind === "block" ? "check" : outcome.kind,
+      text: outcome.text, weight: 0 }] : [];
+  });
+}
 
 const SENSOR_NAMES = { dexcom: "דקסקום", libre: "ליברה", medtronic: "החיישן של מינימד" } as const;
 const has = (v: string | string[] | undefined, x: string) => Array.isArray(v) && v.includes(x);
@@ -101,7 +111,7 @@ export const RULES: Rule[] = [
           text: `במינון של ${clinical.dailyUnits} יחידות ביום, המיכל יספיק ל־${oneDecimal(days)} ימים בלבד`,
         };
       if (days < p.wearDays)
-        return { kind: "minus", weight: 3, text: `המיכל יספיק ל־${oneDecimal(days)} ימים, ויתרוקן לפני מועד ההחלפה הרגיל` };
+        return { kind: "minus", text: `המיכל יספיק ל־${oneDecimal(days)} ימים, ויתרוקן לפני מועד ההחלפה הרגיל` };
       return null;
     },
   },
@@ -151,12 +161,12 @@ export const RULES: Rule[] = [
     evaluate: ({ answers }, p) => {
       if (answers.tubing === "tubeless")
         return p.tubeless
-          ? { kind: "plus", weight: 4, text: "בלי צינורית, לפי ההעדפה בשאלון" }
-          : { kind: "minus", weight: 3, text: "עם צינורית, וההעדפה בשאלון היא בלי" };
+          ? { kind: "plus", text: "בלי צינורית, לפי ההעדפה בשאלון" }
+          : { kind: "minus", text: "עם צינורית, וההעדפה בשאלון היא בלי" };
       if (answers.tubing === "detachable")
         return p.detachable
-          ? { kind: "plus", weight: 3, text: "אפשר לנתק ולהניח בצד" }
-          : { kind: "minus", weight: 3, text: "אי אפשר להוריד ולהחזיר, רק להחליף בחדשה" };
+          ? { kind: "plus", text: "אפשר לנתק ולהניח בצד" }
+          : { kind: "minus", text: "אי אפשר להוריד ולהחזיר, רק להחליף בחדשה" };
       return null;
     },
   },
@@ -168,10 +178,9 @@ export const RULES: Rule[] = [
     evaluate: ({ answers }, p) => {
       if (answers.size === "not" || !answers.size) return null;
       const small = (p.mm.w * p.mm.h * p.mm.d) / 1000 <= 50;
-      const weight = answers.size === "very" ? 3 : 1;
       return small
-        ? { kind: "plus", weight, text: "בין המשאבות הקטנות" }
-        : answers.size === "very" && { kind: "minus", weight: 2, text: "לא בין המשאבות הקטנות" };
+        ? { kind: "plus", text: "בין המשאבות הקטנות" }
+        : answers.size === "very" && { kind: "minus", text: "לא בין המשאבות הקטנות" };
     },
   },
   {
@@ -202,7 +211,6 @@ export const RULES: Rule[] = [
       if (viaPhone || viaPump || viaController)
         return {
           kind: "plus",
-          weight: 3,
           text: viaPump
             ? "אפשר לתת אינסולין דרך המשאבה עצמה"
             : viaPhone
@@ -211,7 +219,7 @@ export const RULES: Rule[] = [
         };
       return p.needsPhone && answers.phone !== "iphone"
         ? null
-        : { kind: "minus", weight: 3, text: "דרך ההפעלה המועדפת עליכם לא זמינה כאן" };
+        : { kind: "minus", text: "דרך ההפעלה המועדפת עליכם לא זמינה כאן" };
     },
   },
   {
@@ -221,8 +229,8 @@ export const RULES: Rule[] = [
     describe: "שחייה: למי שנכנסים לבריכה או לים לעיתים קרובות, יתרון למשאבה שנשארת על הגוף במים וחיסרון לדגמים שיש הנחיה או המלצה לנתק.",
     evaluate: ({ answers }, p) => {
       if (answers.water !== "often") return null;
-      if (p.swim === "yes") return { kind: "plus", weight: 3, text: "נשארת על הגוף גם בשחייה" };
-      return { kind: "minus", weight: 2, text: p.id === "minimed-780g" ? "היצרן ממליץ לנתק לפני שחייה" : "צריך לנתק לפני שחייה" };
+      if (p.swim === "yes") return { kind: "plus", text: "נשארת על הגוף גם בשחייה" };
+      return { kind: "minus", text: p.id === "minimed-780g" ? "היצרן ממליץ לנתק לפני שחייה" : "צריך לנתק לפני שחייה" };
     },
   },
   {
@@ -242,23 +250,22 @@ export const RULES: Rule[] = [
         if (same)
           return {
             kind: "plus",
-            weight: answers.keepSensor === "important" ? 4 : 1,
             text: "אפשר להמשיך עם החיישן שלכם (" + specific[current] + ")",
           };
-        return answers.keepSensor === "important" ? { kind: "minus", weight: 4, text: "תצטרכו לעבור לחיישן אחר" } : null;
+        return answers.keepSensor === "important" ? { kind: "minus", text: "תצטרכו לעבור לחיישן אחר" } : null;
       }
       if (current !== "dexcom" && current !== "libre" && current !== "medtronic") return null;
       const important = answers.keepSensor === "important";
       if (p.sensors.includes(current))
-        return { kind: "plus", weight: important ? 4 : 1, text: `עובדת עם ${SENSOR_NAMES[current]} (צריך לוודא שהדגם מתאים)` };
-      return important ? { kind: "minus", weight: 4, text: `מצריכה מעבר מ${SENSOR_NAMES[current]} לחיישן אחר` } : null;
+        return { kind: "plus", text: `עובדת עם ${SENSOR_NAMES[current]} (צריך לוודא שהדגם מתאים)` };
+      return important ? { kind: "minus", text: `מצריכה מעבר מ${SENSOR_NAMES[current]} לחיישן אחר` } : null;
     },
   },
   {
     id: "review-input",
     group: "clinical",
     source: "draft",
-    describe: "לפני דירוג מוודאים שיש מינון יומי ומשקל כשנדרש, ושהמינון בתיק תואם לטווח בשאלון.",
+    describe: "לפני השיחה מוודאים שיש מינון יומי ומשקל כשנדרש, ושהמינון בתיק תואם לטווח בשאלון.",
     evaluate: ({ clinical: c, answers: a }, p) => {
       if (c.dailyUnits === null || (p.minWeightKg != null && c.weightKg === null))
         return { kind: "check", text: "חסרים בתיק נתונים לבדיקת ההתאמה למצב האוטומטי" };
@@ -296,12 +303,12 @@ export const RULES: Rule[] = [
     id: "extended",
     group: "preference",
     source: "draft",
-    describe: "אם בולוס ממושך חשוב במיוחד, יתרון של 3 נקודות לזמינות במצב אוטומטי וחיסרון זהה אם אין אפשרות כזאת.",
+    describe: "אם בולוס ממושך חשוב במיוחד, מציינים אם אפשר להשתמש בו במצב האוטומטי.",
     evaluate: ({ answers: a }, p) =>
       a.extended === "essential" &&
       (systems[p.id].extended
-        ? { kind: "plus", weight: 3, text: "בגרסה שבדקנו אפשר לתת בולוס ממושך גם במצב אוטומטי" }
-        : { kind: "minus", weight: 3, text: "בולוס ממושך לא זמין במצב אוטומטי" }),
+        ? { kind: "plus", text: "בגרסה שבדקנו אפשר לתת בולוס ממושך גם במצב אוטומטי" }
+        : { kind: "minus", text: "בולוס ממושך לא זמין במצב אוטומטי" }),
   },
   {
     id: "intervention",
@@ -312,7 +319,6 @@ export const RULES: Rule[] = [
       a.intervention === "auto" &&
       systems[p.id].separateCorrection && {
         kind: "plus",
-        weight: 2,
         text: "במצב האוטומטי הרגיל המערכת יכולה לתת גם תיקון נפרד בעצמה",
       },
   },
@@ -322,9 +328,9 @@ export const RULES: Rule[] = [
     source: "maker",
     describe: "סוללה וטעינה: התאמה בין ההעדפה בשאלון (להטעין או להחליף סוללה) לבין המשאבה.",
     evaluate: ({ answers }, p) => {
-      if (answers.power === "charge" && p.power === "charge") return { kind: "plus", weight: 1, text: "נטענת" };
-      if (answers.power === "battery" && p.power === "battery") return { kind: "plus", weight: 1, text: "עובדת על סוללה רגילה" };
-      if (answers.power === "battery" && p.power === "charge") return { kind: "minus", weight: 1, text: "צריך להטעין אותה" };
+      if (answers.power === "charge" && p.power === "charge") return { kind: "plus", text: "נטענת" };
+      if (answers.power === "battery" && p.power === "battery") return { kind: "plus", text: "עובדת על סוללה רגילה" };
+      if (answers.power === "battery" && p.power === "charge") return { kind: "minus", text: "צריך להטעין אותה" };
       return null;
     },
   },
@@ -334,20 +340,19 @@ export type Match = { pump: Pump; level: "fits" | "check" | "blocked"; findings:
 
 export function matchPumps(clinical: ClinicalFacts, birthDate: string, answers: Answers, today = new Date()): Match[] {
   const context: Context = { clinical, answers, age: ageOn(birthDate, today) };
-  const order = { fits: 0, check: 1, blocked: 2 } as const;
   return PUMPS.map((pump): Match => {
     const findings = RULES.flatMap((rule): Finding[] => {
       const o = rule.evaluate(context, pump);
-      return o ? [{ rule: rule.id, kind: o.kind, text: o.text, weight: o.weight ?? 0 }] : [];
+      return o ? [{ rule: rule.id, kind: o.kind, text: o.text, weight: 0 }] : [];
     });
     const kinds = new Set(findings.map((f) => f.kind));
     return {
       pump,
       findings,
       level: kinds.has("block") ? "blocked" : kinds.has("check") ? "check" : "fits",
-      score: findings.reduce((s, f) => s + (f.kind === "plus" ? f.weight : f.kind === "minus" ? -f.weight : 0), 0),
+      score: 0, // Retain the legacy report shape without aggregating preferences.
     };
-  }).sort((a, b) => order[a.level] - order[b.level] || b.score - a.score);
+  });
 }
 
 /** Points worth raising in the meeting that do not favour any particular pump. */

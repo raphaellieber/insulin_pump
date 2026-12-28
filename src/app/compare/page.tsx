@@ -14,6 +14,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
   if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
     <div className="wrap grid gap-7 comparison">
+      <Link className="btn btn-main justify-self-start" href="/lab">תרגול משותף בארבע משאבות</Link>
       <CompareTable pumps={PUMPS} heading initialTopic={topic} />
       <details className="panel" id="outcomes">
         <summary className="font-semibold text-lg">כמה זמן הסוכר נשאר בטווח? מידע מהמחקרים</summary>

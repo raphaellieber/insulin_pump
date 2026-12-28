@@ -36,6 +36,7 @@ export async function listPatients(staff: Staff) {
       revision: t.results.revision,
       version: sql<string>`${t.results.report}->>'version'`.as("rules_version"),
       evidence: sql<string>`${t.results.report}->>'evidence'`.as("evidence_version"),
+      reviewOn: sql<string | null>`${t.results.report}->>'reviewOn'`.as("review_on"),
       questionnaire: sql<number>`${t.results.report}->'questionnaire'`.as("report_questionnaire"),
     })
     .from(t.results)
@@ -50,7 +51,7 @@ export async function listPatients(staff: Staff) {
       responsibleId: t.patients.responsibleId, responsible: t.staff.name,
       revision: t.patients.revision, chosenPump: t.patients.chosenPump, createdAt: t.patients.createdAt,
       latestRevision: latest.revision,
-      report: { version: latest.version, evidence: latest.evidence, questionnaire: latest.questionnaire },
+      report: { reviewOn: latest.reviewOn, version: latest.version, evidence: latest.evidence, questionnaire: latest.questionnaire },
     })
     .from(t.patients)
     .innerJoin(t.clinics, eq(t.clinics.id, t.patients.clinicId))

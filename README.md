@@ -2,6 +2,8 @@
 
 A Hebrew website that helps people with diabetes learn about insulin pumps and choose one together with their clinic. **This is a prototype: every patient in it is invented, and the medical content and rules have not been clinically approved.**
 
+Start with the [decision and practice guide](docs/decision-journey.md) for the current release, including the four-device lab, unranked questionnaire, clinic workflows and clinical review holds.
+
 Read the [patient education and usability review](docs/patient-review/README.md) for the original findings, mobile screenshots and tasks to test with patients. The [release notes](docs/pilot-release.md) describe the fixes.
 
 See the [pilot release notes](docs/pilot-release.md) for sign-in, rollout controls and clinical review holds. The [implementation plan](docs/implementation-plan.md) describes the proposed public, patient and staff experiences. The [feedback register](docs/feedback-register.md) tracks the detailed requests and questions for clinical review.
@@ -15,7 +17,7 @@ npm run dev
 
 The first start creates a local database in `.data/` with invented patients. Staff usernames and the demo password are in `src/lib/db/seed.ts`. `npm run db:reset` starts over (stop the site first).
 
-Start at `/pumps` without signing in. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
+Start at `/start` or `/lab` without signing in. The default pilot uses examples in the browser. Set `PILOT_LOGIN=required` to exercise the account workflow with fictional records. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
 
 ## Carbohydrate calculator
 
@@ -23,6 +25,8 @@ Open the [calculator](https://insulinpump.vercel.app/carbs) or [photo exercises]
 
 ## Check it
 
+- `npm run release:check` runs the build, unit tests, migration rehearsal and Edge tests, including staff exercises and the new journeys
+- `npm run clinical:review` lists unresolved reviews. Add `-- --require` to fail if any are pending
 - `npm run check`: types, rule tests and a production build
 - `npm run db:rehearse` tests the account upgrade in a disposable schema and rolls back
 - `npm run feedback`: prints the comments pilot users left on the site

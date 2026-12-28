@@ -58,13 +58,17 @@ describe("insulin amount", () => {
 });
 
 describe("preferences", () => {
-  it("puts the tubeless pump first for a swimmer who wants no tubing", () => expect(run({}, { tubing: "tubeless", water: "often" }).list[0]!.pump.id).toBe("omnipod-5"));
+  it("keeps every pump visible regardless of competing preferences",()=>{
+    const tubeless = run({}, {tubing:"tubeless", water:"often"});
+    expect(tubeless.list.map(m=>m.pump.id)).toEqual(run({dailyUnits:80},{tubing:"detachable"}).list.map(m=>m.pump.id));
+    expect(tubeless.rules("omnipod-5")).toContain("water");
+  });
   it("blocks Mobi without an iPhone", () => {
     expect(run({}, { phone: "android" }).of("tandem-mobi").level).toBe("blocked");
     expect(run({}, { phone: "none" }).of("tandem-mobi").level).toBe("blocked");
     expect(run({}, { phone: "iphone" }).of("tandem-mobi").level).toBe("fits");
   });
-  it("weighs keeping a sensor more when it matters", () => {
+  it("records sensor compromises when they matter", () => {
     expect(run({}, { sensor: "libre", keepSensor: "important" }).list[0]!.pump.id).toBe("omnipod-5");
     expect(run({}, { sensor: "libre", keepSensor: "open" }).rules("minimed-780g")).not.toContain("sensor");
   });

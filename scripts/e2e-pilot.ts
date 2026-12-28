@@ -134,7 +134,7 @@ try {
   await page.locator(".receipt .result-list > ol > li").first().waitFor();
   assert.equal(await page.locator(".receipt [data-rank]").count(), 0);
   await page.emulateMedia({ media: "print" });
-  assert.ok(await page.getByText("אילו התראות אשמע בלילה?").isVisible());
+  assert.ok(await page.getByRole("listitem").filter({hasText:"אילו התראות אשמע בלילה?"}).isVisible());
   assert.ok(!(await page.locator(".answer-list").isVisible()));
   assert.ok(!(await page.locator(".result-list").isVisible()));
   await page.emulateMedia({ media: "screen" });
@@ -167,10 +167,10 @@ try {
 
   await page.locator('main a[href*="/staff/rules#"]').first().waitFor();
   assert.deepEqual((await page.locator(".result-list h3").allInnerTexts()).sort(), models.sort());
-  assert.ok(await page.locator(".result-list [data-rank='1']").first().isVisible());
+  assert.equal(await page.locator(".result-list [data-rank]").count(), 0);
   await page.locator(".result-list h4").filter({ hasText: "מנגנון והגדרות" }).first().waitFor();
-  assert.equal(await page.locator("main select,main details").count(), 0);
-  console.log("ok   results show scoring and clinical context without disclosures");
+  assert.equal(await page.locator(".result-list > ol > li").count(), 4);
+  console.log("ok   public staff view keeps preferences unranked");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator(".view-switch a").click();
   await page.waitForURL(base + "/questionnaire");
@@ -190,7 +190,7 @@ try {
   assert.deepEqual(await separate.evaluate(() => JSON.parse(sessionStorage.getItem("pump-pilot-draft-v1")!).answers), {
     dailyBand: "unknown",
   });
-  // Reproduce a four-way tie. A previous filter on the directory must not select a winner.
+  // Reproduce a four unranked models. A previous filter on the directory must not select a winner.
   await separate.evaluate(() => {
     sessionStorage.setItem("compare-hidden", JSON.stringify(["omnipod-5", "minimed-780g"]));
     sessionStorage.setItem("pump-pilot-draft-v1", JSON.stringify({
@@ -208,11 +208,12 @@ try {
   assert.equal(await separate.locator(".result-list input:visible:checked").count(), 4);
   assert.equal(await separate.locator(".result-list [data-rank]").count(), 0);
   await separate.locator(".view-switch a").click();
-  await separate.locator(".result-list [data-rank='1']").first().waitFor();
-  assert.equal(await separate.locator(".result-list [data-rank='1']").count(), 4);
+  await separate.locator(".result-list h4").first().waitFor();
+  assert.equal(await separate.locator(".result-list [data-rank]").count(), 0);
+  await separate.locator(".result-list summary").first().click();
   assert.equal(await separate.locator(".result-list input:visible:checked").count(), 4);
   await separate.close();
-  console.log("ok   demo privacy, print, editing, legacy draft cleanup and four-way tie");
+  console.log("ok   demo privacy, print, editing, legacy draft cleanup and unranked catalogue");
   await page.bringToFront();
   page.once("dialog", (dialog) => dialog.dismiss());
   await button("התחלה מחדש");

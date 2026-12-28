@@ -7,7 +7,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Wizard } from "@/app/questionnaire/wizard";
 import { missingAnswers, withAnswer, QUESTIONNAIRE_VERSION, type Answers } from "@/lib/questions";
-import { makeReport } from "@/lib/report";
+import { preferences, RULES_VERSION } from "@/lib/matching";
+import { PUMPS } from "@/lib/pumps";
+import { EVIDENCE_VERSION, type Report } from "@/lib/report";
 import { Results } from "./results";
 import { AnswerList } from "./answer-list";
 import { VisitSummary, PrintSummary } from "./visit-summary";
@@ -31,40 +33,17 @@ const example: Answers = {
 };
 
 function DemoReport({ answers, staff, finished, guide }: { guide?: StaffGuide; answers: Answers; staff: boolean; finished?: string }) {
-  const dailyUnits = answers.dailyBand === "high" ? 80 : 42;
-  const report = makeReport(
-    {
-      diabetesType: "type1",
-      dailyUnits,
-      weightKg: 66,
-      pregnancy: "no",
-      rapidInsulin6m: true,
-      regularCgm: true,
-      criteria: ["hba1c"],
-    },
-    "1990-05-09",
-    answers,
-    finished ? new Date(finished) : new Date(),
-  );
+  const report: Report = {
+    version: RULES_VERSION, evidence: EVIDENCE_VERSION, questionnaire: QUESTIONNAIRE_VERSION,
+    evaluated: finished ?? new Date().toISOString(), reviewOn: null,
+    entries: PUMPS.map(p => ({ id:p.id, rank:null, score:0, level:"check", findings:preferences(answers,p) })),
+  };
   return (
     <>
-      {staff && (
-        <aside className="example-profile text-sm text-soft">
-          <strong>נתוני הדמות הבדויה בלבד</strong> · אדם בוגר עם סוכרת מסוג 1, במשקל 66 ק״ג. בדוגמה השתמשנו ב־{dailyUnits} יחידות ביום.
-          המספר בדוי ואינו המלצה.
-        </aside>
-      )}
+      <p>ההשוואה מבוססת על ההעדפות בלבד. את הזכאות ואת ההתאמה הרפואית בודקים עם המרפאה.</p>
       <Results report={report} staff={staff} guide={guide} pilot />
       <AnswerList answers={answers} version={QUESTIONNAIRE_VERSION} sample={!finished} />
-      {!staff && (
-        <details className="example-profile text-soft">
-          <summary className="cursor-pointer py-3 font-medium">אילו נתונים בדויים נוספו לדוגמה?</summary>
-          <p>
-            לצורך ההדגמה בלבד השתמשנו במשקל של 66 ק״ג וב־{dailyUnits} יחידות אינסולין ביום. אלה נתונים בדויים, גם אם סימנתם שהכמות לא
-            ידועה. אין כאן המלצה למינון.
-          </p>
-        </details>
-      )}
+
     </>
   );
 }
@@ -142,7 +121,7 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
         ) : started ? (
           <AnswerList answers={answers} version={QUESTIONNAIRE_VERSION} />
         ) : (
-          <p>לאחר מילוי השאלון תוכלו לראות כאן את הדירוג ואת ההסבר המקצועי לכל משאבה.</p>
+          <p>לאחר מילוי השאלון תוכלו לראות כאן את ההעדפות ואת ההסבר המקצועי לכל משאבה.</p>
         )}
       </div>
     );

@@ -1,3 +1,6 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
 import type { Answers } from "@/lib/questions";
 import { PrintButton } from "./print-button";
 
@@ -24,9 +27,8 @@ export function VisitSummary({ answers, sample = false }: { answers: Answers; sa
     answers.size === "very" && "אפשר לראות איך המשאבה נראית מתחת לבגדים?",
     "מה אצטרך לעשות בעצמי ביום רגיל?",
     "למי אפשר לפנות כשצריך עזרה?",
-  ]
-    .filter((q): q is string => typeof q === "string")
-    .slice(0, 2);
+  ].filter((q): q is string => typeof q === "string");
+  const [selected, pick] = useState(() => prompts.slice(0, 3));
   return (
     <section className="grid gap-3 rounded-3xl bg-mint p-5 sm:p-7">
       {priorities.length > 0 && (
@@ -35,11 +37,28 @@ export function VisitSummary({ answers, sample = false }: { answers: Answers; sa
         </p>
       )}
       <h2>שאלות לפגישה במרפאה</h2>
-      <ul className="list-disc ps-5 text-lg">
+      <details className="no-print">
+        <summary className="cursor-pointer font-semibold py-2">בחירת שאלות להדפסה · עד חמש</summary>
         {prompts.map((q) => (
+          <label key={q} className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              checked={selected.includes(q)}
+              disabled={selected.length >= 5 && !selected.includes(q)}
+              onChange={() => pick(selected.includes(q) ? selected.filter((x) => x !== q) : [...selected, q])}
+            />
+            {q}
+          </label>
+        ))}
+      </details>
+      <ul className="list-disc ps-5 text-lg">
+        {selected.map((q) => (
           <li key={q}>{q}</li>
         ))}
       </ul>
+      <Link href="/visit" className="link no-print">
+        העדפות לפני ואחרי התרגול ודף שיחה להדפסה
+      </Link>
       {!sample && (
         <a href="#print-summary" className="link no-print inline-flex min-h-11 items-center justify-self-start">
           לאפשרויות ההדפסה
