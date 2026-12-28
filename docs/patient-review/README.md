@@ -1,5 +1,7 @@
 # Can a patient find the next step?
 
+For the supervised clinic sessions, print the [Hebrew test kit](clinic-usability-he.pdf) once, single-sided, or adapt the [editable Word version](clinic-usability-he.docx). Use the fictional scenario in the public demo. Keep completed observation forms outside this repository.
+
 The [five simulated phone journeys](phone-journeys.md) revisit the updated Hebrew site with specific reading, navigation and accessibility tasks.
 
 **Patient education and usability review · 28 December 2026 · Hebrew pilot at `b413d9b`**
