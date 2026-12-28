@@ -2,6 +2,16 @@
 
 For the supervised clinic sessions, print the [Hebrew test kit](clinic-usability-he.pdf) once, single-sided, or adapt the [editable Word version](clinic-usability-he.docx). Use the fictional scenario in the public demo. Keep completed observation forms outside this repository.
 
+## Recording anonymous results
+
+On the observer’s device, open **אזור הצוות → בדיקת שימושיות** (`/staff/usability`). Use one numbered session per person. Staff are responsible for recruiting different people because the form collects no identifiers. Select a result for each task and the main difficulty for a hint, failure or safety stop. Optional times are in seconds. A recorded overrun counts as a failure. Without a time, the observer must check the limit before choosing independent success or a hint.
+
+Each task needs four independent successes in five valid attempts. Missing attempts reopen only the affected tasks for another participant. A safety stop freezes the round immediately. Review the issues in priority order, print the summary and start a new round after resolving them. Earlier rounds remain available for review.
+
+In the open demo, results stay in the observer’s tab until it closes. Use the authenticated clinic site for shared storage. Clinic staff and authorized regional staff can see that clinic’s results. The separate table contains only the clinic scope, revision and coded rounds. It has no names, notes, patient references, staff identifiers or visit dates. Keep any paper notes under the clinic’s privacy procedures.
+
+After building the app, run `npx tsx scripts/e2e-usability.ts` for the isolated mobile demo and clinic tests with fictional data.
+
 The [five simulated phone journeys](phone-journeys.md) revisit the updated Hebrew site with specific reading, navigation and accessibility tasks.
 
 **Patient education and usability review · 28 December 2026 · Hebrew pilot at `b413d9b`**

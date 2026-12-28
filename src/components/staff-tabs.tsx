@@ -15,6 +15,7 @@ export function StaffTabs({ pilot, library }: { pilot: boolean; library: boolean
       (!hub && path === "/staff") || path.startsWith("/staff/patients/"),
     ],
     ["/staff/rules", "כללי התאמה", path === "/staff/rules"],
+    ["/staff/usability", "בדיקת שימושיות", path === "/staff/usability"],
   ];
   return (
     <div className="staff-tabs">

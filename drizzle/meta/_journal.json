@@ -29,6 +29,13 @@
       "when": 1798391544249,
       "tag": "0003_patient_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798446125097,
+      "tag": "0004_anonymous_usability",
+      "breakpoints": true
     }
   ]
 }

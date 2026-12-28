@@ -1,6 +1,7 @@
 import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { Answers } from "../questions";
 import type { ClinicalFacts } from "../clinical";
+import type { Round } from "../usability";
 
 /*
  * Row level security is on for every table and no policy grants access, so services that publish a
@@ -17,6 +18,13 @@ export const clinics = pgTable("clinics", {
   regionId: text("region_id").notNull().references(() => regions.id),
   name: text("name").notNull(),
   phone: text("phone").notNull(),
+}).enableRLS();
+
+// Only coded observations grouped by clinic. No link to patients or staff sessions.
+export const usability = pgTable("usability", {
+  clinicId: text("clinic_id").primaryKey().references(() => clinics.id),
+  revision: integer("revision").notNull(),
+  rounds: jsonb("rounds").$type<Round[]>().notNull(),
 }).enableRLS();
 
 export const staff = pgTable("staff", {

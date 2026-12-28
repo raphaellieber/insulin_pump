@@ -1,0 +1,36 @@
+/* Keep the site's free-text feedback control off the anonymous worksheet. */
+#main:has(.usability) ~ .feedback-box { display: none; }
+.usability .observation-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .5rem;
+}
+.usability .choice {
+  padding: .5rem .25rem;
+  gap: .4rem;
+  justify-content: center;
+  border-color: #71858b;
+  border-radius: .8rem;
+  min-height: 48px;
+}
+.usability .choice[data-stop=true] { color: var(--color-alert); }
+.usability .choice[data-stop=true]:has(:checked) {
+  background: var(--color-alert-pale);
+  border-color: var(--color-alert);
+  box-shadow: inset 0 0 0 1px var(--color-alert);
+}
+.usability .choice:has(:checked) { font-weight: 550; }
+.usability .field { grid-template-columns: minmax(0,1fr); }
+.usability .field select { text-overflow: ellipsis; }
+.usability h2 .tag { vertical-align: middle; }
+.usability summary { padding-block: .6rem; }
+@media(max-width: 660px) {
+  .usability .observation-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .usability .choice:last-child { grid-column: 1 / -1; }
+  .usability .panel { padding: 1rem; }
+  .usability .btn { width: 100%; }
+}
+@media print {
+  .usability li { break-inside: avoid; }
+  .usability .panel { box-shadow: none; padding: .5rem; }
+}
