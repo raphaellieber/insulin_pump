@@ -1,3 +1,4 @@
+import { staffGuide } from "@/lib/staff-knowledge";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/print-button";
@@ -121,11 +122,11 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
                 </form>
               </div>
             )}
-            {isCurrent(latest, patient.revision) && <Results staff report={latest.report} />}
+            {isCurrent(latest, patient.revision) && <Results staff guide={process.env.PAUSE_STAFF_LIBRARY==="1"?undefined:staffGuide()} report={latest.report} />}
             {history.slice(isCurrent(latest, patient.revision) ? 1 : 0).map((r) => (
               <details key={r.id} className="panel">
                 <summary>תוצאה קודמת · {formatDayTime(r.createdAt)}</summary>
-                <Results staff report={r.report} />
+                <Results staff guide={process.env.PAUSE_STAFF_LIBRARY==="1"?undefined:staffGuide()} report={r.report} />
               </details>
             ))}
           </>

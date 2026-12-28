@@ -1,3 +1,4 @@
+import { prefText, preference, pumpClock, type Preference } from "./pump-preferences";
 import type { Instrument, Screen } from "./instrument";
 import {
   acknowledge,
@@ -13,6 +14,52 @@ import {
 } from "./simulation";
 
 export type Panel =
+  | "choice"
+  | "profile"
+  | "activateProfile"
+  | "deleteProfile"
+  | "duplicateProfile"
+  | "newProfile"
+  | "segments"
+  | "segmentTime"
+  | "segmentInfo"
+  | "bolusSettings"
+  | "pumpInfo"
+  | "limits"
+  | "device"
+  | "selfTest"
+  | "testPattern"
+  | "review"
+  | "delivery"
+  | "guardSettings"
+  | "clock"
+  | "screen"
+  | "bluetooth"
+  | "quickSettings"
+  | "pumpSounds"
+  | "pumpAlerts"
+  | "reminders"
+  | "alertSettings"
+  | "notifications"
+  | "cgmAlerts"
+  | "connectSensor"
+  | "sensorInfo"
+  | "supplies"
+  | "fillTubing"
+  | "fillCannula"
+  | "both"
+  | "sgReview"
+  | "graphRange"
+  | "food"
+  | "portion"
+  | "glucoseEntry"
+  | "target"
+  | "podLock"
+  | "sleepPreview"
+  | "pumpHistory"
+  | "mealHistory"
+  | "supplyHistory"
+  | "eventDetail"
   | "calculation"
   | "glucose"
   | "schedule"
@@ -61,12 +108,24 @@ export function openPanel(s: Instrument, name: Panel): Instrument {
 }
 export function closePanel(s: Instrument): Instrument {
   const parent = s.stack.at(-1);
-  return { ...s, ...parent, screen: parent?.screen ?? "home", stack: s.stack.slice(0, -1), notice: "" };
+  return { ...s, editor: null, ...parent, screen: parent?.screen ?? "home", stack: s.stack.slice(0, -1), notice: "" };
 }
+// These controls explain the field without accepting or calculating a therapy value.
+const fieldHelp = {
+  "Basal Rate": "קצב הבזאל בפרופיל מתייחס למקטע הזמן הנבחר. בהדגמה ניתן לשנות את שעת תחילת המקטע בלבד.",
+  "Correction Factor": "פקטור התיקון מתאר את השינוי המשוער בסוכר ליחידת אינסולין. בהדגמה אין חישוב של תיקון.",
+  "Carb Ratio": "היחס בפרופיל מתאר כמה גרם פחמימות מתאימים ליחידת אינסולין. בדוגמה מוצגות רק הפחמימות.",
+  "Target BG": "זהו היעד בפרופיל. למצב האוטומטי עשויים להיות יעדים משלו. הערך אינו ניתן לעריכה בהדגמה.",
+  "Insulin Duration": "זמן האינסולין הפעיל משמש בחישובי המערכת. בהדגמה אין חישוב של אינסולין פעיל.",
+  Carbohydrates: "אפשר לתרגל הזנת גרמים דרך מסך הארוחה. ההגדרה בפרופיל נשארת קבועה בהדגמה.",
+  "Max Bolus": "מגבלה על גודל מנה אחת. בהדגמה אין הזנת מינון או מתן אינסולין.",
+  "Basal Rate Limit": "מגבלה על הקצב הבזאלי. בהדגמה אין שינוי בקצב או מתן אינסולין.",
+};
 export function menuFor(s: Instrument): Menu {
   const pod = s.id === "omnipod-5",
     mini = s.id === "minimed-780g",
-    mobi = s.id === "tandem-mobi";
+    mobi = s.id === "tandem-mobi",
+    slim = s.id === "tandem-tslim";
   const tr = (en: string, he: string) => (pod ? he : en);
   const row = (key: string, label: string, run?: () => Instrument): Entry => ({ key, label, run });
   const link = (name: Panel, en: string, he = "") => row(name, tr(en, he), () => openPanel(s, name));
@@ -93,6 +152,7 @@ export function menuFor(s: Instrument): Menu {
   const sound = link("sound", "Sound & Vibration", "צליל ורטט");
   const quick = row("quick", "Quick Bolus · " + on(s.quickEnabled), () => ({
     ...s,
+    prefs: { ...s.prefs, quick: Number(!s.quickEnabled) },
     quickEnabled: !s.quickEnabled,
     quickTaps: null,
     notice: s.quickEnabled ? "" : "לחיצה ארוכה על כפתור המשאבה תפתח תרגול לחיצות ללא מינון.",
@@ -125,7 +185,366 @@ export function menuFor(s: Instrument): Menu {
   const supply = row("supply", (pod ? "Pod" : mini ? "Reservoir" : "Cartridge") + " · " + percent);
   const change = (key: "sound" | "vibration", en: string, he: string) =>
     row(key, tr(en, he) + " · " + on(s[key]), () => record({ ...s, [key]: !s[key] }, he + " · " + (!s[key] ? "פעיל" : "כבוי")));
+  const cancel = row("cancel", tr("Cancel", "ביטול"), () => closePanel(s));
+  const confirm = (title: string, fn: () => Instrument) => display(title, row("confirm", tr("Confirm", "אישור"), fn), cancel);
+  const fields = (en: (keyof typeof fieldHelp)[], he?: string[]) =>
+    en.map((key, i) => row(key, (pod ? (he?.[i] ?? key) : key) + " · —", () => ({ ...s, notice: fieldHelp[key] })));
+  const setting = (key: Preference) => {
+    const editor = preference(s, key);
+    return row(key, editor.title + " · " + prefText(s, key), () => ({
+      ...openPanel({ ...s, editor }, "choice"),
+      cursor: mini ? Math.max(0, editor.options.indexOf(editor.selected)) : 0,
+    }));
+  };
   switch (s.panel) {
+    case "choice": {
+      const c = s.editor!;
+      const { key, title, labels, options, selected } = c;
+      const save = () => {
+        let next: Instrument = { ...s, prefs: { ...s.prefs, [key]: selected } };
+        if (key === "keypad") next = { ...next, sound: selected > 1, vibration: selected === 1 };
+        if (key === "quick") next = { ...next, quickEnabled: !!selected, quickTaps: null };
+        if (key === "offset") next = reconcileSleep(next);
+        if (key === "snooze" && !selected) next.snoozedUntil = 0;
+        if (key === "bgReminder" && !selected) next.bgRemindAt = 0;
+        if (key === "airplane" && selected) next.prefs.wifi = 0;
+        if (key === "wifi" && selected) next.prefs.airplane = 0;
+        return record(closePanel(next), title + " · " + labels[options.indexOf(selected)]);
+      };
+      return display(
+        title,
+        ...options.map((n, i) =>
+          row("choose-" + n, (n === selected ? "✓ " : "") + labels[i], () => ({
+            ...s,
+            editor: { ...c, selected: n },
+            notice: n === selected ? tr("Selected", "נבחר") : "",
+          })),
+        ),
+        row("save", tr("Save", "שמירה"), save),
+      );
+    }
+    case "profile": {
+      const active = s.selectedProfile === s.profile;
+      return display(
+        s.profiles[s.selectedProfile]!,
+        link("segments", tr("Edit", "עריכה"), "עריכה"),
+        active ? row("active", tr("Active", "פעילה")) : link("activateProfile", "Activate", "הפעלה"),
+        ...(s.profiles.length < 6 ? [link("duplicateProfile", "Duplicate", "שכפול")] : []),
+        ...(active ? [] : [link("deleteProfile", "Delete", "מחיקה")]),
+      );
+    }
+    case "activateProfile":
+      return confirm(tr("Activate?", "להפעיל תוכנית?"), () =>
+        done({ ...s, profile: s.selectedProfile }, "הפעלת " + s.profiles[s.selectedProfile]),
+      );
+    case "deleteProfile":
+      return confirm(tr("Delete?", "למחוק תוכנית?"), () => {
+        if (s.profile === s.selectedProfile) return closePanel(s);
+        const profiles = s.profiles.filter((_, i) => i !== s.selectedProfile);
+        return record(
+          {
+            ...closePanel(
+              closePanel({
+                ...s,
+                profiles,
+                profileStarts: s.profileStarts.filter((_, i) => i !== s.selectedProfile),
+                profile: s.profile - Number(s.profile > s.selectedProfile),
+                selectedProfile: 0,
+              }),
+            ),
+            cursor: 0,
+          },
+          "מחיקת תוכנית לדוגמה",
+        );
+      });
+    case "duplicateProfile":
+    case "newProfile": {
+      const name = "Demo " + [1, 2, 3, 4, 5, 6].find((n) => !s.profiles.includes("Demo " + n));
+      return display(
+        s.panel === "newProfile" ? tr("New Profile", "תוכנית חדשה") : tr("Duplicate", "שכפול"),
+        row("name", name),
+        row("save", tr("Save", "שמירה"), () => {
+          const next = closePanel(s.panel === "newProfile" ? s : closePanel(s));
+          const copy = s.panel === "duplicateProfile" ? s.profileStarts[s.selectedProfile]! : 480;
+          return record(
+            { ...next, cursor: 0, profiles: [...s.profiles, name], profileStarts: [...s.profileStarts, copy] },
+            "שמירת " + name,
+          );
+        }),
+        cancel,
+      );
+    }
+    case "segments":
+      return display(
+        tr("Timed Settings", "מקטעי זמן"),
+        row("midnight", tr("00:00 · Details", "00:00 · פרטים"), () => openPanel({ ...s, segment: 0 }, "segmentInfo")),
+        row("day", timeLabel(s.profileStarts[s.selectedProfile]!) + tr(" · Details", " · פרטים"), () =>
+          openPanel({ ...s, segment: 1 }, "segmentInfo"),
+        ),
+        link("segmentTime", "Edit Start Time", "שינוי זמן התחלה"),
+        link("bolusSettings", "Bolus Settings", "הגדרות בולוס"),
+      );
+    case "segmentTime":
+      return display(
+        tr("Start Time", "זמן התחלה"),
+        ...[360, 480, 600, 720].map((minute) =>
+          row("start-" + minute, (s.profileStarts[s.selectedProfile] === minute ? "✓ " : "") + timeLabel(minute), () =>
+            record(
+              closePanel({ ...s, profileStarts: s.profileStarts.map((v, i) => (i === s.selectedProfile ? minute : v)) }),
+              "שעת התחלה · " + timeLabel(minute),
+            ),
+          ),
+        ),
+      );
+    case "segmentInfo":
+      return display(
+        timeLabel(s.segment ? s.profileStarts[s.selectedProfile]! : 0) + " · Demo",
+        ...fields(
+          ["Basal Rate", "Correction Factor", "Carb Ratio", "Target BG"],
+          ["בזאל", "פקטור תיקון", "יחס פחמימה", "יעד סוכר"],
+        ),
+      );
+    case "bolusSettings":
+      return display(
+        tr("Bolus Settings", "הגדרות בולוס"),
+        ...fields(["Insulin Duration", "Carbohydrates", "Max Bolus"], ["משך אינסולין פעיל", "פחמימות", "בולוס מרבי"]),
+      );
+    case "pumpInfo":
+      return display(
+        tr("Pump Info", "אודות"),
+        row("model", mini ? "MiniMed 780G" : mobi ? "Tandem Mobi" : pod ? "Omnipod 5" : "t:slim X2"),
+        row("version", tr("Guide", "מדריך") + " · " + (slim ? "7.10.4" : mobi ? "7.9" : pod ? "IL" : "780G")),
+        row("serial", tr("Serial · DEMO", "מספר סידורי · DEMO")),
+        row("offline", tr("Offline simulator", "סימולציה בלבד")),
+      );
+    case "limits":
+      return display("Delivery Limits", ...fields(["Max Bolus", "Basal Rate Limit"]));
+    case "device":
+      return display(
+        "Device Settings",
+        sensor,
+        link("clock", "Time & Date"),
+        link("pumpInfo", "Device Info"),
+        link("screen", "Display"),
+        link("selfTest", "Self Test"),
+        link("review", "Review Settings"),
+      );
+    case "selfTest":
+      return display(
+        "Self Test · Demo",
+        row("test", "Check display", () => openPanel(s, "testPattern")),
+        cancel,
+      );
+    case "testPattern":
+      return display(
+        "Display Test",
+        row("ok", "Finish demo", () => record(closePanel(closePanel(s)), "בדיקת מסך לדוגמה")),
+      );
+    case "review":
+      return display(
+        "Review Settings",
+        row("profile", s.profiles[s.profile]!),
+        row("format", prefText(s, "format")),
+        row("backlight", prefText(s, "timeout")),
+        row("automation", on(!s.manual)),
+        row("vol", "Volume · " + s.prefs.volume),
+      );
+    case "delivery":
+      return display(
+        "Delivery Settings",
+        link("bolusSettings", "Bolus Wizard Setup"),
+        profiles,
+        link("limits", "Max Basal/Bolus"),
+        link("review", "Review Settings"),
+      );
+    case "guardSettings":
+      return display(
+        "SmartGuard Settings",
+        row("target", "Target · Demo", () => ({
+          ...s,
+          notice: "כאן מופיע היעד של SmartGuard. כדי לתרגל יעד זמני בחרו Temp Target בתפריט SmartGuard.",
+        })),
+        setting("autoCorrection"),
+      );
+    case "clock":
+      return display(tr("Time & Date", "שעה ותאריך"), row("now", pumpClock(s)), setting("offset"), setting("format"));
+    case "screen":
+      return display(
+        tr(mini ? "Display" : "Display Settings", "תצוגת מסך"),
+        ...(mini || pod ? [setting("brightness")] : []),
+        setting("timeout"),
+      );
+    case "bluetooth":
+      return display(
+        "Bluetooth",
+        row("phone", "Mobile Connection · " + on(s.phone), () =>
+          record({ ...s, phone: !s.phone }, "Bluetooth · " + on(!s.phone)),
+        ),
+        link("paired", "Paired Devices"),
+      );
+    case "quickSettings":
+      return display("Quick Bolus", quick, row("demo", "Demo · taps only"));
+    case "pumpSounds":
+      return display(
+        mobi ? "Pump Sounds" : "Sound Volume",
+        ...(
+          [
+            "alarmTone",
+            "alertTone",
+            "reminderTone",
+            ...(mobi ? [] : ["keypad" as const]),
+            "bolusTone",
+            "quickTone",
+            "fillTone",
+            "cgmTone",
+          ] as const
+        ).map(setting),
+        ...(mobi ? [setting("snooze")] : []),
+      );
+    case "pumpAlerts":
+      return display(tr("Pump Alerts", "התראות"), setting("lowSupply"), alerts);
+    case "reminders":
+      return pod
+        ? display("תזכורות", setting("podExpiry"), setting("lowSupply"), setting("confidence"), setting("program"))
+        : display("Reminders", setting("bgReminder"), setting("mealReminder"), link("reminder", "Site Reminder"));
+    case "alertSettings":
+      return display(
+        mini ? "Alert Settings" : mobi ? "Alerts & Sounds" : "Alerts & Reminders",
+        ...(mini ? [setting("highAlert"), setting("lowAlert"), setting("lostAlert")] : [link("pumpAlerts", "Pump Alerts")]),
+        link("reminders", mini ? "Reminders" : "Pump Reminders"),
+        ...(mobi
+          ? [link("pumpSounds", "Pump Sounds"), link("cgmAlerts", "CGM Alerts"), link("notifications", "Notifications")]
+          : []),
+        alerts,
+      );
+    case "notifications":
+      return display("Notifications", alerts, link("pastAlerts", "Alert History"), row("os", "Phone settings · Demo"));
+    case "cgmAlerts":
+      return display("CGM Alerts", setting("highAlert"), setting("lowAlert"), setting("lostAlert"), alerts);
+    case "connectSensor":
+      return confirm(s.sensorStopped ? tr("Start sensor?", "להפעיל חיישן?") : tr("Stop sensor?", "לעצור חיישן?"), () => {
+        const stopped = !s.sensorStopped;
+        const updated = connection({ ...s, sensorStopped: stopped }, stopped ? "missing" : "recovered");
+        return record(closePanel(updated), stopped ? "עצירת חיישן בדוגמה" : "הפעלת חיישן בדוגמה");
+      });
+    case "sensorInfo":
+      return display(
+        tr("CGM Info", "מידע על החיישן"),
+        row("model", mini ? "Guardian · Demo" : "Dexcom G" + s.prefs.sensorType),
+        row(
+          "link",
+          s.sensorStopped
+            ? tr("Stopped", "נעצר")
+            : s.signal === "missing"
+              ? tr("Signal lost", "אין אות")
+              : tr("Connected", "מחובר"),
+        ),
+        row("sg", (value(s) ?? "—") + " mg/dL"),
+        row("last", pumpClock(s, s.minute - s.lost)),
+      );
+    case "supplies":
+      return display(
+        tr("Supplies", "מצב ה־Pod"),
+        supply,
+        row("age", tr("Elapsed", "זמן בשימוש") + " · " + durationLabel(s.minute - s.replacedAt)),
+        history,
+      );
+    case "fillTubing":
+    case "fillCannula":
+      return display(
+        s.panel === "fillTubing" ? "Fill Tubing" : "Fill Cannula",
+        row("demo", "Simulation only"),
+        row("dry", "No insulin delivery"),
+        row("finish", "Finish demo", () => record(closePanel(s), s.panel === "fillTubing" ? "הדגמת צינורית" : "הדגמת קנולה")),
+        cancel,
+      );
+    case "both":
+      return confirm("Replace both?", () =>
+        done(
+          {
+            ...s,
+            supply: 100,
+            lastSet: s.minute,
+            replacedAt: s.minute,
+            siteReminder: s.siteInterval ? s.minute + s.siteInterval * 60 : 0,
+          },
+          "החלפת מכל וסט לדוגמה",
+        ),
+      );
+    case "sgReview":
+      return display("Sensor Review", ...[3, 6, 12, 24].map((n) => row("review-" + n, n + " hr · " + rangeStats(s, n).within)));
+    case "graphRange":
+      return display("Graph Display", setting("graphHigh"), setting("graphLow"), link("display", "Time Span"));
+    case "food":
+      return display(
+        "מזון בהתאמה אישית",
+        ...s.customFoods.map((food, i) =>
+          row("food-" + i, food.name + " · " + food.grams + " גרם", () => openPanel({ ...s, food: i, portions: 1 }, "portion")),
+        ),
+      );
+    case "portion": {
+      const food = s.customFoods[s.food]!,
+        grams = food.grams * s.portions;
+      return display(
+        food.name,
+        row("amount", "מנות · " + s.portions, () => ({ ...s, portions: (s.portions % 4) + 1 })),
+        row("total", grams + " גרם פחמימות"),
+        ...(s.suspended
+          ? []
+          : [
+              row("use", "שימוש בדוגמה", () => ({
+                ...s,
+                digits: String(grams),
+                savedDigits: "",
+                screen: "bolus",
+                cursor: 0,
+                glucose: null,
+              })),
+            ]),
+        cancel,
+      );
+    }
+    case "glucoseEntry":
+      return display(
+        tr("Blood Glucose", "רמת סוכר בדם"),
+        ...[92, 118, 164].map((n) => row("bg-" + n, n + " mg/dL", () => closePanel({ ...s, bgSample: n }))),
+      );
+    case "target":
+      return display("טווח יעד רמת סוכר", row("range", "70–180 mg/dL"), summary);
+    case "podLock":
+      return display("מסך נעילה", setting("wallpaper"), link("sleepPreview", "", "תצוגה מקדימה"));
+    case "sleepPreview":
+      return display(
+        "מסך נעילה",
+        row("clock", pumpClock(s)),
+        row("wake", "פתיחה", () => closePanel(s)),
+      );
+    case "pumpHistory":
+      return display(
+        "Pump History",
+        link("log", "Event Log"),
+        link("mealHistory", "Bolus History"),
+        link("pastAlerts", "Alerts & Alarms"),
+        link("supplyHistory", "Load History"),
+      );
+    case "mealHistory":
+    case "supplyHistory": {
+      const meals = s.panel === "mealHistory";
+      const rows = s.log
+        .filter((e) => (meals ? e.text.includes("ארוחה לדוגמה") : e.text.includes("החלפת")))
+        .map((e, i) => row("entry-" + i, pumpClock(s, e.minute) + " · " + e.text));
+      return display(meals ? "Bolus History" : "Load History", ...(rows.length ? rows : [row("empty", "No events")]));
+    }
+    case "eventDetail": {
+      const item = s.selectedEvent!;
+      return display(
+        tr("Details", "פרטי אירוע"),
+        row("time", pumpClock(s, item.minute)),
+        row("description", item.text),
+        row("kind", item.alert ? tr("Alert", "התראה") : tr("Event", "אירוע")),
+      );
+    }
+
     case "options":
       return pod
         ? display(
@@ -135,21 +554,37 @@ export function menuFor(s: Instrument): Menu {
             ...(s.manual || s.suspended ? [suspend] : []),
             load,
             sensor,
+            link("bg", "", "הזנת רמת סוכר בדם"),
+            ...(s.manual ? [profiles] : []),
+            link("food", "", "מזון בהתאמה אישית"),
             history,
             alerts,
             settings,
+            link("reminders", "", "תזכורות"),
+            link("target", "", "טווח יעד רמת סוכר"),
+            link("bolusSettings", "", "בולוס"),
+            link("pumpInfo", "", "אודות"),
           )
         : display("Options", suspend, load, nav("activity", "Activity"), link("pump", "My Pump"), sensor, settings, history);
     case "actions":
       return display("Actions", suspend, ...controls, load);
     case "pump":
       return mobi
-        ? display("Pump", profiles, automation, quick, statusRow)
-        : display("My Pump", profiles, automation, link("sound", "Alerts & Reminders"), link("status", "Pump Info"));
+        ? display(
+            "Pump",
+            profiles,
+            automation,
+            link("quickSettings", "Quick Bolus Settings"),
+            link("limits", "Delivery Limits"),
+            link("clock", "Pump Time & Date"),
+            link("pumpInfo", "Pump Info"),
+            statusRow,
+          )
+        : display("My Pump", profiles, automation, link("alertSettings", "Alerts & Reminders"), link("pumpInfo", "Pump Info"));
     case "pumpSettings":
-      return display("Pump Settings", quick, link("sound", "Sound Volume"));
+      return display("Pump Settings", quick, link("limits", "Delivery Limits"), link("pumpSounds", "Sound Volume"));
     case "app":
-      return display("App", link("display", "Graph Display"), link("paired", "Paired Pump"), history);
+      return display("App", link("graphRange", "Graph Display"), link("paired", "Paired Pump"), history);
     case "help":
       return display(
         "Help",
@@ -202,34 +637,62 @@ export function menuFor(s: Instrument): Menu {
         automation,
       );
     case "graphs":
-      return display("History & Graph", history, nav("graph", "Graph"), summary);
+      return display("History & Graph", history, link("sgReview", "Sensor Review"), nav("graph", "Graph"), summary);
     case "guard":
-      return display("SmartGuard", ...controls, link("checklist", "Checklist"), automation);
+      return display(
+        "SmartGuard",
+        ...controls,
+        link("checklist", "Checklist"),
+        link("guardSettings", "SmartGuard Settings"),
+        automation,
+      );
     case "insulin":
-      return display("Insulin", ...(s.suspended ? [] : [nav("bolus", "Bolus")]), profiles, suspend);
+      return display(
+        "Insulin",
+        ...(s.suspended ? [] : [nav("bolus", "Bolus")]),
+        profiles,
+        suspend,
+        link("delivery", "Delivery Settings"),
+      );
     case "settings":
       if (mobi)
         return display(
           "Settings",
           link("pump", "Pump"),
           link("sensor", "CGM"),
-          link("sound", "Alerts & Sounds"),
+          link("alertSettings", "Alerts & Sounds"),
           link("app", "App"),
           link("help", "Help"),
         );
+      if (mini)
+        return display(
+          "Settings",
+          link("alertSettings", "Alert Settings"),
+          link("delivery", "Delivery Settings"),
+          link("device", "Device Settings"),
+        );
+      if (slim)
+        return display(
+          "Device Settings",
+          link("screen", "Display Settings"),
+          link("bluetooth", "Bluetooth Settings"),
+          link("clock", "Time and Date"),
+          link("pumpSounds", "Sound Volume"),
+          row("pin", "Security PIN · Demo only", () => ({
+            ...s,
+            notice: "הגדרת קוד אישי אינה זמינה בהדגמה. אפשר לנסות את נעילת המסך בכפתור העליון.",
+          })),
+        );
       return display(
-        tr("Settings", "הגדרות"),
-
+        "כללי",
+        setting("wifi"),
+        setting("airplane"),
+        link("screen", "", "תצוגת מסך"),
+        link("podLock", "", "מסך נעילה"),
+        link("clock", "", "שינוי שעה"),
         sound,
-        alerts,
-        row("brightness", tr("Brightness", "בהירות") + " · " + s.brightness + "%", () => ({
-          ...s,
-          brightness: s.brightness === 100 ? 80 : 100,
-        })),
-        link("paired", "Paired Devices", "חיבורים"),
+        link("paired", "", "חיבורים"),
         statusRow,
-        ...(pod && s.manual ? [profiles] : []),
-        ...(mini ? [] : [history]),
       );
     case "paired":
       return display(
@@ -241,11 +704,20 @@ export function menuFor(s: Instrument): Menu {
       );
     case "sensor":
       return display(
-        tr("Sensor", "חיישן"),
-        row("sg", (value(s) ?? "—") + " mg/dL"),
-        row("connect", s.signal === "missing" ? tr("Reconnect", "חיבור מחדש") : tr("Disconnect", "ניתוק לדוגמה"), () =>
-          connection(s, s.signal === "missing" ? "recovered" : "missing"),
-        ),
+        mini ? "Sensor" : pod ? "ניהול חיישן" : mobi ? "Dexcom G" + s.prefs.sensorType : "My CGM",
+        link("connectSensor", s.sensorStopped ? "Start Sensor" : "Stop Sensor", s.sensorStopped ? "הפעלת חיישן" : "עצירת חיישן"),
+        link("sensorInfo", "CGM Info", "מידע על החיישן"),
+        ...(mini || pod ? [] : [link("cgmAlerts", "CGM Alerts")]),
+        ...(!mini && s.sensorStopped ? [setting("sensorType")] : []),
+        ...(!s.sensorStopped
+          ? [
+              row(
+                "connect",
+                s.signal === "missing" ? tr("Reconnect", "חיבור מחדש") : tr("Signal loss · Demo", "אובדן אות לדוגמה"),
+                () => connection(s, s.signal === "missing" ? "recovered" : "missing"),
+              ),
+            ]
+          : []),
         summary,
         alerts,
       );
@@ -255,7 +727,7 @@ export function menuFor(s: Instrument): Menu {
         row("mode", status(s)),
         battery,
         supply,
-        ...(mini ? [suspend] : []),
+        ...(mini ? [suspend, link("checklist", "SmartGuard Checklist"), link("pumpInfo", "Pump")] : []),
         sensor,
         alerts,
       );
@@ -264,15 +736,23 @@ export function menuFor(s: Instrument): Menu {
         tr("Sound & Vibration", "צליל ורטט"),
         change("sound", "Sound", "צליל"),
         change("vibration", "Vibration", "רטט"),
+        ...(mini ? [setting("volume"), link("alertSettings", "Alert Settings")] : []),
         alerts,
       );
     case "load":
       return display(
         tr(mini ? "Reservoir & Set" : "Load Cartridge", "ניהול Pod"),
-        supply,
-        row("age", tr("Elapsed", "זמן בשימוש") + " · " + Math.floor((s.minute - s.replacedAt) / 60) + " h"),
+        ...(mini ? [link("both", "New Reservoir & Set")] : []),
         link("replace", mini ? "New Reservoir" : "Change Cartridge", "החלפת Pod"),
-        ...(!pod ? [link("set", mini ? "New Set Only" : "Change Set"), link("reminder", "Site Reminder")] : []),
+        ...(!pod
+          ? [
+              ...(!mini ? [link("fillTubing", "Fill Tubing")] : []),
+              link("fillCannula", "Fill Cannula"),
+              link("reminder", "Site Reminder"),
+              link("set", mini ? "New Set Only" : "Change Set"),
+            ]
+          : []),
+        link("supplies", "Supplies", "מצב ה־Pod"),
         history,
       );
     case "reminder":
@@ -300,25 +780,27 @@ export function menuFor(s: Instrument): Menu {
       return display(
         tr("Change · Demo", "החלפה בהדגמה"),
         row("new", tr("Confirm change", "אישור החלפה"), () =>
-          done({ ...s, supply: 100, replacedAt: s.minute }, pod ? "החלפת Pod לדוגמה" : "החלפת מכל לדוגמה"),
+          done(
+            { ...s, supply: 100, replacedAt: s.minute, podReminderSent: false },
+            pod ? "החלפת Pod לדוגמה" : "החלפת מכל לדוגמה",
+          ),
         ),
         row("cancel", tr("Cancel", "ביטול"), () => closePanel(s)),
       );
     case "bg":
       return display(
-        "Blood Glucose",
-        row("sample", "Demo · 118 mg/dL"),
-        row("save", "Save example", () => done(s, "בדיקה לדוגמה · 118 mg/dL")),
+        tr("Blood Glucose", "רמת סוכר בדם"),
+        link("glucoseEntry", "BG · " + s.bgSample + " mg/dL", "סוכר · " + s.bgSample + " mg/dL"),
+        row("save", tr("Save example", "שמירת הדוגמה"), () => done(s, "בדיקה לדוגמה · " + s.bgSample + " mg/dL")),
       );
     case "profiles":
       return display(
-        tr("Profiles", "תוכניות לדוגמה"),
-        ...(s.id === "tandem-tslim" ? [link("pumpSettings", "Pump Settings")] : []),
-        ...[0, 1].map((i) =>
-          row("profile-" + i, (i === s.profile ? "✓ " : "") + "Demo " + (i + 1), () =>
-            done({ ...s, profile: i }, "פרופיל לדוגמה " + (i + 1)),
-          ),
+        tr(mini ? "Basal Patterns" : "Personal Profiles", "תוכניות בזאליות"),
+        ...(slim ? [link("pumpSettings", "Pump Settings")] : []),
+        ...s.profiles.map((name, i) =>
+          row("profile-" + i, (i === s.profile ? "✓ " : "") + name, () => openPanel({ ...s, selectedProfile: i }, "profile")),
         ),
+        ...(s.profiles.length < 6 ? [link("newProfile", "New", "תוכנית חדשה")] : []),
       );
     case "automation":
       return display(
@@ -373,6 +855,7 @@ export function menuFor(s: Instrument): Menu {
         link("log", "Event Log", "יומן אירועים"),
         summary,
         link("pastAlerts", "Alert History", "היסטוריית התראות"),
+        ...(pod ? [] : [link("pumpHistory", mini ? "Daily History" : "Pump History")]),
       );
     case "pastAlerts":
     case "log":
@@ -386,7 +869,11 @@ export function menuFor(s: Instrument): Menu {
         ...(current ? [link("pastAlerts", "Alert History", "היסטוריית התראות")] : []),
         ...(items.length
           ? items.map((e, i) =>
-              row("item-" + i, timeLabel(e.minute) + " · " + e.text, current && mobi ? () => acknowledge(s, e) : undefined),
+              row(
+                "item-" + i,
+                pumpClock(s, e.minute) + " · " + e.text,
+                current && mobi ? () => acknowledge(s, e) : () => openPanel({ ...s, selectedEvent: e }, "eventDetail"),
+              ),
             )
           : [row("empty", tr("No alerts", "אין התראות"))]),
       );

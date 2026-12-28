@@ -6,7 +6,8 @@ import { requireStaff } from "@/lib/staff-auth";
 import { PUMPS, findPump } from "@/lib/pumps";
 import { systems } from "@/lib/systems";
 import { cases, chapter, topics, references, type Topic } from "@/lib/staff-knowledge";
-import { DeviceArt } from "@/components/device-art";
+import { StaffDesk } from "@/components/staff-desk";
+import { staffGuide, reviewPrompts } from "@/lib/staff-knowledge";
 import { EVIDENCE_VERSION } from "@/lib/report";
 
 const base = "/staff/knowledge";
@@ -47,29 +48,17 @@ export default async function Knowledge({
       </header>
       <nav className="flex flex-wrap gap-2 no-print">
         {nav.map(([k, n]) => (
-          <Link key={k} aria-current={section === k ? "page" : undefined} className={section === k ? "btn btn-main" : "btn btn-quiet"} href={base + (k ? "/" + k : "")}>
+          <Link
+            key={k}
+            aria-current={section === k ? "page" : undefined}
+            className={section === k ? "btn btn-main" : "btn btn-quiet"}
+            href={base + (k ? "/" + k : "")}
+          >
             {n}
           </Link>
         ))}
       </nav>
-      {!section && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {PUMPS.map((p) => (
-            <Link href={base + "/" + p.id} className="panel knowledge-card flex items-center gap-4 hover:border-brand" key={p.id}>
-              <DeviceArt pump={p} />
-              <div>
-                <h2>
-                  <bdi>{p.short}</bdi>
-                </h2>
-                <p className="text-brand">
-                  <bdi>{systems[p.id].name}</bdi>
-                </p>
-                <p className="text-sm">{systems[p.id].edition}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
+      {!section && <StaffDesk guide={staffGuide()} />}
       {!section && (
         <section className="panel grid gap-3">
           <h2>איך לקרוא את המידע?</h2>
@@ -188,19 +177,44 @@ export default async function Knowledge({
                         <div key={k} id={selected ? k : p.id + "-" + k} className="scroll-mt-40 border-t border-line pt-3">
                           <dt className="font-semibold text-brand-deep">{topics[k]}</dt>
                           <dd>{data[k]}</dd>
+                          {selected && (
+                            <dd className="mt-2 rounded-xl bg-mint p-3 text-sm">
+                              <strong>בדוח · </strong>
+                              {reviewPrompts[k]}
+                            </dd>
+                          )}
                         </div>
                       ))}
                   </dl>
                 )}
-                <h3 className="font-semibold">מקורות וגרסאות</h3>
-                {references(p.id).map(([name, url]) => (
-                  <a target="_blank" rel="noreferrer" className="link text-sm" href={url} key={url}>
-                    {name}
-                  </a>
-                ))}
-                <Link className="link" href={"/pumps/" + p.id}>
-                  להסבר למטופלים
-                </Link>
+                {selected && (
+                  <section className="grid gap-3">
+                    <h3>תרגול קריאת דוח</h3>
+                    {cases.map(([title, key, check, tip]) => (
+                      <details className="border-t border-line pt-3" key={title}>
+                        <summary className="font-semibold">{title}</summary>
+                        <p className="my-2">{check}</p>
+                        <p className="mb-2 border-s-4 border-sun ps-3">{data[key]}</p>
+                        <p>{tip}</p>
+                      </details>
+                    ))}
+                  </section>
+                )}
+                <details>
+                  <summary className="font-semibold">
+                    מקורות וגרסאות · <bdi>{s.edition}</bdi>
+                  </summary>
+                  <div className="mt-3 grid gap-3">
+                    {references(p.id).map(([name, url]) => (
+                      <a target="_blank" rel="noreferrer" className="link text-sm" href={url} key={url}>
+                        {name}
+                      </a>
+                    ))}
+                    <Link className="link" href={"/pumps/" + p.id}>
+                      להסבר למטופלים
+                    </Link>
+                  </div>
+                </details>
               </section>
             );
           })}

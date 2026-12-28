@@ -78,14 +78,16 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
           aria-pressed={!free}
           onClick={() => changeMode(false)}
         >
-          תרגול בשלבים
+          למידה מודרכת · Learn
+          <span className="block text-sm font-normal">תרגול בשלבים עם הסברים</span>
         </button>
         <button
           className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
           aria-pressed={free}
           onClick={() => changeMode(true)}
         >
-          התנסות חופשית
+          תרגול עצמאי · Practice
+          <span className="block text-sm font-normal">התנסות חופשית ותרחישים</span>
         </button>
       </div>
       {free ? (

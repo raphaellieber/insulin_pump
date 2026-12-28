@@ -1,4 +1,5 @@
 "use client";
+import { JourneyArt } from "@/components/journey-art";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { EXTRAS, visibleQuestions, withAnswer, answerLabel, type Answers, type Question } from "@/lib/questions";
@@ -74,7 +75,7 @@ export function Wizard({ revision, saved, save, submit, firstName, migrated, pre
     const first = QUESTIONS.findIndex((item) => !stored[item.id]);
     return (
       <div className="wrap grid max-w-xl gap-6 welcome">
-        <span className="spot block spot-clipboard" aria-hidden="true" />
+        <JourneyArt art="clipboard" className="block" />
         <h1>{pilot ? "שאלון התאמה לדוגמה" : <>שלום {firstName}</>}</h1>
         <div className="grid gap-3 text-lg">
           <p>

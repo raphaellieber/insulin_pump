@@ -11,6 +11,19 @@ Open **סימולטור** from a pump card or choose **התנסות חופשית
 - [Tandem t:slim X2](https://insulinpump.vercel.app/pumps/tandem-tslim/practice#free) has a lock, touch keypad, paged Options menu, profiles, activity modes and history. Tap the hours on the home screen to cycle graph windows. Try Exercise with or without the optional 00:30–08:00 timer. Test a schedule that begins during timed exercise. See the [t:slim X2 7.10.4 guide](https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf#page=343).
 - [Tandem Mobi](https://insulinpump.vercel.app/pumps/tandem-mobi/practice#free) has an app and a separate pump button. Try disconnecting the phone and inspecting the lights. Switch between Exercise and Sleep from Actions, save a daily sleep schedule, or dismiss a single alert and check Alert History. See the [Mobi 7.9 guide](https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf#page=64). Both Tandem examples have an optional Quick Bolus button rehearsal that counts taps only.
 
+### Learn and Practice
+
+Learn uses the same menu tree and instrument controls for the four device lessons, with a fixed example, step explanations and a highlighted next control. Four equipment lessons use animations. Practice offers an open sandbox and five optional situations covering duplicate entries, missing readings, suspension, falling readings and remaining supplies. Choosing a situation resets that model. Open the review to see how the simulated device state changed. The graph is scripted. It cannot predict a treatment outcome.
+
+The following guide pages informed the deeper controls. The test suite walks reachable menu rows in several device states and checks the return path. This is partial coverage of the manufacturer interfaces. Dose programming, security checks, actual device pairing and real alarm audio are outside the simulation.
+
+| Device | Reference pages and controls to check |
+| --- | --- |
+| MiniMed 780G | [212, 340–341](https://www.minimed.com/content/dam/documents/en-us/MiniMed-780G-system-user-guide.pdf.coredownload.inline.pdf#page=340) · Settings, Device Settings, Display, brightness and backlight. |
+| Omnipod 5 | [Hebrew guide 66–67, 140–149](https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf#page=66) · Right edge drawer, manual and automated menus, brightness, lock preview and Pod reminders. |
+| t:slim X2 | [62–67, 103, 115, 156](https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf#page=62) · Options paging, Device Settings, display timeout, sounds, profiles and history. |
+| Tandem Mobi | [82–91, 104](https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf#page=82) · Pump, app and alert settings, sensor information and snooze. |
+
 ### Visual references for free practice
 
 The displays use original browser components and scripted readings. Use the following checkpoints to compare the simulated controls with the guide illustrations and training videos. Regional versions differ. Screen transitions and touch feedback are approximations.
@@ -27,6 +40,8 @@ Use the clock controls to advance through a missing signal, an alert or the end 
 ## Password-free pilot
 
 The default pilot opens the [questionnaire](https://insulinpump.vercel.app/questionnaire), [staff examples](https://insulinpump.vercel.app/staff), technical library and matching rules without an account. The old sign-in and activation routes redirect into the demo. Use fictional answers only. The demo calculates matches locally against an illustrative adult profile. Drafts and completed answers use session storage in this tab. If browser storage is disabled, they last only while the application stays loaded.
+
+The staff dashboard and knowledge library include an inline comparison by model, topic and clinic case. Expand each scoring finding to see the rule and its effect on ranking. Technical chapters and references remain available without leaving the comparison.
 
 Choose **צוות** after completing the questionnaire to inspect the same answers and scoring. A prepared example is also available. Choose **מטופלים** to return. Use **התחלה מחדש** to clear the answers before sharing this tab. Feedback stays separate from questionnaire answers.
 

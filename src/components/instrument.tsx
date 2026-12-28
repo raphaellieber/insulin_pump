@@ -22,6 +22,7 @@ import {
 } from "@/lib/instrument";
 
 import { menuFor, openPanel, type Panel } from "@/lib/device-menu";
+import { pumpClock } from "@/lib/pump-preferences";
 import { PumpKey } from "./pump-key";
 import { durationLabel, rangeStats, timeLabel, trend, value } from "@/lib/simulation";
 
@@ -115,6 +116,7 @@ function MiniScreen({ state: s }: { state: Instrument }) {
   if (screen === "asleep") return <span className="sr-only">מסך כבוי</span>;
   if (screen === "panel") {
     const panel = menuFor(s);
+    if (s.panel === "testPattern") return <div className="mini-test">Select · OK</div>;
     if (s.panel === "duration") {
       return (
         <div className="mini-page">
@@ -178,7 +180,7 @@ function MiniScreen({ state: s }: { state: Instrument }) {
         <b>SG · {s.span} hr</b>
         <Graph state={s} blue />
         <small>
-          {timeLabel(s.minute - s.offset * 5)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
+          {pumpClock(s, s.minute - s.offset * 5)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
         </small>
       </div>
     );
@@ -190,7 +192,7 @@ function MiniScreen({ state: s }: { state: Instrument }) {
           <i className="mini-reservoir" style={{ backgroundSize: "100% " + s.supply + "%" }} />
           <i className="mini-signal" data-missing={missing} />
           {!!s.unread && <span>! {s.unread}</span>}
-          <time>{timeLabel(s.minute)}</time>
+          <time>{pumpClock(s)}</time>
         </div>
         <div className="shield" data-manual={s.manual || s.suspended}>
           <strong>
@@ -314,8 +316,9 @@ function Mini({ state: s, update, hint }: Props) {
       {s.unread > 0 && <i className="mini-light" aria-hidden="true" />}
       <div
         className="mini-glass"
+        data-panel={s.screen === "panel" ? s.panel : undefined}
         data-screen={s.screen}
-        style={{ filter: "brightness(" + s.brightness + "%)" }}
+        style={{ filter: "brightness(" + s.prefs.brightness + "%)" }}
         aria-live={s.live ? "off" : "polite"}
       >
         <MiniScreen state={s} />
@@ -428,6 +431,7 @@ function Touch({ state: s, update, hint }: Props) {
     update(go(mobi && screen === "bolus" ? go(s, "home") : s, screen));
   };
   const alertSwipe = useRef<number | null>(null);
+  const edgeStart = useRef<number | null>(null);
   const tabStart = useRef<number | null>(null);
   const dragStart = useRef<number | null>(null);
   const didDrag = useRef(false);
@@ -500,10 +504,10 @@ function Touch({ state: s, update, hint }: Props) {
     "graph",
     <>
       <Graph state={s} />
-      <bdi className="sr-only">גרף החיישן {screen !== "graph" && s.span + " hr · " + timeLabel(s.minute)}</bdi>
+      <bdi className="sr-only">גרף החיישן {screen !== "graph" && s.span + " hr · " + pumpClock(s)}</bdi>
       {screen === "graph" && (
         <span>
-          {s.span} hr　·　{timeLabel(s.minute)}
+          {s.span} hr　·　{pumpClock(s)}
         </span>
       )}
     </>,
@@ -559,11 +563,11 @@ function Touch({ state: s, update, hint }: Props) {
           <span>
             {s.battery}% <Battery s={s} /> ᛒ
           </span>
-          <time>{timeLabel(s.minute)}</time>
+          <time>{pumpClock(s)}</time>
         </>
       ) : (
         <>
-          <time>{timeLabel(s.minute)}</time>
+          <time>{pumpClock(s)}</time>
           <span>
             ▂▄▆　
             <Battery s={s} />
@@ -619,17 +623,21 @@ function Touch({ state: s, update, hint }: Props) {
       if (s.panel === "schedule") return <SleepSchedule state={s} update={update} />;
       if (s.panel === "duration" && slim) return <ExerciseTimer state={s} update={update} />;
       const menu = menuFor(s);
-      const pages = slim && menu.rows.length > 4;
-      const first = pages ? Math.min(s.cursor, Math.floor((menu.rows.length - 1) / 4) * 4) : 0;
+      const editing = s.panel === "choice";
+      const list = editing ? menu.rows.slice(0, -1) : menu.rows;
+      const pages = slim && list.length > 4;
+      const first = pages ? Math.min(s.cursor, Math.floor((list.length - 1) / 4) * 4) : 0;
       return (
         <>
           <div className="controls">
             {cancel}
             <b>{mobi && s.panel === "alerts" ? "Notifications" : menu.title}</b>
+            {editing &&
+              tap("save", pod ? "שמירה" : slim ? "✓" : "Save", () => update(menu.rows.at(-1)!.run!()), "forward", "שמירה")}
             {pages &&
               (["up", "down"] as const).map((direction) => {
                 const up = direction === "up",
-                  last = first + 4 >= menu.rows.length;
+                  last = first + 4 >= list.length;
                 return (
                   <button
                     key={direction}
@@ -646,59 +654,76 @@ function Touch({ state: s, update, hint }: Props) {
               })}
           </div>
           <div key={s.panel + first} className="device-list" dir={pod ? "rtl" : "ltr"}>
-            {menu.rows.slice(first, pages ? first + 4 : undefined).map(({ key, label, run, checked }) =>
-              mobi && s.panel === "alerts" && key.startsWith("item-") && run ? (
-                <div
-                  className="mobi-notice"
-                  key={key + label}
-                  onPointerDown={(e) => {
-                    alertSwipe.current = e.clientX;
-                  }}
-                  onPointerCancel={() => {
-                    alertSwipe.current = null;
-                  }}
-                  onPointerUp={(e) => {
-                    const start = alertSwipe.current;
-                    if (start !== null && Math.abs(e.clientX - start) > 24)
-                      e.currentTarget.dataset.reveal = String(e.clientX < start);
-                    alertSwipe.current = null;
-                  }}
-                >
-                  <span dir="auto">{label}</span>
-                  <button className="dismiss" data-control={key} onClick={() => update(run())}>
-                    Dismiss
-                  </button>
-                </div>
-              ) : run && checked !== undefined ? (
-                <button
-                  type="button"
-                  className="row"
-                  key={key}
-                  data-control={key}
-                  role="switch"
-                  aria-checked={checked}
-                  onClick={() => update(run())}
-                >
-                  {mobi && <MobiIcon name={key} />}
-                  {label}
-                  <span className="device-switch" data-on={checked} />
-                </button>
-              ) : run ? (
-                tap(
-                  key,
-                  <>
+            {editing && pod && s.editor?.key === "brightness" ? (
+              <label className="pod-dimmer">
+                בהירות {s.editor.selected}%
+                <input
+                  aria-label="בהירות"
+                  dir="rtl"
+                  type="range"
+                  value={s.editor.selected}
+                  min={60}
+                  max={100}
+                  step={10}
+                  onChange={(e) => update({ ...s, editor: { ...s.editor!, selected: Number(e.target.value) } })}
+                />
+              </label>
+            ) : (
+              list.slice(first, pages ? first + 4 : undefined).map(({ key, label, run, checked }) =>
+                mobi && s.panel === "alerts" && key.startsWith("item-") && run ? (
+                  <div
+                    className="mobi-notice"
+                    key={key + label}
+                    onPointerDown={(e) => {
+                      alertSwipe.current = e.clientX;
+                    }}
+                    onPointerCancel={() => {
+                      alertSwipe.current = null;
+                    }}
+                    onPointerUp={(e) => {
+                      const start = alertSwipe.current;
+                      if (start !== null && Math.abs(e.clientX - start) > 24)
+                        e.currentTarget.dataset.reveal = String(e.clientX < start);
+                      alertSwipe.current = null;
+                    }}
+                  >
+                    <span dir="auto">{label}</span>
+                    <button className="dismiss" data-control={key} onClick={() => update(run())}>
+                      Dismiss
+                    </button>
+                  </div>
+                ) : run && checked !== undefined ? (
+                  <button
+                    type="button"
+                    className="row"
+                    key={key}
+                    data-control={key}
+                    role="switch"
+                    data-glow={key === hint}
+                    aria-checked={checked}
+                    onClick={() => update(run())}
+                  >
                     {mobi && <MobiIcon name={key} />}
                     {label}
-                    {!slim && <span>{pod ? "‹" : "›"}</span>}
-                  </>,
-                  () => update(run()),
-                  "row",
-                )
-              ) : (
-                <div key={key} dir="auto">
-                  {label}
-                </div>
-              ),
+                    <span className="device-switch" data-on={checked} />
+                  </button>
+                ) : run ? (
+                  tap(
+                    key,
+                    <>
+                      {mobi && <MobiIcon name={key} />}
+                      {label}
+                      {!slim && !editing && <span>{pod ? "‹" : "›"}</span>}
+                    </>,
+                    () => update(run()),
+                    "row",
+                  )
+                ) : (
+                  <div key={key} dir="auto">
+                    {label}
+                  </div>
+                ),
+              )
             )}
           </div>
         </>
@@ -869,7 +894,7 @@ function Touch({ state: s, update, hint }: Props) {
                 <span>
                   ארוחה אחרונה
                   <br />
-                  {s.lastMeal === null ? "—" : timeLabel(s.lastMeal)}
+                  {s.lastMeal === null ? "—" : pumpClock(s, s.lastMeal)}
                 </span>,
                 panel("log"),
               )
@@ -919,7 +944,7 @@ function Touch({ state: s, update, hint }: Props) {
             <div className="mobi-status">
               {s.live ? tap("pump-status", <b>Current Status　›</b>, panel("status")) : <b>Current Status</b>}
               <span>Battery　{s.battery}%</span>
-              <span>Profile　Demo {s.profile + 1}</span>
+              <span>Profile　{s.profiles[s.profile]}</span>
             </div>
           </div>
         </>
@@ -956,10 +981,10 @@ function Touch({ state: s, update, hint }: Props) {
                 value={s.span * 12 - s.offset}
                 onChange={(e) => update({ ...s, offset: s.span * 12 - Number(e.target.value) })}
                 aria-label="בחירת זמן בגרף"
-                aria-valuetext={timeLabel(s.minute - 5 * s.offset)}
+                aria-valuetext={pumpClock(s, s.minute - 5 * s.offset)}
               />
               <strong>
-                {timeLabel(s.minute - 5 * s.offset)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
+                {pumpClock(s, s.minute - 5 * s.offset)} · {s.readings.at(-1 - s.offset) ?? "—"} mg/dL
               </strong>
             </div>
           ) : (
@@ -1211,14 +1236,34 @@ function Touch({ state: s, update, hint }: Props) {
       )}
       <div
         className="touch-glass"
+        onPointerDownCapture={(e) => {
+          if (!pod || !s.live) return;
+          const opening =
+            ["home", "basal", "pod"].includes(screen) && e.currentTarget.getBoundingClientRect().right - e.clientX < 26;
+          edgeStart.current = opening || (screen === "panel" && s.panel === "options") ? e.clientX : null;
+        }}
+        onPointerUpCapture={(e) => {
+          if (edgeStart.current === null) return;
+          const delta = e.clientX - edgeStart.current;
+          edgeStart.current = null;
+          const closing = screen === "panel";
+          if (closing ? delta < 50 : delta > -50) return;
+          tabStart.current = null;
+          e.stopPropagation();
+          update(closing ? back(s) : openPanel(s, "options"));
+        }}
         inert={s.quickTaps !== null}
-        style={{ filter: "brightness(" + s.brightness + "%)" }}
+        style={{
+          filter: "brightness(" + (s.editor?.key === "brightness" && pod ? s.editor.selected : s.prefs.brightness) + "%)",
+        }}
         data-screen={screen}
       >
         {(!mobi || s.phone) && (!slim || screen === "home" || screen === "lock") && bar}
         <div
           key={screen === "panel" ? s.panel : pod && ["home", "pod", "basal"].includes(screen) ? "tabs" : screen}
           data-panel={screen === "panel" ? s.panel : undefined}
+          data-editor={s.editor?.key}
+          data-wallpaper={s.prefs.wallpaper}
           className="touch-view"
           aria-live={s.live ? "off" : "polite"}
         >

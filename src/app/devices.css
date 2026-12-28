@@ -221,3 +221,20 @@
 .mobi-notice[data-reveal=true] .dismiss {background:#68686a;color:white;flex-basis:38%;align-self:stretch;}
 .mobi-body .touch-view[data-panel=alerts] .device-list button.row {color:#155a97;}
 .mini-home .mini-footer span {font-size:11px;}
+
+.mini-test { display:grid;place-items:center;height:100%;background:linear-gradient(90deg,#bf2828 33%,#177434 33% 66%,#1842c1 66%);color:white; }
+.pod-body .touch-glass:is([data-screen=home],[data-screen=basal],[data-screen=pod]),.pod-body [data-panel=options] { touch-action:pan-y; }
+.pod-dimmer { display:grid; gap:1rem; padding:1.25rem; color:#4b3680; }
+.pod-dimmer input { accent-color:#633d9e;width:100%; }
+.pod-body .touch-view[data-panel=sleepPreview] .device-list { background:linear-gradient(145deg,var(--lock,#503884),#192345);text-align:center; }
+.pod-body [data-wallpaper="1"] { --lock:#12668b; }
+.pod-body [data-wallpaper="2"] { --lock:#146159; }
+.pod-body .touch-view[data-panel=sleepPreview] .device-list .row { background:transparent;color:white;justify-content:center; }
+.pod-body .touch-view[data-panel=sleepPreview] .device-list .row:first-child { font-size:2rem;min-height:8rem; }
+.touch-view[data-editor] .controls b { min-width:0;line-height:1.1; }
+.case-picker { min-width:0; }
+.case-picker select { max-width:100%; }
+.case-picker summary { cursor:pointer; }
+
+.mobi-body .touch-view[data-panel] .controls:has(.forward) { flex-direction:row; justify-content:space-between; }
+.pod-body .touch-view[data-editor] .controls { flex-direction:row; justify-content:space-between; }

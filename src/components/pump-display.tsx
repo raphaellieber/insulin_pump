@@ -1,3 +1,4 @@
+import { pumpClock } from "@/lib/pump-preferences";
 import type { Instrument } from "@/lib/instrument";
 import { timeLabel, trend, value } from "@/lib/simulation";
 
@@ -11,6 +12,8 @@ export function TandemPlot({ s }: { s: Instrument }) {
     edge = app ? 266 : 220;
   const y = (v: number) => top + ((bottom - top) * (400 - v)) / 360;
   const x = (i: number) => 2 + ((edge - 4) * i) / (series.length - 1);
+  const high = app ? s.prefs.graphHigh : 180,
+    low = app ? s.prefs.graphLow : 70;
   const ink = app ? "#45596f" : "#dadcde";
   return (
     <svg
@@ -19,11 +22,11 @@ export function TandemPlot({ s }: { s: Instrument }) {
       aria-hidden="true"
       preserveAspectRatio="none"
     >
-      <rect width={edge} y={y(180)} height={y(70) - y(180)} fill={app ? "#a6ec6d33" : "#363932"} />
-      {[70, 180].map((v) => (
-        <path key={v} d={`M0 ${y(v)}H${edge}`} stroke={v === 70 ? "#df594a" : "#dc9b2c"} strokeWidth="1.2" />
+      <rect width={edge} y={y(high)} height={y(low) - y(high)} fill={app ? "#a6ec6d33" : "#363932"} />
+      {[low, high].map((v) => (
+        <path key={v} d={`M0 ${y(v)}H${edge}`} stroke={v === low ? "#df594a" : "#dc9b2c"} strokeWidth="1.2" />
       ))}
-      {(app ? [400, 180, 70] : [400, 350, 300, 250, 200, 150, 100, 50]).map((v) => (
+      {(app ? [400, high, low] : [400, 350, 300, 250, 200, 150, 100, 50]).map((v) => (
         <g key={v} fill={ink}>
           <text x={edge + 5} y={y(v) + 4} fontSize={app ? 11 : 13}>
             {v}
@@ -36,7 +39,7 @@ export function TandemPlot({ s }: { s: Instrument }) {
           <g key={n}>
             <path d={`M${(n * edge) / 3} 0V210`} stroke="#89bde866" />
             <text x={(n * edge) / 3} y={226} textAnchor={n === 0 ? "start" : n === 3 ? "end" : "middle"} fill={ink} fontSize="11">
-              {timeLabel(s.minute - (3 - n) * 20 * s.span)}
+              {pumpClock(s, s.minute - (3 - n) * 20 * s.span)}
             </text>
           </g>
         ))}
@@ -47,7 +50,7 @@ export function TandemPlot({ s }: { s: Instrument }) {
             cx={x(i)}
             cy={y(v)}
             r={s.span > 6 ? 1.05 : app ? 2.4 : 1.75}
-            fill={!app ? "white" : v > 180 ? "#da942f" : v < 70 ? "#cc3833" : "#63cc38"}
+            fill={!app ? "white" : v > high ? "#da942f" : v < low ? "#cc3833" : "#63cc38"}
           />
         ),
       )}
@@ -70,7 +73,7 @@ export function PumpMeters({ s }: { s: Instrument }) {
         {s.battery}%
       </span>
       <span className="pump-band-center">
-        {s.id === "tandem-tslim" ? timeLabel(s.minute) : s.signal === "missing" ? "No CGM data" : "Refreshed just now"}
+        {s.id === "tandem-tslim" ? pumpClock(s) : s.signal === "missing" ? "No CGM data" : "Refreshed just now"}
         {s.unread > 0 && <b> ! {s.unread}</b>}
       </span>
       <span className="pump-level cartridge">

@@ -1,3 +1,4 @@
+import { beginCase, reviewCase } from "./practice-cases";
 import { it, expect } from "vitest";
 import { back, digit, go, meter, miniPress, setMode, setSignal, type Instrument } from "./instrument";
 import { advance, durationLabel, rangeStats, timeLabel, value, startScene, status } from "./simulation";
@@ -118,7 +119,18 @@ it.each(PUMPS)("$id walks every free-practice menu and returns to the caller", (
       }
     }
     for (const root of roots) walk(openPanel(state, root));
-    for (const name of ["alerts", "sound", "status", "history", "pastAlerts", "load", "replace", "summary", "sensor"])
+    for (const name of [
+      "alerts",
+      p.id.startsWith("tandem") ? "pumpSounds" : "sound",
+      "choice",
+      "status",
+      "history",
+      "pastAlerts",
+      "load",
+      "replace",
+      "summary",
+      "sensor",
+    ])
       expect(visited.has(name as Panel), name).toBe(true);
   }
 });
@@ -208,4 +220,29 @@ it.each(PUMPS)("restores a cancelled carb edit on $id without adding a meal", (p
     expect(back(sample)).toMatchObject({ screen: "home", glucose: null, digits: "" });
     expect(setSignal(openPanel(sample, "glucose"), "missing")).toMatchObject({ screen: "home", digits: "", glucose: null });
   }
+});
+
+it.each(PUMPS)("$id reviews actions in separate practice cases without assuming a treatment response", (p) => {
+  const base = { ...meter(p.id, true), speed: 0 };
+  const meal = beginCase(base, "meal");
+  expect(meal.mealTimes).toHaveLength(1);
+  expect(reviewCase(go({ ...meal, digits: "36" }, "done"))).toContain("שתי ארוחות");
+  const gap = beginCase(meal, "signal");
+  expect(gap.mealTimes).toHaveLength(0);
+  expect(reviewCase(gap)).toContain("חסרים");
+  expect(reviewCase(setSignal(gap, "recovered"))).toContain("חזרו");
+  const pause = advance(beginCase(base, "pause"), 3);
+  expect(pause.suspended).toBe(true);
+  expect(pause.unread).toBeGreaterThan(0);
+  expect(reviewCase(beginCase(pause, "supply"))).toContain("נמוך");
+  const low = beginCase(pause, "low");
+  expect(value(low)).toBeLessThan(70);
+  expect(low.unread).toBeGreaterThan(0);
+  expect(beginCase(low, null)).toEqual(base);
+});
+it("retains the prior display setting on Back and applies it only on Save", () => {
+  const initial = openPanel(meter("tandem-tslim", true), "screen");
+  const changed = pick(pick(initial, "timeout"), "choose-30");
+  expect(back(changed).prefs.timeout).toBe(0);
+  expect(pick(changed, "save")).toMatchObject({ panel: "screen", prefs: { timeout: 30 }, editor: null });
 });

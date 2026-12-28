@@ -98,6 +98,11 @@ try {
   check("directory offers all practice links", (await staff.locator("main a[href$='/practice']").count()) === PUMPS.length);
   await noOverflow(staff, "directory");
   await staff.goBack();
+  check(
+    "card and pumps show their heights",
+    (await staff.locator(".lineup [data-dimension=height] text").allTextContents()).join(",") ===
+      [54, ...PUMPS.map((p) => p.mm.h)].join(","),
+  );
   await staff.locator(".lineup a").first().click();
   await staff.waitForURL("**/pumps/omnipod-5");
 
@@ -156,6 +161,7 @@ try {
 
   await phone.locator('main a[href="/compare"]').click();
   await phone.waitForURL("**/compare");
+  await phone.getByRole("button", { name: "משאבות (4)" }).click();
   const models = phone.locator("fieldset").getByRole("checkbox");
   for (let i = 0; i < 3; i++) await models.nth(i).uncheck();
   check("at least one model stays selected", await models.last().isDisabled());
@@ -259,7 +265,16 @@ try {
   // A comment about the site, from the box at the end of every page
   await phone.goto(`${BASE}/compare`);
   const box = phone.locator("aside details");
-  await box.locator("summary").click();
+  const tab = box.locator("summary");
+  const beforeScroll = await tab.boundingBox();
+  await phone.evaluate(() => window.scrollBy({ top: 600, behavior: "instant" }));
+  check("feedback stays on the side while scrolling", (await tab.boundingBox())?.y === beforeScroll?.y && beforeScroll?.x === 0);
+  await tab.click();
+  await box.locator("textarea").fill("בדיקה");
+  await phone.keyboard.press("Escape");
+  check("feedback closes with Escape", !(await box.locator("textarea").isVisible()));
+  await tab.click();
+  check("draft retained after closing feedback", (await box.locator("textarea").inputValue()) === "בדיקה");
   await noOverflow(phone, "comment box");
   await box.scrollIntoViewIfNeeded();
   await phone.screenshot({ path: path.join(shots, "m-feedback.png") });
@@ -314,16 +329,16 @@ try {
       sport: mini
         ? ["select", "up", "select", "select", "select"]
         : p.tubeless
-          ? ["menu", "exercise", "start"]
+          ? ["menu", "exercise", "start", "confirm"]
           : p.needsPhone
-            ? ["activity", "exercise", "start"]
+            ? ["activity", "exercise"]
             : ["menu", "activity", "exercise", "start"],
       sleep: mini
         ? ["select", "up", "select"]
         : p.tubeless
           ? ["basal"]
           : p.needsPhone
-            ? ["activity", "sleep", "start"]
+            ? ["activity", "sleep"]
             : ["menu", "activity", "sleep", "start"],
       auto: ["graph"],
     };
@@ -346,6 +361,14 @@ try {
       check(p.id + " equipment scene " + topic, (await phone.locator(".lesson svg").count()) > 0);
     }
     await phone.getByRole("button", { name: "התנסות חופשית" }).click();
+    const picker = phone.locator(".case-picker select");
+    await picker.selectOption("signal");
+    const review = phone.locator(".case-review");
+    await review.locator("summary").click();
+    check("scenario starts with missing sensor " + p.id, (await review.innerText()).includes("חסרים"));
+    await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
+    check("feedback tracks recovery " + p.id, (await review.innerText()).includes("חזרו"));
+    await picker.selectOption("");
     if (p.id === "tandem-tslim") {
       for (const key of ["lock", "1", "2", "3"]) await hit(key);
     }
@@ -436,7 +459,10 @@ try {
         await hit("profiles");
         await hit("pumpSettings");
       }
-      if (p.needsPhone) await hit("pump");
+      if (p.needsPhone) {
+        await hit("pump");
+        await hit("quickSettings");
+      }
       await hit("quick");
       const hardware = p.needsPhone ? "lamp" : "lock";
       await bench.locator('[data-control="' + hardware + '"]').click({ delay: 800 });

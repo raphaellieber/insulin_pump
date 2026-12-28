@@ -1,10 +1,9 @@
-import { PageIntro } from "@/components/coast";
 import { Paused } from "@/components/paused";
 import { OUTCOMES } from "@/lib/systems";
 import type { Metadata } from "next";
 import { CompareTable } from "@/components/compare-table";
 import { SizeLineup } from "@/components/pump-shape";
-import { PUMPS, REVIEWED } from "@/lib/pumps";
+import { PUMPS } from "@/lib/pumps";
 
 export const metadata: Metadata = { title: "השוואה בין משאבות אינסולין" };
 
@@ -12,16 +11,7 @@ export default function Compare() {
   if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
     <div className="wrap grid gap-7 comparison">
-      <div className="flex items-center justify-between gap-4">
-        <PageIntro label="השוואה לפי מאפיינים">
-          <h1>השוואה בין המשאבות</h1>
-          <p className="text-lg text-soft">
-            ארבע מערכות היברידיות שבהסכם עם מכבי. לכל משאבה יש עמוד משלה, עם פרטים ומקורות.
-          </p>
-        </PageIntro>
-        <span className="spot spot-pumps hidden !w-36 sm:block" aria-hidden="true"/>
-      </div>
-      <CompareTable pumps={PUMPS} />
+      <CompareTable pumps={PUMPS} heading />
       <section className="panel grid gap-3">
         <h2 id="outcomes">כמה זמן הסוכר נשאר בטווח?</h2>
         <p>זמן בטווח (TIR) הוא אחוז הזמן שבו הסוכר בטווח שהוגדר. במחקר ב־14 מרכזים נבדק טווח של 70 עד 180 מ״ג/ד״ל אצל 150 אנשים עם סוכרת מסוג 1, בני 16 עד 72.</p>
@@ -49,7 +39,6 @@ export default function Compare() {
         <h2 id="scale" className="mb-6">הגדלים זה לצד זה</h2>
         <SizeLineup pumps={PUMPS} />
       </section>
-      <p className="text-sm text-soft">עדכון אחרון ב־{REVIEWED}. הנתונים מבוססים על מדריכי היצרנים, מידע מהספקים, דף הזכאות של מכבי ומחקרים. הצוות הרפואי עדיין לא אישר אותם.</p>
     </div>
   );
 }

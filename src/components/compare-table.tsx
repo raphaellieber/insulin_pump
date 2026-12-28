@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FACTS, type FactId, type Pump } from "@/lib/pump-types";
 import { Icon } from "./icon";
 import { PumpPortrait } from "./pump-shape";
 
 /** The desktop picker occupies the corner of the sticky header, leaving the full width for facts. */
 function PumpPicker({ count, children }: { count: number; children: React.ReactNode }) {
+  const id = useId();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -39,7 +40,7 @@ function PumpPicker({ count, children }: { count: number; children: React.ReactN
         ref={button}
         type="button"
         aria-expanded={open}
-        aria-controls="pump-picker"
+        aria-controls={id}
         className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-mint px-1.5 whitespace-nowrap text-sm font-medium text-brand-deep hover:bg-[#d3ede5]"
         onClick={() => setOpen(!open)}
       >
@@ -47,9 +48,9 @@ function PumpPicker({ count, children }: { count: number; children: React.ReactN
         משאבות ({count})
       </button>
       <div
-        id="pump-picker"
+        id={id}
         hidden={!open}
-        className="absolute start-0 top-full mt-2 max-h-[70dvh] w-64 overflow-auto rounded-2xl border border-line bg-white p-3 shadow-xl"
+        className="absolute z-20 end-0 md:end-auto md:start-0 top-full mt-2 max-h-[70dvh] w-[min(22rem,calc(100vw-2rem))] md:w-64 overflow-auto rounded-2xl border border-line bg-white p-3 shadow-xl"
       >
         {children}
       </div>
@@ -58,9 +59,8 @@ function PumpPicker({ count, children }: { count: number; children: React.ReactN
 }
 
 /** Wide screens keep the pump names pinned. Phones pin the topic and repeat names alongside each fact. */
-export function CompareTable({ pumps }: { pumps: Pump[] }) {
+export function CompareTable({ pumps, heading = false }: { pumps: Pump[]; heading?: boolean }) {
   const [hidden, setHidden] = useState<string[]>([]);
-  const [differences, setDifferences] = useState(false);
   useEffect(() => {
     if (pumps.length !== 4) return;
     try {
@@ -81,7 +81,7 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
   const choices = (
     <fieldset>
       <legend className="mb-2 text-sm font-medium text-soft">אילו משאבות להציג?</legend>
-      <div className="grid grid-cols-2 gap-1.5 md:grid-cols-1">
+      <div className="grid grid-cols-1 gap-1.5 min-[370px]:grid-cols-2 md:grid-cols-1">
         {pumps.map((p) => (
           <label
             key={p.id}
@@ -103,16 +103,17 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
 
   return (
     <div className="grid gap-4">
-      <div className="no-print md:hidden">{choices}</div>
-      <label className="no-print flex items-center gap-2">
-        <input
-          type="checkbox"
-          disabled={shown.length < 2}
-          checked={differences && shown.length > 1}
-          onChange={(e) => setDifferences(e.target.checked)}
-        />
-        רק הבדלים בין המשאבות
-      </label>
+      {heading ? (
+        <div className="flex items-center justify-between gap-2">
+          <h1>השוואה בין המשאבות</h1>
+          <p className="hidden text-sm text-soft md:block">ארבע מערכות היברידיות שבהסכם עם מכבי</p>
+          <div className="relative z-20 shrink-0 md:hidden">
+            <PumpPicker count={shown.length}>{choices}</PumpPicker>
+          </div>
+        </div>
+      ) : (
+        <div className="no-print md:hidden">{choices}</div>
+      )}
       <table
         role="table"
         className="panel block w-full overflow-clip border-separate border-spacing-0 !p-0 md:table md:table-fixed"
@@ -123,16 +124,16 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
           className="sticky top-(--nav-height) z-10 hidden bg-surface shadow-[0_2px_0_#b6dcd5,0_6px_12px_#172e480d] md:table-header-group print:static print:shadow-none"
         >
           <tr role="row">
-            <td className="w-36 p-3">
+            <td className="w-36 px-3 py-2">
               <PumpPicker count={shown.length}>{choices}</PumpPicker>
             </td>
             {shown.map((p) => (
               <th
                 role="columnheader"
                 scope="col"
-                  data-device={p.id}
+                data-device={p.id}
                 key={p.id}
-                className="px-2 py-3 text-start text-sm font-semibold lg:px-4 lg:text-base xl:text-lg"
+                className="px-2 py-2 text-start text-sm font-semibold lg:px-4 lg:text-base xl:text-lg"
               >
                 <Link href={`/pumps/${p.id}`} className="group flex items-center gap-2 lg:gap-3">
                   <PumpPortrait pump={p} className="h-11 w-9 shrink-0 drop-shadow-sm lg:h-12 lg:w-14" />
@@ -145,44 +146,33 @@ export function CompareTable({ pumps }: { pumps: Pump[] }) {
           </tr>
         </thead>
         <tbody role="rowgroup" className="block md:table-row-group">
-          {(Object.keys(FACTS) as FactId[])
-            .filter(
-              (f) =>
-                !differences ||
-                shown.length < 2 ||
-                new Set(shown.map((p) => p.facts[f].text + (p.facts[f].verify ?? ""))).size > 1,
-            )
-            .map((f) => (
-              <tr
-                role="row"
-                key={f}
-                className="block border-t border-line px-4 pb-4 even:bg-[#f7fafb] first:border-t-0 md:table-row md:p-0"
+          {(Object.keys(FACTS) as FactId[]).map((f) => (
+            <tr
+              role="row"
+              key={f}
+              className="block border-t border-line px-4 pb-4 even:bg-[#f7fafb] first:border-t-0 md:table-row md:p-0"
+            >
+              <th
+                role="rowheader"
+                scope="row"
+                className="sticky top-(--nav-height) z-10 -mx-4 mb-1 block bg-mint px-4 py-2.5 text-start text-lg font-semibold text-brand-deep md:static md:m-0 md:table-cell md:border-t md:border-line md:bg-transparent md:p-4 md:align-top md:text-base print:static"
               >
-                <th
-                  role="rowheader"
-                  scope="row"
-                  className="sticky top-(--nav-height) z-10 -mx-4 mb-1 block bg-mint px-4 py-2.5 text-start text-lg font-semibold text-brand-deep md:static md:m-0 md:table-cell md:border-t md:border-line md:bg-transparent md:p-4 md:align-top md:text-base print:static"
-                >
-                  {FACTS[f]}
-                </th>
-                {shown.map((p) => (
-                  <td
-                    role="cell"
-                    key={p.id}
-                    className="block py-1.5 md:table-cell md:border-t md:border-line md:p-4 md:align-top"
-                  >
-                    <span className="font-medium md:hidden">
-                      <Link className="link" href={`/pumps/${p.id}`}>
-                        <bdi>{p.short}</bdi>
-                      </Link>
-                      :{" "}
-                    </span>
-                    {p.facts[f].text}
-                    {p.facts[f].verify && <span className="tag tag-warn mt-1 ms-1 md:ms-0 md:mt-2">{p.facts[f].verify}</span>}
-                  </td>
-                ))}
-              </tr>
-            ))}
+                {FACTS[f]}
+              </th>
+              {shown.map((p) => (
+                <td role="cell" key={p.id} className="block py-1.5 md:table-cell md:border-t md:border-line md:p-4 md:align-top">
+                  <span className="font-medium md:hidden">
+                    <Link className="link" href={`/pumps/${p.id}`}>
+                      <bdi>{p.short}</bdi>
+                    </Link>
+                    :{" "}
+                  </span>
+                  {p.facts[f].text}
+                  {p.facts[f].verify && <span className="tag tag-warn mt-1 ms-1 md:ms-0 md:mt-2">{p.facts[f].verify}</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

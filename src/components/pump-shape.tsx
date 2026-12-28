@@ -166,12 +166,24 @@ function Measure({ x, y, length }: { x: number; y: number; length: number }) {
   );
 }
 
+function HeightMeasure({ h }: { h: number }) {
+  return (
+    <g transform="translate(-11 0)" data-dimension="height">
+      <path d={`M-2 0h4M0 0V${h / 2 - 6}M0 ${h / 2 + 6}V${h}M-2 ${h}h4`} stroke="#007971" strokeWidth=".9" fill="none" />
+      <text y={h / 2 + 2.8} fontSize="8" fontWeight="500" textAnchor="middle" fill="#007971">
+        {h}
+      </text>
+    </g>
+  );
+}
+
 const GAP = 11;
 
-/** Front and side views together. Every drawing has a 116 mm wide viewBox, so all share one scale. */
+/** Front and side views together. Every drawing has a 132 mm wide viewBox, so all share one scale. */
 function TwoViews({ w, h, d, front, side }: { w: number; h: number; d: number; front: React.ReactNode; side: React.ReactNode }) {
   return (
-    <svg viewBox={`${(w + GAP + d) / 2 - 58} -14 116 ${h + 32}`} aria-hidden="true">
+    <svg viewBox={`${(w + GAP + d) / 2 - 75} -14 132 ${h + 34}`} aria-hidden="true">
+      <HeightMeasure h={h} />
       {front}
       <g transform={`translate(${w + GAP} 0)`}>{side}</g>
       <Measure x={0} y={h + 4} length={w} />
@@ -188,13 +200,13 @@ function Dimensions({ w, h, d }: { w: number; h: number; d: number }) {
   return (
     <p className="text-sm text-soft">
       <span className="block">
-        <bdi>
-          {w} × {h}
-        </bdi>{" "}
-        מ״מ
+        רוחב <bdi>{w}</bdi> מ״מ
+      </span>
+      <span className="block">
+        גובה <bdi>{h}</bdi> מ״מ
       </span>
       <span className="block font-medium text-ink">
-        עובי: <bdi>{d}</bdi> מ״מ
+        עובי <bdi>{d}</bdi> מ״מ
       </span>
     </p>
   );
@@ -248,9 +260,6 @@ export function SizeLineup({ pumps }: { pumps: Pump[] }) {
           </li>
         ))}
       </ul>
-      <figcaption className="mt-6 text-sm text-soft">
-        כל משאבה מצוירת מלפנים ומהצד. האיורים לא מראים כל פרט, אבל היחס בין הגדלים מדויק. המידות במילימטרים.
-      </figcaption>
     </figure>
   );
 }

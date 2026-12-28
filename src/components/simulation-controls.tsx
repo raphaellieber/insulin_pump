@@ -12,9 +12,56 @@ import {
   value,
   type Scenario,
 } from "@/lib/simulation";
+import { beginCase, cases, reviewCase, type CaseId } from "@/lib/practice-cases";
 import { Icon } from "./icon";
 
 type Props = { state: Instrument; update: (next: Instrument) => void };
+export function PracticeCases({ state: s, update }: Props) {
+  const id = s.challenge;
+  return (
+    <section className="case-picker grid gap-2">
+      <label className="grid gap-1 font-semibold">
+        בחירת תרחיש חדש · מאפס את ההדגמה
+        <select
+          className="w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2"
+          value={id ?? ""}
+          onChange={(e) => update(beginCase(s, (e.target.value || null) as CaseId | null))}
+        >
+          <option value="">התנסות חופשית</option>
+          {(Object.keys(cases) as CaseId[]).map((k) => (
+            <option value={k} key={k}>
+              {cases[k][0]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {id && (
+        <div className="grid gap-2 rounded-xl bg-mint p-3" key={id}>
+          <strong>{cases[id][1]}</strong>
+          <span className="text-sm">עברו {s.minute - s.startedAt} דקות בהדגמה. הגרף בדוי וקבוע מראש.</span>
+          <details className="case-review">
+            <summary className="font-semibold">מה קרה בעקבות הבחירות שלי?</summary>
+            <p>{reviewCase(s)}</p>
+          </details>
+          <div className="flex gap-4">
+            <button
+              className="link"
+              onClick={(e) => {
+                e.currentTarget.closest("section")?.querySelector("details")?.removeAttribute("open");
+                update(beginCase(s, id));
+              }}
+            >
+              ניסיון נוסף
+            </button>
+            <button className="link" onClick={() => update(beginCase(s, null))}>
+              יציאה מהתרחיש
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
 export function SimulationControls({ state: s, update }: Props) {
   const reading = value(s);
   const dots = s.readings.slice(-37);
@@ -100,25 +147,27 @@ export function SimulationControls({ state: s, update }: Props) {
           ))}
         </div>
       </section>
-      <div className="scene-switch">
-        <h3>מה קורה עכשיו?</h3>
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(scenarios) as Scenario[]).map((key) => (
-            <button
-              key={key}
-              data-scene={key}
-              aria-pressed={s.scenario === key}
-              onClick={() => update(advance(startScene(s, key)))}
-            >
-              {scenarios[key].label}
-            </button>
-          ))}
+      {!s.challenge && (
+        <div className="scene-switch">
+          <h3>מה קורה עכשיו?</h3>
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(scenarios) as Scenario[]).map((key) => (
+              <button
+                key={key}
+                data-scene={key}
+                aria-pressed={s.scenario === key}
+                onClick={() => update(advance(startScene(s, key)))}
+              >
+                {scenarios[key].label}
+              </button>
+            ))}
+          </div>
+          <p>
+            במהירות רגילה, כל 6 שניות מייצגות 5 דקות. בחירה בלילה מדלגת לשעות הלילה. הגרף מבוסס על תרחישים קבועים ואינו חוזה תגובה
+            לטיפול.
+          </p>
         </div>
-        <p>
-          במהירות רגילה, כל 6 שניות מייצגות 5 דקות. בחירה בלילה מדלגת לשעות הלילה. הגרף מבוסס על תרחישים קבועים ואינו חוזה תגובה
-          לטיפול.
-        </p>
-      </div>
+      )}
     </>
   );
 }

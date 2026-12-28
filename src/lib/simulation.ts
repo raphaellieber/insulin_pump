@@ -1,3 +1,5 @@
+import type { CaseId } from "./practice-cases";
+import { defaults, type Choice } from "./pump-preferences";
 import type { Instrument, Mode, Signal } from "./instrument";
 
 // Fictional playback only. These curves never depend on a dose, body metric,
@@ -23,6 +25,10 @@ export function initialSimulation(live: boolean) {
   });
   return {
     live,
+    challenge: null as CaseId | null,
+    startedAt: minute,
+    checkedHistory: false,
+    checkedGraph: false,
     minute,
     readings,
     offset: 0,
@@ -37,8 +43,25 @@ export function initialSimulation(live: boolean) {
     quickEnabled: false,
     quickTaps: null as number | null,
     replacedAt: minute - 24 * 60,
+    prefs: { ...defaults },
+    editor: null as Choice | null,
+    profiles: ["Demo 1", "Demo 2"],
+    selectedProfile: 0,
+    profileStarts: [480, 600],
+    segment: 0,
+    selectedEvent: null as LogItem | null,
+    bgSample: 118,
+    food: 0,
+    customFoods: [
+      { name: "תפוח", grams: 15 },
+      { name: "כריך", grams: 36 },
+    ],
+    portions: 1,
+    sensorStopped: false,
+    snoozedUntil: 0,
+    bgRemindAt: 0,
+    podReminderSent: false,
     profile: 0,
-    brightness: 100,
     battery: 80,
     supply: 68,
     duration: 60,
@@ -115,6 +138,7 @@ export function startScene(s: Instrument, scenario: Scenario): Instrument {
   return record({ ...s, scenario, step: 0 }, scenarios[scenario].label);
 }
 export function connection(s: Instrument, signal: Signal): Instrument {
+  if (s.sensorStopped && signal !== "missing") return { ...s, notice: "יש להפעיל מחדש את החיישן דרך תפריט החיישן בהדגמה." };
   if (s.signal === signal) return s;
   const missing = signal === "missing";
   const last = s.readings.at(-1) ?? scenarios[s.scenario].curve[s.step]!;
@@ -137,7 +161,7 @@ export function activity(s: Instrument, mode: Mode): Instrument {
   return s.mode === "exercise" && mode === "regular" ? reconcileSleep(changed) : changed;
 }
 export function inSleepWindow(s: Instrument) {
-  const now = s.minute % 1440;
+  const now = (s.minute + s.prefs.offset) % 1440;
   return s.scheduleStart < s.scheduleEnd
     ? now >= s.scheduleStart && now < s.scheduleEnd
     : now >= s.scheduleStart || now < s.scheduleEnd;
@@ -166,25 +190,43 @@ export function advance(state: Instrument, ticks = 1): Instrument {
     const battery = Math.max(1, s.battery - Number(minute % 60 === 0));
     const supply = Math.max(1, s.supply - Number(!s.suspended && minute % 45 === 0));
     s = { ...s, minute, step, scenario, lost, battery, supply, readings: [...s.readings.slice(1), next] };
-    if (next !== null && next > 180 && (before ?? 0) <= 180) s = record(s, "ערך גבוה בדוגמה", true);
-    if (next !== null && next < 70 && (before ?? 100) >= 70) s = record(s, "ערך נמוך בדוגמה", true);
-    if (lost === 20) s = record(s, "20 דקות ללא נתונים · " + status(s), true);
+    if (s.prefs.highAlert && next !== null && next > 180 && (before ?? 0) <= 180) s = record(s, "ערך גבוה בדוגמה", true);
+    if (s.prefs.lowAlert && next !== null && next < 70 && (before ?? 100) >= 70) s = record(s, "ערך נמוך בדוגמה", true);
+    if (s.prefs.lostAlert && lost === 20) s = record(s, "20 דקות ללא נתונים · " + status(s), true);
     if (battery === 10 && minute % 60 === 0) s = record(s, "סוללה חלשה בדוגמה", true);
-    if (supply === 8 && minute % 45 === 0 && !s.suspended) s = record(s, "יתרה נמוכה בדוגמה", true);
+    if (s.prefs.lowSupply && supply === 8 && minute % 45 === 0 && !s.suspended) s = record(s, "יתרה נמוכה בדוגמה", true);
     if (lost === 240 && s.id === "minimed-780g" && !s.manual)
       s = record({ ...s, manual: true, until: 0, mode: "regular" }, "מעבר לידני בדוגמה", true);
     if (s.remindAt && minute >= s.remindAt) s = record({ ...s, remindAt: 0 }, "תזכורת · ההשהיה עדיין פעילה", true);
     if (s.siteReminder && minute >= s.siteReminder) s = record({ ...s, siteReminder: 0 }, "תזכורת להחלפת סט בדוגמה", true);
+    if (s.bgRemindAt && minute >= s.bgRemindAt) s = record({ ...s, bgRemindAt: 0 }, "תזכורת לבדיקה אחרי ארוחה בדוגמה", true);
+    if (
+      s.prefs.mealReminder &&
+      (minute + s.prefs.offset) % 1440 === s.prefs.mealReminder &&
+      (!s.lastMeal || minute - s.lastMeal > 60)
+    )
+      s = record(s, "תזכורת ארוחה בדוגמה", true);
+    if (s.id === "omnipod-5" && !s.podReminderSent && minute - s.replacedAt >= (72 - s.prefs.podExpiry) * 60)
+      s = record({ ...s, podReminderSent: true }, "תזכורת להחלפת Pod בדוגמה", true);
+    if (s.snoozedUntil && minute >= s.snoozedUntil) s = { ...s, snoozedUntil: 0 };
     const expired = !!s.until && minute >= s.until;
     if (expired) s = record({ ...s, mode: "regular", until: 0 }, "הטיימר הסתיים", true);
-    if (expired || minute % 1440 === s.scheduleStart || minute % 1440 === s.scheduleEnd) s = reconcileSleep(s);
+    if (expired || (minute + s.prefs.offset) % 1440 === s.scheduleStart || (minute + s.prefs.offset) % 1440 === s.scheduleEnd)
+      s = reconcileSleep(s);
   }
   return s;
 }
 export function logMeal(s: Instrument) {
   if (s.suspended) return { ...s, notice: "ההדגמה מושהית. חזרו לתפריט כדי לחדש אותה." };
   return record(
-    { ...s, scenario: "meal", step: 0, lastMeal: s.minute, mealTimes: [...s.mealTimes.slice(-59), s.minute] },
+    {
+      ...s,
+      scenario: "meal",
+      step: 0,
+      lastMeal: s.minute,
+      bgRemindAt: s.prefs.bgReminder ? s.minute + s.prefs.bgReminder : 0,
+      mealTimes: [...s.mealTimes.slice(-59), s.minute],
+    },
     "ארוחה לדוגמה · " + s.digits + " גרם",
   );
 }

@@ -77,6 +77,8 @@
 details.panel { transition:border-color .18s,box-shadow .18s; }
 details.panel:is([open],:hover) { border-color:#72aea6; box-shadow:0 6px 16px -9px #10494a2e; }
 details.panel[open] > summary { color:var(--color-brand-deep); }
+#main > .wrap.comparison { padding-top:clamp(.75rem,1.5vw,1.35rem); }
+.comparison h1 { font-size:clamp(1.125rem,5.55vw,2rem); }
 .comparison .panel:not(table) { padding:clamp(1.25rem,2.7vw,2.3rem); }
 .comparison .panel > p { max-width:64rem; }
 .comparison details summary { padding-block:.6rem; }

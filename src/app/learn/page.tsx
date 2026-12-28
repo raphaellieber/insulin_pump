@@ -1,3 +1,4 @@
+import { JourneyArt } from "@/components/journey-art";
 import { PageIntro } from "@/components/coast";
 import { Paused } from "@/components/paused";
 import { allRecorded } from "@/lib/recording";
@@ -16,7 +17,7 @@ export default function Learn() {
     <div className="wrap grid items-start gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
       <div className="flex items-center justify-between lg:col-span-2">
         <PageIntro label="סרטון היכרות"><h1>איך משאבת אינסולין עובדת?</h1></PageIntro>
-        <span className="spot spot-video hidden sm:block" aria-hidden="true"/>
+        <JourneyArt art="video" className="hidden sm:block" />
       </div>
       <LessonPlayer voiced={allRecorded(SCENES,"",recordings)} />
       <section aria-labelledby="daily" className="grid gap-4">

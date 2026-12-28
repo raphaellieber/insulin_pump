@@ -1,3 +1,4 @@
+import { JourneyArt } from "@/components/journey-art";
 import { SectionTitle, Sunrise } from "@/components/coast";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +11,7 @@ const STEPS = [
   { title: "לומדים איך זה עובד", text: "סרטון קצר עם קריינות ותשובות לשאלות מחיי היום־יום.", art: "video", href: "/learn", link: "לסרטון" },
   { title: "משווים משאבות", text: "ארבע משאבות זו לצד זו לפי גודל, חיישן, עמידות במים ועוד.", art: "pumps", href: "/compare", link: "להשוואה" },
   { title: "עונים על השאלון", text: "עונים על כמה שאלות ומגלים אילו משאבות מתאימות להעדפות שלכם.", art: "clipboard", href: "/questionnaire", link: "לשאלון" },
-];
+] as const;
 
 export default function Home() {
   return (
@@ -52,7 +53,7 @@ export default function Home() {
               <li key={s.art}>
                 <Link href={s.href}>
                   <span className={styles.number}>שלב {i + 1}</span>
-                  <span className={`spot block spot-${s.art}`} aria-hidden="true" />
+                  <JourneyArt art={s.art} className={styles.stepArt} card />
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
                   <span className={styles.action}>

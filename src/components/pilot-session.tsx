@@ -1,5 +1,7 @@
 "use client";
 
+import { StaffDesk } from "./staff-desk";
+import type { StaffGuide } from "@/lib/staff-knowledge";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Wizard } from "@/app/questionnaire/wizard";
@@ -70,7 +72,17 @@ function save(next: Draft) {
   }
   listeners.forEach((fn) => fn());
 }
-function DemoReport({ answers, staff, finished }: { answers: Answers; staff: boolean; finished?: string }) {
+function DemoReport({
+  answers,
+  staff,
+  finished,
+  guide,
+}: {
+  guide?: StaffGuide;
+  answers: Answers;
+  staff: boolean;
+  finished?: string;
+}) {
   const dailyUnits = answers.dailyBand === "high" ? 80 : 42;
   const report = makeReport(
     {
@@ -92,13 +104,13 @@ function DemoReport({ answers, staff, finished }: { answers: Answers; staff: boo
         לצורך ההדגמה השתמשנו בתיק בדוי של אדם בוגר עם סוכרת מסוג 1, במשקל 66 ק״ג ועם {dailyUnits} יחידות ביום. התוצאה אינה המלצה
         אישית.
       </p>
-      <Results report={report} staff={staff} pilot />
+      <Results report={report} staff={staff} guide={guide} pilot />
       <AnswerList answers={answers} version={2} />
     </>
   );
 }
 
-export function PilotSession({ staff, showResults }: { staff: boolean; showResults: boolean }) {
+export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide; staff: boolean; showResults: boolean }) {
   const state = useSyncExternalStore(subscribe, read, () => undefined);
   const [sample, setSample] = useState(false);
   const [generation, setGeneration] = useState(0);
@@ -140,16 +152,17 @@ export function PilotSession({ staff, showResults }: { staff: boolean; showResul
           <Link href="/questionnaire" className="btn btn-main">
             {finished ? "לתוצאות בתצוגת מטופלים" : started ? "להמשך השאלון" : "למילוי השאלון"}
           </Link>
-          <Link href="/staff/knowledge" className="btn btn-quiet">
-            למרכז הידע
-          </Link>
-          <Link href="/staff/knowledge/compare" className="link">
-            להשוואה הטכנית
-          </Link>
+          {guide && (sample || finished || started) && (
+            <details className="w-full min-w-0">
+              <summary className="font-semibold text-brand-deep py-2">השוואה טכנית ומקרים מהמרפאה</summary>
+              <StaffDesk guide={guide} />
+            </details>
+          )}
         </div>
+        {guide && !sample && !finished && !started && <StaffDesk guide={guide} />}
         {sample || finished ? (
           showResults ? (
-            <DemoReport staff answers={sample ? example : answers} finished={sample ? undefined : finished} />
+            <DemoReport staff guide={guide} answers={sample ? example : answers} finished={sample ? undefined : finished} />
           ) : (
             <p>הצגת התוצאות מושהית.</p>
           )

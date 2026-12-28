@@ -1,8 +1,9 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { SimulationControls, DeviceEvents } from "@/components/simulation-controls";
+import { SimulationControls, DeviceEvents, PracticeCases } from "@/components/simulation-controls";
 import { acknowledge, durationLabel, advance, record, status } from "@/lib/simulation";
+import { openPanel } from "@/lib/device-menu";
 import { PumpKey } from "@/components/pump-key";
 import { InstrumentView } from "@/components/instrument";
 import { PumpPortrait } from "@/components/pump-shape";
@@ -36,6 +37,8 @@ function instruction(s: Instrument, next: string, task: Task) {
   if (next === "disconnect" || next === "reconnect") return "בבקרת החיישן שמתחת להסבר בחרו באפשרות ״" + labels[next] + "״.";
   if (mini) {
     const action = keyName[next as Key] || labels[next];
+    if (s.screen === "panel" && s.panel === "guard" && next === "select")
+      return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
     if (s.screen === "bolus" && s.cursor === 0) return "לחצו במרכז כדי לערוך את שורת הפחמימות בדוגמה.";
     if (s.screen === "carbs") return "הדוגמה מתחילה ב־33 גרם. הגיעו ל־36 בעזרת החץ למעלה ולחצו על הכפתור המרכזי.";
     if (s.screen === "menu")
@@ -48,6 +51,10 @@ function instruction(s: Instrument, next: string, task: Task) {
       );
     return "לחצו על כפתור ״" + action + "״ במשאבה. " + (next === "select" ? "זה הכפתור העגול במרכז." : "");
   }
+  if (next === "confirm" && s.panel === "activityConfirm") return "בדקו את משך הפעילות שנבחר ואשרו את ההפעלה.";
+  if (s.id === "tandem-mobi" && (next === "exercise" || next === "sleep"))
+    return "הפעלת המתג משנה את המצב מיד. בחרו " + (next === "exercise" ? "Exercise" : "Sleep") + ".";
+  if (next === "back") return "חזרו למסך הקודם כדי להמשיך בשיעור.";
   if (next === "bolus" && !s.id.startsWith("omnipod")) return "לחצו על Bolus בתחתית המסך.";
   if (next === "review")
     return s.id === "tandem-tslim"
@@ -67,8 +74,30 @@ const manual = {
   "tandem-tslim": systems["tandem-tslim"].source,
 };
 export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?: Task; onExplore?: () => void }) {
-  const [states, setStates] = useState<Partial<Record<Pump["id"], Instrument>>>(() => ({ [p.id]: meter(p.id, !task) }));
-  const s = states[p.id] ?? meter(p.id, !task);
+  const [states, setStates] = useState<Partial<Record<Pump["id"], Instrument>>>(() => ({
+    [p.id]: { ...meter(p.id, true), learning: !!task },
+  }));
+  const s = states[p.id] ?? { ...meter(p.id, true), learning: !!task };
+  const [interaction, touch] = useState(0);
+  const taps = useRef<number[]>([]);
+  const timeout = s.prefs.timeout;
+  useEffect(() => {
+    if (!timeout || task || p.id === "tandem-mobi") return;
+    const id = p.id;
+    const timer = window.setTimeout(
+      () =>
+        setStates((prev) => {
+          const state = prev[id];
+          if (!state || state.quickTaps !== null) return prev;
+          const home = go(state, "home");
+          const sleep =
+            id === "omnipod-5" ? openPanel(home, "sleepPreview") : go(home, id === "minimed-780g" ? "asleep" : "lock");
+          return { ...prev, [id]: sleep };
+        }),
+      timeout * 1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [interaction, timeout, task, p.id]);
   const audio = useRef<AudioContext | null>(null);
   useEffect(
     () => () => {
@@ -79,14 +108,25 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
   );
   // Short, opt-in key feedback, independent of medical alarm sounds.
   function press(next: Instrument) {
-    update(next);
-    if (next.vibration) navigator.vibrate?.(22);
-    if (!next.sound || !window.AudioContext) return;
+    touch((n) => n + 1);
+    update({
+      ...next,
+      checkedHistory:
+        next.checkedHistory ||
+        (next.screen === "panel" && ["pumpHistory", "log", "eventDetail", "mealHistory"].includes(next.panel)),
+      checkedGraph: next.checkedGraph || next.screen === "graph",
+    });
+    const preview = s.editor?.key.endsWith("Tone") && s.editor && next.prefs !== s.prefs ? s.editor : null;
+    const mobiCgm = next.id === "tandem-mobi" && preview?.key === "cgmTone";
+    const vibrate = preview ? preview.selected === (mobiCgm ? 2 : 1) : next.vibration;
+    if (vibrate) navigator.vibrate?.(22);
+    const beep = preview ? preview.selected > 0 && !vibrate : next.sound;
+    if (!beep || !window.AudioContext) return;
     const context = (audio.current ??= new AudioContext());
     const tone = context.createOscillator(),
       gain = context.createGain();
-    tone.frequency.value = 560;
-    gain.gain.setValueAtTime(0.045, context.currentTime);
+    tone.frequency.value = preview ? 720 : 560;
+    gain.gain.setValueAtTime(0.015 * (preview?.selected || next.prefs.keypad || next.prefs.volume), context.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.055);
     tone.connect(gain).connect(context.destination);
     tone.start();
@@ -146,11 +186,16 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
           : s.mode === "exercise"
             ? sys.activity
             : sys.sleep;
-  const showConnection = !task || task === "auto";
+  const showConnection = !task || task === "auto" || s.signal === "missing";
   return (
-    <section className={task ? "lab" : "lab live-lab"} aria-label="הדמיית המכשיר">
+    <section className="lab live-lab" aria-label="הדמיית המכשיר">
       <div className="lab-copy">
         <div className="brief">
+          {!task && (
+            <div className="mb-3">
+              <PracticeCases state={s} update={update} />
+            </div>
+          )}
           <h2>
             <bdi>{p.short}</bdi>
             {task ? " · " + tasks[task] : " · סימולטור"}
@@ -163,7 +208,10 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
               </div>
             ) : (
               <>
-                <p>{task ? goal : help}</p>
+                {!s.challenge && <p>{task ? goal : help}</p>}
+                {task && (s.suspended || s.manual || s.sensorStopped) && (
+                  <p className="note">המצב השתנה במהלך השיעור. אפשר לחזור למצב ההתחלתי דרך איפוס ההדגמה.</p>
+                )}
                 {task && coach && next && <p className="tip mt-3">{instruction(s, next, task)}</p>}
                 {!task && ["bolus", "carbs", "review"].includes(s.screen) && (
                   <p className="tip mt-3">אפשר להזין כמות פחמימות בדויה. כל ארוחה תפעיל את אותו גרף לדוגמה, ללא חישוב מינון.</p>
@@ -180,6 +228,11 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
           </div>
         </div>
         {!task && <SimulationControls state={s} update={update} />}
+        {task && mobi && !s.phone && (
+          <button className="btn btn-quiet" onClick={() => press({ ...go(s, "home"), phone: true })}>
+            חיבור האייפון
+          </button>
+        )}
         {showConnection && (
           <>
             <div>
@@ -220,7 +273,9 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
                   ? "מצב ידני בדוגמה. התאמה אוטומטית אינה פעילה."
                   : msg}
             </p>
-            {!s.suspended && !s.manual && s.signal !== "missing" && s.mode === "regular" && <p>{sys.correction}</p>}
+            {!s.suspended && !s.manual && s.signal !== "missing" && s.mode === "regular" && (
+              <p>{mini && !s.prefs.autoCorrection ? "התיקון האוטומטי כבוי בהדגמה." : sys.correction}</p>
+            )}
           </details>
         )}
         {task ? (
@@ -278,7 +333,7 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
           <button
             className="btn btn-quiet"
             onClick={() => {
-              update(meter(p.id, !task));
+              update({ ...meter(p.id, true), learning: !!task });
               light(false);
             }}
           >
@@ -336,7 +391,10 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
               </div>
             </div>
           ))}
-        {!task && s.unread > 0 && (
+        {!task && s.unread > 0 && s.snoozedUntil > s.minute && (
+          <p className="bench-message">התראות מושהות לעוד {s.snoozedUntil - s.minute} דקות</p>
+        )}
+        {!task && s.unread > 0 && s.snoozedUntil <= s.minute && (
           <button type="button" className="bench-alert" onClick={() => update(acknowledge(s))}>
             {s.log.find((e) => e.pending)?.text} · אישור ({s.unread})
           </button>
@@ -344,7 +402,20 @@ export function DeviceConsole({ pump: p, task, onExplore }: { pump: Pump; task?:
         {(mobi || p.tubeless) && (
           <div className="paired">
             {mobi ? (
-              <PumpKey state={s} onChange={press} lit={lit} onTap={() => light(!lit)}>
+              <PumpKey
+                state={s}
+                onChange={press}
+                lit={lit}
+                onTap={() => {
+                  light(!lit);
+                  const now = performance.now();
+                  taps.current = [...taps.current.filter((t) => now - t < 1500), now];
+                  if (taps.current.length === 3 && s.prefs.snooze && s.unread) {
+                    taps.current = [];
+                    press(record({ ...s, snoozedUntil: s.minute + s.prefs.snooze }, "השהיית התראות בהדגמה"));
+                  }
+                }}
+              >
                 <PumpPortrait className="peer" pump={p} />
               </PumpKey>
             ) : (

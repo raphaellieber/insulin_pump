@@ -28,6 +28,7 @@ export type Screen =
 export type Mode = "regular" | "exercise" | "sleep";
 export type Signal = "online" | "missing" | "recovered";
 export type Instrument = Simulation & {
+  learning: boolean;
   stack: { screen: Screen; cursor: number; panel: Panel }[];
   panel: Panel;
   id: PumpId;
@@ -45,6 +46,7 @@ export type Instrument = Simulation & {
 };
 export const meter = (id: PumpId, live = false): Instrument => ({
   ...initialSimulation(live),
+  learning: false,
   duration: id === "tandem-tslim" ? 30 : 60,
   stack: [],
   panel: "options",
@@ -95,6 +97,7 @@ export function go(s: Instrument, screen: Screen): Instrument {
   return {
     ...s,
     offset: 0,
+    editor: null,
     savedDigits: screen === "carbs" ? s.digits : "",
     glucose: screen === "home" || screen === "lock" || screen === "done" ? null : s.glucose,
     stack: screen === "home" || screen === "lock" ? [] : s.stack,
@@ -117,12 +120,12 @@ export function setMode(s: Instrument, mode: Mode) {
   if (mode === "sleep" && (s.id === "minimed-780g" || s.id === "omnipod-5")) return s;
   return s.live ? activity(go(s, "home"), mode) : { ...go(s, "home"), mode };
 }
-export const validCarbs = (s: Instrument) => (s.live ? /^[1-9][0-9]{0,2}$/.test(s.digits) : s.digits === sample);
+export const validCarbs = (s: Instrument) => (s.live && !s.learning ? /^[1-9][0-9]{0,2}$/.test(s.digits) : s.digits === sample);
 // Only fictional food entries. Guided practice uses a fixed example.
 export function digit(s: Instrument, value: string): Instrument {
   if (s.screen !== "carbs") return s;
   if (value === "delete") return { ...s, digits: s.digits.slice(0, -1), notice: "" };
-  if (s.live) {
+  if (s.live && !s.learning) {
     const digits = s.digits + value;
     return /^[1-9][0-9]{0,2}$/.test(digits)
       ? { ...s, digits, notice: "" }
@@ -240,7 +243,7 @@ export function miniPress(s: Instrument, key: Key): Instrument {
   }
   if (screen === "carbs") {
     if (key === "up" || key === "down") {
-      const n = Math.min(s.live ? 999 : 36, Math.max(0, Number(s.digits) + (key === "up" ? 1 : -1)));
+      const n = Math.min(s.live && !s.learning ? 999 : 36, Math.max(0, Number(s.digits) + (key === "up" ? 1 : -1)));
       return { ...s, digits: n ? String(n) : "", notice: "" };
     }
     if (key === "select" && validCarbs(s)) return { ...go(s, "bolus"), cursor: 1 };
@@ -290,6 +293,16 @@ export function route(s: Instrument, task?: Task): string {
   if (!s.phone && mobi) return "phone";
   if (screen === "lock") return String(s.unlock + 1);
   if ((pod && (screen === "pod" || screen === "basal")) || (!mini && screen === "done")) return "home";
+  if (screen === "asleep") return "select";
+  if (screen === "panel") {
+    if (mini && ((s.panel === "insulin" && task === "meal") || (s.panel === "guard" && task === "sport")))
+      return cursor === 0 ? "select" : "up";
+    if (s.panel === "options" && (task === "sport" || task === "sleep") && s.cursor === 0)
+      return pod ? (task === "sport" ? "exercise" : "back") : "activity";
+    if (s.panel === "actions" && (task === "sport" || task === "sleep")) return task === "sport" ? "exercise" : "sleep";
+    if (s.panel === "activityConfirm" && task === "sport") return "confirm";
+    return "back";
+  }
   if (task === "auto") {
     if (screen === "graph") return s.signal === "missing" ? "reconnect" : "disconnect";
     return mini ? "graph" : screen === "home" ? "graph" : "back";
@@ -316,7 +329,7 @@ export function route(s: Instrument, task?: Task): string {
   if (screen === "menu") return mini ? toward(cursor, 1) : pod ? "exercise" : "activity";
   if (screen === "guard") return cursor ? "up" : "select";
   if (screen === "activity") return task === "sport" ? "exercise" : "sleep";
-  if (screen === "exercise" && task === "sport") return mini ? "select" : "start";
+  if (screen === "exercise" && task === "sport") return mini ? (cursor ? "up" : "select") : "start";
   if (screen === "sleep" && task === "sleep") return "start";
   return "back";
 }
@@ -333,7 +346,11 @@ export function achieved(s: Instrument, task?: Task) {
     case "sport":
       return s.mode === "exercise";
     case "sleep":
-      return s.id === "omnipod-5" ? s.screen === "basal" : s.id === "minimed-780g" ? s.screen === "guard" : s.mode === "sleep";
+      return s.id === "omnipod-5"
+        ? s.screen === "basal"
+        : s.id === "minimed-780g"
+          ? s.screen === "guard" || (s.screen === "panel" && s.panel === "guard")
+          : s.mode === "sleep";
     default:
       return false;
   }
