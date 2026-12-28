@@ -7,24 +7,27 @@ export function PumpKey({
   state: s,
   onChange,
   onTap,
+  hint,
   children,
   lit,
 }: {
   state: Instrument;
   onChange: (next: Instrument) => void;
   onTap: () => void;
+  hint?: string;
   children?: ReactNode;
   lit?: boolean;
 }) {
   const start = useRef<number | null>(null);
   const mobi = s.id === "tandem-mobi";
-  const label = mobi ? "בדיקת נוריות המשאבה" : "נעילת המסך";
+  const label = mobi ? "בדיקת נוריות המשאבה" : s.screen === "asleep" ? "הדלקת המסך" : "כיבוי המסך";
   return (
     <button
       type="button"
       className={mobi ? "peer-key" : "power-toggle"}
       aria-label={label}
       data-control={mobi ? "lamp" : "lock"}
+      data-glow={!mobi && hint === "lock"}
       aria-pressed={lit}
       data-lit={lit}
       data-warning={!!s.unread || s.suspended}

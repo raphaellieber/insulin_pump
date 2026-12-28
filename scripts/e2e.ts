@@ -389,7 +389,7 @@ try {
         await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
         check(
           "guided graph resumes after a gap " + p.id,
-          !(await graphReading.innerText()).includes("—") && (await bench.locator(".trace polyline").count()) === 2,
+          !(await graphReading.innerText()).includes("—") && (await bench.locator(".trace [data-series]").count()) === 2,
         );
       }
       await phone.locator(".brief").getByText("התרגול הושלם").waitFor();
@@ -433,7 +433,7 @@ try {
     check("feedback tracks recovery " + p.id, (await review.innerText()).includes("חזרו"));
     await picker.selectOption("");
     if (p.id === "tandem-tslim") {
-      for (const key of ["lock", "1", "2", "3"]) await hit(key);
+      for (const key of ["lock", "lock", "1", "2", "3"]) await hit(key);
     }
     if (p.needsPhone) {
       await phone.getByLabel("הטלפון זמין").uncheck();
@@ -462,6 +462,7 @@ try {
       await hit("up");
       await hit("left");
       check("780G graph zooms with the rocker", (await bench.locator(".mini-graph").innerText()).includes("6 hr"));
+      await bench.locator(".mini-glass").screenshot({ path: path.join(shots, "780g-graph.png") });
     } else {
       await hit("graph");
       const slider = bench.locator("input[type=range]");
@@ -486,7 +487,17 @@ try {
     await hit("back");
     if (mini) {
       await hit("up");
-      check("780G status shortcut", (await bench.locator(".mini-list").innerText()).includes("Battery"));
+      const status = bench.locator(".mini-list");
+      check(
+        "780G status shortcut",
+        (await status.innerText()).includes("Suspend All Delivery") && (await status.locator(".battery-icon").isVisible()),
+      );
+      await bench.locator(".mini-glass").screenshot({ path: path.join(shots, "780g-status.png") });
+      await hit("down");
+      await hit("select");
+      const pumpInfo = await status.innerText();
+      check("780G pump details show battery and reservoir", pumpInfo.includes("Battery") && pumpInfo.includes("Reservoir"));
+      await hit("back");
       await hit("back");
     } else {
       await hit(p.needsPhone ? "activity" : "menu");
@@ -558,6 +569,13 @@ try {
         "Hebrew controller swipes from dashboard to insulin",
         (await bench.locator(".pod-box").getAttribute("data-tab")) === "basal",
       );
+      await hit("pod");
+      await bench.locator(".touch-glass").screenshot({ path: path.join(shots, "pod-info.png") });
+      check("Omnipod counts down to expiry", (await bench.locator(".pod-expiry strong").innerText()) === "48:00");
+      await hit("load");
+      check("Pod details include the reminder", (await bench.locator(".pod-expiry").innerText()).includes("04:00"));
+      await sequence("replace", "new", "pod");
+      check("Changing the demo Pod restarts the countdown", (await bench.locator(".pod-expiry strong").innerText()) === "72:00");
       await hit("home");
     }
     if (p.id === "tandem-tslim") {
@@ -567,11 +585,16 @@ try {
         (await bench.locator(".device-list").innerText()).includes("No dose calculated"),
       );
       await sequence("back", "back", "lock");
+      check("t:slim top button blanks the screen", await bench.locator(".touch-glass[data-screen=asleep]").isVisible());
+      await hit("lock");
+      await bench.locator(".touch-glass").screenshot({ path: path.join(shots, "tslim-locked.png") });
       check(
         "t:slim lock retains the graph without an active menu",
         (await bench.locator(".dashboard-plot").isVisible()) && !(await bench.locator("[data-control=menu]").count()),
       );
-      await sequence("1", "2", "3");
+      await bench.locator(".slim-info").click({ clickCount: 3 });
+      check("three inactive taps turn the t:slim display off", await bench.locator(".touch-glass[data-screen=asleep]").isVisible());
+      await sequence("lock", "1", "2", "3");
     }
     if (!mini) {
       await sequence("bolus", "glucose", "sample-118", "carbs", "3", "6", "accept", "carbs", "delete", "back", "review");
@@ -595,8 +618,13 @@ try {
       await sequence("select", "graph", "graph");
       check("780G wake and graph exit", await bench.locator(".mini-home").isVisible());
       await hit("right");
-      check("780G time in range shows 24 hours", (await bench.locator(".mini-list").innerText()).includes("24 hr"));
-      await sequence("back", "select", "up", "select", "select", "down", "select", "up", "select", "up", "select");
+      check("780G time in range opens on the 24 hour ring", await bench.locator(".range-ring").isVisible());
+      await bench.locator(".mini-glass").screenshot({ path: path.join(shots, "780g-range.png") });
+      await hit("down");
+      check("780G range details match the recorded window", (await bench.locator(".range-details").innerText()).includes("70–180"));
+      await hit("left");
+      check("780G left returns from range details", await bench.locator(".mini-home").isVisible());
+      await sequence("select", "up", "select", "select", "down", "select", "up", "select", "up", "select");
       check("780G sets a 90 minute target", (await state()).includes("01:30"));
       await sequence("select", "up", "select", "select", "select");
       check("780G cancels target", (await state()).includes("אוטומטי"));
@@ -625,6 +653,11 @@ try {
       );
       await sequence("menu", "suspend", "toggle", "graph", "span-12");
       check("Omnipod graph uses a 12 hour window", (await bench.locator("input[type=range]").getAttribute("max")) === "144");
+      await bench.locator(".touch-glass").screenshot({ path: path.join(shots, "pod-graph.png") });
+      const legend = bench.locator(".pod-legend summary");
+      await legend.click();
+      check("Omnipod shows the chart key", await bench.locator(".pod-legend div").isVisible());
+      await legend.click();
     } else {
       if (p.needsPhone) await hit("activity");
       else await sequence("menu", "activity");
@@ -655,12 +688,14 @@ try {
         check("t:slim timer rejects 29 minutes", await bench.locator("[data-control=save]").isDisabled());
         await sequence("delete", "delete", "1", "3", "0", "save", "start");
         check("t:slim confirms timer", (await state()).includes("01:30"));
-        await sequence("span", "lock", "1");
+        await hit("span");
+        check("t:slim advances to six hours", (await bench.locator("[data-control=span]").innerText()).startsWith("6"));
+        await sequence("lock", "lock", "1");
         await phone.locator("[data-signal=missing]").click();
         await sequence("2", "3");
         check(
-          "t:slim preserves graph span across interrupted unlock",
-          (await bench.locator("[data-control=span]").innerText()).replace(/\s+/g, " ").toLowerCase() === "6 hr",
+          "t:slim resets to three hours and preserves unlock progress across signal loss",
+          (await bench.locator("[data-control=span]").innerText()).replace(/\s+/g, " ").toLowerCase() === "3 hrs",
         );
       }
       await phone.locator("[data-signal=recovered]").click();

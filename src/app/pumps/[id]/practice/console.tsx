@@ -48,6 +48,7 @@ const labels: Record<string, string> = {
 };
 function instruction(s: Instrument, next: string, task: Task) {
   const mini = s.id === "minimed-780g";
+  if (s.screen === "asleep" && s.id === "tandem-tslim") return "לחצו על הכפתור העליון כדי להדליק את המסך.";
   if (s.screen === "lock") return "פתחו את הנעילה לפי הסדר 1, 2, 3.";
   if (next === "disconnect") return "בחרו ״אין נתונים״. שעון ההדגמה יתקדם ב־" + graphSkipMinutes + " דקות.";
   if (next === "reconnect") return "שימו לב לפער בקצה הגרף. בחרו ״נתונים חוזרים״ ובדקו מה השתנה.";
@@ -126,7 +127,7 @@ export function DeviceConsole({
           const state = prev[id];
           if (!state || state.quickTaps !== null) return prev;
           const home = go(state, "home");
-          const sleep = id === "omnipod-5" ? openPanel(home, "sleepPreview") : go(home, id === "minimed-780g" ? "asleep" : "lock");
+          const sleep = id === "omnipod-5" ? openPanel(home, "sleepPreview") : go(home, "asleep");
           return { ...prev, [id]: sleep };
         }),
       timeout * 1000,

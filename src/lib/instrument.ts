@@ -94,18 +94,21 @@ export function go(s: Instrument, screen: Screen): Instrument {
     if (s.suspended) return { ...s, notice: "הפעולה מושהית בהדגמה." };
     s = logMeal(s);
   }
+  const off = screen === "asleep" || screen === "lock";
+  const clear = screen === "home" || off;
   return {
     ...s,
     offset: 0,
+    span: s.id === "tandem-tslim" && off ? 3 : s.span,
     editor: null,
     savedDigits: screen === "carbs" ? s.digits : "",
-    glucose: screen === "home" || screen === "lock" || screen === "done" ? null : s.glucose,
-    stack: screen === "home" || screen === "lock" ? [] : s.stack,
+    glucose: clear || screen === "done" ? null : s.glucose,
+    stack: clear ? [] : s.stack,
     screen,
     cursor: screen === "menu" && s.id === "minimed-780g" ? 4 : 0,
     unlock: 0,
     notice: "",
-    digits: screen === "home" || screen === "lock" ? "" : s.digits,
+    digits: clear ? "" : s.digits,
   };
 }
 // The guided clock is paused. Skip ahead only in the graph exercise so a
@@ -123,6 +126,14 @@ export function setSignal(s: Instrument, signal: Signal) {
 }
 export function inspectedReading(s: Instrument) {
   return s.offset === 0 ? value(s) : (s.readings.at(-1 - s.offset) ?? null);
+}
+export function podExpiry(s: Instrument) {
+  const expiry = s.replacedAt + 72 * 60;
+  const minutes = expiry - s.minute;
+  const days = Math.floor((expiry + s.prefs.offset) / 1440) - Math.floor((s.minute + s.prefs.offset) / 1440);
+  const banner =
+    minutes <= 0 ? "expired" : minutes <= 360 ? "change" : minutes <= Math.max(12, s.prefs.podExpiry) * 60 ? "soon" : null;
+  return { expiry, minutes, days, banner };
 }
 export function setMode(s: Instrument, mode: Mode) {
   if (mode === "sleep" && (s.id === "minimed-780g" || s.id === "omnipod-5")) return s;
@@ -145,10 +156,12 @@ export function digit(s: Instrument, value: string): Instrument {
 export function back(s: Instrument) {
   if (s.screen === "panel") return closePanel(s);
   if (s.live && s.screen === "home") return s;
-  if (s.live && s.screen === "lock") return s;
+  if (s.live && (s.screen === "lock" || s.screen === "asleep")) return s;
   if (s.live && s.screen === "exercise" && s.id === "omnipod-5" && !s.stack.length) return go(s, "basal");
   if (s.live && s.screen === "bolus" && s.id === "minimed-780g" && !s.stack.length) return go(s, "home");
   if (s.live && s.stack.length && ["graph", "bolus", "activity", "exercise", "sleep"].includes(s.screen)) {
+    if (s.id === "minimed-780g" && s.screen === "graph" && s.panel === "graphs")
+      return { ...go(s, "panel"), cursor: s.cursor };
     if ((s.screen === "exercise" || s.screen === "sleep") && s.id === "tandem-tslim") return go(s, "activity");
     return { ...go(s, "panel"), digits: "" };
   }
@@ -208,7 +221,11 @@ export function miniPress(s: Instrument, key: Key): Instrument {
   if (key === "graph")
     return screen === "graph" ? { ...s, offset: 0, span: nextSpan(s.span, true) } : go({ ...s, stack: [], digits: "" }, "graph");
   if (s.live && screen === "panel") {
-    if (s.panel === "summary") return key === "select" ? back(s) : s;
+    if (s.panel === "summary") {
+      if (key === "left" || key === "select") return back(s);
+      if (key === "down" || key === "up") return { ...s, cursor: key === "down" ? 1 : 0 };
+      return s;
+    }
     const { rows } = menuFor(s);
     if (s.panel === "duration" && key !== "select") {
       const delta = key === "up" || key === "right" ? 1 : -1;
@@ -221,7 +238,8 @@ export function miniPress(s: Instrument, key: Key): Instrument {
   if (s.live && screen === "graph") {
     if (key === "up" || key === "down") {
       const spans = [3, 6, 12, 24];
-      return { ...s, offset: 0, span: spans[(spans.indexOf(s.span) + (key === "up" ? 1 : 3)) % 4]! };
+      const span = spans[spans.indexOf(s.span) + (key === "up" ? 1 : -1)];
+      return span ? { ...s, offset: 0, span } : s;
     }
     if (key === "select") return back(s);
     if (key === "left" || key === "right")
@@ -247,7 +265,8 @@ export function miniPress(s: Instrument, key: Key): Instrument {
       y = Math.floor(cursor / 3);
     const dx = key === "left" ? -1 : key === "right" ? 1 : 0;
     const dy = key === "up" ? -1 : key === "down" ? 1 : 0;
-    return { ...s, cursor: ((y + dy + 3) % 3) * 3 + ((x + dx + 3) % 3), notice: "" };
+    if (x + dx < 0 || x + dx > 2 || y + dy < 0 || y + dy > 2) return s;
+    return { ...s, cursor: cursor + dy * 3 + dx, notice: "" };
   }
   if (screen === "carbs") {
     if (key === "up" || key === "down") {
@@ -301,7 +320,7 @@ export function route(s: Instrument, task?: Task): string {
   if (!s.phone && mobi) return "phone";
   if (screen === "lock") return String(s.unlock + 1);
   if ((pod && (screen === "pod" || screen === "basal")) || (!mini && screen === "done")) return "home";
-  if (screen === "asleep") return "select";
+  if (screen === "asleep") return s.id === "tandem-tslim" ? "lock" : "select";
   if (screen === "panel") {
     if (mini && ((s.panel === "insulin" && task === "meal") || (s.panel === "guard" && task === "sport")))
       return cursor === 0 ? "select" : "up";

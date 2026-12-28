@@ -14,6 +14,7 @@ import {
   miniHold,
   miniPress,
   nextSpan,
+  podExpiry,
   sample,
   setMode,
   validCarbs,
@@ -25,17 +26,24 @@ import {
 import { menuFor, openPanel, type Panel } from "@/lib/device-menu";
 import { pumpClock } from "@/lib/pump-preferences";
 import { PumpKey } from "./pump-key";
-import { durationLabel, rangeStats, timeLabel, trend, value } from "@/lib/simulation";
+import { durationLabel, rangeStats, trend, value } from "@/lib/simulation";
 
 type Props = { state: Instrument; update: (next: Instrument) => void; hint?: string; lit?: boolean; onLight?: () => void };
 type Tap = (name: string, label: ReactNode, action: () => void, cls?: string, title?: string) => ReactNode;
-function Graph({ state: s, blue = false }: { state: Instrument; blue?: boolean }) {
+const graphEdge = (s: Instrument) => (s.id === "omnipod-5" || s.id === "minimed-780g" ? 191 : 218);
+function Graph({ state: s }: { state: Instrument }) {
   if (s.id.startsWith("tandem") && (s.screen === "home" || s.screen === "lock")) return <TandemPlot s={s} />;
   const stop = s.signal === "missing",
-    dark = s.id === "minimed-780g" || s.id === "tandem-tslim";
+    mini = s.id === "minimed-780g",
+    pod = s.id === "omnipod-5",
+    dark = mini || s.id === "tandem-tslim";
   const series = s.readings.slice(-s.span * 12 - 1);
-  const x = (i: number) => 2 + (216 * i) / (series.length - 1);
-  const y = (v: number) => 66 - ((v - 70) * 42) / 110;
+  const edge = graphEdge(s);
+  const current = value(s);
+  const x = (i: number) => 2 + ((edge - 2) * i) / (series.length - 1);
+  const y = (v: number) => 89 - ((Math.max(40, Math.min(400, v)) - 40) * 71) / 360;
+  const ink = mini ? "#30e2e6" : pod ? "#17161c" : dark ? "white" : "#34445a";
+  const divisions = mini && s.span > 3 ? 6 : 3;
   const ranges: [number, number][][] = [[]];
   series.forEach((v, i) => {
     if (
@@ -47,43 +55,90 @@ function Graph({ state: s, blue = false }: { state: Instrument; blue?: boolean }
     } else ranges.at(-1)!.push([x(i), y(v)]);
   });
   return (
-    <svg className="trace" viewBox="0 0 220 88" preserveAspectRatio="none" aria-hidden="true">
-      <rect width="220" height="88" fill={dark ? "#101416" : "#f4f7fc"} />
-      <rect y="24" width="220" height="42" fill={dark ? "#203421" : "#dff2e2"} />
-      <path d="M0 24H220M0 66H220" stroke={dark ? "#829a74" : "#7e9982"} strokeDasharray="2 3" strokeWidth=".7" />
-      {[55, 110, 165].map((x) => (
-        <path key={x} d={`M${x} 0v88`} stroke="#8899ab" strokeWidth=".5" opacity=".44" />
-      ))}
-      {ranges.map((r, i) => (
-        <g key={i} fill={blue ? "#3dbbfe" : dark ? "white" : "#34445a"}>
-          <polyline
-            points={r.map((x) => x.join(",")).join(" ")}
-            stroke={blue ? "#3dbbfe" : dark ? "white" : "#34445a"}
-            strokeWidth="1"
-            fill="none"
-            opacity=".58"
-          />
-          {r.map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r={s.span > 6 ? 0.85 : dark ? 1.6 : 1.9} />
+    <svg className="trace" viewBox={pod ? "0 10 220 106" : "0 0 220 102"} preserveAspectRatio="none" aria-hidden="true">
+      <rect width="220" height="116" fill={dark ? "#040505" : pod ? "#fff" : "#f4f7fc"} />
+      <rect y={y(180)} width={edge} height={y(70) - y(180)} fill={dark ? "#173511" : pod ? "#eceaf3" : "#dff2e2"} />
+      {mini || pod ? (
+        <g fill={pod ? "#484453" : "#cbcbcb"} fontSize="10">
+          {mini &&
+            Array.from(
+              { length: s.span },
+              (_, i) =>
+                i % 2 === 0 && <rect key={i} x={(i * edge) / s.span} width={edge / s.span} y="16" height="74" fill="#ffffff19" />,
+            )}
+          {[400, 300, 200, 100, 40].map((n) => (
+            <text key={n} x="196" y={y(n) + 3}>
+              {n}
+            </text>
           ))}
+          {pod ? (
+            <>
+              <path d={`M0 ${y(180)}H191`} stroke="#dc9807" />
+              <path d={`M0 ${y(70)}H191`} stroke="#dc3135" />
+              <path d="M0 90H193V16" fill="none" stroke="#777" />
+            </>
+          ) : (
+            <path d={`M194 16v74M194 ${y(180)}l-4 -3v6zM194 ${y(70)}l-4 -3v6z`} stroke="#aaa" />
+          )}
         </g>
-      ))}
+      ) : (
+        <path
+          d={`M0 ${y(180)}H220M0 ${y(70)}H220`}
+          stroke={dark ? "#829a74" : "#7e9982"}
+          strokeDasharray="2 3"
+          strokeWidth=".7"
+        />
+      )}
+      {Array.from({ length: divisions }, (_, i) => {
+        const t = s.minute - ((divisions - 1 - i) * s.span * 60) / divisions;
+        return (
+          <text
+            key={i}
+            x={(edge * (i + 1)) / divisions}
+            y={pod ? 113 : 11}
+            fontSize="10"
+            textAnchor="end"
+            fill={dark ? "#ddd" : "#42516a"}
+          >
+            {pumpClock(s, t).split(" ")[0]}
+          </text>
+        );
+      })}
+      {ranges.map(
+        (r, i) =>
+          r.length > 0 && (
+            <g key={i} fill={ink} data-series>
+              {!pod && (
+                <polyline
+                  points={r.map((x) => x.join(",")).join(" ")}
+                  stroke={ink}
+                  strokeWidth={mini ? 1.5 : 1}
+                  fill="none"
+                  opacity={mini ? 1 : 0.58}
+                />
+              )}
+              {!mini && r.map(([x, y]) => <circle key={x} cx={x} cy={y} r={s.span > 6 ? 0.85 : dark ? 1.6 : 1.9} />)}
+            </g>
+          ),
+      )}
       {s.mealTimes.map((minute, i) => {
         const position = series.length - 1 - (s.minute - minute) / 5;
         return position < 0 ? null : (
           <path
             key={i}
             data-event="meal"
-            transform={`translate(${x(position)} 78)`}
+            transform={`translate(${x(position)} 96)`}
             d="M0 -5L4 0L0 5L-4 0Z"
             fill={dark ? "#ffca54" : "#894e12"}
           >
-            <title>ארוחה · {timeLabel(minute)}</title>
+            <title>ארוחה · {pumpClock(s, minute)}</title>
           </path>
         );
       })}
-      {s.offset > 0 && <path d={"M" + x(series.length - 1 - s.offset) + " 0v88"} stroke="#f6a420" strokeWidth="1.5" />}
-      {!stop && <circle cx="218" cy={y(value(s) ?? 124)} r="3" fill={blue ? "#50bbff" : "#43b569"} className="live-dot" />}
+      {s.offset > 0 && (
+        <path d={"M" + x(series.length - 1 - s.offset) + " 15v85"} stroke={mini ? "#fff" : "#f6a420"} strokeWidth="1.5" />
+      )}
+      {current !== null && <circle cx={edge} cy={y(current)} r="2" fill={mini || pod ? ink : "#43b569"} className="live-dot" />}
       {stop && (
         <text x="178" y="49" fontSize="19" textAnchor="middle" fill={dark ? "#ffca54" : "#884400"}>
           ···
@@ -107,7 +162,7 @@ const menuIcons = [
   "M9 3h6v4l3 4v10H6V11l3-4ZM9 7h6M8 12h8",
   "M12 2Q3 13 5 17a8 8 0 0014 0Q21 13 12 2Z",
   "M4 4h16v16H4ZM7 11l4 4 7-8",
-  "M4 4h16v5H4ZM4 15h16v5H4ZM9 12h6",
+  "M3 6Q12 -1 21 6M6 9Q12 4 18 9M9 12Q12 9 15 12M12 14v4M5 18h14v4H5Z",
   "M10 3h4l1 3 3-1 2 3-2 3 3 1-1 4-3 1v3l-4 1-2-3-3 2-3-3 1-3-3-1 1-4 3-1V5ZM15 12a3 3 0 11-6 0 3 3 0 016 0",
 ];
 function MiniScreen({ state: s }: { state: Instrument }) {
@@ -129,27 +184,64 @@ function MiniScreen({ state: s }: { state: Instrument }) {
     }
     if (s.panel === "summary") {
       const stats = rangeStats(s, 24);
+      const above = parseInt(stats.above);
+      const end = 100 - parseInt(stats.below);
       return (
-        <div className="mini-page mini-list">
-          <b>Time in Range · 24 hr</b>
-          <span>Above　{stats.above}</span>
-          <span data-selected>70–180　{stats.within}</span>
-          <span>Below　{stats.below}</span>
+        <div className="mini-range" data-page={cursor}>
+          <header>
+            Time in Range <time>{pumpClock(s)}</time>
+          </header>
+          <small>Last 24 hours</small>
+          {cursor === 0 ? (
+            <div
+              className="range-ring"
+              style={{
+                background: stats.count
+                  ? `conic-gradient(#ffb000 ${above}%, #24ed21 ${above}% ${end}%, #fa1846 ${end}%)`
+                  : "#555",
+              }}
+            >
+              <strong>{stats.within}</strong>
+            </div>
+          ) : (
+            <div className="range-details">
+              <div>
+                Above <small>(&gt;180)</small> <b>{stats.above}</b>
+              </div>
+              <div>
+                In range <small>(70–180)</small> <b>{stats.within}</b>
+              </div>
+              <div>
+                Below <small>(&lt;70)</small> <b>{stats.below}</b>
+              </div>
+              <div>
+                SmartGuard <b>—</b>
+              </div>
+            </div>
+          )}
+          <i aria-hidden="true" />
         </div>
       );
     }
-    const start = Math.max(0, cursor - 2);
+    const visibleRows = s.panel === "graphs" ? 4 : 3;
+    const start = Math.max(0, cursor - visibleRows + 1);
     return (
       <div className="mini-page mini-list">
         <b>
           {panel.title}{" "}
           <small>
-            {cursor + 1}/{panel.rows.length}
+            {s.panel === "status" || s.panel === "graphs" ? pumpClock(s) : (cursor + 1) + "/" + panel.rows.length}
           </small>
         </b>
-        {panel.rows.slice(start, start + 3).map((item, i) => (
+        {panel.rows.slice(start, start + visibleRows).map((item, i) => (
           <span key={item.key} data-selected={start + i === cursor} dir="auto">
             {item.label}
+            {s.panel === "status" && item.key === "pumpInfo" && (
+              <small className="mini-levels">{s.supply}% <Battery s={s} /></small>
+            )}
+            {s.panel === "status" && item.key === "sensor" && (
+              <small className="mini-levels">{missing ? "—" : value(s)} mg/dL</small>
+            )}
           </span>
         ))}
       </div>
@@ -178,11 +270,11 @@ function MiniScreen({ state: s }: { state: Instrument }) {
   if (screen === "graph")
     return (
       <div className="mini-graph">
-        <b>SG · {s.span} hr</b>
-        <Graph state={s} blue />
-        <small>
+        <small data-history={s.offset > 0}>
+          <span>{s.mealTimes.includes(s.minute - s.offset * 5) ? "Carbs" : s.span + " hr"}</span>
           {pumpClock(s, s.minute - s.offset * 5)} · {inspectedReading(s) ?? "—"} mg/dL
         </small>
+        <Graph state={s} />
       </div>
     );
   if (screen === "home")
@@ -392,6 +484,38 @@ const tabPaths: Record<string, string> = {
   notifications: "M4 17q2-2 2-7a6 6 0 1 1 12 0q0 5 2 7ZM10 20q2 3 4 0M12 2v2",
   status: "M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
 };
+function PodInfo({ state: s, details = false }: { state: Instrument; details?: boolean }) {
+  const { minutes, expiry, days, banner } = podExpiry(s);
+  const day = days === 0 ? "היום" : days === 1 ? "מחר" : "בעוד " + days + " ימים";
+  return (
+    <div className="pod-expiry" dir="rtl">
+      {banner && !details && (
+        <b data-expiry={banner}>
+          {banner === "expired" ? "תוקף ה־Pod פג" : banner === "change" ? "החלפת Pod" : "החלפת Pod בקרוב"}
+        </b>
+      )}
+      <span>
+        יתרה ב־Pod · <bdi>{s.supply}%</bdi>
+      </span>
+      {minutes > 0 ? (
+        <span>
+          התוקף יפוג {day} ב־<bdi>{pumpClock(s, expiry)}</bdi>
+        </span>
+      ) : (
+        <span>
+          התוקף פג ב־<bdi>{pumpClock(s, expiry)}</bdi>
+        </span>
+      )}
+      {details ? (
+        <span>
+          תזכורת <bdi>{durationLabel(s.prefs.podExpiry * 60)}</bdi> שעות לפני הפקיעה
+        </span>
+      ) : (
+        minutes > 0 && <strong dir="ltr">{durationLabel(minutes)}</strong>
+      )}
+    </div>
+  );
+}
 function Touch({ state: s, update, hint }: Props) {
   const slim = s.id === "tandem-tslim",
     pod = s.id === "omnipod-5",
@@ -438,6 +562,7 @@ function Touch({ state: s, update, hint }: Props) {
   const tabStart = useRef<number | null>(null);
   const dragStart = useRef<number | null>(null);
   const didDrag = useRef(false);
+  const inactiveTaps = useRef(0);
   const tap: Tap = (name, label, act, cls = "", title) => (
     <button
       key={name}
@@ -463,7 +588,8 @@ function Touch({ state: s, update, hint }: Props) {
               if (!didDrag.current && Math.abs(e.clientX - dragStart.current) < 4) return;
               didDrag.current = true;
               const box = (e.currentTarget.querySelector(".trace") ?? e.currentTarget).getBoundingClientRect();
-              const x = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
+              const position = ((e.clientX - box.left) * 220) / box.width;
+              const x = Math.max(0, Math.min(1, (position - 2) / (graphEdge(s) - 2)));
               update({ ...s, offset: Math.round((1 - x) * s.span * 12) });
             }
           : undefined
@@ -509,7 +635,7 @@ function Touch({ state: s, update, hint }: Props) {
     <>
       <Graph state={s} />
       <bdi className="sr-only">גרף החיישן {screen !== "graph" && s.span + " hr · " + pumpClock(s)}</bdi>
-      {screen === "graph" && (
+      {screen === "graph" && !pod && (
         <span>
           {s.span} hr　·　{pumpClock(s)}
         </span>
@@ -617,6 +743,7 @@ function Touch({ state: s, update, hint }: Props) {
     <span>{glucoseControl}</span>
   );
   const content = () => {
+    if (slim && screen === "asleep") return <span className="sr-only">מסך כבוי</span>;
     if (mobi && !s.phone)
       return (
         <div className="phone-off" dir="rtl">
@@ -659,6 +786,7 @@ function Touch({ state: s, update, hint }: Props) {
               })}
           </div>
           <div key={s.panel + first} className="device-list" dir={pod ? "rtl" : "ltr"}>
+            {pod && s.panel === "load" && <PodInfo state={s} details />}
             {editing && pod && s.editor?.key === "brightness" ? (
               <label className="pod-dimmer">
                 בהירות {s.editor.selected}%
@@ -738,7 +866,7 @@ function Touch({ state: s, update, hint }: Props) {
       const locked = screen === "lock";
       const spanLabel = (
         <>
-          {s.span} <small>hr</small>
+          {s.span} <small>HRS</small>
         </>
       );
       return (
@@ -764,7 +892,7 @@ function Touch({ state: s, update, hint }: Props) {
                   "שינוי טווח הגרף · " + s.span + " hr",
                 )
               ) : (
-                <small>{s.span} hr</small>
+                <small>{s.span} HRS</small>
               )}
             </strong>
           </div>
@@ -863,11 +991,8 @@ function Touch({ state: s, update, hint }: Props) {
               <PodReading s={s} />
             ) : screen === "pod" ? (
               <>
-                <b>מידע על ה־Pod</b>
-                <small>
-                  Pod פעיל · {s.supply}% · {Math.floor((s.minute - s.replacedAt) / 60)} h
-                </small>
-                {s.live && tap("load", "ניהול Pod", panel("load"))}
+                <PodInfo state={s} />
+                {s.live && tap("load", "הצגת פרטי ה־Pod", panel("load"))}
               </>
             ) : s.live && s.mode === "exercise" ? (
               <>
@@ -954,12 +1079,15 @@ function Touch({ state: s, update, hint }: Props) {
               )}
             <div className="mobi-status">
               {s.live ? tap("pump-status", <b>Current Status　›</b>, panel("status")) : <b>Current Status</b>}
-              {s.live && tap(
-                "last",
-                <>Last meal · Demo <b>{s.lastMeal === null ? "—" : pumpClock(s, s.lastMeal)}　›</b></>,
-                panel("log"),
-                "last-meal",
-              )}
+              {s.live &&
+                tap(
+                  "last",
+                  <>
+                    Last meal · Demo <b>{s.lastMeal === null ? "—" : pumpClock(s, s.lastMeal)}　›</b>
+                  </>,
+                  panel("log"),
+                  "last-meal",
+                )}
               <span>Battery　{s.battery}%</span>
               <span>Profile　{s.profiles[s.profile]}</span>
               <span>CGM　{s.sensorStopped ? "Stopped" : missing ? "No data" : "Connected"}</span>
@@ -974,6 +1102,13 @@ function Touch({ state: s, update, hint }: Props) {
             {cancel}
             <b>{pod ? "גרף החיישן" : "CGM Graph"}</b>
           </div>
+          {pod && (
+            <div className="pod-chart-status">
+              <b>{mode}</b>
+              <bdi>{reading} mg/dL</bdi>
+              <span>— U IOB</span>
+            </div>
+          )}
           {s.live && pod && (
             <div className="pod-span">
               {[3, 6, 12, 24].map((n) => (
@@ -990,6 +1125,21 @@ function Touch({ state: s, update, hint }: Props) {
             </div>
           )}
           {graph}
+          {pod && (
+            <details className="pod-legend" dir="rtl">
+              <summary aria-label="מקרא גרף החיישן">?</summary>
+              <div>
+                <span>● קריאת חיישן לדוגמה</span>
+                <span>
+                  שטח מוצל · <bdi>70–180 mg/dL</bdi>
+                </span>
+                <span>קו צהוב · גבול עליון</span>
+                <span>קו אדום · גבול תחתון</span>
+                <span>◆ רישום ארוחה בתרגול</span>
+                <span>פער בנקודות · אין נתונים</span>
+              </div>
+            </details>
+          )}
           {s.live ? (
             <div className="inspect-graph">
               <input
@@ -1239,15 +1389,25 @@ function Touch({ state: s, update, hint }: Props) {
     <div className={"hardware " + (slim ? "slim-body" : pod ? "pod-body" : "mobi-body")}>
       {slim && (
         <>
-          <PumpKey state={s} onChange={update} onTap={nav("lock")} />
+          <PumpKey
+            state={s}
+            onChange={update}
+            hint={hint}
+            onTap={() => {
+              inactiveTaps.current = 0;
+              nav(screen === "asleep" ? "lock" : "asleep")();
+            }}
+          />
           {tap(
             "home-key",
             "",
             s.quickTaps !== null
               ? () => update({ ...s, quickTaps: null, notice: "תרגול הלחיצות בוטל." })
-              : screen === "lock"
-                ? () => update({ ...s, notice: "לפתיחה לחצו 1, 2, 3." })
-                : nav("home"),
+              : screen === "asleep"
+                ? () => update({ ...s, notice: "להדלקה לחצו על הכפתור העליון." })
+                : screen === "lock"
+                  ? () => update({ ...s, notice: "לפתיחה לחצו 1, 2, 3." })
+                  : nav("home"),
             "home-key",
             "מסך הבית",
           )}
@@ -1255,6 +1415,14 @@ function Touch({ state: s, update, hint }: Props) {
       )}
       <div
         className="touch-glass"
+        onClickCapture={(e) => {
+          if (!slim || !s.live || screen === "asleep") return;
+          if ((e.target as Element).closest("button, input, select, label")) inactiveTaps.current = 0;
+          else if (++inactiveTaps.current === 3) {
+            inactiveTaps.current = 0;
+            update(go(s, "asleep"));
+          }
+        }}
         onPointerDownCapture={(e) => {
           if (!pod || !s.live) return;
           const opening =

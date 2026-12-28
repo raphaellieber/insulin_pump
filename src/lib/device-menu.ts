@@ -329,6 +329,7 @@ export function menuFor(s: Instrument): Menu {
     case "pumpInfo":
       return display(
         tr("Pump Info", "אודות"),
+        ...(mini ? [battery, supply, row("mode", status(s))] : []),
         row("model", mini ? "MiniMed 780G" : mobi ? "Tandem Mobi" : pod ? "Omnipod 5" : "t:slim X2"),
         row("version", tr("Guide", "מדריך") + " · " + (slim ? "7.10.4" : mobi ? "7.9" : pod ? "IL" : "780G")),
         row("serial", tr("Serial · DEMO", "מספר סידורי · DEMO")),
@@ -657,7 +658,13 @@ export function menuFor(s: Instrument): Menu {
         automation,
       );
     case "graphs":
-      return display("History & Graph", history, link("sgReview", "Sensor Review"), nav("graph", "Graph"), summary);
+      return display(
+        "History & Graph",
+        history,
+        link("sgReview", "Sensor Glucose Review"),
+        row("graph", "Graph", () => ({ ...s, screen: "graph", span: 3, offset: 0, notice: "" })),
+        summary,
+      );
     case "guard":
       return display(
         "SmartGuard",
@@ -742,12 +749,18 @@ export function menuFor(s: Instrument): Menu {
         alerts,
       );
     case "status":
+      if (mini)
+        return display(
+          "Status",
+          { ...suspend, label: s.suspended ? "Resume Insulin" : "Suspend All Delivery" },
+          link("pumpInfo", "Pump"),
+          sensor,
+        );
       return display(
         tr("Status", "מצב המערכת"),
         row("mode", status(s)),
         battery,
         supply,
-        ...(mini ? [suspend, link("checklist", "SmartGuard Checklist"), link("pumpInfo", "Pump")] : []),
         sensor,
         alerts,
       );

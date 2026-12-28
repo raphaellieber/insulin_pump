@@ -10,7 +10,7 @@ export function TandemPlot({ s }: { s: Instrument }) {
   const top = 6,
     bottom = app ? 192 : 118,
     edge = app ? 266 : 220;
-  const y = (v: number) => top + ((bottom - top) * (400 - v)) / 360;
+  const y = (v: number) => top + ((bottom - top) * (400 - Math.max(40, Math.min(400, v)))) / 360;
   const x = (i: number) => 2 + ((edge - 4) * i) / (series.length - 1);
   const high = app ? s.prefs.graphHigh : 180,
     low = app ? s.prefs.graphLow : 70;
@@ -22,7 +22,17 @@ export function TandemPlot({ s }: { s: Instrument }) {
       aria-hidden="true"
       preserveAspectRatio="none"
     >
-      <rect width={edge} y={y(high)} height={y(low) - y(high)} fill={app ? "#a6ec6d33" : "#363932"} />
+      <rect width={edge} y={y(high)} height={y(low) - y(high)} fill={app ? "#a6ec6d33" : "#55565a"} />
+      {!app && (
+        <>
+          {!s.manual && !s.suspended && (
+            <path d="M8 17l8 -8 8 8 -8 8Z M13 17l3 -3 3 3 -3 3Z" stroke="#62c7ef" fill="none" strokeWidth="2" />
+          )}
+          {[1, 2].map((n) => (
+            <path key={n} d={`M${(n * edge) / 3} 124v10`} stroke="#999" />
+          ))}
+        </>
+      )}
       {[low, high].map((v) => (
         <path key={v} d={`M0 ${y(v)}H${edge}`} stroke={v === low ? "#df594a" : "#dc9b2c"} strokeWidth="1.2" />
       ))}
@@ -44,13 +54,22 @@ export function TandemPlot({ s }: { s: Instrument }) {
           </g>
         ))}
       {series.map((v, i) =>
-        v == null ? null : (
+        v == null ? null : !app ? (
+          <rect
+            key={i}
+            x={x(i) - (s.span > 6 ? 1 : 1.6)}
+            y={y(v) - 1.6}
+            width={s.span > 6 ? 2 : 3.2}
+            height="3.2"
+            fill={v < low ? "#ff4f53" : v > high ? "#ffc142" : "#fff"}
+          />
+        ) : (
           <circle
             key={i}
             cx={x(i)}
             cy={y(v)}
-            r={s.span > 6 ? 1.05 : app ? 2.4 : 1.75}
-            fill={!app ? "white" : v > high ? "#da942f" : v < low ? "#cc3833" : "#63cc38"}
+            r={s.span > 6 ? 1.05 : 2.4}
+            fill={v > high ? "#da942f" : v < low ? "#cc3833" : "#63cc38"}
           />
         ),
       )}
@@ -110,8 +129,8 @@ export function PodReading({ s }: { s: Instrument }) {
         אינסולין פעיל <bdi>—</bdi> יחידות
       </span>
       <strong dir="ltr" className="pod-reading">
-        {n !== null && <i>{trend(s) || "·"}</i>}
         {n ?? "—"}
+        {n !== null && trend(s) && <i>{trend(s)}</i>}
       </strong>
       <small dir="ltr">{n === null ? "אין נתוני חיישן" : "mg/dL"}</small>
     </>
