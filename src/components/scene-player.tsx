@@ -48,6 +48,14 @@ export function ScenePlayer({
     setFinished(false);
     setIndex(next);
   }
+  // Choosing a chapter is a request to read it, even during narrated playback.
+  function readPart(next: number) {
+    setPlaying(false);
+    setStarted(false);
+    setFinished(false);
+    go(next);
+  }
+
   function ended() {
     if (!last) return go(index + 1);
     setPlaying(false);
@@ -118,7 +126,7 @@ export function ScenePlayer({
               title={part.title}
               aria-label={`חלק ${i + 1} · ${part.title}`}
               aria-current={i === index ? "step" : undefined}
-              onClick={() => go(i)}
+              onClick={() => readPart(i)}
             >
               <span
                 className={`h-1.5 w-full rounded-full group-hover:bg-sun ${i <= index ? "bg-brand" : "bg-line"}`}
@@ -133,7 +141,7 @@ export function ScenePlayer({
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="playback flex flex-wrap items-center justify-between gap-2">
           <button type="button" className={`btn ${last && nextAction && !playing ? "btn-quiet" : "btn-main"} !px-4`} onClick={toggle}>
             <Icon name={playing ? "pause" : "play"} />
             {playing
@@ -153,14 +161,14 @@ export function ScenePlayer({
           )}
         </div>
         <div className="scene-steps flex flex-wrap items-center justify-between gap-1">
-          <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index - 1)} disabled={index === 0}>
+          <button type="button" className="btn btn-quiet !px-3" onClick={() => readPart(index - 1)} disabled={index === 0}>
             <Icon name="right" size={17} />
             <span>הקודם</span>
           </button>
           <span className="text-sm font-medium text-brand">
             חלק {index + 1} מתוך {scenes.length}
           </span>
-          <button type="button" className="btn btn-quiet !px-3" onClick={() => go(index + 1)} disabled={last}>
+          <button type="button" className="btn btn-quiet !px-3" onClick={() => readPart(index + 1)} disabled={last}>
             <span>הבא</span>
             <Icon name="left" size={17} />
           </button>
@@ -181,14 +189,20 @@ export function ScenePlayer({
             לתרגול הפרק <Icon name="left" size={17} />
           </Link>
         )}
-        <details className="border-t border-line pt-3">
-          <summary className="font-medium text-brand-deep">התמליל המלא</summary>
+        <details
+          className="border-t border-line"
+          onToggle={(event) => {
+            if (event.currentTarget.open) setPlaying(false);
+          }}
+        >
+          <summary className="font-medium text-brand-deep cursor-pointer">לקריאה בקצב שלכם · הטקסט המלא</summary>
+          <p className="mt-2 text-soft">לחצו על כותרת כדי לראות את האיור. כדי להמשיך בסרטון, לחצו על כפתור ההפעלה.</p>
           {scenes.map((part, i) => (
             <div key={part.id} className="mt-3">
               <button
                 className="link min-h-11"
                 onClick={() => {
-                  go(i);
+                  readPart(i);
                   player.current?.focus({ preventScroll: true });
                   player.current?.scrollIntoView({ block: "start", behavior: "instant" });
                 }}

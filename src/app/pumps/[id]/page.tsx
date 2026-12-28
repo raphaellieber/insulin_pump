@@ -94,7 +94,7 @@ export default async function PumpPage({ params }: Props) {
         </div>
         <div className="grid items-start gap-3 md:grid-cols-2">
           {(Object.keys(TOPICS) as TopicId[]).map((id) => (
-            <TopicCard key={id} id={id} title={TOPICS[id]} topic={guide.topics[id]} />
+            <TopicCard key={id} model={pump.short} id={id} title={TOPICS[id]} topic={guide.topics[id]} />
           ))}
         </div>
       </section>
@@ -178,7 +178,7 @@ function Points({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-function TopicCard({ id, title, topic }: { id: TopicId; title: string; topic: Topic }) {
+function TopicCard({ id, title, topic, model }: { id: TopicId; title: string; topic: Topic; model: string }) {
   return (
     <details id={id} className="panel group !p-0 open:border-brand">
       <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
@@ -195,10 +195,23 @@ function TopicCard({ id, title, topic }: { id: TopicId; title: string; topic: To
         </span>
       </summary>
       <div className="grid gap-2 px-4 pb-4">
+        <p className="text-brand-deep font-semibold">
+          <bdi>{model}</bdi> · מדריך להיכרות בלבד, טרם אושר על ידי הצוות הרפואי
+        </p>
         <p className="font-medium">{topic.short}</p>
         {topic.more.map((p) => (
           <p key={p}>{p}</p>
         ))}
+        {id === "water" && (
+          <div className="grid gap-1 justify-items-start">
+            <a className="action-link" href="#kids">
+              למידע לילדים ולמשפחה
+            </a>
+            <Link className="action-link" href="/compare?topic=water">
+              להשוואת המשאבות במים
+            </Link>
+          </div>
+        )}
         <p className="flex flex-wrap gap-3 text-sm">
           {topic.sources.map((s, i) => (
             <a key={s} href={encodeURI(s)} className="link" target="_blank" rel="noreferrer">

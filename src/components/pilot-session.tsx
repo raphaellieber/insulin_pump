@@ -200,6 +200,8 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
       reviewFirst={reviewFirst}
       revision={0}
       saved={answers}
+      pendingChoice={state.pendingChoice}
+      onPendingChoice={(pendingChoice) => save({ answers: read().answers, pendingChoice })}
       save={async (_, id, value) => {
         save({ answers: withAnswer(read().answers, id, value) });
         return { ok: true };

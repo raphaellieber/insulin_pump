@@ -15,9 +15,9 @@ export default async function Learn({ searchParams }: { searchParams: Promise<{ 
   const returning = (await searchParams).from === "questionnaire";
   if (process.env.PAUSE_GUIDES === "1") return <Paused />;
   return (
-    <div className="wrap grid items-start gap-4 !pt-4 sm:gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
+    <div className="wrap learn-page grid items-start gap-4 !pt-4 sm:gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-11">
       <div className="flex items-center justify-between lg:col-span-2">
-        <h1 className="max-sm:!text-2xl">איך משאבת אינסולין עובדת?</h1>
+        <h1>איך משאבת אינסולין עובדת?</h1>
         <JourneyArt art="video" className="hidden sm:block" />
       </div>
       <div className="grid gap-4">

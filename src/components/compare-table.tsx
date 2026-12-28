@@ -3,8 +3,27 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { FACTS, type FactId, type Pump } from "@/lib/pump-types";
+import type { TopicId } from "@/lib/guide-types";
 import { Icon } from "./icon";
 import { PumpPortrait } from "./pump-shape";
+
+const guideSections: Partial<Record<FactId, TopicId | "size" | "facts">> = {
+  tubing: "wear",
+  control: "phone",
+  automation: "auto",
+  extended: "extended",
+  water: "water",
+  power: "power",
+  size: "size",
+  age: "kids",
+  sensor: "facts",
+  data: "phone",
+};
+
+function guideLink(id: string, topic: string) {
+  const section = Object.hasOwn(guideSections, topic) ? guideSections[topic as FactId] : undefined;
+  return "/pumps/" + id + (section ? "#" + section : "");
+}
 
 const terms: Partial<Record<FactId, string>> = {
   tubing: "סט עירוי הוא הצינורית והחלק שמחבר אותה לגוף.",
@@ -198,7 +217,7 @@ export function CompareTable({
                 key={p.id}
                 className="px-2 py-2 text-start text-sm font-semibold lg:px-4 lg:text-base xl:text-lg"
               >
-                <Link href={`/pumps/${p.id}`} className="group flex items-center gap-2 lg:gap-3">
+                <Link href={guideLink(p.id, fixed ? "all" : topic)} className="group flex items-center gap-2 lg:gap-3">
                   <PumpPortrait pump={p} className="h-11 w-9 shrink-0 drop-shadow-sm lg:h-12 lg:w-14" />
                   <bdi className="text-brand-deep underline decoration-[#9ec9c3] underline-offset-4 group-hover:decoration-brand">
                     {p.short}
@@ -240,8 +259,9 @@ export function CompareTable({
               {shown.map((p) => (
                 <td role="cell" key={p.id} className="block py-1.5 md:table-cell md:border-t md:border-line md:p-4 md:align-top">
                   <span className="font-medium md:hidden">
-                    <Link className="link" href={`/pumps/${p.id}`}>
+                    <Link className="link inline-flex min-h-11 items-center" href={guideLink(p.id, f)}>
                       <bdi>{p.short}</bdi>
+                      <span className="sr-only"> · במדריך בנושא {FACTS[f]}</span>
                     </Link>
                     :{" "}
                   </span>

@@ -1,4 +1,5 @@
 "use client";
+import type { PendingChoice } from "@/components/pilot-store";
 import { PUMPS } from "@/lib/pumps";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -15,6 +16,8 @@ type Props = {
   onReset?: () => void;
   onExample?: () => void;
   reviewFirst?: boolean;
+  pendingChoice?: PendingChoice;
+  onPendingChoice?: (choice?: PendingChoice) => void;
 } & (
   | { preview: true; save?: never; submit?: never }
   | {
@@ -36,9 +39,13 @@ export function Wizard({
   onReset,
   onExample,
   reviewFirst,
+  pendingChoice,
+  onPendingChoice,
 }: Props) {
   const current = useRef(revision);
-  const [answers, setAnswers] = useState<Answers>(saved);
+  const [answers, setAnswers] = useState<Answers>(() =>
+    pendingChoice ? withAnswer(saved, pendingChoice.id, pendingChoice.value) : saved,
+  );
   const [step, setStep] = useState(reviewFirst ? visibleQuestions(saved).length : START);
   const extraQuestions = pilot ? DEMO_EXTRAS : EXTRAS;
   const returnTo = useRef<number | null>(null);
@@ -47,7 +54,7 @@ export function Wizard({
   const [pending, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
   const [stored, setStored] = useState(saved);
-  const resume = Object.keys(stored).length > 0;
+  const resume = !!pendingChoice || Object.keys(stored).length > 0;
 
   // Move focus to the new heading so keyboard and screen reader users follow the change of screen.
   useEffect(() => {
@@ -112,7 +119,8 @@ export function Wizard({
             <>
               <p>הדוגמה מתארת אדם בוגר עם סוכרת מסוג 1. השתמשו בפרטים בדויים בלבד.</p>
               <p className="text-base text-soft">
-                התשובות גלויות לכל מי שמשתמש בלשונית הזו, גם בתצוגת צוות. דבר לא נשלח למרפאה ואיש לא יחזור אליכם בעקבות ההדגמה.
+                כל מי שמשתמש בלשונית הזו יכול לראות את הבחירות שנשמרו בה. אחרי לחיצה על ״המשך״ התשובה גלויה גם בתצוגת צוות. דבר לא נשלח
+                למרפאה ואיש לא יחזור אליכם בעקבות ההדגמה.
               </p>
             </>
           ) : (
@@ -121,6 +129,12 @@ export function Wizard({
           {migrated && <p className="tag tag-warn">השאלון התעדכן. התשובות הקודמות שמורות במרפאה. אנא מלאו את הגרסה החדשה.</p>}
         </div>
 
+        {resume && (
+          <p className="font-medium text-brand-deep">
+            {first === -1 ? "כל השאלות מולאו. אפשר לבדוק את התשובות." : `ממשיכים משאלה ${first + 1} מתוך ${QUESTIONS.length}.`}
+            {pendingChoice && " הבחירה האחרונה ממתינה לאישור."}
+          </p>
+        )}
         <button type="button" className="btn btn-main justify-self-start" onClick={() => setStep(first === -1 ? REVIEW : first)}>
           {resume ? "המשך מהמקום שבו עצרתי" : "מתחילים"}
         </button>
@@ -258,7 +272,10 @@ export function Wizard({
         <Field
           q={optional ? { ...q, options: q.options.filter((o) => o.value !== "skip") } : q}
           value={answers[q.id]}
-          onChange={(v) => setAnswers(withAnswer(answers, q.id, v))}
+          onChange={(v) => {
+            setAnswers(withAnswer(answers, q.id, v));
+            if (!editing && !stored[q.id]) onPendingChoice?.(v.length ? { id: q.id, value: v } : undefined);
+          }}
         />
       </fieldset>
       {failed && (
@@ -272,6 +289,7 @@ export function Wizard({
           className="btn btn-quiet"
           disabled={pending}
           onClick={() => {
+            if (pendingChoice) onPendingChoice?.();
             setAnswers({
               ...stored,
               ...Object.fromEntries(extraQuestions.map((x) => [x.id, answers[x.id]!])),

@@ -29,6 +29,9 @@ export function GuideLinks() {
       <a className="action-link" href="#backup" onClick={() => reveal("backup")}>
         תקלה וגיבוי
       </a>
+      <a className="action-link" href="#kids" onClick={() => reveal("kids")}>
+        ילדים ומשפחה
+      </a>
       <a className="action-link" href="#facts" onClick={() => reveal("facts")}>
         נתונים ומקורות
       </a>

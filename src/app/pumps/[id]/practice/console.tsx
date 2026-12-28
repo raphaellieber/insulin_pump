@@ -10,7 +10,20 @@ import { PumpPortrait } from "@/components/pump-shape";
 import type { Pump } from "@/lib/pump-types";
 import { systems } from "@/lib/systems";
 import { practice, tasks, type Task } from "@/lib/practice";
-import { go, achieved, keyName, meter, modeTitle, route, sample, setSignal, type Instrument, type Key } from "@/lib/instrument";
+import {
+  go,
+  achieved,
+  keyName,
+  keys,
+  meter,
+  miniPress,
+  modeTitle,
+  route,
+  sample,
+  setSignal,
+  type Instrument,
+  type Key,
+} from "@/lib/instrument";
 
 const labels: Record<string, string> = {
   home: "מסך הבית",
@@ -38,7 +51,10 @@ function instruction(s: Instrument, next: string, task: Task) {
   if (mini) {
     const action = keyName[next as Key] || labels[next];
     if (s.screen === "panel" && s.panel === "guard" && next === "select") return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
-    if (s.screen === "bolus" && s.cursor === 0) return "לחצו במרכז כדי לערוך את שורת הפחמימות בדוגמה.";
+    if (s.screen === "panel" && s.panel === "insulin" && next === "select") return "לחצו במרכז כדי לפתוח את מחשבון הארוחה (Bolus).";
+    if (s.screen === "bolus" && next === "select")
+      return s.cursor === 0 ? "לחצו במרכז כדי לערוך את כמות הפחמימות (Carbs)." : "לחצו במרכז כדי לבדוק את סיכום הארוחה (Review).";
+    if (s.screen === "review" && next === "select") return "לחצו במרכז לסיום ההדגמה. לא יינתן אינסולין.";
     if (s.screen === "carbs")
       return next === "select"
         ? "הגעתם ל־" + sample + " גרם פחמימות. לחצו במרכז לאישור."
@@ -170,27 +186,42 @@ export function DeviceConsole({
     slim = p.id === "tandem-tslim";
   const completed = achieved(s, task);
   const next = completed ? "" : route(s, task);
+  const guidedKey = mini && task && coach ? keys.find((key) => key === next) : undefined;
   const lab = useRef<HTMLElement>(null);
   // Keep the highlighted button and its instruction together on small screens.
   useEffect(() => {
     if (!task || (!coach && !completed) || !window.matchMedia("(max-width: 840px)").matches) return;
-    const frame = requestAnimationFrame(() => {
-      const root = lab.current;
-      const cue = root?.querySelector(".tip");
+    const root = lab.current;
+    const cue = root?.querySelector(".tip");
+    function alignStep() {
       const target = root?.querySelector(completed ? ".note" : '[data-glow="true"], .signal .target');
       if (!target) return;
       const rect = target.getBoundingClientRect();
       const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
       if (completed) {
         target.scrollIntoView({ block: "nearest", behavior: "instant" });
+      } else if (cue && getComputedStyle(cue).position !== "sticky") {
+        // At high text magnification a pinned instruction can obscure the entire device.
+        cue.scrollIntoView({ block: "start", behavior: "instant" });
       } else if (cue && (rect.bottom > innerHeight - 12 || rect.top < header + cue.clientHeight + 12)) {
         const top = cue.getBoundingClientRect().top;
-        if (rect.top < top) target.scrollIntoView({ block: "center", behavior: "instant" });
-        else window.scrollBy({ top: Math.max(top - header, rect.bottom - innerHeight + 12), behavior: "instant" });
+        const clearance = header + cue.clientHeight + 12;
+        // A control can be partially behind the sticky tip, especially when the
+        // sensor controls move above the device after opening the graph.
+        window.scrollBy({
+          top: rect.top < clearance ? rect.top - clearance : Math.max(top - header, rect.bottom - innerHeight + 12),
+          behavior: "instant",
+        });
       }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [task, coach, next, completed, p.id, s.notice]);
+    }
+    if (!cue) {
+      const frame = requestAnimationFrame(alignStep);
+      return () => cancelAnimationFrame(frame);
+    }
+    const observer = new ResizeObserver(alignStep);
+    observer.observe(cue);
+    return () => observer.disconnect();
+  }, [task, coach, next, completed, p.id, s.notice, s.screen, s.digits]);
   const goal =
     task === "meal"
       ? "פתחו את מחשבון הארוחה ובדקו את מסך הסיכום. בדוגמה יש " + sample + " גרם פחמימות."
@@ -267,7 +298,7 @@ export function DeviceConsole({
           </div>
         </div>
         {task && coach && next && (
-          <div className="tip" role="status">
+          <div className="tip">
             <span className="cue-label">
               <span>
                 <bdi>{p.short}</bdi> · {tasks[task]} · הדמיה בלבד
@@ -276,8 +307,15 @@ export function DeviceConsole({
                 שינוי תרגול
               </button>
             </span>
-            {s.notice && <p className="font-medium text-alert">{s.notice}</p>}
-            {instruction(s, next, task)}
+            <div role="status" aria-atomic="true">
+              {s.notice && <p className="font-medium text-alert">{s.notice}</p>}
+              {instruction(s, next, task)}
+            </div>
+            {guidedKey && (
+              <button type="button" className="btn btn-quiet w-full mt-2 practice-key" onClick={() => press(miniPress(s, guidedKey))}>
+                לחיצה כאן במקום על ״{keyName[guidedKey]}״
+              </button>
+            )}
           </div>
         )}
         {!task && <SimulationControls state={s} update={update} />}

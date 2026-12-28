@@ -1,5 +1,7 @@
 # Can a patient find the next step?
 
+The [five simulated phone journeys](phone-journeys.md) revisit the updated Hebrew site with specific reading, navigation and accessibility tasks.
+
 **Patient education and usability review · 28 December 2026 · Hebrew pilot at `b413d9b`**
 
 > **Implementation update, 28 December.** The [release notes](../pilot-release.md#patient-education-changes--28-december) describe the fixes. The findings, screenshots and reproduction steps below describe the earlier build. Keep the [supervised test plan](#test-with-people-before-release) for the next round. Use the family links in the demo instead of the removed parent field and show the four-way tie in the staff example. Record whether visitors can explain why the patient summary has no winner.

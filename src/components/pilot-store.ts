@@ -3,7 +3,8 @@ import { useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { cleanAnswer, DEMO_EXTRAS, QUESTIONS, missingAnswers, type Answers } from "@/lib/questions";
 
-type Draft = { answers: Answers; finished?: string };
+export type PendingChoice = { id: string; value: string | string[] };
+type Draft = { answers: Answers; finished?: string; pendingChoice?: PendingChoice };
 const storageKey = "pump-pilot-draft-v1";
 const listeners = new Set<() => void>();
 let draft: Draft | undefined;
@@ -32,7 +33,11 @@ export function read() {
           typeof parsed.finished === "string" && Number.isFinite(Date.parse(parsed.finished)) && !missingAnswers(answers).length
             ? parsed.finished
             : undefined;
-        draft = { answers, finished };
+        // A selection interrupted before Continue belongs only to the first unanswered
+        // question. Never merge it into the confirmed answers used by staff or results.
+        const first = missingAnswers(answers)[0];
+        const value = first && parsed.pendingChoice?.id === first.id ? cleanAnswer(first.id, parsed.pendingChoice.value) : null;
+        draft = { answers, finished, pendingChoice: first && value ? { id: first.id, value } : undefined };
         sessionStorage.setItem(storageKey, JSON.stringify(draft));
       }
     } catch {
@@ -44,7 +49,7 @@ export function read() {
 export function save(next: Draft) {
   draft = next;
   try {
-    if (Object.keys(next.answers).length) sessionStorage.setItem(storageKey, JSON.stringify(next));
+    if (next.pendingChoice || Object.keys(next.answers).length) sessionStorage.setItem(storageKey, JSON.stringify(next));
     else sessionStorage.removeItem(storageKey);
   } catch {
     /* This tab can still switch views. */
