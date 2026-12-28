@@ -1,0 +1,116 @@
+/* Shared patient and staff workspace */
+.lab-switch.mode-picker {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+  padding:5px; background:#e2eeed; border:1px solid #d5e5e3; border-radius:17px;
+}
+.mode-picker button {
+  display:flex; gap:.75rem; align-items:center; justify-content:center;
+  text-align:start; min-height:58px; padding:.45rem; line-height:1.35;
+  border-radius:12px; color:#21474f; font-weight:600;
+}
+.mode-picker small {display:block; font-size:.82rem; font-weight:420;}
+.lab-switch.mode-picker button[aria-pressed=true] {
+  background:#075751; color:white; box-shadow:0 2px 6px #004d4426;
+}
+.mode-picker button:hover:not([aria-pressed=true]) {background:#fff9;}
+.practice-options summary {min-height:44px;}
+.course-count {float:left; font-size:.88rem; font-weight:430;}
+.skill-phases {display:flex; gap:5px; margin-block:1rem .75rem;}
+.skill-phases li {flex:1; font-size:.84rem; line-height:1.35; color:var(--color-soft);}
+.skill-phases li::before {content:""; display:block; height:5px; background:#dde6e5; border-radius:5px; margin-bottom:.45rem;}
+.skill-phases li[data-past=true]::before {background:#5db6a4;}
+.skill-phases li[aria-current] {font-weight:620; color:#03514b;}
+.skill-phases li[aria-current]::before {background:#006b62;}
+.lesson-tools,.sim-checkpoint,.finish-lesson>div {display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;}
+.lesson-tools button,.sim-checkpoint button,.custom-trace button,.sim-jump button {
+  border-radius:10px; min-height:44px; background:#f0f7f5; color:#04534d;
+  font-weight:540; font-size:.9rem; padding:.45rem .8rem;
+}
+.lesson-tools button[aria-pressed=true],.sim-checkpoint button:not(:disabled):hover,.lesson-tools button:not(:disabled):hover {background:#def4ec;}
+.lesson-tools button:disabled,.sim-checkpoint button:disabled,.custom-trace button:disabled {background:#f5f6f7; color:#67747a; cursor:default;}
+.finish-lesson {margin-top:.65rem;padding:.65rem;border-radius:.9rem;color:var(--color-ink);background:#effaf7;}
+.finish-lesson details {padding:.6rem .8rem; margin-bottom:.8rem; border-radius:.8rem; background:#ffffffbb;}
+.finish-lesson summary,.custom-trace summary {cursor:pointer; color:var(--color-brand-deep); font-weight:560;}
+.finish-lesson p {margin-block:.5rem;}
+.finish-lesson .link {min-height:44px; padding-inline:.65rem;}
+.live-lab .lab-copy>.tip {border-inline-start:4px solid #edaf3a;}
+.practice .lab[data-guided=true] button[data-glow=true]::after,
+.staff-lab button[data-glow=true]::after {animation:none;}
+.lab-cue progress {width:100%;height:.38rem;margin-top:.4rem;border:none;border-radius:1rem;overflow:hidden;}
+.lab-cue progress::-webkit-progress-bar {background:#ffffff42;}
+.lab-cue progress::-webkit-progress-value {background:#ffcf74;}
+.staff-free,.staff-free>.lab,.staff-free .lab-copy,.staff-free .bench,.sim-checkpoint,.device-events>* {min-width:0;}
+.staff-free {display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;}
+.staff-free>.lab-cue,.staff-free>.lab-actions {grid-area:auto;}
+.staff-free>.lab {border:none; padding:0;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr));}
+.staff-lab .staff-free>.lab>.bench {grid-area:auto;align-self:start;}
+.staff-lab .lab-actions button,.staff-lab .lab-models button {min-height:44px;}
+.lab-copy .telemetry {min-width:0;}
+.chart-period {display:flex; gap:.3rem; padding:.5rem 0;}
+.chart-period button {flex:1; min-height:44px; border-bottom:2px solid #b9e8d733; color:#d5eeea; font-size:.9rem;}
+.chart-period button[aria-pressed=true] {border-color:#90f3d9; color:white; font-weight:600; background:#ffffff13; border-radius:.5rem .5rem 0 0;}
+.telemetry .history-strip {touch-action:pan-y;cursor:crosshair;}
+.telemetry .monitor-scrub {display:block; width:92%; margin:-.5rem 2% -.35rem 6%; padding:0; min-height:38px; background:none; border:none; accent-color:#87e8cb;}
+.monitor-meta {display:flex; justify-content:space-between; align-items:center; gap:.25rem; flex-wrap:wrap; color:#cff4eb; font-size:.82rem; min-height:40px;}
+.monitor-meta button {text-decoration:underline; min-height:40px;}
+.monitor-rate {text-align:center; font-size:.8rem; color:#c0e0df; margin-top:.6rem;}
+.telemetry .clock-row {border-top:1px solid #ffffff30; padding-top:.7rem; display:grid; grid-template-columns:1fr minmax(0,2fr) repeat(3,1fr);}
+.telemetry .clock-row :is(button,select) {height:44px; min-width:0; font-size:.88rem;}
+.telemetry .clock-row select {background:#d9f8ef; color:#103c3b; border:none; font-weight:550; padding:0 4px; min-height:44px;}
+.telemetry :focus-visible {outline-color:#ffdc7f;}
+.scene-switch button,.signal button {min-height:44px;}
+.custom-trace,.case-picker,.sim-checkpoint {padding:.85rem 1rem; border:1px solid #d3e2e0; border-radius:1rem; background:white;}
+.custom-trace summary {padding-block:.25rem;}
+.custom-trace[open] {display:grid;gap:.6rem;}
+.custom-trace label {justify-content:space-between;flex-wrap:wrap;}
+.custom-trace select {width:auto;}
+.custom-trace input[type=range] {padding:0; min-height:38px; accent-color:var(--color-brand);}
+.custom-trace button {justify-content:center; width:100%; border-radius:.65rem; background:#075751; color:white;}
+.sim-checkpoint button {flex:1;}
+.sim-checkpoint small {flex-basis:100%;color:var(--color-soft);}
+.lab-copy .case-picker label {display:grid; gap:.5rem; grid-template-columns:minmax(0,1fr);}
+.case-picker select {font-weight:440; min-width:0;}
+.event-supplies button {display:block;}
+.sim-jump,.focus-pump {display:none;}
+@media (max-width:840px) {
+  .lesson-tools .focus-pump {display:block; color:white; background:#07635c;}
+  .lesson-tools button {flex:auto;padding:.45rem .5rem;font-size:.82rem;}
+  .lesson-tools {grid-row:2;gap:4px;}
+  @media(max-width:389px){.lesson-tools button {flex-basis:45%;}}
+  .practice .live-lab[data-guided=true] .lab-copy>.tip {grid-row:3;}
+  .practice .live-lab[data-guided=true]:has(.lab-copy>.tip) .bench {grid-row:4;}
+  .practice .live-lab[data-guided=true]:has(.signal .target) .signal-control {grid-row:4;}
+  .practice .live-lab[data-guided=true]:has(.signal .target) .bench {grid-row:5;}
+  .staff-free>.lab {grid-template-columns:minmax(0,1fr);}
+  .lab[data-guided=false] .sim-jump {
+    display:flex; gap:3px; border-radius:.85rem; padding:4px; box-shadow:0 2px 8px #103a4117;
+    background:#fff; position:sticky; top:var(--nav-height); z-index:6;grid-row:1;
+  }
+  .sim-jump button {flex:1;padding:.35rem .15rem;}
+  .sim-jump button {line-height:1.28;}
+  .sim-jump bdi {display:block;font-size:.81rem;font-variant-numeric:tabular-nums;}
+  .sim-jump button:first-child {background:#0b4148;color:#fff;}
+  .lab[data-guided=false] .telemetry {grid-row:2;}
+  .lab[data-guided=false]>.bench,.staff-lab .staff-free>.lab>.bench {grid-row:3;}
+  .lab[data-guided=false] :is(.instrument,.telemetry,.scene-switch,.device-events) {scroll-margin-top:calc(var(--nav-height) + 72px);}
+  .lab[data-guided=false] .bench {padding-block:.8rem;}
+  .practice .lab[data-guided=true]:not(:has(.lab-copy>.tip)) .bench {grid-row:3;}
+  .practice .lab[data-guided=true]:has(.finish-lesson) .bench {grid-row:2;}
+  .mode-picker button {gap:.4rem;}
+}
+@media (max-width:440px) {
+  .practice-options {padding-inline:.6rem;}
+  .practice-options summary {font-size:.92rem;}
+  .course-count {font-size:.79rem;}
+  .telemetry .clock-row {gap:3px;}
+  .telemetry .clock-row :is(button,select) {font-size:.8rem;}
+  .lab-switch.mode-picker button {padding:.4rem .1rem;}
+  .skill-phases li {font-size:.78rem;}
+  .staff-free .telemetry {padding:.65rem;}
+}
+@media(max-height:560px) {
+  .lab[data-guided=false] .sim-jump {position:static;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .live-lab *,.live-lab *::after,.live-lab *::before {animation:none!important; transition:none!important;}
+}

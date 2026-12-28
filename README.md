@@ -48,6 +48,12 @@ The public practice routes use only fictional examples. They never pair with a d
 
 The [manufacturer simulator review](docs/manufacturer-simulators.md) records which demos we could test, regional differences to check and the comparisons behind our controls. In free practice, use the Hebrew control guide above the device to highlight home screen features. Each model also links to its manufacturer's simulator page.
 
+**Training** opens by default. Patients can choose any of eight lessons per model, hide hints, step back or retry. Each lesson ends with an optional review and a link to the next unfinished lesson. Staff can demonstrate one step at a time in each chapter. Demonstrated paths are kept separate from independent completion.
+
+**Freestyle** opens directly at `/pumps/minimed-780g/practice#free` or from either mode switch. A staff chapter starts with its example already loaded. Users can explore other controls without following that chapter's sequence. Switching modes pauses the inactive exercise and preserves each model's place while the page is mounted. A checkpoint lasts until leaving that Freestyle view. Reloading clears practice progress.
+
+The shared clock adds a fictional sample every five simulated minutes. Choose 1×, 50× or 200×, pause or advance by hand. Automatic events repeat daily. A custom trace takes priority over scheduled events until it ends. The monitor can inspect up to 24 hours, with missing readings excluded from percentages. No insulin response, glucose prediction or clinical alarm timing is modeled. The simulator pauses playback in a hidden tab.
+
 - The screen state and guidance are in `src/lib/instrument.ts`. The instrument controls are in `src/components/instrument.tsx` and `src/app/instrument.css`. The physical profiles are drawn in `pump-shape.tsx`.
 - The meal and automation scenes in `screen-story.tsx` reuse the instrument view and advance with the narration. The remaining daily-life scenes use `pump-scene.tsx`. Direct links support a chapter fragment, for example `/pumps/tandem-mobi/practice#sleep`.
 - Compare behavior with the exact version available locally before clinical review. The mockups use selected screens from the following references. They are original illustrations and omit some menu items. Time, battery, readings and graphs are illustrative. The example for signal loss jumps ahead in time.

@@ -4,7 +4,9 @@ import type { StaffGuide } from "@/lib/staff-knowledge";
 import type { PumpId } from "@/lib/pump-types";
 import { atStep, walkthrough } from "@/lib/staff-walkthrough";
 import type { Instrument } from "@/lib/instrument";
-import { advance, status } from "@/lib/simulation";
+import { findPump } from "@/lib/pumps";
+import { DeviceConsole } from "@/app/pumps/[id]/practice/console";
+import { PracticeMode } from "./practice-mode";
 import { InstrumentView } from "./instrument";
 import { Icon } from "./icon";
 
@@ -24,11 +26,12 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
   const key = device + mode;
   const plan = useMemo(() => walkthrough(device, topic), [device, topic]);
   const guided = mode === "learn";
-  const initial = { s: { ...plan.start, learning: guided }, step: 0, mistake: false, demo: false };
+  const initial = { s: { ...plan.start, learning: guided, speed: 1 }, step: 0, mistake: false, demo: false };
   const session = sessions[key] ?? initial;
   const { s, step, mistake, demo } = session;
   const current = plan.steps[step];
-  const hint = guided ? current?.control : "";
+  const [hints, setHints] = useState(true);
+  const hint = guided && hints ? current?.control : "";
   const model = models.find((m) => m.id === device)!;
   const bench = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -55,12 +58,13 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
       }
       update({ s: next, step: step + 1, mistake: false, demo });
     } else {
-      // Allow detours, but require each checkpoint in order even when screens repeat.
+      // In freestyle the lesson is an optional observation. Other controls always run.
       update({ s: next, step: atStep(next, current.after) ? step + 1 : step, mistake: false, demo });
     }
   }
   // Reveal the active row within the controller itself. Never move the lesson page.
   useLayoutEffect(() => {
+    if (!guided) return;
     const button = bench.current?.querySelector<HTMLElement>("[data-glow=true]");
     const menu = button?.closest<HTMLElement>(".device-list");
     if (button && menu) {
@@ -83,14 +87,7 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
             {title} · <bdi>{model.short}</bdi>
           </p>
         </div>
-        <div className="lab-switch" role="group" aria-label="אופן התרגול">
-          <button aria-pressed={guided} onClick={() => setMode("learn")}>
-            הדרכה
-          </button>
-          <button aria-pressed={!guided} onClick={() => setMode("practice")}>
-            תרגול עצמאי
-          </button>
-        </div>
+        <PracticeMode free={!guided} change={(free) => setMode(free ? "practice" : "learn")} />
       </header>
       {models.length > 1 && (
         <div className="lab-models" role="group" aria-label="דגם לתרגול">
@@ -102,60 +99,17 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
           ))}
         </div>
       )}
-      <div className="lab-work">
-        <div className="lab-goal">
-          <strong>{plan.goal}</strong> {input}
-        </div>
-        <div className="lab-cue" aria-live="polite" aria-atomic>
-          {current ? (
-            guided ? (
-              <>
-                <small>
-                  {mistake ? "נסו שוב · " : ""}שלב {step + 1} מתוך {plan.steps.length}
-                </small>
-                <strong>
-                  לחצו על <bdi>{current.label.replace(/ · —$/, "")}</bdi>
-                </strong>
-              </>
-            ) : (
-              <>
-                <small>תרגול ללא סימון הכפתורים</small>
-                <strong>
-                  {status(s)} · {s.signal === "missing" ? "אין אות חיישן" : "יש נתוני חיישן"}
-                </strong>
-              </>
-            )
-          ) : (
-            <>
-              <small>{demo ? "ההדגמה הסתיימה" : "המשימה הושלמה"}</small>
-              <strong>{plan.check}</strong>
-            </>
-          )}
-        </div>
-        <div className="bench" ref={bench}>
-          <InstrumentView key={key} state={s} update={press} hint={hint} />
-        </div>
-        <div className="lab-actions">
-          <button onClick={() => update(initial)}>איפוס</button>
-          {guided && current && (
-            <button onClick={() => update({ s: current.after, step: step + 1, mistake: false, demo: true })}>הדגמת הצעד</button>
-          )}
-          {guided && !current && <button onClick={() => setMode("practice")}>נסו בלי הכוונה</button>}
-          {!guided && <button onClick={() => press(advance(s))}>קידום 5 דקות</button>}
-        </div>
-        <div className="lab-explanation">
-          {s.notice && <p role="status">{s.notice}</p>}
-          {guided && (
-            <ol ref={list} className="lab-steps" aria-label="שלבי התרגול">
-              {plan.steps.map((item, i) => (
-                <li key={i} aria-current={step === i ? "step" : undefined} data-done={i < step}>
-                  <span>{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
-                  <bdi>{item.label.replace(/ · —$/, "")}</bdi>
-                </li>
-              ))}
-            </ol>
-          )}
-          {!guided && current && <p>נסו להגיע למסך המבוקש בכוחות עצמכם. אפשר לעבור להדרכה ולחזור לכאן בלי לאבד את מקומכם.</p>}
+      {!guided ? (
+        <div className="staff-free">
+          <div className="lab-cue" aria-live="polite">
+            <small>{current ? "משימת הפרק לבחירה · כל הפקדים זמינים" : "המשימה הושלמה"}</small>
+            <strong>{current ? plan.goal : plan.check}</strong>
+          </div>
+          <div className="lab-actions">
+            <button onClick={() => update(initial)}>התחלה מחדש של תרחיש הפרק</button>
+            <button onClick={() => setMode("learn")}>חזרה להדרכה</button>
+          </div>
+          <DeviceConsole key={key} pump={findPump(device)!} state={s} update={press} reset={() => update(initial)} />
           {plan.outside && (
             <p className="lab-outside">
               <strong>בהדרכה המעשית · </strong>
@@ -163,7 +117,81 @@ export function StaffLab({ topic, title, models, device, choose }: Props) {
             </p>
           )}
         </div>
-      </div>
+      ) : (
+        <div className="lab-work">
+          <div className="lab-goal">
+            <strong>{plan.goal}</strong> {input}
+          </div>
+          <div className="lab-cue" aria-live="polite" aria-atomic>
+            {current ? (
+              <>
+                <small>
+                  שלב {step + 1} מתוך {plan.steps.length}
+                </small>
+                <strong>
+                  {hints || mistake ? (
+                    <>
+                      {" "}
+                      {mistake && "נסו שוב · "}לחצו על <bdi>{current.label.replace(/ · —$/, "")}</bdi>
+                    </>
+                  ) : (
+                    "נסו את הצעד הבא במכשיר"
+                  )}
+                </strong>
+                <progress max={plan.steps.length} value={step} aria-label="התקדמות במשימה" />
+              </>
+            ) : (
+              <>
+                <small>{demo ? "ההדגמה הסתיימה" : "המשימה הושלמה"}</small>
+                <strong>{plan.check}</strong>
+              </>
+            )}
+          </div>
+          <div className="bench" ref={bench}>
+            <InstrumentView key={key} state={s} update={press} hint={hint} />
+          </div>
+          <div className="lab-actions">
+            <button onClick={() => update(initial)}>איפוס</button>
+            {step > 0 && (
+              <button
+                onClick={() =>
+                  update({ s: step === 1 ? initial.s : plan.steps[step - 2]!.after, step: step - 1, mistake: false, demo })
+                }
+              >
+                צעד אחורה
+              </button>
+            )}
+            {current && (
+              <button aria-pressed={hints} onClick={() => setHints(!hints)}>
+                {hints ? "הסתרת רמזים" : "הצגת רמזים"}
+              </button>
+            )}
+            {current && (
+              <button onClick={() => update({ s: current.after, step: step + 1, mistake: false, demo: true })}>הדגמת הצעד</button>
+            )}
+            {!current && <button onClick={() => setMode("practice")}>נסו בלי הכוונה</button>}
+          </div>
+          <div className="lab-explanation">
+            {s.notice && <p role="status">{s.notice}</p>}
+            {hints && (
+              <ol ref={list} className="lab-steps" aria-label="שלבי התרגול">
+                {plan.steps.map((item, i) => (
+                  <li key={i} aria-current={step === i ? "step" : undefined} data-done={i < step}>
+                    <span>{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
+                    <bdi>{item.label.replace(/ · —$/, "")}</bdi>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {plan.outside && (
+              <p className="lab-outside">
+                <strong>בהדרכה המעשית · </strong>
+                {plan.outside}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
       <p className="lab-note">
         הדמיה עם נתונים בדויים · <bdi>{model.system.edition}</bdi>. המסכים והשלבים מקוצרים ועשויים להשתנות לפי גרסה. אין חיבור
         למשאבה, חישוב מינון או מתן אינסולין.

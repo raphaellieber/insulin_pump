@@ -320,6 +320,14 @@ try {
       await next.click();
     }
     await lab.locator(".lab-switch button").last().click();
+    await lab.locator(".telemetry").waitFor();
+    assert.equal(await lab.locator(".clock-row select").inputValue(), "1");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "staff freestyle fits " + model);
+    for (const selector of [".telemetry", ".bench"]) {
+      const area = await lab.locator(selector).boundingBox();
+      assert.ok(area && area.width >= 250, "usable staff freestyle " + selector + " " + model);
+    }
+    if (model === "omnipod-5") await lab.screenshot({ path: "test-results/shots/staff-freestyle.png", scale: "css" });
     assert.equal(await device.locator("[data-glow=true]").count(), 0);
     assert.equal(await lab.getAttribute("data-complete"), "false");
     for (const id of path) await device.locator('[data-control="' + id + '"]').click();

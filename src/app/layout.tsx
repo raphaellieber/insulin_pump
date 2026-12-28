@@ -7,6 +7,7 @@ import "./instrument.css";
 import "./live.css";
 import "./devices.css";
 import "./patient-journey.css";
+import "./practice-lab.css";
 import type { Metadata, Viewport } from "next";
 import { Feedback } from "@/components/feedback";
 import { Navigation } from "@/components/navigation";

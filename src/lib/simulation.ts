@@ -11,10 +11,25 @@ export const scenarios = {
     curve: [126, 133, 144, 156, 170, 188, 198, 205, 202, 199, 191, 180, 168, 159, 150, 141, 132, 130],
   },
   walk: { label: "הליכה", curve: [123, 115, 108, 98, 89, 84, 79, 76, 75, 79, 85, 92, 99, 107, 110, 115] },
+  high: {
+    label: "עלייה ממושכת",
+    curve: [124, 132, 145, 161, 174, 188, 206, 225, 238, 249, 253, 248, 236, 218, 204, 194, 179, 168, 155, 143, 132, 126],
+  },
   night: { label: "לילה", curve: [106, 104, 102, 99, 97, 98, 102, 103, 103, 104, 104, 104] },
   low: { label: "ירידה חדה", curve: [93, 82, 71, 65, 61, 63, 67, 71, 74, 82, 92, 103, 111, 118] },
 } as const;
 export type Scenario = keyof typeof scenarios;
+export const speeds = [1, 50, 200] as const;
+export const tickMs = (speed: number) => 300_000 / speed;
+// Fictional events for the running day. They do not operate the pump or log a bolus.
+export const dayPlan: [number, Scenario, string][] = [
+  [6 * 60, "routine", "בוקר"],
+  [7 * 60 + 30, "meal", "ארוחת בוקר"],
+  [12 * 60 + 45, "meal", "ארוחת צהריים"],
+  [16 * 60, "walk", "הליכה"],
+  [19 * 60, "meal", "ארוחת ערב"],
+  [22 * 60, "night", "לילה"],
+];
 export type LogItem = { minute: number; text: string; alert: boolean; pending?: boolean };
 export type Simulation = ReturnType<typeof initialSimulation>;
 export function initialSimulation(live: boolean, minute = 12 * 60 + 30) {
@@ -31,7 +46,10 @@ export function initialSimulation(live: boolean, minute = 12 * 60 + 30) {
     minute,
     readings,
     offset: 0,
-    speed: 1,
+    speed: 50,
+    dayRunning: false,
+    ramp: null as { from: number; to: number; start: number; end: number } | null,
+    simulated: readings.at(-1)!,
     scenario: "routine" as Scenario,
     step: 0,
     lost: 0,
@@ -83,7 +101,7 @@ export function initialSimulation(live: boolean, minute = 12 * 60 + 30) {
   };
 }
 export function timeLabel(minute: number) {
-  const n = (minute + 1440) % 1440;
+  const n = ((minute % 1440) + 1440) % 1440;
   return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
 }
 // Durations can reach 24:00. A wall-clock label wraps at midnight.
@@ -133,19 +151,30 @@ export function acknowledge(s: Instrument, item?: LogItem): Instrument {
 }
 export function startScene(s: Instrument, scenario: Scenario): Instrument {
   if (scenario === "night") {
-    const local = s.minute % 1440;
+    const local = (s.minute + s.prefs.offset) % 1440;
     if (local >= 360 && local < 1320) s = advance(s, (1320 - local) / 5);
   }
-  return record({ ...s, scenario, step: 0 }, scenarios[scenario].label);
+  return record({ ...s, scenario, ramp: null, step: 0 }, scenarios[scenario].label);
+}
+export function rampTo(s: Instrument, to: number, minutes: number): Instrument {
+  if (!Number.isInteger(to) || to < 40 || to > 400 || ![15, 30, 60, 120].includes(minutes)) return s;
+  return record(
+    { ...s, scenario: "routine", step: 0, ramp: { from: s.simulated, to, start: s.minute, end: s.minute + minutes } },
+    "מסלול בדוי · " + to + " mg/dL בעוד " + minutes + " דקות",
+  );
 }
 export function connection(s: Instrument, signal: Signal): Instrument {
   if (s.sensorStopped && signal !== "missing") return { ...s, notice: "יש להפעיל מחדש את החיישן דרך תפריט החיישן בהדגמה." };
   if (s.signal === signal) return s;
   const missing = signal === "missing";
-  const last = s.readings.at(-1) ?? scenarios[s.scenario].curve[s.step]!;
+  const last = s.readings.at(-1) ?? s.simulated;
   // Keep the last received point. Only a missed sample creates a gap.
   const readings = missing ? s.readings : [...s.readings.slice(0, -1), last];
-  return record({ ...s, signal, lost: 0, readings }, missing ? "אין נתוני חיישן" : "החיישן מחובר", missing && s.id.startsWith("tandem"));
+  return record(
+    { ...s, signal, lost: 0, readings },
+    missing ? "אין נתוני חיישן" : "החיישן מחובר",
+    missing && s.id.startsWith("tandem"),
+  );
 }
 export function activity(s: Instrument, mode: Mode): Instrument {
   if (s.suspended || s.manual) return { ...s, notice: "מצבי הפעילות זמינים בהדגמה בזמן פעולה אוטומטית." };
@@ -180,19 +209,45 @@ export function advance(state: Instrument, ticks = 1): Instrument {
   for (let i = 0; i < ticks; i++) {
     const before = value(s);
     const minute = s.minute + 5;
+    const local = (minute + s.prefs.offset) % 1440;
+    const event = s.dayRunning && dayPlan.find(([at]) => at === local);
+    if (event && !s.ramp) s = record({ ...s, minute, scenario: event[1], step: 0 }, "יום לדוגמה · " + event[2]);
     let scenario = s.scenario,
       step = s.step + 1;
     if (step === scenarios[scenario].curve.length) {
-      if (scenario !== "night") scenario = "routine";
+      if (scenario !== "night" || (local >= 360 && local < 1320)) scenario = "routine";
       step = 0;
     }
     const missing = s.signal === "missing";
-    const next = missing ? null : scenarios[scenario].curve[step]!;
+    // Keep an independent hidden sample during gaps. Missing readings are never backfilled.
+    const ramp = s.ramp;
+    const baseline = scenarios[scenario].curve[step]!;
+    const ambient = Math.round(6 * Math.sin(minute / 47) + 3 * Math.sin(minute / 19));
+    // Ease into a different scene from the current point, including after a custom trace.
+    const calm = scenario === "routine" || scenario === "night";
+    const limit = calm ? 6 : scenario === "low" ? 20 : 16;
+    const delta = baseline + (calm ? ambient : 0) - s.simulated;
+    const simulated = ramp
+      ? Math.round(ramp.from + ((ramp.to - ramp.from) * (minute - ramp.start)) / (ramp.end - ramp.start))
+      : s.simulated + Math.max(-limit, Math.min(limit, delta));
+    const next = missing ? null : simulated;
     const lost = missing ? s.lost + 5 : 0;
     const battery = Math.max(1, s.battery - Number(minute % 60 === 0));
     const supply = Math.max(1, s.supply - Number(!s.suspended && minute % 45 === 0));
     const pausedMinutes = s.suspended ? s.pausedMinutes + 5 : 0;
-    s = { ...s, minute, step, scenario, lost, pausedMinutes, battery, supply, readings: [...s.readings.slice(1), next] };
+    s = {
+      ...s,
+      minute,
+      step,
+      scenario,
+      lost,
+      pausedMinutes,
+      battery,
+      supply,
+      simulated,
+      ramp: ramp && minute < ramp.end ? ramp : null,
+      readings: [...s.readings.slice(1), next],
+    };
     if (s.prefs.highAlert && next !== null && next > 180 && (before ?? 0) <= 180) s = record(s, "ערך גבוה בדוגמה", true);
     if (s.prefs.lowAlert && next !== null && next < 70 && (before ?? 100) >= 70) s = record(s, "ערך נמוך בדוגמה", true);
     // Scripted review cue at the first five-minute tick beyond five minutes.
@@ -208,8 +263,7 @@ export function advance(state: Instrument, ticks = 1): Instrument {
       // Hebrew Simplera Sync system guide pp. 166, 177–178. The gap and review cue are log entries.
       if (lost === 10 && !s.manual && !s.suspended) s = record(s, "תרגול · בדיקת SmartGuard");
       if (lost === 30 && !s.sensorStopped) s = record(s, "אות חיישן אבד · 30 דקות ללא תקשורת", true);
-    } else if (s.prefs.lostAlert && lost === 20)
-      s = record(s, "תרגול · " + lost + " דקות ללא נתונים · " + status(s), true);
+    } else if (s.prefs.lostAlert && lost === 20) s = record(s, "תרגול · " + lost + " דקות ללא נתונים · " + status(s), true);
     if (battery === 10 && minute % 60 === 0) s = record(s, "סוללה חלשה בדוגמה", true);
     if (s.prefs.lowSupply && supply === 8 && minute % 45 === 0 && !s.suspended) s = record(s, "יתרה נמוכה בדוגמה", true);
     if ((lost === 240 || pausedMinutes === 240) && mini && !s.manual)
@@ -239,6 +293,7 @@ export function logMeal(s: Instrument) {
     {
       ...s,
       scenario: "meal",
+      ramp: null,
       step: 0,
       lastMeal: s.minute,
       bgRemindAt: s.prefs.bgReminder ? s.minute + s.prefs.bgReminder : 0,

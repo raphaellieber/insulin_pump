@@ -1,4 +1,7 @@
 "use client";
+import { PracticeMode, FinishLesson } from "@/components/practice-mode";
+import { meter, achieved, type Instrument } from "@/lib/instrument";
+import { curriculum, nextLesson } from "@/lib/training";
 import { DeviceConsole } from "./console";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -17,14 +20,42 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
     options.current.scrollIntoView({ behavior: "instant" });
   }
   function closeOptions() {
-    if (!options.current) return;
+    if (!options.current?.open) return;
     options.current.open = false;
     options.current.querySelector("summary")?.focus({ preventScroll: true });
   }
   const [free, setFree] = useState(false);
   const [model, setModel] = useState(initial);
   const [task, setTask] = useState<Task>("meal");
-  const [index, setIndex] = useState(0);
+  const [lessons, setLessons] = useState<Record<string, Instrument[]>>({});
+  const [completed, setCompleted] = useState<Record<string, Task[]>>({});
+  const [equipment, setEquipment] = useState<Record<string, number>>({});
+  const sessionKey = model + (free ? "free" : task);
+  const stack = lessons[sessionKey] ?? [];
+  const s = stack.at(-1) ?? { ...meter(model, true), learning: !free };
+  const index = equipment[model + task] ?? 0;
+  const done = completed[model] ?? [];
+  const next = nextLesson(done, task);
+  function finish() {
+    setCompleted((prev) => ({ ...prev, [model]: [...new Set([...(prev[model] ?? []), task])] }));
+  }
+  function update(state: Instrument) {
+    setLessons((prev) => ({ ...prev, [sessionKey]: free ? [state] : [...stack.slice(-29), state] }));
+    if (!free && achieved(state, task) && !done.includes(task)) finish();
+  }
+  function reset() {
+    setLessons((prev) => ({ ...prev, [sessionKey]: [] }));
+    setEquipment((prev) => ({ ...prev, [model + task]: 0 }));
+    setHint(false);
+  }
+  function choose(topic: Task) {
+    setFree(false);
+    setTask(topic);
+    setHint(false);
+    closeOptions();
+    options.current?.scrollIntoView({ block: "nearest" });
+    window.history.replaceState(null, "", "#" + topic);
+  }
   const [hint, setHint] = useState(false);
   const [moving, setMoving] = useState(true);
   const [guided, setGuided] = useState(true);
@@ -32,8 +63,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
     function readTopic() {
       const topic = window.location.hash.slice(1);
       setFree(topic === "free");
-      setTask(Object.hasOwn(tasks, topic) ? (topic as Task) : "meal");
-      setIndex(0);
+      if (topic !== "free") setTask(Object.hasOwn(tasks, topic) ? (topic as Task) : "meal");
       setHint(false);
     }
     readTopic();
@@ -44,6 +74,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   function changeMode(explore: boolean) {
     closeOptions();
     setFree(explore);
+    options.current?.scrollIntoView({ block: "nearest" });
     window.history.replaceState(null, "", explore ? "#free" : "#" + task);
   }
 
@@ -53,24 +84,36 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
   const current = steps[index];
   function go(i = 0) {
     setHint(false);
-    setIndex(i);
+    setEquipment((prev) => ({ ...prev, [model + task]: i }));
+    if (i === steps.length) finish();
   }
+  const finishPanel = <FinishLesson task={task} next={next} choose={choose} retry={reset} explore={() => changeMode(true)} />;
   const actions = current ? [current.action, current.other] : [];
   if ((index + task.length) % 2 === 0) actions.reverse();
   return (
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h1 className="!text-xl">{free ? "תרגול עצמאי" : "תרגול עם הדרכה"}</h1>
+        <h1 className="!text-xl">
+          התנסות ב־<bdi>{pump.short}</bdi>
+        </h1>
         <Link className="action-link" href={"/pumps/" + pump.id}>
           <Icon name="right" size={16} />
           למדריך
         </Link>
       </div>
+      <PracticeMode free={free} change={changeMode} />
       <p className="text-sm text-soft">
-        הדמיה בלבד עם נתונים בדויים. אין חיבור למכשיר, חישוב מינון או מתן אינסולין. התרגול אינו מחליף הדרכה.
+        הדמיה לימודית עם נתונים בדויים. אין חיבור למכשיר, חישוב מינון או מתן אינסולין. המסכים מקוצרים.
       </p>
       <details ref={options} className="practice-options">
-        <summary className="font-medium text-brand-deep">שינוי משאבה או נושא</summary>
+        <summary className="font-medium text-brand-deep">
+          {free ? "בחירת משאבה" : "בחירת שיעור ומשאבה"}
+          {!free && (
+            <span className="course-count">
+              הושלמו {done.length} מתוך {curriculum.length}
+            </span>
+          )}
+        </summary>
         <div className="grid gap-3 pt-3">
           <div className="practice-models grid grid-cols-2 gap-2 md:grid-cols-4">
             {pumps.map((p) => (
@@ -83,31 +126,13 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
                   setModel(p.id);
                   closeOptions();
                   window.history.replaceState(null, "", "/pumps/" + p.id + "/practice" + (free ? "#free" : "#" + task));
-                  go();
+                  setHint(false);
                 }}
               >
                 <PumpPortrait pump={p} className="h-10 w-8" />
                 <bdi>{p.short}</bdi>
               </button>
             ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-mint p-1">
-            <button
-              className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
-              aria-pressed={!free}
-              onClick={() => changeMode(false)}
-            >
-              תרגול עם הדרכה
-              <span className="block text-sm font-normal">תרגול בשלבים עם הסברים</span>
-            </button>
-            <button
-              className="rounded-xl p-3 font-semibold aria-pressed:bg-brand aria-pressed:text-white"
-              aria-pressed={free}
-              onClick={() => changeMode(true)}
-            >
-              תרגול עצמאי
-              <span className="block text-sm font-normal">התנסות חופשית ותרחישים</span>
-            </button>
           </div>
           {!free && (
             <div className="practice-topics flex flex-wrap gap-2">
@@ -116,13 +141,10 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
                   key={k}
                   aria-pressed={k === task}
                   className={"btn " + (task === k ? "btn-main" : "btn-quiet")}
-                  onClick={() => {
-                    closeOptions();
-                    setTask(k);
-                    window.history.replaceState(null, "", "#" + k);
-                    go();
-                  }}
+                  onClick={() => choose(k)}
+                  aria-label={tasks[k]}
                 >
+                  {done.includes(k) && <Icon name="check" size={16} />}
                   {tasks[k]}
                 </button>
               ))}
@@ -131,11 +153,23 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
         </div>
       </details>
       {free ? (
-        <DeviceConsole pump={pump} onOptions={openOptions} />
+        <DeviceConsole key={sessionKey} pump={pump} onOptions={openOptions} state={s} update={update} reset={reset} />
       ) : (
         <>
           {["meal", "auto", "sport", "sleep"].includes(task) ? (
-            <DeviceConsole onOptions={openOptions} key={model + task} pump={pump} task={task} onExplore={() => changeMode(true)} />
+            <DeviceConsole
+              onOptions={openOptions}
+              key={sessionKey}
+              pump={pump}
+              task={task}
+              state={s}
+              update={update}
+              reset={reset}
+              finish={finishPanel}
+              coach={guided}
+              toggleCoach={() => setGuided(!guided)}
+              undo={stack.length ? () => setLessons((prev) => ({ ...prev, [sessionKey]: stack.slice(0, -1) })) : undefined}
+            />
           ) : (
             <>
               <div className="panel grid items-center gap-5 md:grid-cols-2">
@@ -172,11 +206,7 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
                     )}
                   </div>
                   <div className="grid gap-3">
-                    {!current && (
-                      <button className="btn btn-quiet" onClick={openOptions}>
-                        לבחירת תרגול נוסף
-                      </button>
-                    )}
+                    {!current && finishPanel}
                     {actions.map((a) => (
                       <button
                         className="rounded-xl bg-white px-3 py-3 font-medium text-[#142f45] hover:bg-[#c5f2ec]"
@@ -198,9 +228,11 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
                         רמז
                       </button>
                     )}
-                    <button className="p-2 underline" onClick={() => go()}>
-                      מהתחלה
-                    </button>
+                    {current && (
+                      <button className="p-2 underline" onClick={reset}>
+                        מהתחלה
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

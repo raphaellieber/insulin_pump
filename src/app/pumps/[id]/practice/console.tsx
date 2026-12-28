@@ -1,8 +1,10 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { SimulationControls, DeviceEvents, PracticeCases } from "@/components/simulation-controls";
-import { acknowledge, durationLabel, advance, record, status } from "@/lib/simulation";
+import { acknowledge, durationLabel, advance, record, status, tickMs, trend, value } from "@/lib/simulation";
+import { trainingStage } from "@/lib/training";
+import { pumpClock } from "@/lib/pump-preferences";
 import { openPanel } from "@/lib/device-menu";
 import { PumpKey } from "@/components/pump-key";
 import { InstrumentView } from "@/components/instrument";
@@ -17,7 +19,6 @@ import {
   achieved,
   keyName,
   keys,
-  meter,
   miniPress,
   modeTitle,
   route,
@@ -54,8 +55,10 @@ function instruction(s: Instrument, next: string, task: Task) {
   if (next === "reconnect") return "שימו לב לפער בקצה הגרף. בחרו ״נתונים חוזרים״ ובדקו מה השתנה.";
   if (mini) {
     const action = keyName[next as Key] || labels[next];
-    if (s.screen === "panel" && s.panel === "guard" && next === "select") return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
-    if (s.screen === "panel" && s.panel === "insulin" && next === "select") return "לחצו במרכז כדי לפתוח את מחשבון הארוחה (Bolus).";
+    if (s.screen === "panel" && s.panel === "guard" && next === "select")
+      return "בחרו Temp Target במרכז כדי להציג את משך היעד הזמני.";
+    if (s.screen === "panel" && s.panel === "insulin" && next === "select")
+      return "לחצו במרכז כדי לפתוח את מחשבון הארוחה (Bolus).";
     if (s.screen === "bolus" && next === "select")
       return s.cursor === 0 ? "לחצו במרכז כדי לערוך את כמות הפחמימות (Carbs)." : "לחצו במרכז כדי לבדוק את סיכום הארוחה (Review).";
     if (s.screen === "review" && next === "select") return "לחצו במרכז לסיום ההדגמה. לא יינתן אינסולין.";
@@ -65,7 +68,11 @@ function instruction(s: Instrument, next: string, task: Task) {
         : "בדוגמה יש " + sample + " גרם פחמימות. כרגע מוצגים " + (s.digits || "0") + ". לחצו על החץ למעלה.";
     if (s.screen === "menu")
       return (
-        "בתפריט חפשו את " + (task === "meal" ? "סמל בקבוקון האינסולין" : "המגן של SmartGuard") + ". הכפתור הבא הוא ״" + action + "״."
+        "בתפריט חפשו את " +
+        (task === "meal" ? "סמל בקבוקון האינסולין" : "המגן של SmartGuard") +
+        ". הכפתור הבא הוא ״" +
+        action +
+        "״."
       );
     return "לחצו על כפתור ״" + action + "״ במשאבה. " + (next === "select" ? "זה הכפתור העגול במרכז." : "");
   }
@@ -82,7 +89,8 @@ function instruction(s: Instrument, next: string, task: Task) {
       ? "לחצו על שדה הפחמימות כדי להזין את הכמות בארוחה לדוגמה."
       : "לחצו על Carbs כדי להזין את כמות הפחמימות בארוחה לדוגמה.";
   if (s.screen === "carbs" && next === "accept") return "בדקו שמופיעים " + sample + " גרם פחמימות ולחצו על סימן האישור ✓.";
-  if (s.screen === "carbs" && /^\d$/.test(next)) return "בארוחה לדוגמה יש " + sample + " גרם פחמימות. לחצו על הספרה " + next + ".";
+  if (s.screen === "carbs" && /^\d$/.test(next))
+    return "בארוחה לדוגמה יש " + sample + " גרם פחמימות. לחצו על הספרה " + next + ".";
   if (next === "review")
     return s.id === "tandem-tslim"
       ? "לחצו על סימן האישור הכחול."
@@ -103,35 +111,38 @@ const manual = {
 export function DeviceConsole({
   pump: p,
   task,
-  onExplore,
+  state: s,
+  update,
+  reset,
   onOptions,
+  finish,
+  coach = false,
+  toggleCoach,
+  undo,
 }: {
   pump: Pump;
   task?: Task;
-  onExplore?: () => void;
-  onOptions: () => void;
+  state: Instrument;
+  update: (next: Instrument) => void;
+  reset: () => void;
+  onOptions?: () => void;
+  finish?: ReactNode;
+  coach?: boolean;
+  toggleCoach?: () => void;
+  undo?: () => void;
 }) {
-  const [states, setStates] = useState<Partial<Record<Pump["id"], Instrument>>>(() => ({
-    [p.id]: { ...meter(p.id, true), learning: !!task },
-  }));
-  const s = states[p.id] ?? { ...meter(p.id, true), learning: !!task };
+  const [checkpoint, save] = useState<Instrument | null>(null);
+  const sleep = useEffectEvent(() => {
+    if (s.quickTaps !== null) return;
+    const home = go(s, "home");
+    update(p.tubeless ? openPanel(home, "sleepPreview") : go(home, "asleep"));
+  });
   const [interaction, touch] = useState(0);
   const taps = useRef<number[]>([]);
   const timeout = s.prefs.timeout;
   useEffect(() => {
     if (!timeout || task || p.id === "tandem-mobi") return;
-    const id = p.id;
-    const timer = window.setTimeout(
-      () =>
-        setStates((prev) => {
-          const state = prev[id];
-          if (!state || state.quickTaps !== null) return prev;
-          const home = go(state, "home");
-          const sleep = id === "omnipod-5" ? openPanel(home, "sleepPreview") : go(home, "asleep");
-          return { ...prev, [id]: sleep };
-        }),
-      timeout * 1000,
-    );
+    const timer = window.setTimeout(() => sleep(), timeout * 1000);
     return () => window.clearTimeout(timer);
   }, [interaction, timeout, task, p.id]);
   const audio = useRef<AudioContext | null>(null);
@@ -148,7 +159,8 @@ export function DeviceConsole({
     update({
       ...next,
       checkedHistory:
-        next.checkedHistory || (next.screen === "panel" && ["pumpHistory", "log", "eventDetail", "mealHistory"].includes(next.panel)),
+        next.checkedHistory ||
+        (next.screen === "panel" && ["pumpHistory", "log", "eventDetail", "mealHistory"].includes(next.panel)),
       checkedGraph: next.checkedGraph || next.screen === "graph",
     });
     const preview = s.editor?.key.endsWith("Tone") && s.editor && next.prefs !== s.prefs ? s.editor : null;
@@ -167,18 +179,14 @@ export function DeviceConsole({
     tone.start();
     tone.stop(context.currentTime + 0.06);
   }
-  function update(next: Instrument) {
-    setStates((prev) => ({ ...prev, [next.id]: next }));
-  }
+  const tick = useEffectEvent(() => {
+    if (!document.hidden && !task && s.speed) update(advance(s));
+  });
   useEffect(() => {
     if (task || !s.speed) return;
-    const id = p.id;
-    const handle = window.setInterval(() => {
-      if (!document.hidden) setStates((prev) => ({ ...prev, [id]: advance(prev[id] ?? meter(id, true)) }));
-    }, 6000 / s.speed);
+    const handle = window.setInterval(() => tick(), tickMs(s.speed));
     return () => window.clearInterval(handle);
   }, [p.id, s.speed, task]);
-  const [coach, show] = useState(true);
   const [control, highlight] = useState("");
   const guide = simulatorGuide[p.id];
   const canExplore = !task && !s.challenge && s.screen === "home" && (!p.needsPhone || s.phone) && s.quickTaps === null;
@@ -196,11 +204,13 @@ export function DeviceConsole({
     mobi = p.id === "tandem-mobi",
     slim = p.id === "tandem-tslim";
   const completed = achieved(s, task);
+  const stage = task ? trainingStage(s, task) : null;
   const next = completed ? "" : route(s, task);
   const guidedKey = mini && task && coach ? keys.find((key) => key === next) : undefined;
   const lab = useRef<HTMLElement>(null);
   // Keep the highlighted button and its instruction together on small screens.
   useEffect(() => {
+    if (!interaction && !completed) return;
     if (!task || (!coach && !completed) || !window.matchMedia("(max-width: 840px)").matches) return;
     const root = lab.current;
     const cue = root?.querySelector(".tip");
@@ -232,7 +242,14 @@ export function DeviceConsole({
     const observer = new ResizeObserver(alignStep);
     observer.observe(cue);
     return () => observer.disconnect();
-  }, [task, coach, next, completed, p.id, s.notice, s.screen, s.digits]);
+  }, [interaction, task, coach, next, completed, p.id, s.notice, s.screen, s.digits]);
+  function jump(selector: string) {
+    const target = lab.current?.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+  }
   const goal =
     task === "meal"
       ? "פתחו את מחשבון הארוחה ובדקו את מסך הסיכום. בדוגמה יש " + sample + " גרם פחמימות."
@@ -250,7 +267,7 @@ export function DeviceConsole({
   const help = mini
     ? "המסך אינו מסך מגע. לחצו על הכפתור המרכזי לתפריט, נווטו בחצים ואשרו במרכז. כפתור היהלום פותח וסוגר את הגרף. בהדמיה החופשית לחיצה של שתי שניות מכבה את המסך ולחיצה ארוכה על חזרה מובילה לבית."
     : slim
-      ? "געו במסך. הכפתור שמעליו נועל אותו. לפתיחה לחצו 1, 2, 3. הסמל מימין מחזיר למסך הבית."
+      ? "געו במסך. הכפתור שמעליו מכבה ומדליק אותו. לפתיחה לחצו 1, 2, 3. הסמל מימין מחזיר למסך הבית."
       : mobi
         ? "עברו בין הלשוניות בתחתית האייפון. נסו גם את כפתור המשאבה שמתחתיו."
         : "בשלט אפשר לעבור בין לשוניות, לפתוח גרף ולהיכנס למחשבון דרך הכפתור הסגול.";
@@ -268,47 +285,64 @@ export function DeviceConsole({
   return (
     <section ref={lab} className="lab live-lab" data-guided={!!task} aria-label="הדמיית המכשיר">
       <div className="lab-copy">
-        <div className="brief">
-          {!task && (
-            <div className="mb-3">
-              <PracticeCases state={s} update={update} />
+        {task && (
+          <div className="brief">
+            <h2>
+              <bdi>{p.short}</bdi>
+              {" · " + tasks[task]}
+            </h2>
+            {stage && !completed && (
+              <ol className="skill-phases">
+                {stage.labels.map((label, i) => (
+                  <li key={label} aria-current={i === stage.index ? "step" : undefined} data-past={i < stage.index}>
+                    {label}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <div className="mt-2" aria-live="polite">
+              {completed ? (
+                <div className="note">
+                  <strong>התרגול הושלם</strong>
+                  {task === "auto" && <p>הקריאות התחדשו. הפער בגרף נשאר במקום שבו חסרות קריאות בדוגמה.</p>}
+                  <p>{scenarios[task].summary}</p>
+                  {finish}
+                </div>
+              ) : (
+                <>
+                  <p>{goal}</p>
+                  {(s.suspended || s.manual || s.sensorStopped) && (
+                    <p className="note">המצב השתנה במהלך השיעור. אפשר לחזור צעד אחורה או להתחיל מהתחלה.</p>
+                  )}
+                </>
+              )}
+              {(!coach || !next) && s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
             </div>
-          )}
-          <h2>
-            <bdi>{p.short}</bdi>
-            {task ? " · " + tasks[task] : " · תרגול עצמאי"}
-          </h2>
-          <div className="mt-2" aria-live="polite">
-            {completed && task ? (
-              <div className="note">
-                <strong>התרגול הושלם</strong>
-                {task === "auto" && <p>הקריאות התחדשו. הפער בגרף נשאר במקום שבו חסרות קריאות בדוגמה.</p>}
-                <p>{scenarios[task].summary}</p>
-                <button className="btn btn-main mt-3" onClick={onOptions}>
-                  לבחירת תרגול נוסף
-                </button>
-              </div>
-            ) : (
-              <>
-                {!s.challenge && <p>{task ? goal : help}</p>}
-                {task && (s.suspended || s.manual || s.sensorStopped) && (
-                  <p className="note">המצב השתנה במהלך השיעור. אפשר לחזור למצב ההתחלתי דרך איפוס ההדגמה.</p>
-                )}
-
-                {!task && ["bolus", "carbs", "review"].includes(s.screen) && (
-                  <p className="tip mt-3">אפשר להזין כמות פחמימות בדויה. כל ארוחה תפעיל את אותו גרף לדוגמה, ללא חישוב מינון.</p>
-                )}
-                {!task && s.screen === "done" && <p className="note mt-3">התרגול הסתיים. לא חושב מינון ולא ניתן אינסולין.</p>}
-              </>
-            )}
-            {onExplore && (s.screen === "more" || s.screen === "status" || (s.screen === "basal" && mini)) && (
-              <button className="link" type="button" onClick={onExplore}>
-                פתיחת התפריטים בסימולטור החופשי
-              </button>
-            )}
-            {task && (!coach || !next) && s.notice && <p className="mt-2 text-alert">{s.notice}</p>}
           </div>
-        </div>
+        )}
+        {task && !completed && (
+          <div className="lesson-tools">
+            <button
+              type="button"
+              className="focus-pump"
+              onClick={() => {
+                jump(".bench");
+                touch((n) => n + 1);
+              }}
+            >
+              למכשיר
+            </button>
+            <button type="button" aria-pressed={coach} onClick={toggleCoach}>
+              {coach ? "הסתרת רמזים" : "הצגת רמזים"}
+            </button>
+            <button type="button" disabled={!undo} onClick={undo}>
+              צעד אחורה
+            </button>
+            <button type="button" onClick={reset}>
+              מהתחלה
+            </button>
+          </div>
+        )}
         {task && coach && next && (
           <div className="tip">
             <span className="cue-label">
@@ -324,13 +358,44 @@ export function DeviceConsole({
               {instruction(s, next, task)}
             </div>
             {guidedKey && (
-              <button type="button" className="btn btn-quiet w-full mt-2 practice-key" onClick={() => press(miniPress(s, guidedKey))}>
+              <button
+                type="button"
+                className="btn btn-quiet w-full mt-2 practice-key"
+                onClick={() => press(miniPress(s, guidedKey))}
+              >
                 לחיצה כאן במקום על ״{keyName[guidedKey]}״
               </button>
             )}
           </div>
         )}
-        {!task && <SimulationControls state={s} update={update} />}
+        {!task && (
+          <>
+            <nav className="sim-jump" aria-label="מעבר בין חלקי ההדמיה">
+              <button onClick={() => jump(".telemetry")}>
+                ניטור
+                <bdi dir="ltr">
+                  {value(s) ?? "—"} {trend(s)} <span className="sr-only">mg/dL</span>
+                </bdi>
+              </button>
+              <button onClick={() => jump(".instrument")}>
+                מכשיר<bdi>{pumpClock(s)}</bdi>
+              </button>
+              <button onClick={() => jump(".scene-switch")}>אירועים</button>
+              <button onClick={() => jump(".device-events")}>יומן</button>
+            </nav>
+            <SimulationControls state={s} update={update} />
+            <div className="sim-checkpoint">
+              <button onClick={() => save(s)}>שמירת נקודת חזרה</button>
+              <button disabled={!checkpoint} onClick={() => checkpoint && update(checkpoint)}>
+                חזרה{checkpoint ? " ל־" + pumpClock(checkpoint) : " לנקודה"}
+              </button>
+              <small role="status">
+                {checkpoint ? "נשמרו המסך, הגרף והיומן עד היציאה מהמצב." : "אפשר לשמור את המצב הנוכחי ולנסות דרך אחרת."}
+              </small>
+            </div>
+            <PracticeCases state={s} update={update} />
+          </>
+        )}
         {task && mobi && !s.phone && (
           <button className="btn btn-quiet" onClick={() => press({ ...go(s, "home"), phone: true })}>
             חיבור האייפון
@@ -365,7 +430,7 @@ export function DeviceConsole({
           </>
         )}
         {!task && (
-          <details className="system-reaction" open={s.signal === "missing" || s.mode !== "regular" || s.manual || s.suspended}>
+          <details className="system-reaction">
             <summary>
               מה משתנה ב־<bdi>{sys.name}</bdi>?
             </summary>
@@ -381,12 +446,7 @@ export function DeviceConsole({
             )}
           </details>
         )}
-        {task ? (
-          <label>
-            <input type="checkbox" checked={coach} onChange={(e) => show(e.target.checked)} />
-            הצגת רמזים והדגשת הכפתור הבא
-          </label>
-        ) : (
+        {!task && (
           <>
             <label>
               <input
@@ -417,7 +477,7 @@ export function DeviceConsole({
             )}
           </>
         )}
-        {task && (
+        {task && !completed && (
           <details className="text-sm">
             <summary className="py-2 font-medium text-brand-deep">איך מפעילים את המכשיר ומה בודקים?</summary>
             <p>{help}</p>
@@ -428,23 +488,23 @@ export function DeviceConsole({
             </ol>
           </details>
         )}
-        <p className="text-sm text-soft">
-          מסכים מקוצרים עם נתונים בדויים. שלבי הזדהות, בדיקות בטיחות וחלק מהתפריטים הושמטו. אין חישוב מינון או מתן אינסולין. התצוגה
-          עשויה להשתנות לפי גרסה ושפה.
-        </p>
         <div className="lab-tools">
-          <button className="link min-h-11" onClick={onOptions}>
-            שינוי משאבה או נושא
-          </button>
-          <button
-            className="btn btn-quiet"
-            onClick={() => {
-              update({ ...meter(p.id, true), learning: !!task });
-              light(false);
-            }}
-          >
-            איפוס ההדגמה
-          </button>
+          {onOptions && (
+            <button className="link min-h-11" onClick={onOptions}>
+              שינוי משאבה או נושא
+            </button>
+          )}
+          {!task && (
+            <button
+              className="btn btn-quiet"
+              onClick={() => {
+                reset();
+                light(false);
+              }}
+            >
+              איפוס ההדגמה
+            </button>
+          )}
           <Link className="link" href={"/pumps/" + p.id}>
             למדריך
           </Link>
@@ -475,21 +535,34 @@ export function DeviceConsole({
         )}
         {canExplore && (
           <div className="control-guide" dir="rtl">
-            <select
-              aria-label="הסבר והדגשה של כפתור במסך הבית"
-              value={control}
-              onChange={(e) => highlight(e.target.value)}
-            >
+            <select aria-label="הסבר והדגשה של כפתור במסך הבית" value={control} onChange={(e) => highlight(e.target.value)}>
               <option value="">מה עושה כל כפתור?</option>
-              {guide.tips.map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+              <option value="device">איך משתמשים במכשיר?</option>
+              {guide.tips.map(([key, label]) => (
+                <option value={key} key={key}>
+                  {label}
+                </option>
+              ))}
             </select>
-            <div role="status">
-              {tip && <p>{tip[2]}</p>}
-            </div>
-            {tip && <button type="button" className="link" onClick={() => highlight("")}>סגירת ההסבר</button>}
+            <div role="status">{control === "device" ? <p>{help}</p> : tip && <p>{tip[2]}</p>}</div>
+            {control && (
+              <button type="button" className="link" onClick={() => highlight("")}>
+                סגירת ההסבר
+              </button>
+            )}
           </div>
         )}
         <InstrumentView key={s.id} state={s} update={press} hint={tip?.[0] ?? (coach ? next : "")} />
+        {!task && ["bolus", "carbs", "review"].includes(s.screen) && (
+          <p className="bench-message" dir="rtl">
+            אפשר להזין כמות פחמימות בדויה. כל ארוחה תפעיל את אותו גרף לדוגמה, ללא חישוב מינון.
+          </p>
+        )}
+        {!task && s.screen === "done" && (
+          <p className="bench-message" dir="rtl">
+            התרגול הסתיים. לא חושב מינון ולא ניתן אינסולין.
+          </p>
+        )}
         {!task && s.notice && (
           <p dir="rtl" role="status" className="bench-message">
             {s.notice}

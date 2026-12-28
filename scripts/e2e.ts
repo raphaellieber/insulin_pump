@@ -337,6 +337,11 @@ try {
   for (const p of PUMPS) {
     await phone.setViewportSize({ width: 320, height: 640 });
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
+    const modes = phone.locator(".mode-picker button");
+    check("both modes at entry " + p.id, (await modes.count()) === 2);
+    await noOverflow(phone, "mode picker " + p.id);
+    await phone.screenshot({ path: path.join(shots, p.id + "-training.png"), fullPage: true, scale: "css" });
+    await phone.locator(".focus-pump").click();
     await phone.waitForFunction(() =>
       [".lab-copy > .tip", "button[data-glow=true]"].every((selector) => {
         const box = document.querySelector(selector)?.getBoundingClientRect();
@@ -374,6 +379,26 @@ try {
             : ["menu", "activity", "sleep", "start"],
       auto: ["graph"],
     };
+    await hit(meal[0]!);
+    await modes.last().click();
+    await phone.getByRole("button", { name: "עצירת השעון" }).click();
+    await phone.locator(".sim-jump button").nth(1).click();
+    check("jump to device " + p.id, await bench.locator(".instrument").evaluate(el => {
+      const top = el.getBoundingClientRect().top;
+      return top >= document.querySelector(".sim-jump")!.getBoundingClientRect().bottom - 1 && top < innerHeight;
+    }));
+    await phone.locator(".sim-jump button").first().click();
+    await phone.locator(".history-strip").click();
+    await phone.getByRole("button", { name: "חזרה לעכשיו" }).click();
+    await phone.getByRole("button", { name: "שמירת נקודת חזרה" }).click();
+    const savedTime = await phone.locator(".telemetry time").innerText();
+    await phone.locator("[data-minutes='30']").click();
+    await phone.locator(".sim-checkpoint button").last().click();
+    check("checkpoint restores the clock " + p.id, (await phone.locator(".telemetry time").innerText()) === savedTime);
+    await modes.first().click();
+    check("lesson resumes on the same step " + p.id, (await bench.locator('[data-glow=true]').getAttribute("data-control")) === meal[1]);
+    await phone.getByRole("button", { name: "צעד אחורה" }).click();
+    check("can undo a step " + p.id, (await bench.locator('[data-glow=true]').getAttribute("data-control")) === meal[0]);
     for (const task of ["meal", "sport", "sleep", "auto"] as const) {
       await phone.locator(".practice-options summary").click();
       await phone.getByRole("button", { name: tasks[task], exact: true }).click();
@@ -400,8 +425,19 @@ try {
       await phone.getByRole("button", { name: tasks[topic], exact: true }).click();
       check(p.id + " equipment scene " + topic, (await phone.locator(".lesson svg").count()) > 0);
     }
-    await phone.locator(".practice-options summary").click();
     await phone.getByRole("button", { name: /תרגול עצמאי/ }).click();
+    check("freestyle stays paused across lessons " + p.id, await phone.getByRole("button", { name: "הפעלת השעון" }).isVisible());
+    await phone.getByRole("button", { name: "הפעלת השעון" }).click();
+    await phone.locator(".custom-trace summary").click();
+    await phone.locator(".custom-trace input").fill("225");
+    await phone.getByRole("button", { name: "התחלת המסלול" }).click();
+    await phone.locator("[data-minutes='30']").click();
+    check("custom trace reaches the selected value " + p.id, (await phone.locator(".meter-reading").innerText()).includes("225"));
+    await phone.locator(".chart-period button").last().click();
+    check("freestyle 24h monitor " + p.id, (await phone.locator(".monitor-scrub").getAttribute("max")) === "288");
+    await phone.locator(".custom-trace summary").click();
+    await phone.evaluate(() => window.scrollTo(0, 0));
+    await phone.screenshot({ path: path.join(shots, p.id + "-free.png"), fullPage: true, scale: "css" });
     const guide = simulatorGuide[p.id];
     const tips = bench.locator(".control-guide select");
     check("official demo link " + p.id, (await phone.locator(".lab-tools a").last().getAttribute("href")) === guide.url);
@@ -708,6 +744,15 @@ try {
     check("chapter link changes task in the same tab " + p.id, true);
     await phone.goto(BASE + "/pumps/" + p.id + "/practice#free");
     await phone.locator(".lab .signal").waitFor();
+    if (mini) {
+      await phone.setViewportSize({ width: 1280, height: 900 });
+      await phone.locator(".day-toggle input").check();
+      await phone.locator("[data-minutes='30']").click();
+      await phone.evaluate(() => window.scrollTo(0, 0));
+      await noOverflow(phone, "desktop simulator");
+      await phone.screenshot({ path: path.join(shots, "day-desktop.png"), scale: "css" });
+      await phone.setViewportSize({ width: 375, height: 760 });
+    }
   }
   await phone.screenshot({ path: path.join(shots, "m-practice.png"), fullPage: true });
   // Staff login and limits

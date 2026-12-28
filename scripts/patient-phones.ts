@@ -82,6 +82,8 @@ export async function checkPatientPhones(browser: Browser, base: string) {
 
     // Reduced dexterity. Complete the exercise through the large key, one press per step.
     await visit("/pumps/minimed-780g/practice", 360, 720, 150);
+    await inView(".mode-picker button");
+    await page.locator(".focus-pump").tap();
     const key = page.locator(".practice-key");
     for (let step = 0; step < 10; step++) {
       await inView(".practice-key");
@@ -89,8 +91,32 @@ export async function checkPatientPhones(browser: Browser, base: string) {
       await key.tap();
     }
     await page.locator(".brief .note").waitFor();
+    await page.locator(".finish-lesson summary").tap();
+    assert.ok(await page.locator(".finish-lesson details p").isVisible());
+    await page.locator(".finish-lesson .btn-main").tap();
+    assert.ok(page.url().endsWith("#auto"));
+    assert.match(await page.locator(".course-count").innerText(), /1 מתוך 8/);
+
+    // Accelerate the browser's clock, leaving the simulator in real-time playback.
+    await page.clock.install();
+    await visit("/pumps/tandem-mobi/practice#free", 375, 750);
+    const clock = page.locator(".telemetry time");
+    await page.locator(".clock-row select").selectOption("1");
+    const start = await clock.innerText();
+    await page.clock.fastForward(240_000);
+    assert.equal(await clock.innerText(), start);
+    await page.clock.fastForward(60_000);
+    await page.waitForFunction(t => document.querySelector(".telemetry time")?.textContent !== t, start);
+    assert.equal(await clock.innerText(), "12:35");
+    await tap("עצירת השעון");
+    await page.clock.fastForward(300_000);
+    assert.equal(await clock.innerText(), "12:35");
+    await page.locator(".clock-row select").selectOption("200");
+    await tap("הפעלת השעון");
+    await page.clock.fastForward(1500);
+    await page.locator(".telemetry time", { hasText: "12:40" }).waitFor();
     assert.deepEqual(errors, []);
-    console.log("ok   five phone journeys with enlarged text, manual reading, swimming, draft recovery and guided keys");
+    console.log("ok   five phone journeys with enlarged text, manual reading, swimming, draft recovery guided keys and monitor playback");
   } finally {
     await page.close();
   }
