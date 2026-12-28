@@ -20,6 +20,8 @@ After connection, suggested conversations fall on days 3, 7, 14, 25 and 90 in cl
 
 ## Clinical review and deployment
 
+The [item-by-item source audit](clinical-review-triage.md) separates source checks, supplier questions and clinical decisions for the 182 entries at revision `c89b2b0`.
+
 - Review `/staff/evidence` and run `npm run clinical:review` for the current digest and outstanding IDs. The register includes source links and affected screens. Broad subject reviews require checking the underlying material as well.
 - Store actual decisions in `src/lib/review-signoffs.json`, keyed by register ID. Each value needs `status` (`hold` or `approved`), `reviewerRef` (opaque reference to a controlled review record), `date` and `next` (ISO calendar dates), `section` (source edition and section), `localScope` (country, version and equipment) and `digest`. Keep personal identifiers and patient information out of the repository and the public register.
 - The digest covers application sources under `src` and audio under `public/audio`, excluding the signoff file and TypeScript unit tests. Changes reopen all items conservatively. Review external sources separately and record edition changes in the source files. The check cannot detect a change on a remote website.
