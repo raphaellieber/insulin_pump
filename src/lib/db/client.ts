@@ -1,5 +1,6 @@
 import "server-only";
 import type { Db } from "./open";
+import { releaseAvailable } from "../release";
 import { openDb } from "./open";
 
 export type { Db };
@@ -8,6 +9,7 @@ export type { Db };
 const store = globalThis as typeof globalThis & { __db?: Promise<Db> };
 
 export function getDb(): Promise<Db> {
+  if (!releaseAvailable()) throw Error("Deployment on hold");
   store.__db ??= openDb().catch((error) => {
     store.__db = undefined;
     throw error;

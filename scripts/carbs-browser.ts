@@ -14,6 +14,13 @@ export async function checkCarbs(browser: Browser, base: string) {
     await page.goto(base);
     await page.locator('main a[href="/carbs"]').tap();
     await page.waitForURL(base + "/carbs");
+    const opener = button("כתיבה או הכתבה");
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    await page.locator("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("dialog").waitFor({state:"detached"});
+    assert.ok(await opener.evaluate(el=>el===document.activeElement));
     await page.locator("#foods li button").first().tap();
     await button("½").tap();
     await button("הוספה לארוחה").tap();
@@ -82,6 +89,19 @@ export async function checkCarbs(browser: Browser, base: string) {
     await button("אישור והוספה לארוחה").click();
     await button("סיום").click();
     assert.match(await summary.innerText(), /47\.1/);
+    for (const [phrase, name, amount, expected] of [
+      ["כוס אורז וחצי פיתה", "פיתה", "0.5", /72\.2/],
+      ["100 גרם אורז לבן לא מבושל", "אורז לבן יבש", "100", /150\.9/],
+    ] as const) {
+      await button("כתיבה או הכתבה").click();
+      await page.getByLabel("מה אכלתם?").fill(phrase);
+      await button("זיהוי מזונות").click();
+      await page.locator("dialog button strong").filter({hasText:name}).click();
+      assert.equal(await page.locator("#portion-amount").inputValue(), amount);
+      await button("אישור והוספה לארוחה").click();
+      await button("סיום").click();
+      assert.match(await summary.innerText(), expected);
+    }
     // Pass the browser fixture as source so tsx does not inject class-name helpers.
     await page.evaluate(`
       Object.defineProperty(window, "SpeechRecognition", { value: class {
@@ -97,7 +117,7 @@ export async function checkCarbs(browser: Browser, base: string) {
     await button("הכתבה בעברית").click();
     await page.locator("dialog").getByRole("button", { name: /79 גרם/ }).waitFor();
     await page.keyboard.press("Escape");
-    assert.match(await summary.innerText(), /47\.1/);
+    assert.match(await summary.innerText(), /150\.9/);
     await page.getByRole("link", { name: "תרגול עם תמונות" }).click();
     await page.getByLabel("ההערכה שלי בגרם פחמימות").fill("25");
     await button("בדיקת ההערכה").click();

@@ -185,7 +185,7 @@ export function Assist({ method, add, close }: { method: Method; add: (item: Ing
         <input aria-label="תיקון בחירת המזון" type="search" value={search} placeholder="חיפוש מזון אחר" onChange={e => setSearch(e.target.value)} />
         {search && !results.length && <p>לא נמצאו התאמות</p>}
         {results.map(({text, item, warning}, i) => {
-          if (!item || item.kind !== "catalog") return <p key={i}>לא זוהה · {text}</p>;
+          if (!item || item.kind !== "catalog") return <p key={i}>לא נמצאה התאמה חד־משמעית · {text}. חפשו ובחרו מזון וכמות מחדש.</p>;
           const { name, grams } = describe(item);
           return <button key={i} className={s.suggestion} onClick={() => select(item)}>
             <FoodPhoto index={catalog.get(item.id)!.photo} />

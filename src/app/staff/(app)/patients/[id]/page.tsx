@@ -6,11 +6,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/print-button";
 import { AnswerRows } from "@/components/answer-list";
-import { DIABETES_TYPES, PREGNANCY, ageOn } from "@/lib/clinical";
+import { DIABETES_TYPES, PREGNANCY, pregnancyConflict, reconcilePregnancy, ageOn } from "@/lib/clinical";
 import { formatBirth, formatDayTime } from "@/lib/dates";
 import { RULES_VERSION, matchPumps, talkingPoints, type Match } from "@/lib/matching";
 import { audit, findPatient, patientHistory } from "@/lib/patients";
-import { nextManualStep, STEPS, stepLabel, trialDaysLeft } from "@/lib/progress";
+import { activeHistory, nextManualStep, STEPS, stepLabel, trialDaysLeft } from "@/lib/progress";
 import { SENSOR_PAIRING, findPump } from "@/lib/pumps";
 import { summaryQuestions, answerLabel } from "@/lib/questions";
 import { requireStaff } from "@/lib/staff-auth";
@@ -38,13 +38,16 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   const { patient, clinic, responsible } = found;
   await audit(me.id, patient.id, "צפייה");
   const db = await getDb();
-  const [{ events, messages, audit: log }, history, [account], choices] = await Promise.all([
+  const [{ events: allEvents, messages, audit: log }, history, [account], choices] = await Promise.all([
     patientHistory(patient.id),
     resultHistory(db, patient.id),
     db.select({ active: accounts.active }).from(accounts).where(eq(accounts.patientId, patient.id)),
     db.select({ id: decisions.id, createdAt: decisions.createdAt, pump: decisions.pump, reason: decisions.reason })
       .from(decisions).where(eq(decisions.patientId, patient.id)).orderBy(desc(decisions.createdAt)),
   ]);
+  const events = activeHistory(allEvents,patient.episode);
+  const active = new Set(events);
+  const archived = allEvents.filter(e=>!active.has(e));
   const done = new Map(events.map((e) => [e.type, e]));
   const latest = history[0];
   const current = latest && isCurrent(latest, patient.revision);
@@ -79,7 +82,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="progress">התקדמות</h2>
           {next && (
-            <form action={markStep.bind(null, patient.id)}>
+            <form action={markStep.bind(null, patient.id,patient.episode)}>
               <input type="hidden" name="step" value={next.type} />
               <button className="btn btn-quiet">סימון כבוצע: {next.label}</button>
             </form>
@@ -103,7 +106,10 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         )}
       </section>
 
-      <Care id={patient.id} chosen={!!patient.chosenPump} events={events}/>
+      {archived.length>0 && <RecordDialog title="תקופות מעקב קודמות">
+        {archived.map((e,i)=><p key={i}>תקופה {e.episode+1} · {formatDayTime(e.at)} · {planLabel(e.type) ?? stepLabel(e.type)} · {e.detail} · {e.by}</p>)}
+      </RecordDialog>}
+      <Care key={patient.episode} episode={patient.episode} id={patient.id} chosen={!!patient.chosenPump} events={events}/>
       <SendPanel active={!!account?.active} patientId={patient.id} hasPhone={!!patient.phone} hasEmail={!!patient.email} />
 
       <section aria-labelledby="matches" className="grid gap-4">
@@ -116,6 +122,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             זו הצעה לשיחה, לא החלטה. הכללים ({RULES_VERSION}) עדיין לא אושרו.
           </p>
         </div>
+        {pregnancyConflict(c) && <p role="alert">{reconcilePregnancy}</p>}
         {latest ? (
           <>
             {!current && (
@@ -127,9 +134,9 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
                     <MatchCard key={m.pump.id} match={m} />
                   ))}
                 </ul>
-                <form action={reassess.bind(null, patient.id, patient.revision)}>
+                {!pregnancyConflict(c) && <form action={reassess.bind(null, patient.id, patient.revision)}>
                   <button className="btn btn-main">חישוב מחדש לפי הנתונים המעודכנים</button>
-                </form>
+                </form>}
               </div>
             )}
             {current && <Results staff guide={guide} report={latest.report} />}
@@ -183,12 +190,16 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           </p>
         )}
         <div className="no-print">
-          <ChooseForm
+          {patient.submittedAt && done.has("discussed") && !pregnancyConflict(c) &&
+            (current || (!latest && patient.questionnaireVersion===1)) ? <ChooseForm
+            key={`${patient.revision}|${latest?.id ?? "manual"}`}
+            legacy={!latest}
+            seen={{revision:patient.revision, episode:patient.episode,resultId:latest?.id ?? null,previousId:choices[0]?.id ?? null}}
             patientId={patient.id}
             options={matches.map((m) => ({ id: m.pump.id, name: m.pump.short }))}
             chosen={patient.chosenPump}
             reason={patient.chosenReason}
-          />
+          /> : <p>לבחירה נדרשים שאלון שהוגש, תיעוד שיחה ובדיקת הנתונים העדכניים.</p>}
         </div>
       </section>
 
@@ -221,7 +232,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           </p>
           <RecordDialog key={patient.revision} title="עריכה">
             <div className="pt-4">
-              <ClinicalForm patientId={patient.id} value={c} />
+              <ClinicalForm revision={patient.revision} patientId={patient.id} value={c} />
             </div>
           </RecordDialog>
         </section>

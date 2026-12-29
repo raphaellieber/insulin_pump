@@ -5,6 +5,26 @@ import { labelCandidates, parseMeal } from "./meal-input";
 import { achieved, digit, go, meter, miniPress, route, validCarbs, type Key, type Instrument } from "./instrument";
 import { PUMPS } from "./pumps";
 
+test("a conjunction introducing a new food does not add a whole portion", () => {
+  for (const input of ["כוס אורז וחצי פיתה", "כוס אורז, וחצי פיתה", "כוס אורז, חצי פיתה"]) {
+    const parts = parseMeal(input);
+    expect(parts.map(p => p.item && describe(p.item).grams)).toEqual([158, 50]);
+    expect(carbs(parts[1]!.item!)).toBeCloseTo(25.1);
+  }
+  expect(parseMeal("כוס וחצי אורז")[0]?.item?.amount).toBe(1.5);
+  expect(parseMeal("שתי פרוסות לחם וחצי כוס אורז")[1]?.item?.amount).toBe(.5);
+});
+
+test("preparation constrains matches and ambiguous food needs a new selection", () => {
+  for (const [text,id] of [["אורז לבן לא מבושל",2730],["אורז מלא לא מבושל",2726],["אורז לבן מבושל",2721]] as const)
+    expect(parseMeal("100 גרם " + text)[0]?.item).toMatchObject({id, amount:100, unit:""});
+  expect(parseMeal("100 גרם פסטה לא מבושלת")[0]?.item).toBeUndefined();
+  expect(parseMeal("אורז לא מבושל")[0]?.item).toBeUndefined();
+  expect(labelCandidates("Total Carbohydrate 30g 11%")).toEqual([30]);
+  expect(labelCandidates("פחמימות %11 30 גרם")).toEqual([30]);
+  expect(labelCandidates("פחמימות 9.5 % 23,4")).toEqual([23.4]);
+});
+
 test("Hebrew quantities preserve units, fractional servings, decimal commas and unknown foods", () => {
   const parts = parseMeal("חצי כוס אורז, 2,5 פרוסות לחם מלא, 120 גרם פסטה וקרמבולה");
   expect(parts.map(part => part.item && describe(part.item).grams)).toEqual([79, 80, 120, undefined]);

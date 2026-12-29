@@ -5,7 +5,7 @@ import Link from "next/link";
 import plates from "./images/meals.webp";
 import { Assist, blankLabel, type Method } from "./assist";
 import { RecipeEditor } from "./recipe";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { carbs, categories, describe, display, readMeals, searchFoods, serving, storageKey, total,
   type Item, type Meal, type Ingredient, type Recipe } from "@/lib/carbs";
@@ -17,10 +17,15 @@ type Panel = { mode: "portion"; item: Ingredient; index?: number } | { mode: "sa
 
 function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const opener = document.activeElement;
     const dialog = ref.current!;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      else document.querySelector<HTMLInputElement>("#foods input")?.focus();
+    };
   }, []);
   return (
     <dialog ref={ref} aria-labelledby="modal-heading" className={s.dialog} onCancel={close}>

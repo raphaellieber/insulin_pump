@@ -16,7 +16,7 @@
     "check": "npm run typecheck && npm test && npm run build",
     "db:generate": "drizzle-kit generate",
     "db:reset": "node scripts/reset-db.mjs",
-    "vercel-build": "tsx scripts/setup-db.ts && next build",
+    "vercel-build": "next build && tsx scripts/setup-db.ts",
     "db:rehearse": "tsx scripts/rehearse-migration.ts",
     "audio:index": "tsx scripts/index-audio.ts",
     "narration": "tsx scripts/make-narration.ts",
@@ -27,6 +27,7 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource-variable/rubik": "^5.3.1",
+    "@next/env": "16.5.3",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/heb": "^1.0.0",
     "drizzle-orm": "^0.45.4",

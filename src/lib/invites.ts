@@ -2,7 +2,8 @@ import { openPilot } from "@/lib/pilot";
 import "server-only";
 import { cookies } from "next/headers";
 import { and, eq, gt, lt, isNotNull, sql } from "drizzle-orm";
-import { getDb } from "./db/client";
+import { writeRecord } from "./db/safe";
+import { type Db, getDb } from "./db/client";
 import { recordFirstStep } from "./patients";
 import { accounts, invites, patientSessions, patients } from "./db/schema";
 import { hashPassword, verifyPassword, hashToken, newToken } from "./crypto";
@@ -26,40 +27,37 @@ function siteUrl() {
 }
 
 // Staff scope is checked by the caller. Reissuing invalidates every prior token and session.
-export async function changeAccess(patientId: string, channel?: "qr" | "sms" | "email") {
+export async function changeAccess(tx: Db, patientId: string, channel?: "qr" | "sms" | "email") {
   const token = newToken();
-  const db = await getDb();
-  const username = await db.transaction(async (tx) => {
-    const [account] = await tx
-      .insert(accounts)
-      .values({
-        patientId,
-        username: "p-" + crypto.randomUUID().replaceAll("-", "").slice(0, 12),
-      })
-      .onConflictDoUpdate({
-        target: accounts.patientId,
-        set: {
-          active: false,
-          passwordHash: null,
-          generation: sql`${accounts.generation} + 1`,
-          failures: 0,
-          lockedUntil: null,
-        },
-      })
-      .returning({ username: accounts.username });
-    await tx.delete(patientSessions).where(eq(patientSessions.patientId, patientId));
-    await tx.delete(invites).where(eq(invites.patientId, patientId));
-    if (channel)
-      await tx.insert(invites).values({
-        patientId,
-        channel,
-        tokenHash: hashToken(token),
-        purpose: "activate",
-        expiresAt: new Date(Date.now() + HOUR),
-      });
-    return account!.username;
-  });
-  return { username, url: siteUrl() + "/p/" + token };
+  const url = siteUrl() + "/p/" + token;
+  const [account] = await tx
+    .insert(accounts)
+    .values({
+      patientId,
+      username: "p-" + crypto.randomUUID().replaceAll("-", "").slice(0, 12),
+    })
+    .onConflictDoUpdate({
+      target: accounts.patientId,
+      set: {
+        active: false,
+        passwordHash: null,
+        generation: sql`${accounts.generation} + 1`,
+        failures: 0,
+        lockedUntil: null,
+      },
+    })
+    .returning({ username: accounts.username });
+  await tx.delete(patientSessions).where(eq(patientSessions.patientId, patientId));
+  await tx.delete(invites).where(eq(invites.patientId, patientId));
+  if (channel)
+    await tx.insert(invites).values({
+      patientId,
+      channel,
+      tokenHash: hashToken(token),
+      purpose: "activate",
+      expiresAt: new Date(Date.now() + HOUR),
+    });
+  return { username: account!.username, url };
 }
 
 export async function findInvite(token: string) {
@@ -73,7 +71,7 @@ export async function activate(token: string, username: string, password: string
   if (!invite) return false;
   const passwordHash = await hashPassword(password);
   const db = await getDb();
-  return db.transaction(async (tx) => {
+  return writeRecord(db, "access", async (tx) => {
     const [account] = await tx.select().from(accounts).where(eq(accounts.patientId, invite.patientId)).for("update");
     if (account?.username !== username) {
       await tx
@@ -102,7 +100,7 @@ export async function patientLogin(username: string, password: string) {
   if (!a?.active || (a.lockedUntil && a.lockedUntil > new Date())) return false;
   const token = newToken();
   const expiresAt = new Date(Date.now() + 12 * HOUR);
-  const ok = await db.transaction(async (tx) => {
+  const ok = await writeRecord(db, "access", async (tx) => {
     const [locked] = await tx
       .select()
       .from(accounts)
@@ -112,7 +110,10 @@ export async function patientLogin(username: string, password: string) {
     const failures = correct ? 0 : locked.failures + 1;
     await tx
       .update(accounts)
-      .set({ failures: failures >= 5 ? 0 : failures, lockedUntil: failures >= 5 ? new Date(Date.now() + HOUR / 4) : null })
+      .set({
+        failures: failures >= 5 ? 0 : failures,
+        lockedUntil: failures >= 5 ? new Date(Date.now() + HOUR / 4) : null,
+      })
       .where(eq(accounts.patientId, a.patientId));
     if (!correct) return false;
     await tx
@@ -158,6 +159,9 @@ export async function currentPatient() {
 export async function closePatientSession() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
-  if (token) await (await getDb()).delete(patientSessions).where(eq(patientSessions.tokenHash, hashToken(token)));
+  if (token)
+    await writeRecord(await getDb(), "access", async (tx) => {
+      await tx.delete(patientSessions).where(eq(patientSessions.tokenHash, hashToken(token)));
+    });
   jar.delete(COOKIE);
 }

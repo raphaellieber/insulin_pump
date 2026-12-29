@@ -30,13 +30,13 @@ function parsePart(text: string): Suggestion {
   }
   let measure: string | undefined;
   if (Object.hasOwn(units, words[0] ?? "")) measure = units[words.shift()!];
-  if (words[0] === "וחצי") { words.shift(); amount = (amount ?? 1) + 0.5; }
+  if (words[0] === "וחצי") { words.shift(); amount = (amount ?? (measure === undefined ? 0 : 1)) + 0.5; }
   const size = words.find(w => /^(קטנ|בינוני|גדול|דק|עב|שטוח|גדוש)(ה|ים|ות|ת)?$/.test(w));
   const food = words.filter(w => w !== size).join(" ");
   if (!food) return { text };
   const alias = aliases.get(food);
   const choices = searchFoods(food, "");
-  const match = alias ? catalog.get(alias) : choices.find(f => f.name === food) ?? choices[0];
+  const match = alias ? catalog.get(alias) : choices.find(f => f.name === food) ?? (choices.length === 1 ? choices[0] : undefined);
   if (!match) return { text };
   const portion = match.portions.find(p => (!measure || p.label.startsWith(measure)) &&
     (!size || p.label.includes(size.replace(/(ים|ות|ה|ת)$/, ""))));
@@ -52,7 +52,7 @@ function parsePart(text: string): Suggestion {
 // Dictation often omits commas. Only split when both parts match food entries.
 function parsePhrase(text: string): Suggestion[] {
   const full = parsePart(text);
-  if (full.item) return [full];
+  if (full.item || /(?:^|\s)(?:לא\s+)?(?:מבושל|יבש)/.test(text)) return [full];
   const words = text.split(/\s+/);
   for (let i = Math.min(words.length - 1, 8); i > 0; i--) {
     const first = parsePart(words.slice(0, i).join(" "));
@@ -65,6 +65,8 @@ function parsePhrase(text: string): Suggestion[] {
 
 export function parseMeal(text: string): Suggestion[] {
   return text.trim().replace(/\s+/g, " ").replace(/[.!?]$/, "")
+    .replace(/(\S+)\s+וחצי(?=\s)/g, (all, word: string) =>
+      Object.hasOwn(units, word) || numbers.has(word) || Number.isFinite(decimal(word)) ? all : word + ", חצי")
     .split(/[,،](?!\d)|[+;]|\s+ו(?!חצי)(?=[א-ת0-9])|\s+עם\s+/)
     .map(t => t.trim()).filter(Boolean).flatMap(parsePhrase);
 }
@@ -74,7 +76,7 @@ export function parseMeal(text: string): Suggestion[] {
 export function labelCandidates(text: string) {
   const rows = text.split("\n").filter(line =>
     /פחמימות|תומימחפ|carbohydrates?|carbs?\b/i.test(line) && !/סוכר|sugars?|net carbs?/i.test(line));
-  return Array.from(new Set(rows.flatMap(line => (line.match(/\d+(?:[.,]\d+)?/g) ?? []).map(decimal))
+  return Array.from(new Set(rows.flatMap(line => (line.replace(/\d+(?:[.,]\d+)?\s*[%٪]|[%٪]\s*\d+(?:[.,]\d+)?/g, " ").match(/\d+(?:[.,]\d+)?/g) ?? []).map(decimal))
     .filter(n => n >= 0 && n <= 100)));
 }
 

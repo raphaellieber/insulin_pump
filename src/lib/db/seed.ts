@@ -6,7 +6,7 @@ import { STEPS, stepIndex, type StepType } from "../progress";
 import { hashPassword } from "../crypto";
 
 /** Password of every invented staff account. A hosted demo can override it with DEMO_PASSWORD. */
-const DEMO_PASSWORD = "Rimon-Sharon-4827";
+export const DEMO_PASSWORD = "Rimon-Sharon-4827";
 
 const DAY = 86_400_000;
 
@@ -54,7 +54,7 @@ export async function seed(db: Db): Promise<void> {
 
   const passwordHash = await hashPassword(process.env.DEMO_PASSWORD || DEMO_PASSWORD);
   await db.transaction(async (tx) => {
-    const [region] = await tx.insert(t.regions).values({ name: "מחוז השרון (הדגמה)" }).returning();
+    const [region] = await tx.insert(t.regions).values({ demo: true, name: "מחוז השרון (הדגמה)" }).returning();
     const regionId = region!.id;
     const clinics = await tx.insert(t.clinics).values([
       { regionId, name: "מרפאת רימון", phone: "09-0000001" },
@@ -86,7 +86,7 @@ export async function seed(db: Db): Promise<void> {
         chosenPump: p.chosen?.[0], chosenReason: p.chosen?.[1], createdAt: at(0),
       }).returning();
       await tx.insert(t.events).values(
-        STEPS.slice(0, last + 1).map((s, i) => ({ patientId: row!.id, type: s.type, at: at(i), staffId: staff[p.by]!.id })),
+        STEPS.slice(0, last + 1).map((s, i) => ({ patientId: row!.id, detail: s.type==="chosen" ? p.chosen?.[0] : undefined, type: s.type, at: at(i), staffId: staff[p.by]!.id })),
       );
     }
   });

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ClinicalFacts } from "./clinical";
-import { ageOn } from "./clinical";
+import { ageOn, clinicalSchema } from "./clinical";
 import { RULES, matchPumps } from "./matching";
 import type { Answers } from "./questions";
 import { cleanAnswer } from "./questions";
-import { attention, currentStep, nextManualStep, trialDaysLeft } from "./progress";
+import { currentStep, nextManualStep, trialDaysLeft } from "./progress";
 
 const today = new Date("2026-12-22T10:00:00Z");
 const adult: ClinicalFacts = { diabetesType: "type1", dailyUnits: 40, weightKg: 70, rapidInsulin6m: true, cgmEntitlement: true, diabetesRecommendation: true, pregnancy: "no", criteria: ["hba1c"] };
@@ -41,6 +41,16 @@ describe("eligibility", () => {
 });
 
 describe("pregnancy", () => {
+  it("requires reconciliation before counting a conflicting criterion, including on old records", () => {
+    const input = { ...adult, criteria: ["pregnancy"] };
+    expect(clinicalSchema.safeParse(input).success).toBe(false);
+    expect(clinicalSchema.safeParse({ ...input, pregnancy: "planning" }).success).toBe(true);
+    const r = run({ criteria: ["pregnancy"] });
+    for (const m of r.list) {
+      expect(m.level).toBe("check");
+      expect(r.rules(m.pump.id)).toEqual(expect.arrayContaining(["criterion", "pregnancy"]));
+    }
+  });
   it("holds uncertain pregnancy indications for the team and excludes contraindicated automation", () => {
     const r = run({ pregnancy: "pregnant" });
     expect(r.of("omnipod-5").level).toBe("blocked");
@@ -118,9 +128,8 @@ describe("small helpers", () => {
   it("finds the furthest step and what needs attention", () => {
     const ago = (d: number) => new Date(today.getTime() - d * 86_400_000);
     expect(currentStep(["created", "submitted", "sent"])).toBe("submitted");
-    expect(attention([{ type: "created", at: ago(9) }, { type: "sent", at: ago(6) }], today)).toBe("stale");
-    expect(attention([{ type: "created", at: ago(9) }, { type: "sent", at: ago(1) }], today)).toBeNull();
     expect(trialDaysLeft(ago(10), today)).toBe(20);
+    expect(trialDaysLeft(new Date("2026-07-01T22:00Z"), new Date("2026-07-26T21:00Z"))).toBe(5);
     expect(trialDaysLeft(ago(31), today)).toBeNull();
   });
 });

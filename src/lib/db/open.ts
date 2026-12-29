@@ -3,13 +3,21 @@ import { mkdirSync } from "node:fs";
 import type { PoolConfig } from "pg";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
+import { deploymentTarget } from "../../../scripts/deployment.mjs";
+import { allowSeed, assertDataset } from "./isolation";
+import { installRuntimeRole, verifyRuntimeRole } from "./runtime-role";
 import { seed } from "./seed";
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 const migrationsFolder = path.join(process.cwd(), "drizzle");
 
-export const databaseUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+export const databaseUrl = () => {
+  const main = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+  if (process.env.VERCEL_ENV !== "preview") return main;
+  if (main || process.env.MIGRATION_DATABASE_URL) throw Error("Preview requires isolated database variables");
+  return process.env.PREVIEW_DATABASE_URL || "";
+};
 
 // Use the platform trust store or the project's Supabase root certificate.
 export function poolConfig(connectionString: string): PoolConfig {
@@ -20,21 +28,48 @@ export function poolConfig(connectionString: string): PoolConfig {
   return { connectionString: url.toString(), max: 5, ssl: { rejectUnauthorized: true, ...(ca && { ca }) } };
 }
 
-/** A hosted database is prepared once per deployment by scripts/setup-db.ts, not on each request. */
-export async function openDb(options: { prepare?: boolean } = {}): Promise<Db> {
-  const url = databaseUrl();
+/** Hosted migrations always use a separate identity after a successful build. */
+export async function openDb(
+  options: { prepare?: boolean; grantRuntime?: boolean; seedDemo?: boolean } = {},
+): Promise<Db> {
+  const mode = deploymentTarget(process.env);
+  const runtime = databaseUrl();
+  const migration =
+    process.env.VERCEL_ENV === "preview"
+      ? process.env.PREVIEW_MIGRATION_DATABASE_URL
+      : process.env.MIGRATION_DATABASE_URL;
+  const url = options.prepare ? migration : runtime;
+  if (
+    options.prepare &&
+    (!url ||
+      !runtime ||
+      new URL(url).username === new URL(runtime).username ||
+      new URL(url).pathname !== new URL(runtime).pathname)
+  )
+    throw Error("A separate MIGRATION_DATABASE_URL is required");
+  if (process.env.VERCEL_ENV === "preview" && url && process.env.ISOLATED_PREVIEW !== "1")
+    throw Error("Preview requires an isolated database");
   if (url) {
     const { Pool } = await import("pg");
     const { drizzle } = await import("drizzle-orm/node-postgres");
-    const db = drizzle(new Pool(poolConfig(url)), { schema });
-    if (options.prepare) {
-      const { migrate } = await import("drizzle-orm/node-postgres/migrator");
-      await migrate(db, { migrationsFolder });
-      await seed(db);
+    const pool = new Pool(poolConfig(url));
+    const db = drizzle(pool, { schema });
+    try {
+      if (options.prepare) {
+        const { migrate } = await import("drizzle-orm/node-postgres/migrator");
+        await migrate(db, { migrationsFolder });
+      } else await verifyRuntimeRole(pool);
+      await assertDataset(db, mode);
+      if (options.prepare && options.grantRuntime) await installRuntimeRole(pool);
+      if (options.prepare && options.seedDemo && allowSeed(process.env, true)) await seed(db);
+      return db;
+    } catch {
+      await pool.end();
+      throw Error("Hosted database rejected. Check deployment class, schema and role permissions.");
     }
-    return db;
   }
-  if (process.env.VERCEL) throw new Error("DATABASE_URL is not set: connect a PostgreSQL database to the Vercel project.");
+  if (process.env.VERCEL)
+    throw new Error("DATABASE_URL is not set: connect a PostgreSQL database to the Vercel project.");
 
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
@@ -43,6 +78,7 @@ export async function openDb(options: { prepare?: boolean } = {}): Promise<Db> {
   mkdirSync(dir, { recursive: true });
   const db = drizzle(new PGlite(path.join(dir, "pg")), { schema });
   await migrate(db, { migrationsFolder });
-  await seed(db);
+  await assertDataset(db, mode);
+  if (allowSeed(process.env, false)) await seed(db);
   return db;
 }

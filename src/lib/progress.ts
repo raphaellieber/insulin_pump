@@ -1,3 +1,5 @@
+import { clinicDate } from "./dates";
+
 /** Steps a patient goes through, in order. The first five are recorded by the site itself. */
 export const STEPS = [
   { type: "created", label: "התיק נפתח" },
@@ -14,12 +16,23 @@ export const STEPS = [
 
 export type StepType = (typeof STEPS)[number]["type"];
 
+const shared = new Set(["created", "sent", "opened", "started", "submitted", "discussed", "review"]);
+export function activeHistory<T extends { episode: number; type: string }>(history: T[], episode: number) {
+  return history.filter((e) => shared.has(e.type) || e.episode === episode);
+}
+
 export function nextManualStep(done: ReadonlySet<string> | ReadonlyMap<string, unknown>) {
-  return STEPS.find((step, i) => "manual" in step && !done.has(step.type) && done.has(STEPS[i - 1]!.type));
+  if (!done.has("submitted")) return;
+  if (!done.has("discussed")) return STEPS[5];
+  if (!done.has("chosen")) return;
+  if (!done.has("ordered")) return STEPS[7];
+  if (!done.has("connected")) return STEPS[8];
+  if (!done.has("day30")) return STEPS[9];
 }
 
 export const stepIndex = (type: string) => STEPS.findIndex((s) => s.type === type);
-export const stepLabel = (type: string) => type==="review" ? "בדיקה חוזרת" : STEPS[stepIndex(type)]?.label ?? type;
+export const stepLabel = (type: string) =>
+  type === "review" ? "בדיקה חוזרת" : (STEPS[stepIndex(type)]?.label ?? type);
 
 /** The furthest step reached, whatever order the steps were recorded in. */
 export function currentStep(types: string[]): StepType {
@@ -33,24 +46,6 @@ export const TRIAL_DAYS = 30;
 /** Days left to return the pump under the 30-day trial, or null when it does not apply. */
 export function trialDaysLeft(connectedAt: Date | undefined, now = new Date()): number | null {
   if (!connectedAt) return null;
-  const left = TRIAL_DAYS - Math.floor((now.getTime() - connectedAt.getTime()) / DAY);
+  const left = TRIAL_DAYS - (Date.parse(clinicDate(now)) - Date.parse(clinicDate(connectedAt))) / DAY;
   return left >= 0 ? left : null;
-}
-
-export type Attention = "submitted" | "stale" | "trial" | null;
-
-/** What a staff member should act on now. `events` are in time order. */
-export function attention(events: { type: string; at: Date }[], now = new Date()): Attention {
-  const step = currentStep(events.map((e) => e.type));
-  const last = (type: string) => events.findLast((e) => e.type === type)?.at;
-  if (step === "submitted") return "submitted";
-  if (step === "sent" || step === "opened" || step === "started") {
-    const latest = events.at(-1)?.at;
-    return latest && now.getTime() - latest.getTime() > 4 * DAY ? "stale" : null;
-  }
-  if (step === "connected") {
-    const connected = last("connected");
-    return connected && now.getTime() - connected.getTime() > 21 * DAY ? "trial" : null;
-  }
-  return null;
 }

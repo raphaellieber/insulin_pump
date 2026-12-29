@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
+import { writeRecord } from "@/lib/db/safe";
 import { getDb } from "@/lib/db/client";
 import { events, outbox, patients, results, staff } from "@/lib/db/schema";
 import { closePatientSession, currentPatient } from "@/lib/invites";
@@ -15,7 +16,7 @@ export async function saveAnswer(owner: string, revision: number, id: string, va
   const previous = patient.questionnaireVersion === 1 ? {} : patient.answers;
   if (!visibleQuestions(previous).some((q) => q.id === id)) return { ok: false };
   const db = await getDb();
-  return db.transaction(async (tx) => {
+  return writeRecord(db,"questionnaire", async (tx) => {
     const [saved] = await tx
       .update(patients)
       .set({
@@ -53,8 +54,7 @@ export async function submitAnswers(
   }
   const db = await getDb();
   const patientId = patient.id;
-  const saved = await db
-    .transaction(async (tx) => {
+  const saved = await writeRecord(db,"questionnaire", async (tx) => {
       const now = new Date();
       const [row] = await tx
         .update(patients)

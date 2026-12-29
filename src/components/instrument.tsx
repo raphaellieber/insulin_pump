@@ -398,6 +398,11 @@ function Mini({ state: s, update, hint }: Props) {
       role="group"
       aria-label="כפתורי המשאבה"
       onKeyDown={(e) => {
+        if (s.live && e.shiftKey && (e.key==="G" || e.key==="Escape")) {
+          e.preventDefault();
+          if (!e.repeat) update(s.screen==="asleep" ? miniPress(s,"graph") : miniHold(s,e.key==="G" ? "graph" : "back"));
+          return;
+        }
         const key = mapping[e.key];
         if (key) {
           e.preventDefault();
@@ -405,6 +410,12 @@ function Mini({ state: s, update, hint }: Props) {
         }
       }}
     >
+      {s.live && <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:z-50 focus-within:bg-white">
+        <button type="button" aria-keyshortcuts="Shift+G" onClick={()=>update(s.screen==="asleep" ? miniPress(s,"graph") : miniHold(s,"graph"))}>
+          {s.screen==="asleep" ? "הפעלת מסך המשאבה" : "כיבוי מסך המשאבה"}
+        </button>
+        <button type="button" aria-keyshortcuts="Shift+Escape" onClick={()=>update(miniHold(s,"back"))}>חזרה למסך הבית של המשאבה</button>
+      </div>}
       <div className="mini-neck" />
       {s.unread > 0 && <i className="mini-light" aria-hidden="true" />}
       <div

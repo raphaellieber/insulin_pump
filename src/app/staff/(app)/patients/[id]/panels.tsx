@@ -1,7 +1,14 @@
 "use client";
-import { useActionState, useState, useTransition } from "react";
-import { choosePump, disablePatient, sendLink, updateClinical, type Sent } from "@/app/staff/actions";
-import type { ClinicalFacts } from "@/lib/clinical";
+import { startTransition, useActionState, useState, useTransition } from "react";
+import {
+  choosePump,
+  disablePatient,
+  sendLink,
+  updateClinical,
+  type DecisionContext,
+  type Sent,
+} from "@/app/staff/actions";
+import { CRITERIA, PREGNANCY, DIABETES_TYPES, type ClinicalFacts } from "@/lib/clinical";
 import { ChoiceGroup } from "../../choices";
 import { ClinicalFields } from "../../clinical-fields";
 
@@ -19,7 +26,10 @@ export function SendPanel({
   const [sent, setSent] = useState<Sent | null>(null);
   const [pending, start] = useTransition();
   const send = (channel: "qr" | "sms" | "email") => {
-    if ((sent || active) && !window.confirm("להנפיק קישור חדש? הסיסמה והקישור הקודמים יבוטלו וכל החיבורים לחשבון ייסגרו."))
+    if (
+      (sent || active) &&
+      !window.confirm("להנפיק קישור חדש? הסיסמה והקישור הקודמים יבוטלו וכל החיבורים לחשבון ייסגרו.")
+    )
       return;
     start(async () => setSent(await sendLink(patientId, channel)));
   };
@@ -28,8 +38,8 @@ export function SendPanel({
       <div>
         <h2 id="send">גישה לחשבון המטופל</h2>
         <p className="text-soft">
-          {active ? "החשבון פעיל. " : ""}אחרי אימות הזהות, מסרו את שם המשתמש בנפרד מהקישור. הקישור חד־פעמי ותקף לשעה. קישור חדש
-          מאפס את הסיסמה ומנתק את החשבון.
+          {active ? "החשבון פעיל. " : ""}אחרי אימות הזהות, מסרו את שם המשתמש בנפרד מהקישור. הקישור חד־פעמי ותקף לשעה.
+          קישור חדש מאפס את הסיסמה ומנתק את החשבון.
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -48,8 +58,8 @@ export function SendPanel({
           onClick={() => {
             if (window.confirm("לבטל את הגישה ולנתק את החשבון?"))
               start(async () => {
-                await disablePatient(patientId);
-                setSent(null);
+                const saved = await disablePatient(patientId);
+                setSent(saved ? null : { error: "ביטול הגישה לא אושר. בדקו שוב את מצב החשבון." });
               });
           }}
         >
@@ -87,12 +97,45 @@ export function SendPanel({
   );
 }
 
-export function ClinicalForm({ patientId, value }: { patientId: string; value: ClinicalFacts }) {
-  const [state, action, pending] = useActionState(updateClinical.bind(null, patientId), null);
+export function ClinicalForm({
+  patientId,
+  revision,
+  value,
+}: {
+  patientId: string;
+  revision: number;
+  value: ClinicalFacts;
+}) {
+  const [state, action, pending] = useActionState(updateClinical.bind(null, patientId, revision), null);
   return (
-    <form action={action} key={JSON.stringify(value)} className="grid gap-4">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      key={JSON.stringify(value)}
+      className="grid gap-4"
+    >
       <ClinicalFields value={value} />
-      <Result state={state} />
+      {state && typeof state === "object" ? (
+        <div role="alert" className="panel">
+          <strong>התיק השתנה. העריכה שלכם נשארה בטופס ולא נשמרה. השוו ורעננו לפני עריכה נוספת.</strong>
+          <p>
+            בתיק כעת · {DIABETES_TYPES[state.current.diabetesType]} · {PREGNANCY[state.current.pregnancy]}
+            {" · "}
+            {state.current.dailyUnits ?? "—"} יחידות ביום · {state.current.weightKg ?? "—"} ק״ג
+          </p>
+          <p>
+            אינסולין קצר טווח {state.current.rapidInsulin6m ? "כן" : "לא אושר"} · זכאות לניטור{" "}
+            {state.current.cgmEntitlement ? "כן" : "לא אושרה"}
+            {" · "}המלצת מומחה {state.current.diabetesRecommendation ? "כן" : "לא אושרה"}
+          </p>
+          <p>תנאים שסומנו · {state.current.criteria.map((k) => CRITERIA[k]).join(", ") || "אין"}</p>
+        </div>
+      ) : (
+        <Result state={state} />
+      )}
       <button className="btn btn-main justify-self-start" disabled={pending}>
         {pending ? "שומרים…" : "שמירה"}
       </button>
@@ -101,19 +144,31 @@ export function ClinicalForm({ patientId, value }: { patientId: string; value: C
 }
 
 export function ChooseForm({
+  seen,
+  legacy,
   patientId,
   options,
   chosen,
   reason,
 }: {
   patientId: string;
+  seen: DecisionContext;
+  legacy: boolean;
   options: { id: string; name: string }[];
   chosen: string | null;
   reason: string | null;
 }) {
-  const [state, action, pending] = useActionState(choosePump.bind(null, patientId), null);
+  const [state, action, pending] = useActionState(choosePump.bind(null, patientId, seen), null);
   return (
-    <form action={action} key={`${chosen}|${reason}`} className="grid gap-4">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      key={`${chosen}|${reason}`}
+      className="grid gap-4"
+    >
       <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
         <ChoiceGroup label="משאבה" name="pump" options={options} value={chosen ?? ""} required />
         <label className="field">
@@ -121,6 +176,17 @@ export function ChooseForm({
           <input name="reason" maxLength={500} defaultValue={reason ?? ""} />
         </label>
       </div>
+      {legacy && (
+        <label>
+          <input type="checkbox" name="legacy" required /> בדקתי ידנית את השאלון הישן ללא דוח ותיעדתי את הנימוק
+        </label>
+      )}
+      {chosen && (
+        <label>
+          <input type="checkbox" name="switch" /> במעבר לדגם אחר יש לפתוח תקופת מעקב חדשה. תיקון הנימוק באותו דגם שומר
+          את המעקב.
+        </label>
+      )}
       <Result state={state} />
       <button className="btn btn-main justify-self-start" disabled={pending}>
         {pending ? "שומרים…" : chosen ? "עדכון הבחירה" : "שמירת הבחירה"}

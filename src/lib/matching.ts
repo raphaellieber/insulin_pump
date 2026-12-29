@@ -1,5 +1,5 @@
 import { systems } from "./systems";
-import { ageOn, type ClinicalFacts } from "./clinical";
+import { ageOn, pregnancyConflict, reconcilePregnancy, type ClinicalFacts } from "./clinical";
 import type { Answers } from "./questions";
 import { PUMPS, SENSOR_PAIRING } from "./pumps";
 import type { Pump } from "./pump-types";
@@ -12,7 +12,7 @@ import type { Pump } from "./pump-types";
  * check   staff must settle something before choosing it
  * plus / minus   qualitative trade-offs, kept separate from eligibility and clinical checks.
  */
-export const RULES_VERSION = "טיוטה 5";
+export const RULES_VERSION = "טיוטה 6";
 
 type Kind = "block" | "check" | "plus" | "minus";
 export type Finding = { rule: string; kind: Kind; text: string; weight: number };
@@ -67,7 +67,7 @@ export const RULES: Rule[] = [
     describe: "סוכרת סוג 1: צריך לעמוד לפחות באחד מתנאי הזכאות שמכבי מפרסמת.",
     evaluate: ({ clinical }) =>
       clinical.diabetesType === "type1" &&
-      !clinical.criteria.some((c) => c !== "resistance") && { kind: "check", text: "לא סומן אף תנאי זכאות למשאבה" },
+      !clinical.criteria.some((c) => c !== "resistance" && !(c === "pregnancy" && pregnancyConflict(clinical))) && { kind: "check", text: "לא סומן אף תנאי זכאות למשאבה" },
   },
   {
     id: "adult-rapid",
@@ -147,6 +147,7 @@ export const RULES: Rule[] = [
     describe:
       "היריון, לפי חומרי היצרן לישראל: לפני בחירה נדרש אימות של ההתוויה, החיישן והגרסה גם אם היצרן מציין שימוש בהיריון. מערכת שלא נבדקה בהיריון מסומנת לבירור. שילוב של משאבה וחיישן שאחד מהם נושא אזהרת יצרן מפני שימוש בהיריון נפסל אם יש היריון, ומסומן לבירור אם מתוכנן היריון.",
     evaluate: ({ clinical }, p) => {
+      if (pregnancyConflict(clinical)) return { kind: "check", text: reconcilePregnancy };
       if (clinical.pregnancy === "no") return null;
       if (p.pregnancyLabel === "sensor-warning")
         return {

@@ -1,6 +1,6 @@
 # Hebrew pump pilot · 27 December 2026
 
-The [decision and practice guide](decision-journey.md) supersedes the scoring, ranking, public questionnaire and visit summary descriptions below. This document records the earlier release.
+The [decision and practice guide](decision-journey.md) supersedes the scoring, ranking, public questionnaire and visit summary descriptions below. This document records the earlier release. For current deployment settings and account isolation use the [deployment guide](engineering-remediation.md).
 
 For fictional records only. This release implements the three journeys in the [plan](implementation-plan.md). The clinical material, preference weights and eligibility logic are drafts. There is no authorization for treatment use. The [register](feedback-register.md) preserves the requests and unresolved questions.
 

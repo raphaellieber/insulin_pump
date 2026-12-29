@@ -18,6 +18,10 @@ export const PREGNANCY = { no: "לא רלוונטי", planning: "היריון מ
 const optionalNumber = (min: number, max: number) =>
   z.preprocess((v) => (v === "" || v == null ? null : Number(v)), z.number().min(min).max(max).nullable());
 
+export const pregnancyConflict = (c: { pregnancy: string; criteria: string[] }) =>
+  c.criteria.includes("pregnancy") && c.pregnancy !== "planning" && c.pregnancy !== "pregnant";
+export const reconcilePregnancy = "יש סתירה בין מצב ההיריון לתנאי הזכאות. בדקו את שני השדות ועדכנו לפני המשך הבדיקה.";
+
 export const clinicalSchema = z.object({
   diabetesType: z.enum(["type1", "type2", "other"]),
   dailyUnits: optionalNumber(1, 400),
@@ -28,7 +32,7 @@ export const clinicalSchema = z.object({
   diabetesRecommendation: z.boolean().optional(),
   pregnancy: z.enum(["no", "planning", "pregnant"]),
   criteria: z.array(z.enum(["hypo", "dka", "hba1c", "unbalanced", "pregnancy", "resistance"])),
-});
+}).refine(c => !pregnancyConflict(c), { message: reconcilePregnancy, path: ["pregnancy"] });
 export type ClinicalFacts = z.infer<typeof clinicalSchema>;
 
 export function ageOn(birthDate: string, today = new Date()): number {

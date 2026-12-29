@@ -20,11 +20,16 @@ describe("clinical review register", () => {
   it("keeps current source checks separate from clinical authorization", () => {
     expect(
       rows
-        .filter((r) => r.route === "verified")
+        .filter((r) => r.route === "verified" || r.route === "editorial")
         .map((r) => r.id)
         .sort(),
     ).toEqual(Object.keys(checks).sort());
     for (const row of rows) {
+      if (row.route === "editorial") {
+        expect(row.id.startsWith("rule/")).toBe(true);
+        expect(row.revision).not.toBe(checks[row.id as keyof typeof checks]);
+      }
+      if (row.route === "verified") expect(row.revision).toBe(checks[row.id as keyof typeof checks]);
       expect(row.status).not.toBe("approved");
       expect(row.checkedOn).toBe(row.route === "verified" ? evidence.checkedOn : null);
     }
@@ -32,7 +37,7 @@ describe("clinical review register", () => {
 
   it("reopens unknown, edited, re-sourced and changed-rule claims", () => {
     const item = rows.find((r) => r.route === "verified" && !r.id.startsWith("rule/"))!;
-    const rule = rows.find((r) => r.route === "verified" && r.id.startsWith("rule/"))!;
+    const rule = rows.find((r) => r.id.startsWith("rule/") && Object.hasOwn(checks, r.id))!;
     expect(sourceCheck({ ...item, id: "unknown" }, rules).route).toBe("editorial");
     expect(sourceCheck({ ...item, text: item.text + "!" }, rules).route).toBe("editorial");
     expect(sourceCheck({ ...item, sources: [] }, rules).route).toBe("editorial");

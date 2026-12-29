@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { claims, state, signoff } from "./review-register";
-import { timeline, queueFor } from "./follow-up";
+import { timeline } from "./follow-up";
 import { preferences } from "./matching";
 import { PUMPS } from "./pumps";
 import { newRound, answer } from "./lab";
@@ -49,17 +49,8 @@ it("reopens review on changes and expiry and fails closed without approval", () 
   expect(new Set(all.map((c) => c.id)).size).toBe(all.length);
   expect(all.filter((c) => c.id.includes("/fact/"))).toHaveLength(PUMPS.length * 13);
 });
-it("separates decisions, unresolved issues and follow-up dates by clinic day", () => {
+it("computes follow-up dates by clinic day", () => {
   const at = new Date("2026-07-01T22:00Z");
   const history = (...types: string[]) => types.map((type) => ({ type, at }));
-  expect(queueFor(history("discussed", "plan-current"), false)).toEqual([]);
-  expect(queueFor(history("discussed", "plan-current", "plan-issue", "plan-clear"), false)).toEqual([]);
-  expect(queueFor(history("submitted", "plan-later", "plan-clarify"), false)).toEqual(["pending", "clarify"]);
-  expect(queueFor(history("discussed", "plan-later"), false)).toEqual(["pending"]);
-  expect(queueFor(history("plan-later", "chosen"), false)).toEqual([]);
-  expect(queueFor(history("plan-training", "plan-issue"), true)).toEqual(["review", "training", "issue"]);
-  expect(queueFor(history("plan-issue", "plan-clear"), false)).toEqual([]);
   expect(timeline(history("connected"), at)[0]).toMatchObject({ date: "2026-07-05", due: false });
-  expect(queueFor(history("connected", "visit-3"), false, new Date("2026-07-06"))).toEqual([]);
-  expect(queueFor(history("connected"), false, new Date("2026-07-29"))).toEqual(["due", "trial"]);
 });

@@ -2,9 +2,9 @@ import { plans, ratings, timeline, experiences, planLabel } from "@/lib/follow-u
 import { recordCare } from "../actions";
 import { formatDayTime } from "@/lib/dates";
 import type { patientHistory } from "@/lib/patients";
-type Props = { id: string; chosen: boolean; events: Awaited<ReturnType<typeof patientHistory>>["events"] };
-export function Care({ id, chosen, events }: Props) {
-  const save = recordCare.bind(null, id);
+type Props = { episode: number; id: string; chosen: boolean; events: Awaited<ReturnType<typeof patientHistory>>["events"] };
+export function Care({ episode, id, chosen, events }: Props) {
+  const save = recordCare.bind(null, id, episode);
   const slots = timeline(events);
   return (
     <section className="panel grid gap-4 no-print" aria-label="תוכנית ומעקב">

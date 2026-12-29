@@ -4,14 +4,13 @@ import type { ClinicalFacts } from "../clinical";
 import type { Round } from "../usability";
 
 /*
- * Row level security is on for every table and no policy grants access, so services that publish a
- * database over the web (Supabase does) show nothing. The site connects as the tables' owner, which
- * is not restricted by it; who sees what is decided in src/lib/patients.ts.
+ * RLS denies access by default. Hosted runtime grants belong only to the server identity.
+ * Application queries enforce the staff member's clinic scope.
  */
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
 const at = (name: string) => timestamp(name, { withTimezone: true });
 
-export const regions = pgTable("regions", { id: id(), name: text("name").notNull() }).enableRLS();
+export const regions = pgTable("regions", { id: id(), demo: boolean("demo").notNull().default(false), name: text("name").notNull() }).enableRLS();
 
 export const clinics = pgTable("clinics", {
   id: id(),
@@ -66,6 +65,7 @@ export const patients = pgTable(
     revision: integer("revision").notNull().default(0),
     previousDraft: jsonb("previous_draft").$type<Answers>(),
     submittedAt: at("submitted_at"),
+    episode: integer("episode").notNull().default(0),
     chosenPump: text("chosen_pump"),
     chosenReason: text("chosen_reason"),
     createdAt: at("created_at").notNull().defaultNow(),
@@ -118,6 +118,7 @@ export const results = pgTable("patient_results", {
 }, t => [index("results_patient").on(t.patientId, t.createdAt)]).enableRLS();
 
 export const decisions = pgTable("patient_decisions", {
+  episode: integer("episode").notNull().default(0),
   id: id(),
   patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
   resultId: text("result_id").references(() => results.id),
@@ -131,6 +132,7 @@ export const decisions = pgTable("patient_decisions", {
 export const events = pgTable(
   "events",
   {
+    episode: integer("episode").notNull().default(0),
     id: id(),
     patientId: text("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
     type: text("type").notNull(),
@@ -138,7 +140,7 @@ export const events = pgTable(
     staffId: text("staff_id").references(() => staff.id),
     at: at("at").notNull().defaultNow(),
   },
-  (t) => [index("events_patient").on(t.patientId)],
+  (t) => [index("events_patient").on(t.patientId), index("events_episode_type").on(t.patientId,t.episode,t.type,t.at)],
 ).enableRLS();
 
 /** Who looked at or changed which patient. Written by the server, never edited in the app. */

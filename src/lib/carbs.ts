@@ -12,11 +12,17 @@ function normalize(text: string) {
 }
 
 export function searchFoods(query: string, category: string) {
-  const tokens = normalize(query).split(/\s+/);
+  const text = normalize(query).replace(/(^|\s)לא\s+מבושל(?:ת|ים|ות)?(?=\s|$)/g, "$1יבש");
+  const tokens = text.split(/\s+/);
   return library.filter(food => {
     if (category && food.category !== category) return false;
     const words = normalize(food.name + " " + food.source);
-    return tokens.every(token => words.includes(token));
+    return tokens.every(token => {
+      // Preparation in a source description may mention the raw ingredients too.
+      if (/^(יבש|מבושל)(ה|ת|ים|ות)?$/.test(token))
+        return food.name.includes(token.startsWith("יבש") ? "יבש" : "מבושל");
+      return words.includes(token);
+    });
   });
 }
 

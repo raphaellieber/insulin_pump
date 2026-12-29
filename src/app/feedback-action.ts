@@ -1,5 +1,6 @@
 "use server";
 import { count, gt } from "drizzle-orm";
+import { logFailure } from "@/lib/db/safe";
 import { getDb } from "@/lib/db/client";
 import { feedback } from "@/lib/db/schema";
 import { MAX_LENGTH, pageLabel } from "@/lib/feedback";
@@ -19,8 +20,8 @@ export async function sendFeedback(page: string, _: FeedbackResult, form: FormDa
     if (today!.n >= DAILY_LIMIT) return { sent: false, error: "קיבלנו היום הרבה הערות, ולכן ההערה שלכם לא נשמרה. נסו שוב מחר." };
     await db.insert(feedback).values({ page: pageLabel(String(page)), text });
     return { sent: true };
-  } catch (error) {
-    console.error("feedback not saved", error);
+  } catch {
+    logFailure("feedback");
     return { sent: false, error: "לא הצלחנו לשמור את ההערה. נסו שוב בעוד רגע." };
   }
 }

@@ -28,7 +28,7 @@ Open the [calculator](https://insulinpump.vercel.app/carbs) or [photo exercises]
 - `npm run release:check` runs the build, unit tests, migration rehearsal and Edge tests, including staff exercises and the new journeys
 - `npm run clinical:review` lists unresolved reviews. Add `-- --require` to fail if any are pending
 - `npm run check`: types, rule tests and a production build
-- `npm run db:rehearse` tests the account upgrade in a disposable schema and rolls back
+- `npm run db:rehearse` replays the migration journal in a disposable schema and rolls back. Set `REHEARSAL_DATABASE_URL` to a disposable PostgreSQL instance to include the registry load check
 - `npm run feedback`: prints the comments pilot users left on the site
 - `npm run e2e`: walks through the whole process in Microsoft Edge (set `BROWSER=chrome` for Chrome), after a build
 
@@ -77,11 +77,8 @@ The shared clock adds a fictional sample every five simulated minutes. Choose 1Ã
 
 ## Online
 
-Set these on the host:
+Use the [deployment and regression guide](docs/engineering-remediation.md) before upgrading any hosted installation. The default public demo works without a database. Hosted accounts require explicit configuration, a separate migration identity and a restricted server login. Use a dedicated preview database for previews.
 
-- `DATABASE_URL`: a PostgreSQL database (`POSTGRES_URL` also works). The demo uses Neon, with its **pooled** address; on Supabase use the **Transaction pooler** address. Without it only the public pages work. The build applies migrations and adds the demo data to an empty database.
-- `DEMO_PASSWORD`: replaces the demo password. Read only when the demo data is first added.
-- `DEMO_DATA=off`: never adds demo data. Use this for any real database.
-- `APP_URL`: the public address used in links and QR codes, if it differs from the Vercel address.
+Clinical builds require `APP_MODE=clinical`, `DEMO_DATA=off`, a separate database and current approvals. **Clinical use remains on hold.** Switching flags cannot convert a demo database into a clinical one.
 
-SMS and email are previews only; nothing is sent.
+Set `APP_URL` to the public address for links and QR codes if it differs from the Vercel address. SMS and email are previews only.

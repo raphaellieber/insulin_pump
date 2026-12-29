@@ -6,7 +6,7 @@ export function ClinicalFields({ value }: { value?: ClinicalFacts }) {
     <div className="grid gap-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <ChoiceGroup label="סוג סוכרת" name="diabetesType" value={value?.diabetesType??"type1"} options={Object.entries(DIABETES_TYPES).map(([id,name])=>({id,name}))} required/>
-        <ChoiceGroup label="היריון" name="pregnancy" value={value?.pregnancy??"no"} options={Object.entries(PREGNANCY).map(([id,name])=>({id,name}))} required/>
+        <ChoiceGroup label="היריון" name="pregnancy" value={value?.pregnancy??""} options={Object.entries(PREGNANCY).map(([id,name])=>({id,name}))} required/>
         <label className="field"><span>מינון אינסולין יומי כולל (יחידות)</span><input name="dailyUnits" type="number" inputMode="decimal" min="1" max="400" step="any" defaultValue={value?.dailyUnits ?? ""} /></label>
         <label className="field"><span>משקל (ק״ג)</span><input name="weightKg" type="number" inputMode="decimal" min="5" max="350" step="any" defaultValue={value?.weightKg ?? ""} /></label>
       </div>

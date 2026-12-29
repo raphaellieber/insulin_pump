@@ -711,6 +711,12 @@ try {
       }
     }
     if (mini) {
+      const sleep = bench.getByRole("button",{name:"כיבוי מסך המשאבה",exact:true});
+      await sleep.focus();
+      await phone.keyboard.press("Enter");
+      check("780G keyboard sleep without timed keypress", await bench.locator(".mini-glass[data-screen=asleep]").isVisible());
+      check("780G wake action keeps focus", await bench.getByRole("button",{name:"הפעלת מסך המשאבה"}).evaluate(el=>el===document.activeElement));
+      await hit("select");
       await sequence("select", "up", "select");
       await bench.locator(".key-back").click({ delay: 1000 });
       await bench.locator(".key-graph").click({ delay: 2150 });
@@ -862,6 +868,7 @@ try {
   await birth(staff, "09", "05", "1990");
   await staff.fill("[name=dailyUnits]", "42");
   await staff.fill("[name=weightKg]", "66");
+  await staff.check("[name=pregnancy][value=no]");
   await staff.check("[name=rapidInsulin6m]");
   await staff.check("[name=cgmEntitlement]");
   await staff.check("[name=diabetesRecommendation]");
@@ -885,6 +892,7 @@ try {
   await phone.goto(preview);
   await phone.waitForURL("**/staff/login");
   check("a record preview requires staff authorization", true);
+  check("draft cannot advance to a pump order",await staff.locator("input[name=pump]").count()===0);
   await staff.click("text=הצגת קוד QR");
   const link = await staff.locator("a[href*='/p/']").getAttribute("href");
   check("a QR code appears", await staff.locator("img[alt*='QR']").isVisible());
@@ -913,6 +921,10 @@ try {
   await phone.click("main form button");
   await phone.waitForURL("**/questionnaire");
   await phone.click("button:has-text('מתחילים')");
+  const second = await staff.context().newPage();
+  await second.goto(file);
+  await second.locator('button:has-text("עריכה")').click();
+  await second.fill("[name=weightKg]", "89");
   const picks = ["low", "flexible", "flexible", "any", "android", "tubeless", "very", "skip", "skip", "any", "often", "g7", "open"];
   for (const [i, value] of picks.entries()) {
     await phone.waitForSelector(`text=שאלה ${i + 1} מתוך`);
@@ -927,6 +939,10 @@ try {
       (await input.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).checked).length)) === 1,
     );
     if (i === 1) {
+      await second.locator("form:has(input[name=dailyUnits]) button").click();
+      await second.locator('dialog [role=alert]').filter({hasText:"התיק השתנה"}).waitFor();
+      check("intervening questionnaire preserves staff draft",await second.inputValue("[name=weightKg]")==="89");
+      await second.close();
       await noOverflow(phone, "question");
       await phone.screenshot({ path: path.join(shots, "m-question.png") });
     }
@@ -1035,9 +1051,17 @@ try {
   await staff.keyboard.press("Escape");
   check("saving unchanged data keeps the report current", await staff.locator("section.result-list").isVisible());
   await staff.locator("button:has-text('עריכה')").click();
+  const stale = await staff.context().newPage();
+  await stale.goto(file);
+  await stale.locator('button:has-text("עריכה")').click();
+  await stale.fill("[name=weightKg]", "89");
   await staff.fill("[name=dailyUnits]", "43");
   await staff.locator("form:has(input[name=dailyUnits]) button").click();
   await staff.waitForSelector("text=חישוב מחדש לפי הנתונים המעודכנים");
+  await stale.locator("form:has(input[name=dailyUnits]) button").click();
+  await stale.locator('dialog [role=alert]').filter({hasText:"43"}).waitFor();
+  check("stale clinical overwrite rejected with entered value preserved",await stale.inputValue("[name=weightKg]")==="89");
+  await stale.close();
   await phone.reload();
   check("outdated result held", !(await phone.locator("section.result-list").count()));
   await staff.goto(BASE + "/staff");
@@ -1052,6 +1076,15 @@ try {
   await phone.reload();
   await phone.locator("section.result-list").waitFor();
   staff.once("dialog", (d) => d.accept());
+  await staff.check('[name=pump][value="tandem-tslim"]');
+  await staff.check('[name=switch]');
+  await staff.getByRole("button", { name: "עדכון הבחירה" }).click();
+  await staff.getByRole("button",{name:/סימון כבוצע: המשאבה הוזמנה/}).waitFor();
+  await staff.reload();
+  check("switch archives prior trial, visits and timestamps",
+    await staff.getByText("תקופות מעקב קודמות",{exact:true}).first().isVisible() &&
+    !(await staff.locator('[aria-labelledby=progress]').innerText()).includes("ימים שנשארו") &&
+    !(await staff.locator('section[aria-label="תוכנית ומעקב"] details').count()));
   await staff.click("text=ביטול גישה");
   await staff.waitForSelector("text=ביטול גישה לחשבון", { state: "attached" });
   await phone.goto(BASE + "/questionnaire");
