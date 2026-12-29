@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="btn btn-main fixed start-2 top-2 z-50 -translate-y-24 focus:translate-y-0">דילוג לתוכן</a>
         <header className="site-header no-print"><Navigation pilot={process.env.DEMO_DATA !== "off"} /></header>
         <main id="main" className="flex-1">{children}</main>
-        <Feedback />
+        {process.env.BUILT_TARGET !== "examples" && <Feedback />}
         <footer className="no-print site-foot">
           <div className="wrap">
             <Link href="/" className="wordmark"><Image src={mark} width={36} height={36} alt="" />בוחרים משאבה</Link>

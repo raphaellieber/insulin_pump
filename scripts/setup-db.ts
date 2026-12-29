@@ -7,6 +7,11 @@ import { z } from "zod";
 nextEnv.loadEnvConfig(process.cwd());
 const mode = deploymentTarget(process.env);
 const operation = process.argv[2];
+if (mode === "examples") {
+  if (operation) throw Error("Database operations require an explicit deployment mode.");
+  console.log("Public examples only. Database access and feedback are disabled.");
+  process.exit(0);
+}
 if (
   operation &&
   operation !== "--grant-runtime" &&

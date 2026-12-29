@@ -11,7 +11,9 @@ export function releaseAvailable(
   try {
     return (
       deploymentTarget(env) === built &&
-      (built === "demo" || (!!expiry && /^\d{4}-\d{2}-\d{2}$/.test(expiry) && clinicDate(now) < expiry))
+      (built === "examples" ||
+        built === "demo" ||
+        (!!expiry && /^\d{4}-\d{2}-\d{2}$/.test(expiry) && clinicDate(now) < expiry))
     );
   } catch {
     return false;

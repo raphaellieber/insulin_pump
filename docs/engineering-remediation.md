@@ -26,7 +26,8 @@ The manual exception in finding 10 applies only to a submitted version 1 questio
 
 ## Hosted environments
 
-- **Public examples** use the default demo build. Leave the database unset for a public-only deployment without persistent feedback.
+- **Public examples on Vercel** run when `APP_MODE` is unset. The build skips migrations, the server refuses database access and the feedback form stays hidden even if an integration injects a database URL. Remove unused credentials from the deployment environment. The local development default still uses PGlite.
+- **Persistent feedback for public examples** requires `APP_MODE=demo` and the restricted database setup below. Leave `PILOT_LOGIN` and `DEMO_DATA` unset. This keeps clinic sign-in closed and avoids seeding accounts.
 - **Hosted fictional accounts** require `APP_MODE=demo` and `PILOT_LOGIN=required`. To seed an empty demo database, explicitly set `DEMO_DATA=on` and supply a private `DEMO_PASSWORD` of at least 16 characters distinct from the local fixture password. Changing this secret does not rotate existing accounts. Withhold seeding variables after initialization.
 - **Preview** uses a dedicated database and identities or no database. Exclude `DATABASE_URL`, `POSTGRES_URL` and `MIGRATION_DATABASE_URL` from preview settings. If using a database, set `PREVIEW_DATABASE_URL`, `PREVIEW_MIGRATION_DATABASE_URL` and `ISOLATED_PREVIEW=1` only after verifying the destination. Never copy production credentials to these variables.
 - **Clinical** requires `APP_MODE=clinical`, `DEMO_DATA=off`, a dedicated PostgreSQL database outside preview and current approvals. `CLINICAL_RELEASE=1` alone is rejected. Direct builds enforce the gate too. The first expiry in Jerusalem withdraws new requests with HTTP 503. Previously loaded content may remain visible in an open tab. Rebuild after renewed approval.
@@ -45,6 +46,8 @@ If a deployment fails after migration, keep traffic off the new version and insp
 ## Repeatable checks
 
 Use Node 24 and Edge. Run `npm run release:check` on fictional data. With no rehearsal URL, migrations run on PGlite. Set `REHEARSAL_DATABASE_URL` to a disposable PostgreSQL database for the load check. The rehearsal creates a temporary schema inside a rolled-back transaction. It measures a registry query and serialization on 1,503 patients and 60,001 events over 20 pages. Heap delta includes garbage collection effects. Neither query timing nor page JSON size represents end-to-end browser performance.
+
+After a public examples rollout, run `node scripts/check-public-deployment.mjs` from the deployed revision. This opens the public pilot in a fresh Edge profile, permits only same-origin GET requests, compares the live review digest with this checkout, and checks account isolation, the two Hebrew meal examples and keyboard focus. An optional URL argument targets an equivalent staging build. Verify the commit status separately, since the review digest excludes deployment scripts and configuration.
 
 Run `npm run clinical:review -- --require` separately. It must fail while any claim remains unresolved. Review the [decision guide](decision-journey.md) before recording an approval. The local tests do not verify hosted settings, backup recovery, clinical validation or Hebrew screen-reader output.
 

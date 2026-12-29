@@ -33,6 +33,7 @@ export async function openDb(
   options: { prepare?: boolean; grantRuntime?: boolean; seedDemo?: boolean } = {},
 ): Promise<Db> {
   const mode = deploymentTarget(process.env);
+  if (mode === "examples") throw Error("Public examples have no database access.");
   const runtime = databaseUrl();
   const migration =
     process.env.VERCEL_ENV === "preview"

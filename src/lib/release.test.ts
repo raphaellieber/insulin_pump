@@ -1,4 +1,5 @@
 import { test, expect, vi } from "vitest";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -81,6 +82,38 @@ test("rejects shared migration credentials and unisolated previews before connec
     vi.stubEnv("ISOLATED_PREVIEW", undefined);
     await expect(openDb({ prepare: true })).rejects.toThrow("isolated");
     await expect(openDb()).rejects.toThrow("isolated");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test("public Vercel examples ignore inherited database URLs at build and runtime", async () => {
+  const env = { VERCEL: "1", VERCEL_ENV: "production", DATABASE_URL: "postgres://fixture@localhost:1/unused" };
+  expect(deploymentTarget(env)).toBe("examples");
+  expect(releaseAvailable(env, "examples")).toBe(true);
+  expect(releaseAvailable({ ...env, APP_MODE: "demo" }, "examples")).toBe(false);
+  expect(releaseAvailable({ ...env, ...clinical }, "examples")).toBe(false);
+  expect(() => deploymentTarget({ ...env, PILOT_LOGIN: "required" })).toThrow();
+  expect(() => deploymentTarget({ ...env, DEMO_DATA: "on" })).toThrow();
+  expect(() => deploymentTarget({ ...env, APP_MODE: "demo", DATABASE_URL: "" })).toThrow();
+  const setup = spawnSync(process.execPath, ["--import", "tsx", "scripts/setup-db.ts"], {
+    env: {
+      ...process.env,
+      ...env,
+      APP_MODE: undefined,
+      DEMO_DATA: undefined,
+      CLINICAL_RELEASE: undefined,
+      PILOT_LOGIN: undefined,
+    },
+    encoding: "utf8",
+  });
+  expect(setup.status).toBe(0);
+  expect(setup.stdout).toContain("Public examples only");
+  try {
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+    for (const key of ["APP_MODE", "DEMO_DATA", "PILOT_LOGIN", "CLINICAL_RELEASE"]) vi.stubEnv(key, undefined);
+    await expect(openDb()).rejects.toThrow("no database access");
+    await expect(openDb({ prepare: true })).rejects.toThrow("no database access");
   } finally {
     vi.unstubAllEnvs();
   }
