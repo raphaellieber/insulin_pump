@@ -77,7 +77,7 @@ The shared clock adds a fictional sample every five simulated minutes. Choose 1Ã
 
 ## Online
 
-Use the [deployment and regression guide](docs/engineering-remediation.md) before upgrading any hosted installation. On Vercel, leaving `APP_MODE` unset serves public examples only. This ignores inherited database URLs and hides the feedback form. To collect feedback or enable fictional accounts, configure `APP_MODE=demo`, a separate migration identity and a restricted server login. Use a dedicated preview database for previews.
+Use the [deployment and regression guide](docs/engineering-remediation.md) before upgrading any hosted installation. On Vercel, leaving `APP_MODE` unset serves public examples only. This ignores inherited database URLs and hides the feedback form. To collect feedback or enable fictional accounts, configure `APP_MODE=demo`, a separate migration identity and a restricted server login. The open demo can use Neon's Vercel integration in place of the two logins. Use a dedicated preview database for previews.
 
 Clinical builds require `APP_MODE=clinical`, `DEMO_DATA=off`, a separate database and current approvals. **Clinical use remains on hold.** Switching flags cannot convert a demo database into a clinical one.
 

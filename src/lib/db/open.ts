@@ -28,23 +28,38 @@ export function poolConfig(connectionString: string): PoolConfig {
   return { connectionString: url.toString(), max: 5, ssl: { rejectUnauthorized: true, ...(ca && { ca }) } };
 }
 
+/**
+ * The open demo can run on the owner address that Neon's Vercel integration supplies. Postgres starts
+ * every site connection in the restricted group. Sign-in, preview and clinical deployments still need
+ * a separate server login. The direct address matters: a pooled one drops the role.
+ */
+export function integrationUrls(env: Record<string, string | undefined>) {
+  const owner = env.DATABASE_URL_UNPOOLED;
+  if (!owner || !env.VERCEL || env.VERCEL_ENV !== "production" || env.APP_MODE !== "demo") return null;
+  if (env.MIGRATION_DATABASE_URL || env.PILOT_LOGIN || env.DEMO_DATA) return null;
+  const runtime = new URL(owner);
+  runtime.searchParams.set("options", "-c role=pump_runtime");
+  return { migration: owner, runtime: runtime.toString() };
+}
+
 /** Hosted migrations always use a separate identity after a successful build. */
 export async function openDb(
   options: { prepare?: boolean; grantRuntime?: boolean; seedDemo?: boolean } = {},
 ): Promise<Db> {
   const mode = deploymentTarget(process.env);
   if (mode === "examples") throw Error("Public examples have no database access.");
-  const runtime = databaseUrl();
+  const integration = integrationUrls(process.env);
+  const runtime = integration?.runtime ?? databaseUrl();
   const migration =
     process.env.VERCEL_ENV === "preview"
       ? process.env.PREVIEW_MIGRATION_DATABASE_URL
-      : process.env.MIGRATION_DATABASE_URL;
+      : (integration?.migration ?? process.env.MIGRATION_DATABASE_URL);
   const url = options.prepare ? migration : runtime;
   if (
     options.prepare &&
     (!url ||
       !runtime ||
-      new URL(url).username === new URL(runtime).username ||
+      (!integration && new URL(url).username === new URL(runtime).username) ||
       new URL(url).pathname !== new URL(runtime).pathname)
   )
     throw Error("A separate MIGRATION_DATABASE_URL is required");

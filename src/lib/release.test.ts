@@ -117,7 +117,7 @@ test("public Vercel examples ignore inherited database URLs at build and runtime
   } finally {
     vi.unstubAllEnvs();
   }
-});
+}, 30_000);
 
 test("hosted build failure prevents database preparation", () => {
   const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;

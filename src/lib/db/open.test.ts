@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
-import { poolConfig } from "./open";
+import { integrationUrls, poolConfig } from "./open";
 
 it("encrypts Supabase connections whatever the address says about ssl", () => {
   const base = "postgres://postgres.abc:p%40ss@aws-0-eu-central-1.pooler.supabase.com:6543/postgres";
@@ -18,6 +18,26 @@ it("leaves other databases, and lookalike names, fully checked", () => {
     const url = `postgres://u:p@${host}/db?sslmode=require`;
     expect(poolConfig(url)).toEqual({ connectionString: url, max: 5 });
   }
+});
+
+it("uses the integration's address only for the open production demo, in the restricted group", () => {
+  const owner = "postgres://owner:p%40ss@ep-x.eu-central-1.aws.neon.tech/db?sslmode=require";
+  const env = { VERCEL: "1", VERCEL_ENV: "production", APP_MODE: "demo", DATABASE_URL_UNPOOLED: owner };
+  const urls = integrationUrls(env)!;
+  expect(urls.migration).toBe(owner);
+  expect(new URL(urls.runtime).searchParams.get("options")).toBe("-c role=pump_runtime");
+  expect(new URL(urls.runtime).password).toBe("p%40ss");
+  for (const change of [
+    { VERCEL: undefined },
+    { VERCEL_ENV: "preview" },
+    { APP_MODE: undefined },
+    { APP_MODE: "clinical" },
+    { PILOT_LOGIN: "required" },
+    { DEMO_DATA: "on" },
+    { MIGRATION_DATABASE_URL: owner },
+    { DATABASE_URL_UNPOOLED: undefined },
+  ])
+    expect(integrationUrls({ ...env, ...change })).toBeNull();
 });
 
 it("locks every table", () => {
