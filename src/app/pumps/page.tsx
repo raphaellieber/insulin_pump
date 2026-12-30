@@ -13,14 +13,13 @@ export default function Directory() {
       <header className="directory-header">
         <PageIntro label="מדריכי המשאבות">
           <h1>הכירו את המשאבות</h1>
-          <p>בחרו דגם כדי לראות איך הוא משתלב בחיי היום־יום, או נסו אותו בעצמכם בתרגול מאויר.</p>
+          <p>בחרו דגם כדי לראות איך הוא משתלב בחיי היום־יום, או נסו אותו בעצמכם בסימולטור.</p>
         </PageIntro>
         <Link href="/compare" className="btn btn-quiet">
           <Icon name="compare" />
           להשוואת משאבות
         </Link>
       </header>
-      <Link className="btn btn-main justify-self-start" href="/lab">תרגול משותף בארבע משאבות</Link>
       <div className="model-grid">
         {PUMPS.map((p) => (
           <article key={p.id} className="model">
@@ -35,13 +34,10 @@ export default function Directory() {
               <Link className="action-link" href={"/pumps/" + p.id}>
                 להיכרות <Icon name="left" size={18} />
               </Link>
-              <Link className="btn btn-quiet" href={"/pumps/" + p.id + "/practice"}>
-                תרגול עם הדרכה
-              </Link>
             </div>
-            <Link className="model-simulator" href={"/pumps/" + p.id + "/practice#simple"}>
+            <Link className="model-simulator" href={"/pumps/" + p.id + "/practice"}>
               <Icon name="play" size={18} />
-              תרגול עצמאי · <bdi>{p.short}</bdi>
+              סימולטור והדגמות · <bdi>{p.short}</bdi>
             </Link>
           </article>
         ))}

@@ -6,7 +6,7 @@ import { resultHistory } from "@/lib/results";
 import { isCurrent } from "@/lib/report";
 import { AnswerList } from "@/components/answer-list";
 import { Icon } from "@/components/icon";
-import { VisitSummary, PrintSummary } from "./visit-summary";
+import { PreferenceSummary, PrintSummary } from "./preference-summary";
 
 type Patient = Pick<typeof patients.$inferSelect, "id" | "revision" | "answers" | "questionnaireVersion">;
 
@@ -40,7 +40,7 @@ export async function PatientReceipt({
           </p>
         )}
       </div>
-      <VisitSummary answers={patient.answers} />
+      <PreferenceSummary answers={patient.answers} />
       {result && isCurrent(result, patient.revision) ? (
         <Results report={result.report} />
       ) : (

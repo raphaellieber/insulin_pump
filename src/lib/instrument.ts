@@ -2,6 +2,7 @@ import type { PumpId } from "./pump-types";
 import type { Task } from "./practice";
 
 import { durationLabel, activity, advance, connection, initialSimulation, logMeal, value, type Simulation } from "./simulation";
+import type { DemoScreen } from "./demos";
 import { closePanel, menuFor, openPanel, type Panel } from "./device-menu";
 
 export type Screen =
@@ -32,6 +33,8 @@ export type Instrument = Simulation & {
   mealTarget?: string;
   stack: { screen: Screen; cursor: number; panel: Panel }[];
   panel: Panel;
+  /** Set only in the step-by-step demonstrations. */
+  demo?: DemoScreen;
   id: PumpId;
   screen: Screen;
   cursor: number;

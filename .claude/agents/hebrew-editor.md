@@ -50,16 +50,22 @@ Terms already settled. Add to it as you decide more.
 | Tubing between pump and body | צינורית; עם צינורית / בלי צינורית | צינור; צינורית for the cannula |
 | Infusion set | סט עירוי, or "סט" on second mention | ערכה, פרפרית |
 | Cannula | קנולה, explained at first use | צינורית רכה |
+| Changing set, cartridge and Pod | כל שלושה ימים, with no insulin types on patient pages | כל יומיים או שלושה; כל כמה ימים |
+| Recommendation, in patient text | מומלץ | היצרן ממליץ, הספק ממליץ |
 | Reservoir or cartridge | מיכל, מיכל האינסולין | מאגר, מחסנית, אמפולה |
-| Pod | משאבה בלי צינורית; מודבקת על העור | נדבקת לעור, פוד |
+| Omnipod unit on the body | Pod, as a masculine noun: ה־Pod מודבק על העור; יחידות Pod in the plural, as the supplier writes, but not beside a number of insulin units | משאבה, when it means the unit itself; פוד |
+| Omnipod as a model | משאבה בלי צינורית | נדבקת לעור |
 | Omnipod controller | שלט, שלט נפרד; "(בקר)" once, the supplier's word | PDM |
 | Taking the pump off for a while | לנתק את המשאבה; להיות מנותקים | להסיר (only for a pod or a maker's instruction) |
 | Automatic mode | מצב אוטומטי | התאמה אוטומטית |
 | Automatic correction | תיקון אוטומטי | בולוס תיקון, in patient text |
+| Time in range | זמן בטווח, explained as אחוז הזמן שבו הסוכר בין 70 ל־180 | TIR, in patient text |
+| Device simulator | סימולטור; סימולטור והדגמות on buttons | |
+| Questionnaire, in menus | שאלון העדפות | שאלון לפגישה |
 | Target | יעד סוכר; טווח היעד | טווח המטרה |
 | Hybrid | מערכת היברידית, explained as pump and sensor working together | לולאה סגורה |
 | Total daily dose | מינון יומי; מינון אינסולין יומי כולל in the form | מנה יומית (מנה is a single dose) |
-| Giving a dose | לתת אינסולין | בולוס, in patient text |
+| Giving a dose | לתת אינסולין; מנת אינסולין | בולוס, in patient text; a bare מנה, which can be read as a food portion |
 | Short-acting insulin | אינסולין קצר טווח, as Maccabi writes | |
 | Trial | תקופת ניסיון של 30 יום | הניסיון |
 | Eligibility criteria | תנאי הזכאות | קריטריונים |

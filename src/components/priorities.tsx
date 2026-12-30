@@ -12,13 +12,12 @@ export const topics = [
   "הפעלה בעברית",
 ];
 const levels = ["עוד לא החלטתי", "הכרחי לי", "חשוב לי", "יתרון מבחינתי", "לא משנה לי"];
-export function Priorities({ phase }: { phase: "before" | "after" }) {
-  const [picks, set] = usePicks(phase);
-  const [before] = usePicks("before");
+export function Priorities() {
+  const [picks, set] = usePicks("before");
   return (
     <section className="panel grid gap-4 no-print">
-      <h2>{phase === "before" ? "לפני ההתנסות · מה חשוב לי?" : "אחרי ההתנסות · מה חשוב לי עכשיו?"}</h2>
-      <p>אפשר לדלג. הבחירות אינן משנות את סדר הדגמים. הן נשמרות בלשונית הזו בלבד ומופיעות בדף ההכנה לפגישה.</p>
+      <h2>מה חשוב לי?</h2>
+      <p>אפשר לדלג. הבחירות לא משנות את סדר הדגמים, והן נשמרות בלשונית הזו בלבד.</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {topics.map((t) => (
           <label key={t} className="grid content-start gap-1">
@@ -31,7 +30,6 @@ export function Priorities({ phase }: { phase: "before" | "after" }) {
                 <option key={l}>{l}</option>
               ))}
             </select>
-            {phase === "after" && before[t] && <small className="text-soft">לפני ההתנסות · {before[t]}</small>}
           </label>
         ))}
       </div>

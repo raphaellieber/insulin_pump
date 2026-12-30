@@ -1,7 +1,7 @@
 import { JourneyArt } from "@/components/journey-art";
 import { PUMPS } from "@/lib/pumps";
 import { Paused } from "@/components/paused";
-import { allRecorded } from "@/lib/recording";
+import { recordedScenes } from "@/lib/recording";
 import recordings from "@/lib/recordings.json";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default async function Learn({ searchParams }: { searchParams: Promise<{ 
             חזרה לשאלון <Icon name="left" />
           </Link>
         )}
-        <LessonPlayer voiced={allRecorded(SCENES, "", recordings)}>
+        <LessonPlayer voiced={recordedScenes(SCENES, "", recordings)}>
           <Link href={returning ? "/questionnaire" : "/compare"} className="btn btn-main lesson-next">
             {returning ? "חזרה לשאלון" : "להשוואת המשאבות"} <Icon name="left" />
           </Link>
@@ -72,7 +72,7 @@ export default async function Learn({ searchParams }: { searchParams: Promise<{ 
           ))}
         </div>
         <Link href="/pumps" className="action-link">
-          למדריכים ולתרגול בכל דגם <Icon name="left" />
+          למדריכים ולסימולטורים של המשאבות <Icon name="left" />
         </Link>
       </section>
     </div>

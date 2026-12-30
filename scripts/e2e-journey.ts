@@ -32,6 +32,9 @@ try {
   page.setDefaultTimeout(4500);
   const fit = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
   await page.goto(base + "/lab");
+  await page.waitForURL(base + "/pumps");
+  console.log("ok   shared practice is for staff only");
+  await page.goto(base + "/lab?staff=1");
   await page.locator(".q-switch button").first().click();
   for (const task of ["meal", "auto", "sport", "sleep", "water", "wear", "phone", "alert", "travel", "change", "power"]) {
     await page.locator(".q-console select").first().selectOption(task);
@@ -85,9 +88,6 @@ try {
   console.log("ok   per-device state, shared clock, custom day, mobile and desktop");
   await page.setViewportSize({ width: 340, height: 780 });
   for (const [href, target] of [
-    ["/lab", "meal"],
-    ["/lab?scenario=wear", "wear"],
-    ["/lab?scenario=change", "change"],
     ["/israel#support", "support"],
     ["/israel#returns", "returns"],
   ] as const) {
@@ -96,17 +96,15 @@ try {
     await faq.locator("summary").click();
     await fit();
     await faq.locator("a").click();
-    if (target === "support" || target === "returns") {
+    {
       await page.locator("#" + target).waitFor();
       if (target === "returns") await page.locator('#returns a[href*=".pdf"]').first().waitFor();
       else assert.equal(await page.locator('main a[href^="tel:"]').count(), 4);
-    } else {
-      await page.locator(`.q-console select:has(option[value="${target}"]:checked)`).waitFor();
     }
     await fit();
   }
-  console.log("ok   daily life answers open the matching exercises, support numbers and return forms");
-  for (const path of ["/start", "/israel", "/family", "/visit", "/staff/evidence", "/carbs/practice"]) {
+  console.log("ok   daily life answers open support numbers and return forms");
+  for (const path of ["/start", "/israel", "/family", "/staff/evidence", "/carbs/practice"]) {
     await page.goto(base + path);
     await page.locator("main h1").first().waitFor();
     await fit();
@@ -134,24 +132,8 @@ try {
       await page.getByRole("button", { name: "משווים תשובות" }).click();
       await page.getByText("כדאי לדבר על ההבדל").first().waitFor();
     }
-    if (path === "/visit") {
-      await page.locator("main select").first().selectOption({ index: 2 });
-      await page.locator("main input").first().check();
-      await page.emulateMedia({ media: "print" });
-      await page
-        .locator("main p")
-        .filter({ hasText: /הכרחי לי/ })
-        .last()
-        .waitFor();
-      await page
-        .locator("main p")
-        .filter({ hasText: /נוח לי/ })
-        .last()
-        .waitFor();
-      await page.emulateMedia({ media: "screen" });
-    }
   }
-  console.log("ok   family comparison, visit print, evidence and phone layout");
+  console.log("ok   family comparison, evidence and phone layout");
   assert.deepEqual(errors, []);
 } finally {
   server.kill();

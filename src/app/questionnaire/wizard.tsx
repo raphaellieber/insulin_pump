@@ -3,7 +3,7 @@ import type { PendingChoice } from "@/components/pilot-store";
 import { PUMPS } from "@/lib/pumps";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { DEMO_EXTRAS, EXTRAS, visibleQuestions, withAnswer, answerLabel, type Answers, type Question } from "@/lib/questions";
+import { DEMO_EXTRAS, ASKED_EXTRAS, visibleQuestions, withAnswer, answerLabel, type Answers, type Question } from "@/lib/questions";
 
 const START = -1;
 
@@ -14,7 +14,6 @@ type Props = {
   migrated?: boolean;
   pilot?: boolean;
   onReset?: () => void;
-  onExample?: () => void;
   reviewFirst?: boolean;
   pendingChoice?: PendingChoice;
   onPendingChoice?: (choice?: PendingChoice) => void;
@@ -37,7 +36,6 @@ export function Wizard({
   preview,
   pilot,
   onReset,
-  onExample,
   reviewFirst,
   pendingChoice,
   onPendingChoice,
@@ -47,7 +45,7 @@ export function Wizard({
     pendingChoice ? withAnswer(saved, pendingChoice.id, pendingChoice.value) : saved,
   );
   const [step, setStep] = useState(reviewFirst ? visibleQuestions(saved).length : START);
-  const extraQuestions = pilot ? DEMO_EXTRAS : EXTRAS;
+  const extraQuestions = pilot ? DEMO_EXTRAS : ASKED_EXTRAS;
   const returnTo = useRef<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
@@ -113,7 +111,7 @@ export function Wizard({
         </h1>
         <div className="grid gap-3 text-lg">
           <p>
-            עד 13 שאלות יעזרו לכם להתכונן לפגישה במרפאה. {pilot ? "אפשר לערוך את התשובות גם בסוף." : "אפשר לשנות כל תשובה עד השליחה."}
+            השאלון יעזור לכם להבין מה חשוב לכם במשאבה. יש בו עד 13 שאלות. {pilot ? "אפשר לערוך את התשובות גם בסוף." : "אפשר לשנות כל תשובה עד השליחה."}
           </p>
           {pilot ? (
             <>
@@ -138,11 +136,6 @@ export function Wizard({
         <button type="button" className="btn btn-main justify-self-start" onClick={() => setStep(first === -1 ? REVIEW : first)}>
           {resume ? "המשך מהמקום שבו עצרתי" : "מתחילים"}
         </button>
-        {onExample && !resume && (
-          <button type="button" className="btn btn-quiet justify-self-start" onClick={onExample}>
-            הצגת סיכום לדוגמה בלי למלא שאלון
-          </button>
-        )}
         <Link href={preview ? "/learn" : "/learn?from=questionnaire"} className="link justify-self-start py-1">
           איך משאבה עובדת? סרטון של כדקה
         </Link>
@@ -157,11 +150,6 @@ export function Wizard({
                 </Link>
               ))}
             </div>
-            <h2 className="mt-4 !text-lg">מה כדאי לשאול במרפאה?</h2>
-            <ul className="list-disc ps-5">
-              <li>מי יוכל לעזור לילדים בזמן הלימודים?</li>
-              <li>איך מקבלים התראות גם כשהילדים רחוקים מהבית?</li>
-            </ul>
           </details>
         )}
         {resume && onReset && (
@@ -180,7 +168,7 @@ export function Wizard({
           {pilot ? "בדיקת התשובות" : "רגע לפני ששולחים"}
         </h1>
         <p>
-          אפשר לשנות כל תשובה. בסוף הרשימה אפשר להוסיף העדפות {pilot ? "ולראות סיכום עם שאלות לפגישה." : "ולשלוח את השאלון למרפאה."}{" "}
+          אפשר לשנות כל תשובה. בסוף הרשימה אפשר להוסיף העדפות {pilot ? "ולראות את הסיכום." : "ולשלוח את השאלון למרפאה."}{" "}
           <a className="link inline-flex min-h-11 items-center" href="#review-end">
             לסוף הרשימה
           </a>

@@ -31,7 +31,7 @@ export default function Home() {
     },
     {
       title: demo ? "שאלון לדוגמה למבוגרים" : "עונים על השאלון",
-      text: "מזהים מה חשוב לכם ומכינים שאלות לפגישה במרפאה.",
+      text: "מסמנים מה חשוב לכם, לקראת הבחירה יחד עם צוות המרפאה.",
       art: "clipboard",
       href: "/questionnaire",
       link: "לשאלון",
@@ -64,6 +64,10 @@ export default function Home() {
                 <Icon name="play" />
                 איך משאבה עובדת? · כדקה
               </Link>
+              <Link href="/pumps" className="btn btn-quiet">
+                <Icon name="pump" />
+                מידע על המשאבות
+              </Link>
               <Link href="/compare" className={styles.watch}>
                 כבר מכירים? להשוואה <Icon name="left" size={19} />
               </Link>
@@ -88,11 +92,8 @@ export default function Home() {
           <nav aria-label="מסלולים באתר" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["/start","האם משאבה מתאימה לי עכשיו?","אפשר גם להמתין או להמשיך בטיפול הנוכחי"],
-              ["/lab","ארבע משאבות בתרגול אחד","צופים בהדגמה ומנסים בעצמכם"],
-              ["/lab?day=1","יום עם משאבה","מהבוקר ועד הלילה, לפי סדר היום שלכם"],
               ["/family","משפחה ומלווים","משווים העדפות ומתכננים יחד"],
-              ["/visit","דף לפגישה","בוחרים שאלות ומסכמים מה גיליתם"],
-              ["/israel","מידע לחברי מכבי","זכאות, ציוד, תקופת ניסיון ותמיכה"],
+              ["/israel","מידע לחברי מכבי","עלות, ציוד, תקופת ניסיון ותמיכה"],
             ].map(([url,title,copy],i)=><Link href={url!} key={url} className={"rounded-3xl p-5 grid gap-2 hover:underline "+(["bg-sun-pale","bg-mint","bg-[#ffebdc]"][i%3])}>
               <strong className="flex items-center justify-between gap-2 text-brand-deep text-xl">{title}<Icon name="left"/></strong><span>{copy}</span>
             </Link>)}
@@ -135,7 +136,7 @@ export default function Home() {
             <p>כרטיס אשראי ליד כל הדגמים עוזר לדמיין את הגודל שלהם בכיס או על הגוף.</p>
           </div>
           <Link className="action-link" href="/pumps">
-            למדריכים ולתרגול בכל דגם <Icon name="left" />
+            למדריכים ולסימולטורים <Icon name="left" />
           </Link>
           <SizeLineup pumps={PUMPS} />
           <Link href="/compare?topic=size" className="btn btn-main">

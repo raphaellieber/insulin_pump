@@ -85,7 +85,6 @@ export function Estimate({ pumps }: { pumps: { id: string; short: string }[] }) 
           {describe(item).name} · {Math.round(100*carbs(item)/sum)}%
           <progress max={sum} value={carbs(item)} className="w-full accent-brand"/>
         </label>)}</div>
-        {pumps.length>0&&<Link className="link" href={"/lab?meal="+meal.id}>אותה ארוחה בארבע המשאבות</Link>}
         {pumps.length > 0 && <details>
           <summary className="link">תרגול הזנת {Math.round(sum)} גרם בסימולטור</summary>
           <p>עיגלנו את התוצאה לגרם שלם לצורך תרגול בלבד. בחרו משאבה והזינו את המספר לפי ההנחיות.</p>

@@ -240,7 +240,7 @@ export const RULES: Rule[] = [
     evaluate: ({ answers }, p) => {
       if (answers.water !== "often") return null;
       if (p.swim === "yes") return { kind: "plus", text: "נשארת על הגוף גם בשחייה" };
-      return { kind: "minus", text: p.id === "minimed-780g" ? "היצרן ממליץ לנתק לפני שחייה" : "צריך לנתק לפני שחייה" };
+      return { kind: "minus", text: p.id === "minimed-780g" ? "מומלץ לנתק לפני שחייה" : "צריך לנתק לפני שחייה" };
     },
   },
   {

@@ -2,7 +2,7 @@
 
 A Hebrew website that helps people with diabetes learn about insulin pumps and choose one together with their clinic. **This is a prototype: every patient in it is invented, and the medical content and rules have not been clinically approved.**
 
-Start with the [decision and practice guide](docs/decision-journey.md) for the current release, including the four-device lab, unranked questionnaire, clinic workflows and clinical review holds.
+Start with the [decision and practice guide](docs/decision-journey.md) for the current release, including the pump simulators and demonstrations, unranked questionnaire, clinic workflows and clinical review holds.
 
 Read the [patient education and usability review](docs/patient-review/README.md) for the original findings, mobile screenshots and tasks to test with patients. The [release notes](docs/pilot-release.md) describe the fixes.
 
@@ -17,7 +17,7 @@ npm run dev
 
 The first start creates a local database in `.data/` with invented patients. Staff usernames and the demo password are in `src/lib/db/seed.ts`. `npm run db:reset` starts over (stop the site first).
 
-Start at `/start` or `/lab` without signing in. The default pilot uses examples in the browser. Set `PILOT_LOGIN=required` to exercise the account workflow with fictional records. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
+Start at `/start` or `/pumps` without signing in. The default pilot uses examples in the browser. Set `PILOT_LOGIN=required` to exercise the account workflow with fictional records. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
 
 ## Carbohydrate calculator
 
@@ -52,20 +52,20 @@ On Windows, `npm run narration` creates local speech previews in `test-results/w
 
 ## Device practice and animated chapters
 
-The public practice routes use only fictional examples. They never pair with a device, read real glucose, calculate a dose or transmit a command. Guided meals use a preset value. The MiniMed exercise starts close to that value to keep the number of presses manageable. An optional experiment after the meal lesson compares two fictional sensor histories as time and insulin sensitivity change.
+The public practice routes use only fictional examples. They never pair with a device, read real glucose, calculate a dose or transmit a command. Each pump has a free simulator (`/pumps/minimed-780g/practice#free`) and silent step-by-step demonstrations (`#demo-meal`). The steps live in `src/lib/demos.ts` and follow the manufacturers' guides. Units of insulin are drawn as a dash.
 
-Freestyle starts with a [virtual patient](docs/virtual-patients.md). The amount of fictional carbohydrate affects the glucose curve. At meal review, food alone is the default. A virtual bolus is a separate choice, also available independently in the patient panel. The paired comparison repeats the same background delivery, food and activity without boluses. Mass, sensitivity and digestion presets are teaching examples. Never use the model to choose a dose or predict an individual's response.
+In the staff chapters, free practice starts with a [virtual patient](docs/virtual-patients.md). The amount of fictional carbohydrate affects the glucose curve. At meal review, food alone is the default. A virtual bolus is a separate choice, also available independently in the patient panel. The paired comparison repeats the same background delivery, food and activity without boluses. Mass, sensitivity and digestion presets are teaching examples. Never use the model to choose a dose or predict an individual's response.
 
 The [manufacturer simulator review](docs/manufacturer-simulators.md) records which demos we could test, regional differences to check and the comparisons behind our controls. In free practice, use the Hebrew control guide above the device to highlight home screen features. Each model also links to its manufacturer's simulator page.
 
-**Training** opens by default. Patients can choose any of eight lessons per model, hide hints, step back or retry. Each lesson ends with an optional review and a link to the next unfinished lesson. Staff can demonstrate one step at a time in each chapter. Demonstrated paths are kept separate from independent completion.
+**Staff training** demonstrates one step at a time in each chapter. Demonstrated paths are kept separate from independent completion.
 
-**Freestyle** opens directly at `/pumps/minimed-780g/practice#free` or from either mode switch. A staff chapter starts with its example already loaded. Users can explore other controls without following that chapter's sequence. Switching modes pauses the inactive exercise and preserves each model's place while the page is mounted. A checkpoint lasts until leaving that Freestyle view. Reloading clears practice progress.
+A staff chapter starts with its example already loaded. Users can explore other controls without following that chapter's sequence. Switching modes pauses the inactive exercise and preserves each model's place while the page is mounted. A checkpoint lasts until leaving that view. Reloading clears practice progress.
 
-The shared clock adds a fictional sample every five simulated minutes. Choose 1×, 50× or 200×, pause or advance by hand. Automatic events repeat daily. Starting a scripted rise, fall or custom trace ends the physiology run. Save a checkpoint first to return to the same virtual patient. The monitor can inspect up to 24 hours, with missing readings excluded from percentages. The model omits manufacturer dosing algorithms and clinical alarm timing. The simulator pauses playback in a hidden tab.
+The shared clock adds a fictional sample every five simulated minutes. Pause it or advance by hand; the staff monitor also offers 1×, 50× or 200×. Automatic events repeat daily. Starting a scripted rise, fall or custom trace ends the physiology run. Save a checkpoint first to return to the same virtual patient. The monitor can inspect up to 24 hours, with missing readings excluded from percentages. The model omits manufacturer dosing algorithms and clinical alarm timing. The simulator pauses playback in a hidden tab.
 
 - The screen state and guidance are in `src/lib/instrument.ts`. The instrument controls are in `src/components/instrument.tsx` and `src/app/instrument.css`. The physical profiles are drawn in `pump-shape.tsx`.
-- The meal and automation scenes in `screen-story.tsx` reuse the instrument view and advance with the narration. The remaining daily-life scenes use `pump-scene.tsx`. Direct links support a chapter fragment, for example `/pumps/tandem-mobi/practice#sleep`.
+- The meal and automation scenes in `screen-story.tsx` reuse the instrument view and advance with the narration. The remaining daily-life scenes use `pump-scene.tsx`.
 - Compare behavior with the exact version available locally before clinical review. The mockups use selected screens from the following references. They are original illustrations and omit some menu items. Time, battery, readings and graphs are illustrative. The example for signal loss jumps ahead in time.
 
 | Model | Interface reference |

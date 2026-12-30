@@ -1,17 +1,10 @@
 export const coverage = "https://www.maccabi4u.co.il/eligibilites/3286/";
 export const coverageEdition = "9.7.2026";
 const forms = {
-  order: "https://www.maccabi4u.co.il/media/coxngnyd/טופס-בקשה-להזמנת-משאבת-אינסולין.pdf",
   commitment: "https://www.maccabi4u.co.il/media/3okbqcle/כתב-התחייבות-למשאבת-אינסולין-או-מערכת-היברידית.pdf",
   return: "https://www.maccabi4u.co.il/media/0hzctrq5/טופס-בקשה-להפסקת-שימוש-במשאבה.pdf?FileName=טופס_בקשה_להפסקת_שימוש_במשאבה_2.pdf&fileId=18531",
 };
 export const logistics = [
-  {
-    id: "order",
-    title: "זכאות והזמנה",
-    body: "להזמנה מכינים הפניה מרופא סוכרת או מאנדוקרינולוג, טופס בקשה וכתב התחייבות חתומים. למערכת היברידית מצרפים גם אישור לחיישן המתאים. במכון סוכרת של מכבי מזמינים דרך המכון. אם אתם מטופלים בבית חולים או אצל רופא פרטי, אפשר לשלוח את המסמכים למרכז הרפואי שלכם דרך האפליקציה או האתר של מכבי.",
-    links: [["טופס הזמנה (PDF)", forms.order], ["כתב התחייבות (PDF)", forms.commitment]],
-  },
   {
     id: "cost",
     title: "השתתפות עצמית",
@@ -31,8 +24,3 @@ export const logistics = [
     links: [["טופס החזרה (PDF)", forms.return], ["תנאי הניסיון בכתב ההתחייבות (PDF)", forms.commitment]],
   },
 ] as const;
-export const verifyLocally = [
-  "גרסת התוכנה, דגם הטלפון ומערכת ההפעלה המדויקת",
-  "שעות המענה של הספק ודרך הפנייה בלילה ובסוף השבוע",
-  "מסמכים לנסיעה, ציוד חלופי, שינויי שעות ותמיכה בחו״ל",
-];

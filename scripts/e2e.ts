@@ -8,8 +8,10 @@ import { chromium, type Page } from "playwright-core";
 import { SCENE_IDS, TOPICS } from "../src/lib/guide-types";
 import { GUIDES } from "../src/lib/guides";
 import { SCENES } from "../src/lib/lesson";
-import { practice, tasks } from "../src/lib/practice";
+import { demosFor } from "../src/lib/demos";
 import { PUMPS } from "../src/lib/pumps";
+import recordings from "../src/lib/recordings.json";
+import { recordedScenes } from "../src/lib/recording";
 import { simulatorGuide } from "../src/lib/simulator-guide";
 
 const PORT = Number(process.env.E2E_ACCOUNT_PORT || 3187);
@@ -154,11 +156,18 @@ try {
     audio.defaultPlaybackRate = audio.playbackRate = 8;
   });
   await phone.locator(".lesson button.btn-main").click();
+  const voicedLesson = recordedScenes(SCENES, "", recordings);
   for (const scene of SCENES) {
+    if (!voicedLesson.includes(scene.id)) {
+      // A part waiting for its new recording moves on at reading speed.
+      await phone.locator(".lesson h2", { hasText: scene.title }).waitFor({ timeout: 40_000 });
+      check("a part without a recording is silent", (await phone.locator(".lesson audio[src]").count()) === 0);
+      continue;
+    }
     await phone.waitForFunction((src) => {
       const audio = document.querySelector<HTMLAudioElement>(".lesson audio");
       return audio?.currentSrc.endsWith(src) && !audio.paused && audio.currentTime > 0;
-    }, `/audio/${scene.id}.mp3`);
+    }, `/audio/${scene.id}.mp3`, { timeout: 60_000 });
   }
   await phone.waitForFunction(() => document.querySelector<HTMLAudioElement>(".lesson audio")?.ended);
   check("narration finishes on the last chapter", (await chapters.last().getAttribute("aria-current")) === "step");
@@ -262,8 +271,10 @@ try {
         if (id === "meal" || id === "auto") {
           await page.locator('.screen-film [data-pump="' + pump.id + '"]').waitFor();
         }
-        const audio = page.locator(".lesson audio");
-        if (await audio.count()) {
+        const audio = page.locator(".lesson audio[src]");
+        const voiced = recordedScenes([{ id, ...guide.scenes[id] }], pump.id + "/", recordings).length > 0;
+        check(`${pump.id}: ${id} ${voiced ? "has" : "waits for"} its recording`, ((await audio.count()) > 0) === voiced);
+        if (voiced) {
           await page.waitForFunction((id) => {
             const el = document.querySelector<HTMLAudioElement>(".lesson audio");
             return el && !el.paused && el.currentSrc.includes("/" + id + ".mp3");
@@ -360,18 +371,24 @@ try {
     await phone.setViewportSize({ width: 320, height: 640 });
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
     const modes = phone.locator(".mode-picker button");
-    check("three modes at entry " + p.id, (await modes.count()) === 3);
+    check("simulator and demonstrations at entry " + p.id, (await modes.count()) === 2);
     await noOverflow(phone, "mode picker " + p.id);
     await phone.screenshot({ path: path.join(shots, p.id + "-training.png"), fullPage: true, scale: "css" });
-    await phone.locator(".focus-pump").click();
-    await phone.waitForFunction(() =>
-      [".lab-copy > .tip", "button[data-glow=true]"].every((selector) => {
-        const box = document.querySelector(selector)?.getBoundingClientRect();
-        return (
-          box && box.top >= document.querySelector(".site-header")!.getBoundingClientRect().bottom - 1 && box.bottom <= innerHeight
-        );
-      }),
-    );
+    await modes.last().click();
+    const demos = demosFor(p.id);
+    check("all demonstrations offered " + p.id, (await phone.locator(".demo-topics button").count()) === demos.length);
+    for (const demo of demos) {
+      await phone.locator(".demo-topics").getByRole("button", { name: demo.title, exact: true }).click();
+      for (const [i, step] of demo.steps.entries()) {
+        await phone.locator(".demo-player h2", { hasText: step.title }).waitFor();
+        const lit = phone.locator(".demo-film [data-glow=true]");
+        if ((await lit.count()) !== (step.hint ? 1 : 0)) throw Error("Demonstration cue " + p.id + " " + step.id);
+        if (i < demo.steps.length - 1) await phone.getByRole("button", { name: "הבא", exact: true }).click();
+      }
+    }
+    await noOverflow(phone, "demonstrations " + p.id);
+    check("every demonstration step shows its control " + p.id, true);
+    await modes.first().click();
     await phone.setViewportSize({ width: 375, height: 760 });
     await noOverflow(phone, "practice " + p.id);
     const mini = p.id === "minimed-780g";
@@ -383,83 +400,13 @@ try {
     const meal = mini
       ? ["select", "select", "select", "select", "up", "up", "up", "select", "select", "select"]
       : ["bolus", "carbs", "3", "6", "accept", "review", "confirm"];
-    const flows = {
-      meal,
-      sport: mini
-        ? ["select", "up", "select", "select", "select"]
-        : p.tubeless
-          ? ["menu", "exercise", "start", "confirm"]
-          : p.needsPhone
-            ? ["activity", "exercise"]
-            : ["menu", "activity", "exercise", "start"],
-      sleep: mini
-        ? ["select", "up", "select"]
-        : p.tubeless
-          ? ["basal"]
-          : p.needsPhone
-            ? ["activity", "sleep"]
-            : ["menu", "activity", "sleep", "start"],
-      auto: ["graph"],
-    };
-    await hit(meal[0]!);
-    await modes.last().click();
-    await phone.getByRole("button", { name: "עצירת השעון" }).click();
-    await phone.locator(".sim-jump button").nth(1).click();
-    check("jump to device " + p.id, await bench.locator(".instrument").evaluate(el => {
-      const top = el.getBoundingClientRect().top;
-      return top >= document.querySelector(".sim-jump")!.getBoundingClientRect().bottom - 1 && top < innerHeight;
-    }));
-    await phone.locator(".sim-jump button").first().click();
-    await phone.locator(".history-strip").click();
-    await phone.getByRole("button", { name: "חזרה לעכשיו" }).click();
-    await phone.getByRole("button", { name: "שמירת נקודת חזרה" }).click();
-    const savedTime = await phone.locator(".telemetry time").innerText();
-    await phone.locator("[data-minutes='30']").click();
-    await phone.locator(".sim-checkpoint button").last().click();
-    check("checkpoint restores the clock " + p.id, (await phone.locator(".telemetry time").innerText()) === savedTime);
-    await modes.first().click();
-    check("lesson resumes on the same step " + p.id, (await bench.locator('[data-glow=true]').getAttribute("data-control")) === meal[1]);
-    await phone.getByRole("button", { name: "צעד אחורה" }).click();
-    check("can undo a step " + p.id, (await bench.locator('[data-glow=true]').getAttribute("data-control")) === meal[0]);
-    for (const task of ["meal", "sport", "sleep", "auto"] as const) {
-      await phone.locator(".practice-options summary").click();
-      await phone.getByRole("button", { name: tasks[task], exact: true }).click();
-      for (const key of flows[task]) {
-        const target = bench.locator('button[data-glow="true"]');
-        if ((await target.count()) !== 1) throw Error(p.id + " " + task + " missing cue for " + key);
-        await hit(key);
-      }
-      if (task === "auto") {
-        await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
-        const graphReading = bench.locator(".mini-graph small, .inspect-graph strong");
-        check("guided graph loses current value " + p.id, (await graphReading.innerText()).includes("—"));
-        await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
-        check(
-          "guided graph resumes after a gap " + p.id,
-          !(await graphReading.innerText()).includes("—") && (await bench.locator(".trace [data-series]").count()) === 2,
-        );
-      }
-      await phone.locator(".brief").getByText("התרגול הושלם").waitFor();
-      check("device controls " + p.id + " " + task, true);
-    }
-    for (const topic of ["water", "wear", "change", "power"] as const) {
-      await phone.locator(".practice-options summary").click();
-      await phone.getByRole("button", { name: tasks[topic], exact: true }).click();
-      check(p.id + " equipment scene " + topic, (await phone.locator(".lesson svg").count()) > 0);
-    }
-    await phone.getByRole("button", { name: /תרגול עצמאי/ }).click();
-    check("compact clock without virtual inputs "+p.id,await phone.locator(".q-mini").isVisible() && !(await phone.locator(".virtual-patient").count()));
-    await modes.last().click();
-    check("freestyle stays paused across lessons " + p.id, await phone.getByRole("button", { name: "הפעלת השעון" }).isVisible());
-    await phone.getByRole("button", { name: "הפעלת השעון" }).click();
-    await phone.locator(".custom-trace summary").click();
-    await phone.locator(".custom-trace input").fill("225");
-    await phone.getByRole("button", { name: "התחלת המסלול" }).click();
-    await phone.locator("[data-minutes='30']").click();
-    check("custom trace reaches the selected value " + p.id, (await phone.locator(".meter-reading").innerText()).includes("225"));
-    await phone.locator(".chart-period button").last().click();
-    check("freestyle 24h monitor " + p.id, (await phone.locator(".monitor-scrub").getAttribute("max")) === "288");
-    await phone.locator(".custom-trace summary").click();
+    const clock = phone.locator(".q-mini");
+    const halfHour = () => clock.getByRole("button", { name: "עוד חצי שעה" }).click();
+    await clock.getByRole("button", { name: "השהיה" }).click();
+    check(
+      "the simulator is only the device and a clock " + p.id,
+      !(await phone.locator(".virtual-patient, .telemetry, .case-picker, .sim-checkpoint, .event-log").count()),
+    );
     await phone.evaluate(() => window.scrollTo(0, 0));
     await phone.screenshot({ path: path.join(shots, p.id + "-free.png"), fullPage: true, scale: "css" });
     const guide = simulatorGuide[p.id];
@@ -476,22 +423,11 @@ try {
     await noOverflow(phone, "control guide " + p.id);
     await bench.getByRole("button", { name: "סגירת ההסבר" }).click();
     check("preview clears " + p.id, !(await bench.locator("[data-glow=true]").count()));
-    const picker = phone.locator(".case-picker select");
     if (p.needsPhone) {
-      await picker.selectOption("meal");
-      await hit("last");
-      check("Mobi last meal opens the matching event log", (await bench.locator(".device-list").innerText()).includes("36"));
-      await hit("home");
       await hit("bolus");
       check("Mobi Next waits for carbs", await bench.locator("[data-control=review]").isDisabled());
+      await hit("back");
     }
-    await picker.selectOption("signal");
-    const review = phone.locator(".case-review");
-    await review.locator("summary").click();
-    check("scenario starts with missing sensor " + p.id, (await review.innerText()).includes("חסרים"));
-    await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
-    check("feedback tracks recovery " + p.id, (await review.innerText()).includes("חזרו"));
-    await picker.selectOption("");
     if (p.id === "tandem-tslim") {
       for (const key of ["lock", "lock", "1", "2", "3"]) await hit(key);
     }
@@ -502,54 +438,16 @@ try {
       check("Mobi has two status lights", (await bench.locator("[data-lit=true] .light-a,[data-lit=true] .light-b").count()) === 2);
       await phone.getByLabel("הטלפון זמין").check();
     }
-    await phone.getByRole("button", { name: "עצירת השעון" }).click();
-    await phone.getByRole("button", { name: "שמירת נקודת חזרה" }).click();
-    for (const key of meal.slice(0, -1)) await hit(key);
-    await bench.locator('[data-meal-pulse="2"]').click();
-    check("no virtual bolus before confirmation " + p.id, !(await phone.locator(".comparison-key").count()));
-    await hit(meal.at(-1)!);
-    await phone.getByText("התרגול הסתיים.", { exact: false }).waitFor();
-    await phone.locator("[data-minutes='60']").click();
-    await phone.locator("[data-minutes='60']").click();
-    const [withPulse, withoutPulse] = (await phone.locator(".comparison-values bdi").allTextContents()).map(Number);
-    check("paired physiological response " + p.id, withPulse! < withoutPulse! && withPulse! > 124);
-    check("virtual bolus reaches history " + p.id, (await phone.locator(".event-log").innerText()).includes("בולוס מדומה"));
-    await phone.locator(".chart-period button").nth(1).click();
-    await phone.locator(".sim-jump button").first().click();
-    await phone.locator(".telemetry").screenshot({ path: path.join(shots, p.id + "-response.png"), scale: "css" });
-    await phone.locator(".sim-checkpoint button").last().click();
-    check("restoring clears later boluses " + p.id, !(await phone.locator(".comparison-key").count()));
-    if (p.tubeless) {
-      const patient = phone.locator(".virtual-patient");
-      await patient.locator("summary").click();
-      await patient.locator("details select").nth(1).selectOption("high");
-      await patient.locator("details button").click();
-      await phone.locator('[data-scene="meal"]').click();
-      await patient.locator(".patient-pulse select").selectOption("2");
-      await patient.locator(".patient-pulse button").click();
-      await phone.locator("[data-minutes='60']").click();
-      await phone.locator("[data-minutes='60']").click();
-      check("virtual patient has a stronger response after changing sensitivity", Number(await phone.locator(".comparison-values bdi").first().innerText()) < withPulse!);
-      await noOverflow(phone, "virtual patient");
-      await patient.screenshot({ path: path.join(shots, "virtual-patient.png"), scale: "css" });
-      await phone.locator(".sim-checkpoint button").last().click();
-    }
     for (const key of meal) await hit(key);
-    check("food alone does not log a bolus " + p.id, !(await phone.locator(".comparison-key").count()));
-    await phone.getByRole("button", { name: "הפעלת השעון" }).click();
+    await phone.getByText("התרגול הסתיים.", { exact: false }).waitFor();
     await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
-    await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
-    await bench.screenshot({ path: path.join(shots, p.id + "-practice.png") });
-    await phone.getByRole("button", { name: "עצירת השעון" }).click();
-    const play = phone.locator(".telemetry");
-    const t = await play.locator("time").innerText();
-    await phone.locator('[data-scene="low"]').click();
-    await play.locator('[data-minutes="30"]').click();
-    check(
-      "dynamic readings and alerts " + p.id,
-      (await play.locator("time").innerText()) !== t && (await phone.locator(".event-log").innerText()).includes("ערך נמוך"),
-    );
+    // Omnipod reports missing readings after more than an hour, the others earlier.
+    for (let i = 0; i < 3; i++) await halfHour();
+    check("a lost sensor shows on the device " + p.id, (await clock.innerText()).includes("—"));
     await bench.locator(".bench-alert").click();
+    await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
+    check("readings return " + p.id, !(await clock.innerText()).includes("—"));
+    await bench.screenshot({ path: path.join(shots, p.id + "-practice.png") });
     await hit("graph");
     if (mini) {
       await hit("up");
@@ -598,10 +496,11 @@ try {
         await hit("page");
         await hit("history");
         await hit("log");
+        const firstPage = await bench.locator(".device-list").innerText();
         await hit("page");
         check(
           "t:slim paged menu has the meal history",
-          (await bench.locator(".device-list").innerText()).includes("ארוחה לדוגמה · 36"),
+          (firstPage + (await bench.locator(".device-list").innerText())).includes("ארוחה לדוגמה · 36"),
         );
         await hit("back");
         await hit("back");
@@ -610,10 +509,6 @@ try {
       await hit("load");
       await hit("replace");
       await hit("new");
-      check(
-        "replacement updates supply " + p.id,
-        (await phone.locator(".event-supplies meter").last().getAttribute("value")) === "100",
-      );
     }
     if (p.id.startsWith("tandem")) {
       if (p.needsPhone) await hit("status");
@@ -637,17 +532,9 @@ try {
       );
       await bench.getByRole("button", { name: "סיום תרגול", exact: true }).click();
     }
-    await modes.first().click();
-    const power = practice(p).scenarios.power.steps;
-    await phone.getByRole("button", { name: power[0]!.action, exact: true }).click();
-    await modes.last().click();
     await phone.getByRole("button", { name: "איפוס ההדגמה" }).click();
-    check("reset clears " + p.id, (await phone.locator(".event-log li").count()) === 1);
-    await modes.first().click();
-    check("freestyle reset preserves training " + p.id, await phone.getByText(power[1]!.cue, { exact: true }).first().isVisible());
-    await modes.last().click();
-
-    await phone.getByRole("button", { name: "עצירת השעון" }).click();
+    check("reset returns to the start " + p.id, (await clock.innerText()).includes("12:30"));
+    await clock.getByRole("button", { name: "השהיה" }).click();
     const sequence = async (...keys: string[]) => {
       for (const key of keys) await hit(key);
     };
@@ -750,9 +637,9 @@ try {
         "pauseDuration",
         "toggle",
       );
-      await play.locator('[data-minutes="30"]').click();
+      await halfHour();
       check("Omnipod pause has a countdown", (await state()).includes("00:30"));
-      await play.locator('[data-minutes="30"]').click();
+      await halfHour();
       check(
         "Omnipod requires explicit resume",
         (await state()).includes("מושהה") && (await bench.locator(".bench-alert").isVisible()),
@@ -776,7 +663,7 @@ try {
         await hit("activity");
         await sequence("sleep", "sleep", "home");
         await phone.locator("[data-signal=missing]").click();
-        await play.locator('[data-minutes="30"]').click();
+        await halfHour();
         await hit("notifications");
         await swipe(".mobi-notice", -1);
         check(
@@ -805,21 +692,17 @@ try {
         );
       }
       await phone.locator("[data-signal=recovered]").click();
-      await phone.locator("[data-scene=night]").click();
+      for (let i = 0; i < 22 && !(await state()).includes("שינה"); i++) await halfHour();
       check("scheduled sleep starts on " + p.id, (await state()).includes("שינה"));
     }
     await noOverflow(phone, "free practice " + p.id);
-    await phone.goto(BASE + "/pumps/" + p.id + "/practice#sleep");
-    await phone.locator(".brief h2", { hasText: tasks.sleep }).waitFor();
-    check("chapter link changes task in the same tab " + p.id, true);
-    await phone.goto(BASE + "/pumps/" + p.id + "/practice#free");
-    await phone.locator(".lab .signal").waitFor();
+    const topic = demos.at(-1)!;
+    await phone.goto(BASE + "/pumps/" + p.id + "/practice#demo-" + topic.id);
+    await phone.locator(".demo-player h2", { hasText: topic.steps[0]!.title }).waitFor();
+    check("a link opens one demonstration " + p.id, (await phone.locator(".demo-topics [aria-pressed=true]").innerText()) === topic.title);
     if (mini) {
       await phone.setViewportSize({ width: 1280, height: 900 });
-      await phone.locator(".day-toggle input").check();
-      await phone.locator("[data-minutes='30']").click();
-      await phone.evaluate(() => window.scrollTo(0, 0));
-      await noOverflow(phone, "desktop simulator");
+      await noOverflow(phone, "desktop demonstration");
       await phone.screenshot({ path: path.join(shots, "day-desktop.png"), scale: "css" });
       await phone.setViewportSize({ width: 375, height: 760 });
     }
@@ -851,13 +734,87 @@ try {
 
   await staff.goto(BASE + other!.replace("/staff/patients/", "/staff/preview/"));
   check("the preview respects clinic boundaries", !(await staff.locator("main .welcome, main .receipt").count()));
-  await staff.goto(BASE + "/pumps/tandem-mobi/practice#sport");
+  await staff.goto(BASE + "/pumps/tandem-mobi/practice#demo-activity");
   await swap(staff);
   await staff.waitForURL("**/staff/knowledge/tandem-mobi");
   await swap(staff);
-  await staff.waitForURL("**/pumps/tandem-mobi/practice#sport");
-  await staff.locator(".brief h2").filter({ hasText: tasks.sport }).waitFor();
+  await staff.waitForURL("**/pumps/tandem-mobi/practice#demo-activity");
+  await staff.locator(".demo-topics [aria-pressed=true]").filter({ hasText: "מצב פעילות" }).waitFor();
   check("signed-in staff can switch to the full guide and back to the same practice topic", true);
+
+  // The full monitor, with a virtual patient, is part of the staff chapters.
+  for (const p of PUMPS) {
+    await staff.goto(BASE + "/staff/knowledge/" + p.id + "?topic=meal");
+    const lab = staff.locator(".staff-lab");
+    await lab.locator(".instrument").waitFor();
+    await lab.locator(".lab-switch button").last().click();
+    const time = lab.locator(".telemetry time");
+    await staff.getByRole("button", { name: "עצירת השעון" }).click();
+    await lab.locator(".history-strip").click();
+    await staff.getByRole("button", { name: "חזרה לעכשיו" }).click();
+    await staff.getByRole("button", { name: "שמירת נקודת חזרה" }).click();
+    const saved = await time.innerText();
+    const wait = (minutes: number) => lab.locator(`[data-minutes='${minutes}']`).click();
+    const restore = () => lab.locator(".sim-checkpoint button").last().click();
+    await wait(30);
+    check("the clock moves " + p.id, (await time.innerText()) !== saved);
+    await restore();
+    check("checkpoint restores the clock " + p.id, (await time.innerText()) === saved);
+    await lab.locator(".custom-trace summary").click();
+    await lab.locator(".custom-trace input").fill("225");
+    await staff.getByRole("button", { name: "התחלת המסלול" }).click();
+    await wait(30);
+    check("custom trace reaches the selected value " + p.id, (await lab.locator(".meter-reading").innerText()).includes("225"));
+    await lab.locator(".chart-period button").last().click();
+    check("24h monitor " + p.id, (await lab.locator(".monitor-scrub").getAttribute("max")) === "288");
+    await lab.locator(".chart-period button").nth(1).click();
+    await restore();
+    const bench = lab.locator(".bench");
+    const mini = p.id === "minimed-780g";
+    const hit = (key: string) => bench.locator(mini ? ".key-" + key : '[data-control="' + key + '"]').click();
+    const meal = mini
+      ? ["select", "select", "select", "select", "up", "up", "up", "select", "select", "select"]
+      : ["bolus", "carbs", "3", "6", "accept", "review", "confirm"];
+    for (const key of meal.slice(0, -1)) await hit(key);
+    await bench.locator('[data-meal-pulse="2"]').click();
+    check("no virtual bolus before confirmation " + p.id, !(await lab.locator(".comparison-key").count()));
+    await hit(meal.at(-1)!);
+    await wait(60);
+    await wait(60);
+    const [withPulse, withoutPulse] = (await lab.locator(".comparison-values bdi").allTextContents()).map(Number);
+    check("paired physiological response " + p.id, withPulse! < withoutPulse! && withPulse! > 124);
+    check("virtual bolus reaches history " + p.id, (await lab.locator(".event-log").innerText()).includes("בולוס מדומה"));
+    await restore();
+    check("restoring clears later boluses " + p.id, !(await lab.locator(".comparison-key").count()));
+    if (p.tubeless) {
+      const patient = lab.locator(".virtual-patient");
+      await patient.locator("summary").first().click();
+      await patient.locator("details select").nth(1).selectOption("high");
+      await patient.locator("details button").click();
+      await lab.locator('[data-scene="meal"]').click();
+      await patient.locator(".patient-pulse select").selectOption("2");
+      await patient.locator(".patient-pulse button").click();
+      await wait(60);
+      await wait(60);
+      check(
+        "virtual patient has a stronger response after changing sensitivity",
+        Number(await lab.locator(".comparison-values bdi").first().innerText()) < withPulse!,
+      );
+      await restore();
+    }
+    for (const key of meal) await hit(key);
+    check("food alone does not log a bolus " + p.id, !(await lab.locator(".comparison-key").count()));
+    await lab.locator('[data-scene="low"]').click();
+    await wait(30);
+    check("dynamic readings and alerts " + p.id, (await lab.locator(".event-log").innerText()).includes("ערך נמוך"));
+    await lab.locator(".case-picker select").selectOption("signal");
+    const review = lab.locator(".case-review");
+    await review.locator("summary").click();
+    check("scenario starts with missing sensor " + p.id, (await review.innerText()).includes("חסרים"));
+    await staff.getByRole("button", { name: "נתונים חוזרים" }).click();
+    check("feedback tracks recovery " + p.id, (await review.innerText()).includes("חזרו"));
+    await noOverflow(staff, "staff monitor " + p.id);
+  }
 
   // Add a patient and make a QR link
   await staff.goto(`${BASE}/staff/patients/new`);
@@ -958,7 +915,10 @@ try {
     await phone.click("button:has-text('המשך')");
   }
   await phone.locator("main details summary").click();
-  await phone.fill("main textarea", "אפשר לשחות עם זה?");
+  check("no free-text question for the visit", !(await phone.locator("main textarea").count()));
+  const skin = phone.locator("section:has(#question-skin) label.choice").first();
+  await skin.locator("input").check();
+  const skinAnswer = (await skin.innerText()).trim();
   await phone.waitForSelector("text=רגע לפני ששולחים");
   await phone.screenshot({ path: path.join(shots, "m-review.png"), fullPage: true });
   await phone.click("text=שליחה לצוות המרפאה");
@@ -984,7 +944,7 @@ try {
   await staff.waitForURL(file);
   const staffModels = await staff.locator("section[aria-labelledby=matches] li h3").allTextContents();
   check("staff see every model in catalogue order", staffModels.join(",")===PUMPS.map(p=>p.short).join(","));
-  check("the patient's question reached the staff", await staff.getByText("אפשר לשחות עם זה?").isVisible());
+  check("the optional answer reached the staff", ((await staff.textContent("main")) ?? "").includes(skinAnswer));
   await staff.click("button:has-text('הודעות ויומן גישה')");
   const messages = (await staff.locator("dialog:has-text('הודעות ויומן גישה')").textContent()) ?? "";
   await staff.keyboard.press("Escape");

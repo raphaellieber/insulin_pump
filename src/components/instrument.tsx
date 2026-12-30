@@ -24,6 +24,7 @@ import {
 } from "@/lib/instrument";
 
 import { menuFor, openPanel, type Panel } from "@/lib/device-menu";
+import type { DemoScreen } from "@/lib/demos";
 import { pumpClock } from "@/lib/pump-preferences";
 import { PumpKey } from "./pump-key";
 import { durationLabel, rangeStats, trend, value } from "@/lib/simulation";
@@ -226,15 +227,15 @@ function MiniScreen({ state: s }: { state: Instrument }) {
     const visibleRows = s.panel === "graphs" ? 4 : 3;
     const start = Math.max(0, cursor - visibleRows + 1);
     return (
-      <div className="mini-page mini-list">
+      <div className="mini-page mini-list" dir={s.panel === "demo" ? "rtl" : undefined}>
         <b>
           {panel.title}{" "}
           <small>
-            {s.panel === "status" || s.panel === "graphs" ? pumpClock(s) : (cursor + 1) + "/" + panel.rows.length}
+            {s.panel === "demo" ? null : s.panel === "status" || s.panel === "graphs" ? pumpClock(s) : (cursor + 1) + "/" + panel.rows.length}
           </small>
         </b>
         {panel.rows.slice(start, start + visibleRows).map((item, i) => (
-          <span key={item.key} data-selected={start + i === cursor} dir="auto">
+          <span key={item.key} data-selected={start + i === cursor} dir={s.panel === "demo" ? "rtl" : "auto"}>
             {item.label}
             {s.panel === "status" && item.key === "pumpInfo" && (
               <small className="mini-levels">{s.supply}% <Battery s={s} /></small>
@@ -250,7 +251,7 @@ function MiniScreen({ state: s }: { state: Instrument }) {
   if (screen === "menu")
     return (
       <div className="mini-menu">
-        <b>{gridLabels[cursor]}</b>
+        <b>{s.demo?.title ?? gridLabels[cursor]}</b>
         {gridLabels.map((label, i) => (
           <span key={label} data-selected={cursor === i}>
             <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
@@ -306,13 +307,15 @@ function MiniScreen({ state: s }: { state: Instrument }) {
             ) : (
               <>
                 — U<br />
-                Act. Insulin
+                {s.demo ? "אינסולין פעיל" : "Act. Insulin"}
               </>
             )}
           </span>
         </div>
         {s.mode === "exercise" && (
-          <div className="temp-banner">Temp Target　{durationLabel(s.live ? s.until - s.minute : 60)} hr</div>
+          <div className="temp-banner" dir={s.demo ? "rtl" : undefined}>
+            {s.demo ? "יעד זמני" : "Temp Target"}　{durationLabel(s.live ? s.until - s.minute : 60)} {s.demo ? "ש׳" : "hr"}
+          </div>
         )}
       </div>
     );
@@ -753,6 +756,43 @@ function Touch({ state: s, update, hint }: Props) {
   ) : (
     <span>{glucoseControl}</span>
   );
+  const still = () => {};
+  const demoScreen = (screen: DemoScreen) => (
+    <>
+      <div className="controls">
+        {cancel}
+        <b>{screen.title}</b>
+        {screen.ok && tap("ok", screen.ok, still, "forward")}
+      </div>
+      {screen.pad ? (
+        <>
+          <strong className="demo-value" dir="ltr">{screen.pad}</strong>
+          <div className="numpad">
+            {[..."1234567890", "⌫"].map((n) => tap("pad-" + n, n, still))}
+          </div>
+        </>
+      ) : (
+        <div className="device-list" dir={pod ? "rtl" : "ltr"}>
+          {menuFor(s).rows.map(({ key, label, checked, run }) =>
+            !run ? (
+              <div key={key} dir="auto">{label}</div>
+            ) : (
+              tap(
+                key,
+                <>
+                  <span className="demo-label" dir={pod ? "rtl" : "ltr"}>{label}</span>
+                  {checked === undefined ? <span>{pod ? "‹" : "›"}</span> : <span className="device-switch" dir="ltr" data-on={checked} />}
+                </>,
+                still,
+                "row",
+              )
+            ),
+          )}
+        </div>
+      )}
+      {screen.primary && tap("primary", screen.primary, still, "primary")}
+    </>
+  );
   const content = () => {
     if (slim && screen === "asleep") return <span className="sr-only">מסך כבוי</span>;
     if (mobi && !s.phone)
@@ -764,6 +804,7 @@ function Touch({ state: s, update, hint }: Props) {
     if (screen === "panel") {
       if (s.panel === "schedule") return <SleepSchedule state={s} update={update} />;
       if (s.panel === "duration" && slim) return <ExerciseTimer state={s} update={update} />;
+      if (s.panel === "demo" && s.demo) return demoScreen(s.demo);
       const menu = menuFor(s);
       const editing = s.panel === "choice";
       const list = editing ? menu.rows.slice(0, -1) : menu.rows;

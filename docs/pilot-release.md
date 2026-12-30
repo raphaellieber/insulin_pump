@@ -1,6 +1,6 @@
 # Hebrew pump pilot · 27 December 2026
 
-The [decision and practice guide](decision-journey.md) supersedes the scoring, ranking, public questionnaire and visit summary descriptions below. This document records the earlier release. For current deployment settings and account isolation use the [deployment guide](engineering-remediation.md).
+The [decision and practice guide](decision-journey.md) supersedes the scoring, ranking, public questionnaire and visit summary descriptions below. Since 30 December 2026 the patient practice page has a free simulator and step-by-step demonstrations only; the guided lessons and the full monitor described below remain in the staff chapters. This document records the earlier release. For current deployment settings and account isolation use the [deployment guide](engineering-remediation.md).
 
 For fictional records only. This release implements the three journeys in the [plan](implementation-plan.md). The clinical material, preference weights and eligibility logic are drafts. There is no authorization for treatment use. The [register](feedback-register.md) preserves the requests and unresolved questions.
 
@@ -75,7 +75,7 @@ From a staff record, choose **מטופלים** to try the questionnaire without 
 
 ## Walk through the account-based pilot
 
-1. Visit [the pump directory](https://insulinpump.vercel.app/pumps) signed out. Watch a chapter, read the transcript, try guided and free practice, then compare the models. Practice uses illustrated situations without a live device or dose calculation.
+1. Visit [the pump directory](https://insulinpump.vercel.app/pumps) signed out. Watch a chapter, read the transcript, try the simulator and a demonstration, then compare the models. Practice uses illustrated situations without a live device or dose calculation.
 2. Sign in through [the staff area](https://insulinpump.vercel.app/staff). Open a fictional record and issue a one-time link or QR. Provide the username separately. The link lasts an hour. SMS and email show previews only.
 3. For an independent patient session, open the link in a separate browser profile, enter the username and set a private password of at least 12 characters. Sign in at [patient login](https://insulinpump.vercel.app/patient/login). Resume a saved draft, review answers and submit once. Reissuing access removes the old password, links and sessions immediately. Disable access from the record to revoke it without reissuing.
 4. Compare the four explanations with the clinic view. Only options that clear the checks receive a rank. Equal scores share a place. Items needing verification or currently unavailable appear with reasons. No option is named first if none qualifies. Compare the leading models in the staff view, including all ties.

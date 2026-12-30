@@ -227,8 +227,10 @@ export const QUESTIONS: Question[] = [
   },
 ];
 export const EXTRAS = ["filledBy", "handling", "skin", "concerns", "questions"].map(old);
+// Questions for the visit are no longer asked. Earlier answers stay readable in the patient's file.
+export const ASKED_EXTRAS = EXTRAS.filter((q) => q.id !== "questions");
 // Anonymous examples must never collect notes or imply a clinician will read them.
-export const DEMO_EXTRAS = EXTRAS.filter((q) => !q.text && q.id !== "filledBy").map((q) =>
+export const DEMO_EXTRAS = ASKED_EXTRAS.filter((q) => !q.text && q.id !== "filledBy").map((q) =>
   q.id === "concerns" ? { ...q, help: "אפשר לבחור כמה תשובות." } : q,
 );
 export function visibleQuestions(a: Answers) {

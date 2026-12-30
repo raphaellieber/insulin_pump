@@ -1,18 +1,11 @@
 import { expect, it } from "vitest";
 import { go, meter, sample } from "./instrument";
 import { advance, connection, rampTo, rangeStats, startScene, tickMs, timeLabel, trend, value } from "./simulation";
-import { curriculum, nextLesson, reflection, trainingStage } from "./training";
+import { trainingStage } from "./training";
 
 const base = meter("omnipod-5", true);
 
-it("wraps around to unfinished lessons and ends with a review for every skill", () => {
-  expect(curriculum).toHaveLength(8);
-  for (const task of curriculum) {
-    const rest = curriculum.filter((t) => t !== task);
-    expect(nextLesson(rest, rest.at(-1)!)).toBe(task);
-    expect(nextLesson(curriculum, task)).toBeUndefined();
-    expect(reflection[task].every(Boolean)).toBe(true);
-  }
+it("names the stage of a guided exercise", () => {
   expect(trainingStage(base, "meal").index).toBe(0);
   expect(trainingStage(go(base, "carbs"), "meal").index).toBe(1);
   expect(trainingStage({ ...go(base, "bolus"), digits: sample }, "meal").index).toBe(2);

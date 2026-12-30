@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { Icon } from "./icon";
 
 export type Scene = { id: string; title: string; text: string; note?: string };
@@ -14,15 +13,14 @@ export function ScenePlayer({
   scenes,
   art,
   audio: recording,
-  practicePath,
   nextAction,
 }: {
   label: string;
   scenes: readonly Scene[];
   art: (id: string, progress: number) => ReactNode;
-  practicePath?: string;
   nextAction?: ReactNode;
-  audio?: (id: string) => string;
+  /** A scene without a matching recording returns undefined and plays silently at reading speed. */
+  audio?: (id: string) => string | undefined;
 }) {
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -36,6 +34,7 @@ export function ScenePlayer({
   const elapsed = useRef(0);
   const scene = scenes[index]!;
   const last = index === scenes.length - 1;
+  const source = recording?.(scene.id);
 
   function go(next: number) {
     if (!scenes[next]) return;
@@ -74,7 +73,8 @@ export function ScenePlayer({
   useEffect(() => {
     const el = audio.current;
     if (!playing) return el?.pause();
-    if (!el) {
+    if (!el || !source) {
+      el?.pause();
       // Use elapsed time rather than counting ticks, so pausing and delayed timers keep the same cues.
       const duration = readingTime([scene.text, scene.note].filter(Boolean).join(' '));
       const start = performance.now() - elapsed.current;
@@ -92,7 +92,7 @@ export function ScenePlayer({
       if (active && !(e instanceof DOMException && e.name === "AbortError")) audioFailed();
     });
     return () => { active = false; };
-  }, [playing, index, scene.text, scene.note, problem]);
+  }, [playing, index, source, scene.text, scene.note, problem]);
 
   function toggle() {
     setStarted(true);
@@ -115,14 +115,15 @@ export function ScenePlayer({
         <audio
           ref={audio}
           muted={muted}
-          onError={audioFailed}
-          src={recording(scene.id)}
+          onError={() => source && audioFailed()}
+          src={source}
           preload="auto"
           onTimeUpdate={(e) => {
+            if (!source) return;
             const { currentTime, duration } = e.currentTarget;
             if (duration > 0) setProgress(currentTime / duration);
           }}
-          onEnded={ended}
+          onEnded={() => source && ended()}
         />
       )}
       <div className="grid gap-2 px-3 pb-4 sm:gap-3 sm:px-6">
@@ -192,13 +193,9 @@ export function ScenePlayer({
           <h2>{scene.title}</h2>
           <p className="mt-1 text-soft sm:text-lg">{scene.text}</p>
           {scene.note && <p className="mt-2 rounded-xl bg-mint p-3 text-brand-deep">{scene.note}</p>}
+          {recording && !problem && !source && <p className="mt-2 text-sm text-soft">לחלק הזה עדיין אין קריינות. אפשר לקרוא את הטקסט.</p>}
         </div>
         {last && nextAction}
-        {practicePath && (
-          <Link prefetch={false} className="action-link" href={practicePath + "#" + scene.id}>
-            לתרגול הפרק <Icon name="left" size={17} />
-          </Link>
-        )}
         <details
           className="border-t border-line"
           onToggle={(event) => {

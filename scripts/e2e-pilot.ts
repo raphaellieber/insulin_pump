@@ -119,9 +119,7 @@ try {
   await page.locator('a[href="#backup"]').click();
   await page.locator("#backup[open]").waitFor();
   await page.goto(base + "/questionnaire");
-  await button("הצגת סיכום לדוגמה בלי למלא שאלון");
-  await page.locator(".receipt .result-list > ol > li").nth(3).waitFor();
-  await page.getByRole("button", { name: "חזרה לשאלון" }).first().click();
+  assert.equal(await page.locator("main").getByText("סיכום לדוגמה").count(), 0);
   await button("מתחילים");
   const picks = ["low", "flexible", "flexible", "any", "android", "tubeless", "very", "skip", "skip", "any", "often", "g7", "open"];
   for (const [i, answer] of picks.entries()) {
@@ -147,7 +145,7 @@ try {
   await page.locator(".receipt .result-list > ol > li").first().waitFor();
   assert.equal(await page.locator(".receipt [data-rank]").count(), 0);
   await page.emulateMedia({ media: "print" });
-  assert.ok(await page.getByRole("listitem").filter({hasText:"אילו התראות אשמע בלילה?"}).isVisible());
+  assert.ok(await page.getByRole("listitem").filter({hasText:"שחייה עם המשאבה"}).isVisible());
   assert.ok(!(await page.locator(".answer-list").isVisible()));
   assert.ok(!(await page.locator(".result-list").isVisible()));
   await page.emulateMedia({ media: "screen" });

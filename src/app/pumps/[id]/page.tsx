@@ -2,7 +2,7 @@ import { GuideLinks } from "@/components/guide-links";
 import { DeviceArt } from "@/components/device-art";
 import { Icon } from "@/components/icon";
 import { Paused } from "@/components/paused";
-import { allRecorded } from "@/lib/recording";
+import { recordedScenes } from "@/lib/recording";
 import recordings from "@/lib/recordings.json";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,7 +37,7 @@ export default async function PumpPage({ params }: Props) {
       "את המשאבה עם הצינורית נושאים בכיס או על החגורה. מפעילים אותה בכפתורים. בטלפון אפשר לראות נתונים אבל אי אפשר לתת אינסולין.",
   };
   const scenes = SCENE_IDS.map((id) => ({ id, ...guide.scenes[id] }));
-  const voiced = allRecorded(scenes, pump.id + "/", recordings);
+  const voiced = recordedScenes(scenes, pump.id + "/", recordings);
   return (
     <article className="wrap grid max-w-6xl gap-10 guide">
       <header className="guide-hero">
@@ -64,11 +64,8 @@ export default async function PumpPage({ params }: Props) {
           <GuideLinks />
           <div className="flex flex-wrap items-center gap-4">
             <Link prefetch={false} className="btn btn-main" href={"/pumps/" + pump.id + "/practice"}>
-              תרגול עם הדרכה
+              סימולטור והדגמות
               <Icon name="left" size={18} />
-            </Link>
-            <Link prefetch={false} className="btn btn-quiet" href={"/pumps/" + pump.id + "/practice#free"}>
-              תרגול עצמאי
             </Link>
             <Link className="link" href="/compare">
               להשוואה
@@ -81,7 +78,7 @@ export default async function PumpPage({ params }: Props) {
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="grid gap-2">
           <PumpStory pump={pump} voiced={voiced} scenes={scenes} />
-          {voiced && (
+          {voiced.length > 0 && (
             <p className="text-sm text-soft">
               קריינות ממוחשבת בקול של נועם · <bdi>elevenlabs.io</bdi>
             </p>

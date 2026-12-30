@@ -18,7 +18,7 @@ export default async function Questionnaire() {
   return (
     <>
       <form className="wrap survey-head flex items-center justify-between" action={leave}>
-        <strong>שאלון לקראת הפגישה</strong>
+        <strong>שאלון העדפות</strong>
         <button className="link min-h-11">יציאה</button>
       </form>
       <Wizard

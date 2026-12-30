@@ -63,8 +63,8 @@ export function Family() {
         <p>{task}</p>
         <p>{second}</p>
         <div className="flex flex-wrap gap-4">
-          <Link className="link" href="/lab?day=1">
-            תרגול יום משותף
+          <Link className="link" href="/pumps">
+            לסימולטורים של המשאבות
           </Link>
           <Link className="link" href="/compare?topic=data">
             איך משתפים נתונים?
@@ -73,7 +73,7 @@ export function Family() {
       </section>
       <section className="grid gap-4 panel">
         <h2>מה חשוב לכל אחד מאיתנו?</h2>
-        <p>כל אחד בוחר בתורו. התשובות גלויות לשניכם בלשונית הזו בלבד. אפשר לצרף אותן לדף הפגישה.</p>
+        <p>כל אחד בוחר בתורו. התשובות גלויות לשניכם בלשונית הזו בלבד.</p>
         <div className="flex gap-2 flex-wrap">
           {["אני", "מי שמלווה אותי", "משווים תשובות"].map((t, n) => {
             const id = ["a", "b", "both"][n]!;
@@ -114,9 +114,6 @@ export function Family() {
           );
         })}
         <div className="flex gap-4">
-          <Link className="link" href="/visit">
-            לדף הפגישה
-          </Link>
           <button className="link" onClick={() => set({})}>
             מחיקת תשובות המשפחה
           </button>

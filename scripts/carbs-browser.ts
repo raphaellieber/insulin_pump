@@ -123,11 +123,9 @@ export async function checkCarbs(browser: Browser, base: string) {
     await button("בדיקת ההערכה").click();
     await page.locator("main details summary").click();
     await page.locator('a[href*="omnipod-5/practice"]').click();
-    await page.getByText(/31 גרם פחמימות בתרגיל/).waitFor();
-    for (const key of ["bolus", "carbs", "3", "1", "accept", "review", "confirm"]) {
-      await page.locator(`button[data-control="${key}"][data-glow=true]`).click();
-    }
-    await page.locator(".finish-lesson").waitFor();
+    await page.getByText(/· 31 גרם פחמימות/).waitFor();
+    for (let step = 0; step < 2; step++) await page.getByRole("button", { name: "הבא", exact: true }).click();
+    assert.match(await page.locator(".demo-film").innerText(), /31 g/);
     assert.deepEqual(errors, []);
     console.log("ok   carbohydrate calculator, local meals and mobile layout");
   } finally {

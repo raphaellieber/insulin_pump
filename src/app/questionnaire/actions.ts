@@ -5,7 +5,7 @@ import { writeRecord } from "@/lib/db/safe";
 import { getDb } from "@/lib/db/client";
 import { events, outbox, patients, results, staff } from "@/lib/db/schema";
 import { closePatientSession, currentPatient } from "@/lib/invites";
-import { cleanAnswer, missingAnswers, visibleQuestions, withAnswer, EXTRAS, QUESTIONNAIRE_VERSION } from "@/lib/questions";
+import { cleanAnswer, missingAnswers, visibleQuestions, withAnswer, ASKED_EXTRAS, QUESTIONNAIRE_VERSION } from "@/lib/questions";
 import { makeReport } from "@/lib/report";
 
 export async function saveAnswer(owner: string, revision: number, id: string, value: unknown) {
@@ -45,7 +45,7 @@ export async function submitAnswers(
   const answers = { ...patient.answers };
   const missing = missingAnswers(answers).map((q) => q.id);
   if (missing.length) return { missing };
-  for (const q of EXTRAS) {
+  for (const q of ASKED_EXTRAS) {
     const v = (extras as Record<string, unknown>)[q.id];
     if (v == null || v === "" || (Array.isArray(v) && !v.length)) continue;
     const clean = cleanAnswer(q.id, v);

@@ -14,7 +14,7 @@ const pages = [
   ["/pumps", "המשאבות", "pump"],
   ["/sensors", "חיישנים", "sensor"],
   ["/compare", "השוואת משאבות", "compare"],
-  ["/questionnaire", "שאלון לפגישה", "staff"],
+  ["/questionnaire", "שאלון העדפות", "staff"],
 ] as const;
 
 export function Navigation({ pilot }: { pilot: boolean }) {
@@ -31,7 +31,7 @@ export function Navigation({ pilot }: { pilot: boolean }) {
     // A staff session redirects the pilot entry to the corresponding protected page.
     const remember = /^\/(?:learn|questionnaire(?:\/done)?|patient\/login|pumps\/[\w-]+\/practice)$/.test(path);
     const signedIn = view.href === pilotStaff ? "/staff" : view.href.replace(pilotStaff, "/staff/knowledge");
-    const topic = path.endsWith("/practice") && /^#[a-z]+$/.test(window.location.hash) ? window.location.hash : "";
+    const topic = path.endsWith("/practice") && /^#[a-z-]+$/.test(window.location.hash) ? window.location.hash : "";
     setOrigin(remember ? { from: path + topic, to: view.href, signedIn } : null);
   }
 

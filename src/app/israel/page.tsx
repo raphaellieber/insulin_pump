@@ -2,7 +2,7 @@ import { Paused } from "@/components/paused";
 import Link from "next/link";
 import { PumpPortrait } from "@/components/pump-shape";
 import { PUMPS, REVIEWED, SENSOR_PAIRING } from "@/lib/pumps";
-import { coverage, coverageEdition, logistics, verifyLocally } from "@/lib/israel";
+import { coverage, coverageEdition, logistics } from "@/lib/israel";
 import { PrintButton } from "@/components/print-button";
 
 export const metadata = { title: "משאבות בישראל · מידע לחברי מכבי" };
@@ -52,7 +52,7 @@ export default function Israel() {
           </article>
         ))}
       </section>
-      <h2>מה כדאי להכין?</h2>
+      <h2>עלות, ציוד ותקופת ניסיון</h2>
       {logistics.map(({ id, title, body, links }) => (
         <section className="panel grid gap-2" key={id} id={id}>
           <h3>{title}</h3>
@@ -64,21 +64,8 @@ export default function Israel() {
           </div>
         </section>
       ))}
-      <section className="grid gap-2 rounded-2xl p-5 bg-sun-pale">
-        <h2>מה עוד כדאי לבדוק?</h2>
-        <p>המידע בנושאים האלה טרם אומת לגרסה המקומית. סמנו מה כבר בדקתם. הסימונים לא נשמרים.</p>
-        {verifyLocally.map((t) => (
-          <label className="min-h-11 flex items-center gap-3" key={t}>
-            <input type="checkbox" />
-            {t}
-          </label>
-        ))}
-      </section>
       <div className="flex flex-wrap gap-4 no-print">
-        <PrintButton label="הדפסת הרשימה" />
-        <Link className="btn btn-quiet" href="/visit">
-          לדף הפגישה
-        </Link>
+        <PrintButton label="הדפסת הדף" />
       </div>
     </div>
   );

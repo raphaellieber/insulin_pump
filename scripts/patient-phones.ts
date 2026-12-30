@@ -80,48 +80,31 @@ export async function checkPatientPhones(browser: Browser, base: string) {
     await tap("המשך");
     await page.locator("#question-phone").waitFor();
 
-    // Reduced dexterity. Complete the exercise through the large key, one press per step.
-    await visit("/pumps/minimed-780g/practice", 360, 720, 150);
+    // Reduced dexterity and enlarged text. Follow a demonstration with one large button.
+    await visit("/pumps/minimed-780g/practice#demo-meal", 360, 720, 150);
     await inView(".mode-picker button");
-    await page.locator(".focus-pump").tap();
-    const key = page.locator(".practice-key");
-    for (let step = 0; step < 10; step++) {
-      await inView(".practice-key");
-      assert.ok((await key.boundingBox())!.height >= 44);
-      await key.tap();
+    const next = page.getByRole("button", { name: "הבא", exact: true });
+    for (let step = 0; step < 5; step++) {
+      assert.ok((await next.boundingBox())!.height >= 44);
+      await next.tap();
     }
-    await page.locator(".brief .note").waitFor();
-    await page.locator(".finish-lesson details:first-child summary").tap();
-    assert.ok(await page.locator(".finish-lesson details:first-child p").isVisible());
-    await page.locator(".meal-comparison summary").tap();
-    await page.locator(".meal-comparison input").fill("120");
-    const readings = await page.locator(".lesson-pair b").allTextContents();
-    assert.ok(parseInt(readings[0]!) < parseInt(readings[1]!));
+    assert.ok(await next.isDisabled());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.locator(".finish-lesson .btn-main").tap();
-    assert.ok(page.url().endsWith("#auto"));
-    assert.match(await page.locator(".course-count").innerText(), /1 מתוך 8/);
 
-    // Accelerate the browser's clock, leaving the simulator in real-time playback.
+    // Accelerate the browser's clock. Five simulated minutes pass every six seconds.
     await page.clock.install();
     await visit("/pumps/tandem-mobi/practice#free", 375, 750);
-    const clock = page.locator(".telemetry time");
-    await page.locator(".clock-row select").selectOption("1");
+    const clock = page.locator(".q-mini strong");
     const start = await clock.innerText();
-    await page.clock.fastForward(240_000);
+    await page.clock.fastForward(5_000);
     assert.equal(await clock.innerText(), start);
-    await page.clock.fastForward(60_000);
-    await page.waitForFunction(t => document.querySelector(".telemetry time")?.textContent !== t, start);
-    assert.equal(await clock.innerText(), "12:35");
-    await tap("עצירת השעון");
+    await page.clock.fastForward(1_000);
+    await page.locator(".q-mini strong", { hasText: "12:35" }).waitFor();
+    await tap("השהיה");
     await page.clock.fastForward(300_000);
-    assert.equal(await clock.innerText(), "12:35");
-    await page.locator(".clock-row select").selectOption("200");
-    await tap("הפעלת השעון");
-    await page.clock.fastForward(1500);
-    await page.locator(".telemetry time", { hasText: "12:40" }).waitFor();
+    assert.match(await clock.innerText(), /12:35/);
     assert.deepEqual(errors, []);
-    console.log("ok   five phone journeys with enlarged text, manual reading, swimming, draft recovery, guided keys, insulin comparison and monitor playback");
+    console.log("ok   five phone journeys with enlarged text, manual reading, swimming, draft recovery, demonstrations and simulator clock");
   } finally {
     await page.close();
   }

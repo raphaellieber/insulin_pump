@@ -1,12 +1,5 @@
 import { achieved, guidedGrams, type Instrument } from "./instrument";
-import { tasks, type Task } from "./practice";
-
-export const curriculum = Object.keys(tasks) as Task[];
-
-export function nextLesson(done: Task[], task: Task) {
-  const pos = curriculum.indexOf(task);
-  return [...curriculum.slice(pos + 1), ...curriculum.slice(0, pos)].find((t) => !done.includes(t));
-}
+import type { Task } from "./practice";
 
 // Patient progress describes the skill being practiced, not a count of key presses.
 export function trainingStage(s: Instrument, task: Task) {
@@ -36,14 +29,3 @@ export function trainingStage(s: Instrument, task: Task) {
     labels: ["מציאת התפריט", task === "sport" ? "בדיקת מצב הפעילות" : "בדיקת מצב השינה"],
   };
 }
-
-export const reflection: Record<Task, [string, string]> = {
-  meal: ["מה בדקנו לפני הסיום?", "שהכמות בסיכום תואמת לדוגמה. ביומן נשמר רישום ארוחה בלבד."],
-  auto: ["למה עדיין רואים פער בגרף?", "הקריאה החדשה מתארת את הרגע הנוכחי. היא לא משלימה את הזמן שבו לא התקבלו נתונים."],
-  sport: ["איך נזהה שהמצב השתנה?", "חפשו את שם המצב החדש ואת הזמן שנותר אם הופעל טיימר. אפשר לחזור ולבדוק גם ביומן."],
-  sleep: ["מה נבדוק במסך לפני השינה?", "את שם המצב הפעיל ואת זמינות החיישן. המסך והאפשרות לבחור מצב שינה שונים בין הדגמים."],
-  water: ["מה צריך לזהות בדגם הזה?", "איפה נמצאים המשאבה, החיישן והשלט, ומה מגבלות המים של כל אחד מהם."],
-  power: ["איזה חלק צריך חשמל?", "חשבו גם על המכשיר שממנו שולטים במשאבה וגם על החלק שנישא על הגוף."],
-  wear: ["מה חשוב לנסות ביום רגיל?", "איך מגיעים לכפתורים, איפה נושאים את השלט ואיך מרגישים בתנועה."],
-  change: ["מה נבדוק אחרי ההדגמה?", "אילו חלקים מתחלפים בדגם הזה ואיפה רואים את מצב המלאי."],
-};

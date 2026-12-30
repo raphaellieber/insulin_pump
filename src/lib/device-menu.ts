@@ -14,6 +14,7 @@ import {
 } from "./simulation";
 
 export type Panel =
+  | "demo"
   | "choice"
   | "profile"
   | "activateProfile"
@@ -640,6 +641,12 @@ export function menuFor(s: Instrument): Menu {
         ),
       );
     }
+    // A demonstration screen is a picture: its rows light up but lead nowhere.
+    case "demo":
+      return {
+        title: s.demo?.title ?? "",
+        rows: (s.demo?.rows ?? []).map(([key, label, checked], i) => ({ key: key || "text-" + i, label, checked, run: key ? () => s : undefined })),
+      };
     case "schedule":
       return display("Sleep Schedule");
     case "activityConfirm":

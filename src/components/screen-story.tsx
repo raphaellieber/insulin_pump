@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { Pump } from "@/lib/pump-types";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Pump, PumpId } from "@/lib/pump-types";
 import { go, meter, miniPress, route, sample, type Instrument } from "@/lib/instrument";
 import { systems } from "@/lib/systems";
 import { InstrumentView } from "./instrument";
@@ -26,11 +26,12 @@ function mealFrames(s: Instrument) {
     go(filled, "review"),
   ];
 }
-export function ScreenStory({ pump, meal, time }: { pump: Pump; meal: boolean; time: number }) {
+/** The device at the largest size that fits its frame. */
+export function ScaledDevice({ id, className, children }: { id: PumpId; className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, resize] = useState(0.55);
-  const slim = pump.id === "tandem-tslim",
-    mini = pump.id === "minimed-780g";
+  const slim = id === "tandem-tslim",
+    mini = id === "minimed-780g";
   useEffect(() => {
     const watch = new ResizeObserver(([entry]) => {
       if (entry)
@@ -41,6 +42,15 @@ export function ScreenStory({ pump, meal, time }: { pump: Pump; meal: boolean; t
     watch.observe(ref.current!);
     return () => watch.disconnect();
   }, [slim, mini]);
+  return (
+    <div ref={ref} className={className}>
+      <div style={{ width: slim ? 430 : 255, transform: "translate(-50%,-50%) scale(" + scale + ")" }}>{children}</div>
+    </div>
+  );
+}
+export function ScreenStory({ pump, meal, time }: { pump: Pump; meal: boolean; time: number }) {
+  const slim = pump.id === "tandem-tslim",
+    mini = pump.id === "minimed-780g";
   const frames = useMemo(() => {
     const s = meter(pump.id);
     if (meal) return mealFrames(s);
@@ -78,11 +88,7 @@ export function ScreenStory({ pump, meal, time }: { pump: Pump; meal: boolean; t
         <strong key={label}>{label}</strong>
         <span>הדגמה בלבד</span>
       </div>
-      <div ref={ref} className="film-device">
-        <div style={{ width: slim ? 430 : 255, transform: "translate(-50%,-50%) scale(" + scale + ")" }}>
-          {display}
-        </div>
-      </div>
+      <ScaledDevice id={pump.id} className="film-device">{display}</ScaledDevice>
     </div>
   );
 }

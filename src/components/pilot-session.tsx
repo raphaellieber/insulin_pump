@@ -12,7 +12,7 @@ import { PUMPS } from "@/lib/pumps";
 import { EVIDENCE_VERSION, type Report } from "@/lib/report";
 import { Results } from "./results";
 import { AnswerList } from "./answer-list";
-import { VisitSummary, PrintSummary } from "./visit-summary";
+import { PreferenceSummary, PrintSummary } from "./preference-summary";
 
 const StaffDesk = dynamic(() => import("./staff-desk").then((mod) => mod.StaffDesk));
 
@@ -62,11 +62,11 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
   }
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (!staff && (state?.finished || sample)) {
+    if (!staff && state?.finished) {
       heading.current?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     }
-  }, [staff, state?.finished, sample]);
+  }, [staff, state?.finished]);
   if (!state)
     return (
       <div className="wrap" role="status">
@@ -125,23 +125,6 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
         )}
       </div>
     );
-  if (sample && !started && showResults)
-    return (
-      <div className="wrap grid max-w-5xl gap-5 receipt">
-        <h1 ref={heading} tabIndex={-1}>
-          סיכום לדוגמה
-        </h1>
-        <p>זו דוגמה מוכנה לאדם בוגר ששוחה לעיתים קרובות ומעדיף משאבה בלי צינורית. התשובות בדויות ולא יישמרו בשאלון.</p>
-        <button className="btn btn-quiet justify-self-start no-print" onClick={() => setSample(false)}>
-          חזרה לשאלון
-        </button>
-        <VisitSummary answers={example} sample />
-        <DemoReport staff={false} answers={example} />
-        <button className="btn btn-main no-print" onClick={() => setSample(false)}>
-          חזרה לשאלון
-        </button>
-      </div>
-    );
   if (finished)
     return (
       <div className="wrap grid max-w-5xl gap-6 receipt">
@@ -158,7 +141,7 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
         >
           עריכת התשובות
         </button>
-        <VisitSummary answers={answers} />
+        <PreferenceSummary answers={answers} />
         {showResults ? <DemoReport staff={false} answers={answers} finished={finished} /> : <p>הצגת התוצאות מושהית.</p>}
         <PrintSummary />
         <div className="flex flex-wrap gap-3 no-print">
@@ -171,7 +154,6 @@ export function PilotSession({ staff, showResults, guide }: { guide?: StaffGuide
   return (
     <Wizard
       pilot
-      onExample={showResults ? () => setSample(true) : undefined}
       key={generation}
       onReset={reset}
       reviewFirst={reviewFirst}

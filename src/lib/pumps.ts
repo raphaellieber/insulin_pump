@@ -18,13 +18,14 @@ export const sensorWearSources: Record<PumpId, [string, string][]> = {
   "minimed-780g": [["Simplera Sync", MINI_SENSOR_IL + "#page=145"]],
 };
 const MOBI_GUIDE = MOBI_MANUAL;
+const TSLIM_PREGNANCY = "https://www.businesswire.com/news/home/20260605572579/en/";
 const GEFFEN_CONTROLLER = "https://geffenmedical.co.il/omnipod5/controller/";
 
 // \u2066 and \u2069 keep "width × height × depth" in that order inside right-to-left text.
 function systemFacts(id:PumpId) {
   const s=systems[id];
   return {
-    automation:{text:s.name+" מתאימה את קצב האינסולין הבזאלי כל חמש דקות. "+s.regular+". "+s.correction,source:s.source},
+    automation:{text:s.name+" מתאימה את קצב האינסולין הבזאלי כל חמש דקות. "+s.regular+". "+s.correction+(id.startsWith("tandem-")?" בשתי המשאבות של Tandem פועל אותו אלגוריתם.":""),source:s.source},
     modes:{text:s.modes+". "+s.activity+" "+s.sleep,source:s.source},
     extended:{text:s.extended?"אפשר לפרוס את מנת האינסולין לאורך 15 דקות עד 8 שעות גם במצב אוטומטי, בגרסה שבדקנו.":"לא זמין במצב אוטומטי. אפשר במצב ידני.",source:s.source},
     data:{text:s.platform,source:s.platformSource},
@@ -45,7 +46,7 @@ export const PUMPS: Pump[] = [
       sensor: { text: "Dexcom G7 לעד 10 ימים או Libre 2 Plus לעד 15 ימים", source: MACCABI },
       size: { text: "\u206639 × 52 × 14.5\u2069 מ״מ, 26 גרם בלי אינסולין", source: OMNI_MANUAL + "#page=436" },
       reservoir: { text: "עד 200 יחידות. בכל מילוי צריך להכניס לפחות 85 יחידות", source: OMNI_MANUAL },
-      tubing: { text: "בלי צינורית. מודבקת על העור, ומחליפים אותה תוך 48 עד 72 שעות או קודם לפי הצורך", source: OMNI_MANUAL },
+      tubing: { text: "בלי צינורית. ה־Pod מודבק על העור, ומחליפים אותו כל שלושה ימים", source: OMNI_MANUAL },
       control: { text: "בשלט נפרד (בקר) שמקבלים עם המשאבה. בישראל עדיין אי אפשר להפעיל אותה מהטלפון. עם Dexcom G7 צריך גם טלפון מתאים, בשביל החיישן", source: GEFFEN_CONTROLLER },
       ...systemFacts("omnipod-5"),
       water: { text: "ה־Pod עמיד עד עומק של 7.6 מטרים למשך שעה. השלט נשאר מחוץ למים", source: OMNI_MANUAL + "#page=436" },
@@ -61,19 +62,19 @@ export const PUMPS: Pump[] = [
     tubeless: false, detachable: true, reservoirUnits: 300, wearDays: 3,
     sensors: ["dexcom"],
     bolusFrom: { iphone: true, android: true, pump: true, controller: false }, needsPhone: null,
-    power: "charge", swim: "no", pregnancyLabel: "covered", pregnancyNote: "רק עם חיישן שמתאים לשימוש בהיריון.", minAge: 2, dose: { min: 5, max: 200 }, minWeightKg: 9,
+    power: "charge", swim: "no", pregnancyLabel: "covered", minAge: 2, dose: { min: 5, max: 200 }, minWeightKg: 9,
     mm: { w: 79.5, h: 50.8, d: 15.2 },
     facts: {
       sensor: { text: "Dexcom G7 לעד 10 ימים", source: MACCABI },
       size: { text: "\u206679.5 × 50.8 × 15.2\u2069 מ״מ, 112 גרם עם מיכל מלא", source: TSLIM_GUIDE + "#page=444" },
       reservoir: { text: "עד 300 יחידות", source: TSLIM_GUIDE },
-      tubing: { text: "עם צינורית. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל יומיים או שלושה, לפי סוג האינסולין", source: TSLIM_GUIDE },
+      tubing: { text: "עם צינורית. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל שלושה ימים", source: TSLIM_GUIDE },
       control: { text: "השליטה המלאה היא במסך המגע של המשאבה. באייפון או באנדרואיד תואמים אפשר לצפות בנתונים ולתת בולוס רגיל דרך האפליקציה", source: TSLIM_GUIDE + "#page=143", verify: "צריך לוודא שדגם הטלפון נתמך" },
       ...systemFacts("tandem-tslim"),
       water: { text: "מנתקים לפני שחייה. עמידות בטבילה מקרית עד 0.91 מטר למשך עד 30 דקות (IP27)", source: TSLIM_GUIDE },
-      power: { text: "סוללה נטענת, בכבל. אפשר להטעין מעט בכל יום, כ־10 עד 15 דקות", source: TSLIM_GUIDE },
+      power: { text: "סוללה נטענת, בכבל. מומלץ להטעין 10 עד 15 דקות בכל יום, בזמן המקלחת, וכך הסוללה נשארת מלאה", source: TSLIM_GUIDE },
       age: { text: "מגיל שנתיים", source: MACCABI },
-      pregnancy: { text: "המדריך לישראל כולל גם שימוש בהיריון עם סוכרת סוג 1, בתנאי שהחיישן מתאים לשימוש בהיריון", source: TSLIM_GUIDE, verify: "צריך לאשר את גרסת התוכנה ואת החיישן" },
+      pregnancy: { text: "יש לה אישור CE לשימוש בהיריון, לנשים עם סוכרת מסוג 1", source: TSLIM_PREGNANCY },
     },
   },
   {
@@ -89,13 +90,13 @@ export const PUMPS: Pump[] = [
       sensor: { text: "Dexcom G7 לעד 10 ימים", source: MACCABI },
       size: { text: "\u206651.3 × 37.3 × 14.2\u2069 מ״מ, 30 גרם כשהיא מלאה", source: MOBI_GUIDE },
       reservoir: { text: "עד 200 יחידות", source: MOBI_GUIDE },
-      tubing: { text: "עם צינורית קצרה או ארוכה. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל יומיים או שלושה", source: MOBI_GUIDE },
+      tubing: { text: "עם צינורית קצרה או ארוכה. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל שלושה ימים", source: MOBI_GUIDE },
       control: { text: "מאייפון בלבד. על המשאבה אין מסך, רק כפתור. אם הגדרתם מראש, אפשר לתת בו מנה מהירה גם בלי הטלפון", source: MOBI_GUIDE },
       ...systemFacts("tandem-mobi"),
       water: { text: "מנתקים לפני שחייה. משאבה חדשה עם מיכל מותקן עמידה עד 2.4 מטרים למשך עד שעתיים (IP28)", source: MOBI_GUIDE },
-      power: { text: "טעינה אלחוטית. אפשר להטעין מעט בכל יום, כ־10 עד 15 דקות", source: MOBI_GUIDE },
+      power: { text: "טעינה אלחוטית. מומלץ להטעין 10 עד 15 דקות בכל יום, בזמן המקלחת, וכך הסוללה נשארת מלאה", source: MOBI_GUIDE },
       age: { text: "מגיל שנתיים", source: MACCABI },
-      pregnancy: { text: "טכנולוגיית Control-IQ+ בגרסה זו לא נבדקה בנשים בהיריון", source: MOBI_GUIDE, verify: "צריך לבדוק אם יש מדריך חדש יותר" },
+      pregnancy: { text: "לא מאושרת לשימוש בהיריון. הגרסה הזאת לא נבדקה בנשים בהיריון", source: MOBI_GUIDE },
     },
   },
   {
@@ -111,13 +112,13 @@ export const PUMPS: Pump[] = [
       sensor: { text: "Simplera Sync לעד 7 ימים", source: MACCABI },
       size: { text: "עד \u206658 × 102 × 28\u2069 מ״מ, פחות מ־117 גרם ללא סוללה וציוד מתכלה", source: MEDTRONIC_GUIDE + "#page=37" },
       reservoir: { text: "עד 300 יחידות", source: MEDTRONIC_GUIDE },
-      tubing: { text: "עם צינורית. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל יומיים או שלושה, ויש סט שמחזיק עד 7 ימים", source: MEDTRONIC_IL },
+      tubing: { text: "עם צינורית. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל שלושה ימים, ויש סט שמחזיק עד 7 ימים", source: MEDTRONIC_IL },
       control: { text: "במסך ובכפתורים של המשאבה. באפליקציה אפשר לראות נתונים, אבל אי אפשר לתת אינסולין", source: MEDTRONIC_GUIDE },
       ...systemFacts("minimed-780g"),
-      water: { text: "מומלץ לנתק לפני שחייה או רחצה גם אם המשאבה עמידה במים. עמידות המשאבה עלולה להיפגע עם הזמן", source: MEDTRONIC_IL },
+      water: { text: "מומלץ לנתק לפני שחייה או רחצה. משאבה חדשה עמידה במים עד עומק של 2.4 מטרים, במשך חצי שעה לכל היותר. העמידות עלולה להיפגע עם הזמן", source: MEDTRONIC_IL },
       power: { text: "סוללת AA אחת. כשהיא נגמרת, מחליפים אותה", source: MEDTRONIC_IL },
       age: { text: "מגיל שנתיים ולפחות 6 יחידות אינסולין ביממה", source: MINI_MANUAL + "#page=305" },
-      pregnancy: { text: "לפי עלון Simplera Sync ‏M056003C002_1 אין להשתמש בחיישן בהיריון. האזהרה מתייחסת לשילוב המוצג כאן", source: MINI_SENSOR_IL + "#page=157", verify: "יש לאמת את העלון שבאריזה עם צוות סוכרת והיריון ולתכנן רצף טיפול" },
+      pregnancy: { text: "לא מאושרת לשימוש בהיריון עם החיישן Simplera Sync", source: MINI_SENSOR_IL + "#page=157" },
     },
   },
 ];
@@ -131,3 +132,11 @@ export const SENSOR_PAIRING: Record<PumpId, string[]> = {
 };
 
 export const findPump = (id: string | null | undefined) => PUMPS.find((p) => p.id === id);
+
+/** Mean share of time at 70–180 mg/dL in each system's main trial. The trials had different participants. */
+export const TIME_IN_RANGE: Record<PumpId, { before: string | null; after: string; who: string; source: string }> = {
+  "omnipod-5": { before: "64.7%", after: "73.9%", who: "בני 14 עד 70. אצל ילדים בני 6 עד 13 הזמן בטווח עלה מ־52.5% ל־68%", source: "https://www.omnipod.com/hcp/blog/clinical-studies/brown-21-summary" },
+  "tandem-tslim": { before: "61%", after: "71%", who: "בני 14 עד 71", source: "https://pubmed.ncbi.nlm.nih.gov/31618560/" },
+  "tandem-mobi": { before: null, after: "70.8%", who: "מבוגרים. לא מצאנו מחקר שמדד גם את הזמן בטווח לפני המעבר למשאבה", source: "https://pubmed.ncbi.nlm.nih.gov/42384573/" },
+  "minimed-780g": { before: "68.8%", after: "74.5%", who: "בני 14 עד 75. בתחילת המחקר הם כבר השתמשו במשאבה עם חיישן", source: "https://pubmed.ncbi.nlm.nih.gov/34694909/" },
+};

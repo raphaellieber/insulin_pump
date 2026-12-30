@@ -491,14 +491,11 @@ export function Lab({ professional }: { professional: boolean }) {
           ))}
         </div>
         <p>
-          ההתרשמות נשמרת בלשונית הזו בלבד ותופיע בדף ההכנה לפגישה.{" "}
+          ההתרשמות נשמרת בלשונית הזו בלבד.{" "}
           <button className="link" onClick={() => rate({})}>
             מחיקת כל ההתרשמויות
           </button>
         </p>
-        <Link href="/visit" className="btn btn-main">
-          הכנה לפגישה
-        </Link>
       </section>
     </div>
   );
