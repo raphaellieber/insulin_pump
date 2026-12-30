@@ -1,0 +1,24 @@
+*מקורות למחשבון הפחמימות*
+https://insulinpump.vercel.app/carbs
+
+*משרד הבריאות | מאגר התזונה הלאומי הישראלי*
+הנתונים על 125 המזונות במחשבון מגיעים משלוש טבלאות במאגר.
+https://data.gov.il/he/datasets/ministry-health/nutrition-database
+
+*1. פחמימות ל-100 גרם מזון* (אוקטובר 2022)
+https://data.gov.il/he/datasets/ministry-health/nutrition-database/c3cb0630-0650-46c1-a068-82d575c094b2
+
+*2. משקל המנה לפי מזון ויחידת מידה* (ינואר 2022)
+https://data.gov.il/he/datasets/ministry-health/nutrition-database/755d28c0-75f7-40e1-9c8c-ecdd106f9b2d
+
+*3. שמות יחידות המידה, כמו כוס וכף* (ינואר 2022)
+https://data.gov.il/he/datasets/ministry-health/nutrition-database/98fb46fe-e8de-4067-94d2-b0a8ea4269da
+
+*איך מחשבים פחמימות במנה?*
+Diabetes - Carbohydrate counting
+University Hospitals Coventry and Warwickshire NHS Trust
+עמודים 3 ו-4 בעלון באנגלית עוסקים בקריאת תוויות מזון, בחישוב לפי משקל המנה ובהבדל בין משקל לפני הבישול ואחריו.
+https://www.uhcw.nhs.uk/download/clientfiles/files/Patient%20Information%20Leaflets/Integrated%20and%20Community%20Care%20Services/Dietetics/Diabetes%20-%20Carbohydrate%20counting.pdf
+
+*התמונות במחשבון* נוצרו בבינה מלאכותית להמחשה בלבד. אין להסתמך עליהן להערכת משקל המנה.
+המחשבון מיועד ללמידה בלבד ואין להשתמש בו לקביעת מינון אינסולין.
