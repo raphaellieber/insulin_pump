@@ -141,6 +141,14 @@ export default async function PumpPage({ params }: Props) {
                 <dd>
                   {pump.facts[f].text}
                   {pump.facts[f].verify && <span className="tag tag-warn ms-2">{pump.facts[f].verify}</span>}{" "}
+                  {f === "pregnancy" && guide.pregnancy && (
+                    <>
+                      <span className="mt-1 block">{guide.pregnancy.text}</span>
+                      <a href={guide.pregnancy.source} className="link text-sm me-3" target="_blank" rel="noreferrer">
+                        למדריך היצרן
+                      </a>
+                    </>
+                  )}
                   <a href={pump.facts[f].source} className="link text-sm" target="_blank" rel="noreferrer">
                     מקור<span className="sr-only">: {FACTS[f]}</span>
                   </a>

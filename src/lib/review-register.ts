@@ -86,12 +86,13 @@ export function claims(digest: string, ruleRevision = process.env.RULE_DIGEST ??
     const sys = systems[p.id];
     const scope = p.short + " · " + sys.edition + " · " + p.facts.sensor.text;
     for (const [key, fact] of Object.entries(p.facts)) {
+      const more = key === "pregnancy" ? GUIDES[p.id].pregnancy : undefined;
       list.push({
         id: p.id + "/fact/" + key,
         area: scope,
         title: FACTS[key as FactId],
-        text: fact.text,
-        sources: [fact.source, ...(key === "sensor" ? sensorWearSources[p.id].map(([, url]) => url) : [])],
+        text: [fact.text, more?.text].filter(Boolean).join(". "),
+        sources: [fact.source, ...(more ? [more.source] : []), ...(key === "sensor" ? sensorWearSources[p.id].map(([, url]) => url) : [])],
         impacts: "השוואה, כללי התאמה, הסברים בתיק ובדף הדגם",
       });
     }

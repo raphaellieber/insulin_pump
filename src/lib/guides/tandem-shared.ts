@@ -13,7 +13,7 @@ export const auto = (guide: string): Topic => ({
   more: [
     "במצב האוטומטי המערכת צופה חצי שעה קדימה. היא מפחיתה או עוצרת אינסולין כשהסוכר צפוי לרדת, ומוסיפה כשהוא צפוי לעלות.",
     systems["tandem-tslim"].regular+". "+systems["tandem-tslim"].sleep,
-    systems["tandem-tslim"].lost+" "+systems["tandem-tslim"].recovery,
+    systems["tandem-tslim"].lost+" כשהנתונים חוזרים, גם המצב האוטומטי חוזר, אלא אם כיביתם אותו או עצרתם את מתן האינסולין.",
     "בכל המצבים חשוב להזין את כמות הפחמימות בכל ארוחה.",
   ],
   sources: [guide],

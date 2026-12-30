@@ -6,7 +6,7 @@ export type SceneId = (typeof SCENE_IDS)[number];
 export const TOPICS = {
   wear: "איפה שמים את המשאבה",
   meal: "אינסולין לארוחה",
-  extended: "בולוס ממושך (מנה שמתפזרת לאורך זמן)",
+  extended: "בולוס ממושך (מנת אינסולין שמתפזרת לאורך זמן)",
   auto: "מה המערכת עושה לבד",
   sport: "ספורט ופעילות",
   sleep: "שינה והתראות",
@@ -27,6 +27,8 @@ export type Guide = {
   /** Which user guide most of the topics rest on. Shown to readers. */
   basis: string;
   scenes: Record<SceneId, { title: string; text: string; note?: string }>;
+  /** Conditions of use in pregnancy, shown with the pump's facts. */
+  pregnancy?: { text: string; source: string };
   fits: string[];
   consider: string[];
   topics: Record<TopicId, Topic>;
