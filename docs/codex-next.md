@@ -2,9 +2,11 @@
 
 Written 30 December 2026, after the clinical expert's second round of comments. Claude changed the texts. The design, the pictures and the voice are Codex's.
 
+**The carbohydrate calculator is off the site** at Raphael's request (30 December 2026). It is kept whole in `archive/carbs`. Please do not link it or put it back unless Raphael asks.
+
 ## 1. A more modest picture on the home page
 
-The clinical expert asked for a more modest picture of the woman on the home page. Today it is `src/app/carbs/images/sunlight.webp`: a red dress, sleeveless, with an open back. Many of the readers are religious. Please use a picture with covered shoulders, back and knees, and check the other pictures of people on the site for the same thing.
+The clinical expert asked for a more modest picture of the woman on the home page. Today it is `src/app/images/sunlight.webp`: a red dress, sleeveless, with an open back. Many of the readers are religious. Please use a picture with covered shoulders, back and knees, and check the other pictures of people on the site for the same thing.
 
 ## 2. Longer pump films
 

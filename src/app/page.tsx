@@ -7,8 +7,7 @@ import { SizeLineup } from "@/components/pump-shape";
 import { openPilot } from "@/lib/pilot";
 import { PUMPS } from "@/lib/pumps";
 import styles from "./home.module.css";
-import sunlight from "./carbs/images/sunlight.webp";
-import plates from "./carbs/images/meals.webp";
+import sunlight from "./images/sunlight.webp";
 
 export const dynamic = "force-dynamic";
 
@@ -99,14 +98,6 @@ export default function Home() {
             </Link>)}
           </nav>
         </section>
-        <a href="/carbs" className={styles.carbs}>
-          <Image src={plates} alt="" unoptimized placeholder="blur" loading="eager" />
-          <div>
-            <h2>מחשבון פחמימות</h2>
-            <p>כמה פחמימות יש בארוחה? בחרו מזונות וכמויות או הזינו נתונים מהתווית.</p>
-          </div>
-          <span className="btn btn-main">למחשבון <Icon name="left" size={19} /></span>
-        </a>
         <section aria-labelledby="steps" className={styles.steps}>
           <SectionTitle>
             <h2 id="steps">שלושה צעדים לבחירה</h2>

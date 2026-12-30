@@ -19,9 +19,9 @@ The first start creates a local database in `.data/` with invented patients. Sta
 
 Start at `/start` or `/pumps` without signing in. The default pilot uses examples in the browser. Set `PILOT_LOGIN=required` to exercise the account workflow with fictional records. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
 
-## Carbohydrate calculator
+## Carbohydrate calculator (archived)
 
-Open the [calculator](https://insulinpump.vercel.app/carbs) or [photo exercises](https://insulinpump.vercel.app/carbs/practice) without signing in. The [calculator notes](docs/carbs.md) cover Ministry of Health data, recipes, assisted input, local storage and clinical review. To exercise the actual OCR and photo models, run `node scripts/check-food-photos.mjs http://localhost:3000` against a running site with network access.
+Taken off the site on 30 December 2026. The code, food data, pictures, exercises and notes are kept in [`archive/carbs`](archive/carbs/README.md), with the steps to bring it back.
 
 ## Check it
 

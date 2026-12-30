@@ -104,7 +104,7 @@ try {
     await fit();
   }
   console.log("ok   daily life answers open support numbers and return forms");
-  for (const path of ["/start", "/israel", "/family", "/staff/evidence", "/carbs/practice"]) {
+  for (const path of ["/start", "/israel", "/family", "/staff/evidence"]) {
     await page.goto(base + path);
     await page.locator("main h1").first().waitFor();
     await fit();

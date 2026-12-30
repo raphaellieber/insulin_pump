@@ -35,23 +35,6 @@ try {
   assert.equal(new URL(page.url()).pathname, "/staff");
   assert.equal(await page.locator("input[type=password]").count(), 0);
 
-  await visit("/carbs");
-  const opener = button("כתיבה או הכתבה");
-  const dialog = page.locator("dialog");
-  for (const [text, expectedFood] of [
-    ["כוס אורז וחצי פיתה", /פיתה · 50 גרם/],
-    ["100 גרם אורז לבן לא מבושל", /אורז לבן יבש · 100 גרם/],
-  ]) {
-    await opener.focus();
-    await page.keyboard.press("Enter");
-    await page.getByLabel("מה אכלתם?").fill(text);
-    await button("זיהוי מזונות").click();
-    await dialog.locator("button strong").first().waitFor();
-    assert.match(await dialog.innerText(), expectedFood);
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "detached" });
-    assert.ok(await focused(opener));
-  }
   await visit("/pumps/minimed-780g/practice#free");
   const sleep = button("כיבוי מסך המשאבה");
   const wake = button("הפעלת מסך המשאבה");
@@ -60,7 +43,7 @@ try {
   assert.ok(await focused(wake));
   await page.keyboard.press("Enter");
   assert.ok(await focused(sleep));
-  console.log("Public access, Hebrew portions, preparation and keyboard focus passed");
+  console.log("Public access and keyboard focus passed");
 } finally {
   await browser.close();
 }

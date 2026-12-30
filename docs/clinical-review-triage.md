@@ -280,7 +280,6 @@ In the tables, source codes with numbers link to **PDF viewer pages**, including
 | `area/learn` | Clinical | [NHS][NHS] | Educator and patient review of balance, comprehension, family consent and whether waiting is presented fairly. |
 | `area/lab` | Clinical | [O356][O356] [X324][X324] [B286][B286] [M169][M169] | Clinical educator to check safety, fictional responses and misleading realism. Software tests can check controls separately. |
 | `area/staff` | Clinical | [O376][O376] [X152][X152] [B146][B146] [M151][M151] | Training lead to own critical errors, escalation cases, observed competence and assessment criteria. |
-| `area/carbs` | Clinical | [FOOD][FOOD] | Dietitian to approve portions, cooked versus raw assumptions, acceptable estimation errors and assisted-entry caveats. Arithmetic and source mapping are technical checks. |
 
 ## Source key
 
@@ -321,7 +320,6 @@ In the tables, source codes with numbers link to **PDF viewer pages**, including
 | BAT | [US MiniMed battery notice][BAT] |
 | TR | [US MiniMed travel][TR] |
 | NHS | [NHS England decision guide, context only][NHS] |
-| FOOD | [Food data sources and limits][FOOD] |
 
 [K]: https://www.maccabi4u.co.il/eligibilites/3286/
 [G]: https://www.dexcom.com/he-il/compare-cgm-systems
@@ -490,7 +488,6 @@ In the tables, source codes with numbers link to **PDF viewer pages**, including
 [B90]: https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf#page=90
 [M170]: https://www.medtronic.com/content/dam/emanuals/diabetes/M060261C008DOC1_A_FINAL_WEB.pdf#page=170
 [NHS]: https://www.england.nhs.uk/wp-content/uploads/2024/01/PRN00250-decision-support-tool-making-a-decision-about-managing-type-1-diabetes-v2.pdf
-[FOOD]: carbs.md
 [O]: https://www.omnipod.com/sites/default/files/omnipod-5_technical-user-guide_il-hebrew.pdf
 [X]: https://assets.ctfassets.net/k5s5iz8jouwn/6M7CvTt21i4jwBWiYUGp4o/9b61efa797919b217f9cb0c36fd9a4c6/user-guide-tslimx2-control-iq-7-10-4-mgdL-en-aw1020200.pdf
 [B]: https://assets.ctfassets.net/k5s5iz8jouwn/7i9cfRrf3ahGWrmZVHOMU2/14479c295a484c6e2be505078df8d14a/user-guide-tandem-mobi-control-iq-7-9-mgdl-en-il-aw1016151.pdf

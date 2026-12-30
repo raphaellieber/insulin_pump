@@ -12,7 +12,7 @@ import { stops, schedules } from "@/lib/day";
 import { usePicks } from "@/lib/reflections";
 import { trainingStage } from "@/lib/training";
 import type { Task } from "@/lib/practice";
-import { practiceMeals } from "@/lib/carb-examples";
+import { practiceMeals } from "@/lib/practice-meals";
 
 const modes = { watch: "צפייה", try: "תרגול", explore: "התנסות חופשית" };
 const controls = ["שלט", "מסך מגע", "אייפון", "לחצנים"];
@@ -263,9 +263,6 @@ export function Lab({ professional }: { professional: boolean }) {
                 </option>
               ))}
             </select>
-            <Link target="_blank" rel="noopener" href="/carbs" className="link">
-              תרגול ספירת פחמימות בחלון חדש
-            </Link>
           </div>
         )}
         <p>

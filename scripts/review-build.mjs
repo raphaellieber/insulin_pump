@@ -4,15 +4,10 @@ import { join, relative } from "node:path";
 // A change anywhere in the shared teaching material conservatively reopens review.
 export function reviewDigest(root = ".") {
   const hash = createHash("sha256");
-  for (const name of [
-    "package-lock.json",
-    "scripts/prepare-carbs.mjs",
-    "public/carbs/plate-worker.js",
-    "public/carbs/plate-v1.bin",
-  ]) {
+  for (const name of ["package-lock.json"]) {
     const bytes = readFileSync(join(root, name));
     hash.update(name + "\0");
-    hash.update(name.endsWith(".bin") ? bytes : bytes.toString().replaceAll("\r\n", "\n"));
+    hash.update(bytes.toString().replaceAll("\r\n", "\n"));
   }
   for (const dir of ["src", "public/audio"]) {
     for (const file of readdirSync(join(root, dir), { recursive: true, withFileTypes: true })

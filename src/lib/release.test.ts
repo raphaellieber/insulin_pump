@@ -41,17 +41,12 @@ test("clinical target requires explicit configuration and expires at Jerusalem m
   }
 });
 
-test("worker, model vectors, asset preparation and locked dependencies invalidate signoff", () => {
+test("locked dependencies and site sources invalidate signoff", () => {
   const root = mkdtempSync(join(tmpdir(), "pump-manifest-"));
   try {
-    for (const dir of ["src", "public/audio", "public/carbs", "scripts"])
+    for (const dir of ["src", "public/audio"])
       mkdirSync(join(root, dir), { recursive: true });
-    const paths = [
-      "package-lock.json",
-      "scripts/prepare-carbs.mjs",
-      "public/carbs/plate-worker.js",
-      "public/carbs/plate-v1.bin",
-    ];
+    const paths = ["package-lock.json", "src/page.tsx", "public/audio/scene.mp3"];
     for (const file of paths) writeFileSync(join(root, file), "before");
     for (const file of paths) {
       const digest = reviewDigest(root);

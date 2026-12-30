@@ -149,7 +149,6 @@ export function claims(digest: string, ruleRevision = process.env.RULE_DIGEST ??
     ["sensors", "חיישני סוכר", "שילוב עם משאבה, משך השימוש, אתחול ופירוש הקריאות", "/sensors"],
     ["lab", "תרגול וסימולציה", "מסכי הדגמים, גרפים, דמויות מדומות ומגבלות המודל", "/lab"],
     ["staff", "הכשרה לצוות", "שיעורים, מצבי בטיחות, הערכה והנחיות", "/staff/knowledge"],
-    ["carbs", "ספירת פחמימות", "מזונות, מידות, דוגמאות, סריקה ותרגול", "/carbs"],
   ] as const)
     list.push({
       id: "area/" + id,

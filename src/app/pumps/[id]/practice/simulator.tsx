@@ -11,18 +11,16 @@ import { demosFor } from "@/lib/demos";
 import { meter, type Instrument } from "@/lib/instrument";
 import type { Pump, PumpId } from "@/lib/pump-types";
 
-type PracticeMeal = { id: string; title: string; grams: number };
 /** Links from before the demonstrations used the lesson names. */
 const earlier: Record<string, string> = { sport: "activity", meal: "meal", sleep: "sleep", demos: "meal" };
 
 /** One pump at a time: a simulator to play with, and short films of everyday actions. */
-export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: Pump[]; meals: PracticeMeal[] }) {
+export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }) {
   const [model, setModel] = useState(initial);
   const [topic, setTopic] = useState<string | null>(null);
-  const [meal, setMeal] = useState<PracticeMeal>();
   const [devices, setDevices] = useState<Partial<Record<PumpId, Instrument>>>({});
   const pump = pumps.find((p) => p.id === model)!;
-  const demos = useMemo(() => demosFor(model, meal?.grams.toString()), [model, meal]);
+  const demos = useMemo(() => demosFor(model), [model]);
   const demo = topic === null ? null : (demos.find((d) => d.id === topic) ?? demos[0]!);
   const frames = useMemo(
     () =>
@@ -35,19 +33,16 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
   useEffect(() => {
     function readTopic() {
       const hash = window.location.hash.slice(1);
-      const example = meals.find((item) => hash === "meal-" + item.id);
-      setMeal(example);
-      setTopic(example ? "meal" : hash.startsWith("demo-") ? hash.slice(5) : (earlier[hash] ?? null));
+      setTopic(hash.startsWith("demo-") ? hash.slice(5) : (earlier[hash] ?? null));
     }
     readTopic();
     window.addEventListener("hashchange", readTopic);
     return () => window.removeEventListener("hashchange", readTopic);
-  }, [meals]);
+  }, []);
 
   function show(next: string | null, id = model) {
     setTopic(next);
-    if (next !== "meal") setMeal(undefined);
-    const hash = next === null ? "#free" : next === "meal" && meal ? "#meal-" + meal.id : "#demo-" + next;
+    const hash = next === null ? "#free" : "#demo-" + next;
     window.history.replaceState(null, "", "/pumps/" + id + "/practice" + hash);
   }
   const update = (state: Instrument) => setDevices((prev) => ({ ...prev, [model]: state }));
@@ -97,16 +92,6 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
       </div>
       {demo ? (
         <>
-          {meal && (
-            <div className="flex flex-wrap justify-between gap-2 rounded-xl bg-mint p-3">
-              <strong>
-                {meal.title} · {meal.grams} גרם פחמימות
-              </strong>
-              <Link className="link" href={"/carbs/practice#" + meal.id}>
-                חזרה לתרגיל
-              </Link>
-            </div>
-          )}
           <div className="demo-topics" role="group" aria-label="בחירת הדגמה">
             {demos.map((d) => (
               <button type="button" key={d.id} className={"btn " + (d === demo ? "btn-main" : "btn-quiet")} aria-pressed={d === demo} onClick={() => show(d.id)}>
@@ -117,7 +102,7 @@ export function Simulator({ initial, pumps, meals }: { initial: PumpId; pumps: P
           <div className="demo-player">
             {demo.note && <p className="text-sm text-soft">{demo.note}</p>}
             <ScenePlayer
-              key={model + demo.id + (meal?.id ?? "")}
+              key={model + demo.id}
               label={demo.title + " · " + pump.short}
               scenes={demo.steps}
               art={(id) => (
