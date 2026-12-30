@@ -32,10 +32,11 @@ function Person({ x, swimming = false }: { x: number; swimming?: boolean }) {
       <circle cy="34" r="23" fill={SKIN} />
       <path d="M-23 34Q-27 6 0 7T23 34Q14 20 -6 20 -18 22 -23 34Z" fill="#4a3530" stroke="none" />
       <path d="M-46 82Q-62 84 -66 112L-72 200H-50L-44 122ZM46 82Q62 84 66 112L72 200H50L44 122Z" fill={SKIN} />
+      <path d="M-40 74Q-64 79 -66 106H-41M40 74Q64 79 66 106H41" fill={swimming ? "#095b70" : MINT} stroke={INK} />
       <path
         d="M-48 80Q-34 66 -14 64Q0 76 14 64Q34 66 48 80L44 122V200H-44V122Z"
-        fill={swimming ? SKIN : "#fff"}
-        stroke={swimming ? SKIN_LINE : INK}
+        fill={swimming ? "#1686a2" : "#fff"}
+        stroke={INK}
       />
       <path d="M-8 34v2M8 34v2M-6 43q6 5 12 0" fill="none" stroke={INK} strokeLinecap="round" />
     </g>
@@ -96,6 +97,26 @@ function Signal({ x, y, flip = false, color = BRAND }: { x: number; y: number; f
   );
 }
 
+function Sensor({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="9" stroke={INK} strokeWidth="1.5" fill="white" />
+      <circle r="5" fill={MINT} stroke={BRAND} />
+      <circle r="1.5" fill={INK} />
+    </g>
+  );
+}
+
+/** A small cutaway shows that the Pod is attached to skin beneath the clothing. */
+function WornPod({ pump, x }: Props & { x: number }) {
+  return (
+    <g>
+      <circle cx={x} cy="155" r="17" fill={SKIN} stroke={SKIN_LINE} strokeDasharray="3 2" />
+      <Device pump={pump} x={x} y={155} scale={0.5} />
+    </g>
+  );
+}
+
 function Wear({ pump }: Props) {
   return (
     <>
@@ -103,11 +124,13 @@ function Wear({ pump }: Props) {
       <Person x={255} />
       <path d="M211 176H299V200H211Z" fill="#386b82" />
       <path d="M211 181H299" stroke="#193d52" strokeWidth="4" />
-      {pump.tubeless ? (
-        <g>
-          <Device pump={pump} x={313} y={124} scale={0.42} />
-        </g>
-      ) : pump.needsPhone ? (
+      {pump.tubeless && <WornPod pump={pump} x={282} />}
+      <g className="wear-signal">
+        <Sensor x={313} y={121} />
+        <path d={pump.tubeless ? "M308 131L294 144" : pump.needsPhone ? "M302 123L279 129" : "M308 131L284 160"}
+          fill="none" stroke={BRAND} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 6" />
+      </g>
+      {!pump.tubeless && (pump.needsPhone ? (
         <>
           <rect x="248" y="117" width="33" height="28" rx="7" fill="#e1b698" stroke="#ab7657" />
           <Tube d="M270 120Q268 97 243 116T235 140" />
@@ -120,7 +143,7 @@ function Wear({ pump }: Props) {
           <InfusionSet x={238} y={140} />
           <Device pump={pump} x={270} y={175} scale={0.42} />
         </>
-      )}
+      ))}
       <circle cx="98" cy="102" r="76" fill="#fff" stroke={LINE} strokeWidth="2" />
       <g className="inspect-rig">
         <Device
@@ -155,10 +178,14 @@ function Water({ pump }: Props) {
       )}
       {pump.tubeless ? (
         <g>
-          <Device pump={pump} x={293} y={122} scale={0.42} />
+          <Sensor x={293} y={121} />
+          <WornPod pump={pump} x={262} />
         </g>
       ) : (
-        <InfusionSet x={222} y={140} />
+        <>
+          <Sensor x={293} y={121} />
+          <InfusionSet x={222} y={140} />
+        </>
       )}
       <g className="sway">
         <path d="M-40 150q20 -12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V210H-40Z" fill={SEA} opacity=".72" />
@@ -202,7 +229,8 @@ function Sleep({ pump }: Props) {
       <path d="M20 152V128Q40 112 120 112H236Q262 112 264 134V152Z" fill="#6fb7b0" />
       {pump.tubeless ? (
         <>
-          <path d="M262 128Q236 118 206 132L200 144Q232 136 258 148Z" fill={SKIN} stroke={SKIN_LINE} strokeWidth="2" />
+          <path d="M262 128Q236 118 206 132L200 144Q232 136 258 148Z" fill={MINT} stroke={INK} strokeWidth="2" />
+          <g transform="translate(43 103) scale(.68)"><Handset x={0} y={0} /></g>
           <g className="sleep-body">
             <Device pump={pump} x={228} y={128} scale={0.42} />
           </g>
@@ -224,13 +252,13 @@ function Change({ pump }: Props) {
   return (
     <>
       <rect width="360" height="200" fill={MINT} />
-      <g>
+      <g transform="translate(0 -30)">
         <rect x="290" y="62" width="40" height="66" rx="7" fill="#fff" stroke={INK} strokeWidth="2.2" />
         <rect x="296" y="50" width="28" height="13" rx="3" fill={SUN} stroke={INK} strokeWidth="2" />
         <path d="M292 92h36v28a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6Z" fill="#a7dcd4" />
         <path d="M300 78h20" stroke={BRAND} strokeWidth="4" />
       </g>
-      <path className="spark" d="M274 93h-24m8-7-8 7 8 7" fill="none" stroke={BRAND} strokeWidth="3" strokeLinecap="round" />
+      <path className="spark" d="M274 70h-24m8-7-8 7 8 7" fill="none" stroke={BRAND} strokeWidth="3" strokeLinecap="round" />
       <circle cx="176" cy="92" r="64" fill="#fff" />
       <path
         className="kit-ring"
@@ -242,6 +270,16 @@ function Change({ pump }: Props) {
         strokeLinejoin="round"
       />
       <Device pump={pump} x={176} y={95} scale={pump.mm.h > 90 ? 0.88 : 0.98} />
+      {/* A dashed outline marks the previous site. Only the fresh site has a device. */}
+      <g transform="translate(255 115)">
+        <rect width="94" height="62" rx="22" fill={SKIN} stroke={SKIN_LINE} strokeWidth="2" />
+        <circle cx="73" cy="31" r="12" fill="none" stroke="#8a5038" strokeWidth="2" strokeDasharray="3 3" />
+        <path d="M55 31H37m7-7-7 7 7 7" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+        <g className="fresh-site">
+          <circle cx="20" cy="31" r="17" fill="#fff6d9" />
+          {pump.tubeless ? <Device pump={pump} x={20} y={31} scale={0.48} /> : <InfusionSet x={20} y={31} />}
+        </g>
+      </g>
       {Array.from({ length: pump.wearDays }, (_, i) => (
         <g key={i} className="rise" style={{ animationDelay: `${0.4 + i * 0.7}s` }}>
           <rect
@@ -286,11 +324,30 @@ function Battery({ x, y }: { x: number; y: number }) {
   );
 }
 
+/** The charger stays on the dry shelf, separated from the shower by glass. */
+function Shower() {
+  return (
+    <g>
+      <path fill="#d3eef2" d="M254 0H360V200H254Z" />
+      <path d="M254 0V200M280 0V200M328 0V200M254 40H360M254 88H360M254 136H360M254 184H360" stroke="#fff" strokeWidth="2" />
+      <path d="M252 0V200" stroke="#4f7d91" strokeWidth="5" />
+      <path d="M360 28H323Q306 28 306 48" fill="none" stroke={INK} strokeWidth="6" />
+      <path d="M281 63Q306 27 331 63Z" fill="#fbfffe" stroke={INK} strokeWidth="2.5" />
+      <g className="shower-stream" stroke="#227e94" strokeWidth="3" strokeLinecap="round" strokeDasharray="6 12">
+        {[-2, -1, 0, 1, 2].map((i) => <path key={i} d={`M${306 + i * 9} 73l${i * 10} 90`} />)}
+      </g>
+      <path d="M0 169H249V200H0Z" fill="#f2d7ab" />
+      <path d="M0 169H249" stroke="#b78353" strokeWidth="3" />
+    </g>
+  );
+}
+
 function Power({ pump }: Props) {
   const cable = "M0 0Q0 26 -34 26H-90";
   return (
     <>
       <rect width="360" height="200" fill="#fff5e3" />
+      {pump.power === "charge" && <Shower />}
       {pump.power === "battery" && (
         <>
           <Device pump={pump} x={120} y={104} scale={1.35} />
@@ -340,7 +397,7 @@ function Power({ pump }: Props) {
           <>
             <ellipse cx="136" cy="150" rx="78" ry="18" fill={INK} />
             <ellipse cx="136" cy="145" rx="78" ry="18" fill="#516379" />
-            <path d="M214 148H360" stroke={INK} strokeWidth="4" />
+            <path d="M58 148H0" stroke={INK} strokeWidth="4" />
             <g className="dock">
               <Device pump={pump} x={136} y={116} scale={1.5} />
             </g>
@@ -352,19 +409,19 @@ function Power({ pump }: Props) {
               strokeLinejoin="round"
               className="pulse"
             />
-            <Battery x={276} y={66} />
+            <Battery x={22} y={62} />
           </>
         ) : (
           <>
-            <Device pump={pump} x={136} y={86} scale={1.6} />
+            <Device pump={pump} x={106} y={126} scale={1.6} />
             <g className="usb-in">
-              <g transform="translate(77 95)" fill="none">
-                <path d={cable} transform="scale(1 1.4)" stroke={INK} strokeWidth="3" />
-                <path d={cable} transform="scale(1 1.4)" stroke={SUN} strokeWidth="1.6" className="flow" />
+              <g transform="translate(43 135)" fill="none">
+                <path d={cable} stroke={INK} strokeWidth="3" />
+                <path d={cable} stroke={SUN} strokeWidth="1.6" className="flow" />
                 <rect x="-9" y="-5" width="11" height="10" rx="1" fill="#596674" />
               </g>
             </g>
-            <Battery x={276} y={54} />
+            <Battery x={194} y={92} />
           </>
         ))}
     </>
@@ -379,10 +436,11 @@ const ART: Record<string, (props: Props) => React.ReactNode> = {
   power: Power,
 };
 
-export function PumpScene({ pump, id }: Props & { id: string }) {
+export function PumpScene({ pump, id, progress }: Props & { id: string; progress: number }) {
   const Art = ART[id]!;
+  const cue = id === "change" ? (pump.id === "tandem-mobi" ? 0.34 : 0.62) : 0.44;
   return (
-    <svg viewBox="0 0 360 200" className="block h-auto w-full" aria-hidden="true">
+    <svg viewBox="0 0 360 200" className="block h-auto w-full" data-before-cue={progress < cue} aria-hidden="true">
       <Art pump={pump} />
     </svg>
   );

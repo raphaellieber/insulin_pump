@@ -11,7 +11,7 @@ export function LessonPlayer({ voiced, children }: { voiced: readonly string[]; 
       label="סרטון הסבר"
       scenes={SCENES}
       art={(id) => <SceneArt id={id} />}
-      audio={voiced.length ? (id) => (voiced.includes(id) ? `/audio/${id}.mp3` : undefined) : undefined}
+      audio={voiced.length ? (id) => (voiced.includes(id) ? `/audio/${id}.mp3?v=2` : undefined) : undefined}
     />
   );
 }

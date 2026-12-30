@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Pump, PumpId } from "@/lib/pump-types";
 import { go, meter, miniPress, route, sample, type Instrument } from "@/lib/instrument";
 import { systems } from "@/lib/systems";
@@ -29,22 +29,24 @@ function mealFrames(s: Instrument) {
 /** The device at the largest size that fits its frame. */
 export function ScaledDevice({ id, className, children }: { id: PumpId; className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const device = useRef<HTMLDivElement>(null);
   const [scale, resize] = useState(0.55);
-  const slim = id === "tandem-tslim",
-    mini = id === "minimed-780g";
-  useEffect(() => {
-    const watch = new ResizeObserver(([entry]) => {
-      if (entry)
-        resize(
-          Math.min(entry.contentRect.width / (slim ? 460 : 280), entry.contentRect.height / (slim ? 310 : mini ? 466 : 520)),
-        );
-    });
-    watch.observe(ref.current!);
+  useLayoutEffect(() => {
+    const frame = ref.current!;
+    const body = device.current!;
+    // Layout dimensions exclude the scale transform. Leave space for connectors and shadows.
+    function fit() {
+      resize(Math.min(frame.clientWidth / (body.offsetWidth + 26), frame.clientHeight / (body.offsetHeight + 32)));
+    }
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(frame);
+    watch.observe(body);
     return () => watch.disconnect();
-  }, [slim, mini]);
+  }, []);
   return (
     <div ref={ref} className={className}>
-      <div style={{ width: slim ? 430 : 255, transform: "translate(-50%,-50%) scale(" + scale + ")" }}>{children}</div>
+      <div ref={device} style={{ width: id === "tandem-tslim" ? 430 : 255, transform: "translate(-50%,-50%) scale(" + scale + ")" }}>{children}</div>
     </div>
   );
 }

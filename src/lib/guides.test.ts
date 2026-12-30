@@ -21,7 +21,7 @@ test.each(PUMPS.map((p) => p.id))("%s: every topic has text and a source, every 
 });
 
 // Remove a scene from this list once its new text is recorded and indexed.
-const AWAITING_VOICE = ["pump", "minimed-780g/change", "omnipod-5/change", "tandem-mobi/change", "tandem-mobi/power", "tandem-tslim/change", "tandem-tslim/power"];
+const AWAITING_VOICE: string[] = [];
 test("audio matches its versioned text, and only the listed scenes wait for a recording", () => {
   const silent = (scenes: { id: string; text: string }[], prefix: string) => {
     const voiced = recordedScenes(scenes, prefix, recordings);

@@ -20,10 +20,10 @@ export function PumpStory({ pump, scenes, voiced }: { pump: Pump; scenes: readon
         id === "meal" || id === "auto" ? (
           <ScreenStory pump={pump} meal={id === "meal"} time={time} />
         ) : (
-          <PumpScene pump={pump} id={id} />
+          <PumpScene pump={pump} id={id} progress={time} />
         )
       }
-      audio={voiced.length ? (id) => (voiced.includes(id) ? `/audio/${pump.id}/${id}.mp3?v=3` : undefined) : undefined}
+      audio={voiced.length ? (id) => (voiced.includes(id) ? `/audio/${pump.id}/${id}.mp3?v=4` : undefined) : undefined}
     />
   );
 }

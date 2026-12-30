@@ -154,6 +154,14 @@ try {
   await phone.locator(".lesson audio").evaluate((audio: HTMLAudioElement) => {
     audio.muted = true;
     audio.defaultPlaybackRate = audio.playbackRate = 8;
+    // At 8x speed a short clip can finish between two browser polls.
+    audio.addEventListener("timeupdate", () => {
+      if (audio.currentSrc && audio.currentTime > 0) {
+        const played = new Set(audio.dataset.played?.split(" "));
+        played.add(new URL(audio.currentSrc).pathname);
+        audio.dataset.played = [...played].join(" ");
+      }
+    });
   });
   await phone.locator(".lesson button.btn-main").click();
   const voicedLesson = recordedScenes(SCENES, "", recordings);
@@ -164,10 +172,7 @@ try {
       check("a part without a recording is silent", (await phone.locator(".lesson audio[src]").count()) === 0);
       continue;
     }
-    await phone.waitForFunction((src) => {
-      const audio = document.querySelector<HTMLAudioElement>(".lesson audio");
-      return audio?.currentSrc.endsWith(src) && !audio.paused && audio.currentTime > 0;
-    }, `/audio/${scene.id}.mp3`, { timeout: 60_000 });
+    await phone.locator(`.lesson audio[data-played~="/audio/${scene.id}.mp3"]`).waitFor({ state: "attached", timeout: 60_000 });
   }
   await phone.waitForFunction(() => document.querySelector<HTMLAudioElement>(".lesson audio")?.ended);
   check("narration finishes on the last chapter", (await chapters.last().getAttribute("aria-current")) === "step");
@@ -381,6 +386,12 @@ try {
       await phone.locator(".demo-topics").getByRole("button", { name: demo.title, exact: true }).click();
       for (const [i, step] of demo.steps.entries()) {
         await phone.locator(".demo-player h2", { hasText: step.title }).waitFor();
+        const fits = await phone.locator(".demo-film .hardware").evaluate((device) => {
+          const frame = device.closest(".demo-film")!.getBoundingClientRect();
+          const body = device.getBoundingClientRect();
+          return body.top >= frame.top && body.bottom <= frame.bottom && body.left >= frame.left && body.right <= frame.right;
+        });
+        if (!fits) throw Error("Clipped device " + p.id + " " + step.id);
         const lit = phone.locator(".demo-film [data-glow=true]");
         if ((await lit.count()) !== (step.hint ? 1 : 0)) throw Error("Demonstration cue " + p.id + " " + step.id);
         if (i < demo.steps.length - 1) await phone.getByRole("button", { name: "הבא", exact: true }).click();

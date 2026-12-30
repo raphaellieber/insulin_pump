@@ -110,7 +110,7 @@ export function ScenePlayer({
       data-playing={playing}
       data-started={started}
     >
-      <div key={scene.id}>{art(scene.id, progress)}</div>
+      <div key={scene.id} className="scene-art">{art(scene.id, progress)}</div>
       {recording && !problem && (
         <audio
           ref={audio}
@@ -189,7 +189,7 @@ export function ScenePlayer({
           </p>
         )}
 
-        <div aria-live={playing ? "off" : "polite"}>
+        <div className="scene-copy" aria-live={playing ? "off" : "polite"}>
           <h2>{scene.title}</h2>
           <p className="mt-1 text-soft sm:text-lg">{scene.text}</p>
           {scene.note && <p className="mt-2 rounded-xl bg-mint p-3 text-brand-deep">{scene.note}</p>}
