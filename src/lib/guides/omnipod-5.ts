@@ -77,7 +77,7 @@ export const omnipod5: Guide = {
         "המערכת לומדת כמה אינסולין אתם צריכים ומתעדכנת בכל החלפת Pod, אחרי שנצברו לפחות 48 שעות של נתונים. הקצב הבזאלי נקבע לפי כמות האינסולין הכוללת שקיבלתם ביממה. לכן חשוב מאוד לתת את מלוא מנת האינסולין לכל ארוחה, ולא לוותר על תיקונים.",
         systems["omnipod-5"].lost+" "+systems["omnipod-5"].recovery,
       ],
-      sources: [systems["omnipod-5"].source, SMART, SIGHT_LEAFLET],
+      sources: [systems["omnipod-5"].source, GUIDE_IL + '#page=361', SMART, SIGHT_LEAFLET],
     },
     sport: {
       short: "נשארת על הגוף. לפני ספורט אפשר להפעיל מצב פעילות.",
