@@ -248,4 +248,11 @@
 .instrument .device-list .row .demo-label { flex:1; margin:0; text-align:start; }
 .demo-film[data-pump=tandem-tslim] { height:clamp(230px,36vh,300px); }
 .mini-glass[data-panel=demo] .mini-list > span { text-align:right; }
-@media(max-width:540px) { .demo-topics { display:grid; grid-template-columns:1fr 1fr; } .demo-topics .btn { padding:.48rem .45rem; font-size:.88rem; } }
+@media(max-width:540px) {
+  .demo-topics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .demo-topics .btn { padding:.48rem .45rem; font-size:.94rem; line-height:1.35; text-wrap:balance; }
+  .demo-topics .btn:last-child:nth-child(odd) { grid-column:1/-1; }
+}
+@media(max-width:460px) {
+  .demo-days { display:inline-block; width:100%; }
+}

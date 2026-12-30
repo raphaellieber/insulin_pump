@@ -1,6 +1,7 @@
 .practice .lab-switch.mode-picker:has(button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
-.live-lab[data-compact=true]{grid-template-columns:minmax(0,1fr)}
-.live-lab[data-compact=true]>.lab-tools{justify-content:center}
+.live-lab[data-compact=true] {grid-template-columns:minmax(0,1fr); gap:.75rem;}
+.live-lab[data-compact=true]>.bench {position:relative; top:auto; min-height:auto;}
+.live-lab[data-compact=true]>.lab-tools {justify-content:center; row-gap:.25rem;}
 @media(max-width:540px){.practice .mode-picker button svg{display:none}.practice .mode-picker small{display:none}}
 /* Shared patient and staff workspace */
 .lab-switch.mode-picker {
@@ -96,6 +97,7 @@
   .sim-jump button:first-child {background:#0b4148;color:#fff;}
   .lab[data-guided=false] .telemetry {grid-row:2;}
   .lab[data-guided=false]>.bench,.staff-lab .staff-free>.lab>.bench {grid-row:3;}
+  .live-lab[data-compact=true]>.bench {grid-row:1;}
   .lab[data-guided=false] :is(.instrument,.telemetry,.virtual-patient,.scene-switch,.device-events) {scroll-margin-top:calc(var(--nav-height) + 72px);}
   .lab[data-guided=false] .bench {padding-block:.8rem;}
   .practice .lab[data-guided=true]:not(:has(.lab-copy>.tip)) .bench {grid-row:3;}

@@ -86,12 +86,22 @@ export default function Home() {
       </section>
 
       <div className="wrap">
-        <Link href="/israel" className="mt-6 grid gap-2 rounded-3xl bg-[#ffebdc] p-5 hover:underline">
-          <strong className="flex items-center justify-between gap-2 text-xl text-brand-deep">
-            מידע לחברי מכבי
-            <Icon name="left" />
-          </strong>
-          <span>עלות, ציוד, תקופת ניסיון ותמיכה</span>
+        <Link href="/israel" className={styles.members}>
+          <svg viewBox="0 0 88 68" aria-hidden="true">
+            <rect x="10" y="11" width="67" height="44" rx="8" fill="#ffbc49" transform="rotate(9 44 33)" />
+            <g transform="rotate(-8 44 36)">
+              <rect x="11" y="15" width="67" height="44" rx="8" fill="#145e8d" />
+              <path d="M11 43Q26 35 44 44T78 43V51Q78 59 70 59H19Q11 59 11 51Z" fill="#2987aa" />
+              <circle cx="61" cy="30" r="5" fill="white" />
+              <path d="M52 45a9 8 0 0 1 18 0Z" fill="white" />
+              <path d="M22 29H42M30 36H42" fill="none" stroke="#c5eff7" strokeWidth="3" strokeLinecap="round" />
+            </g>
+          </svg>
+          <span>
+            <strong>מידע לחברי מכבי</strong>
+            עלות, ציוד, <span className="inline-block">תקופת ניסיון ותמיכה</span>
+          </span>
+          <Icon name="left" size={22} />
         </Link>
         <section aria-labelledby="steps" className={styles.steps}>
           <SectionTitle>

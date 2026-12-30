@@ -93,11 +93,14 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
       {demo ? (
         <>
           <div className="demo-topics" role="group" aria-label="בחירת הדגמה">
-            {demos.map((d) => (
-              <button type="button" key={d.id} className={"btn " + (d === demo ? "btn-main" : "btn-quiet")} aria-pressed={d === demo} onClick={() => show(d.id)}>
-                {d.title}
-              </button>
-            ))}
+            {demos.map((d) => {
+              const [topic, days] = d.title.split(" · ");
+              return (
+                <button type="button" key={d.id} className={"btn " + (d === demo ? "btn-main" : "btn-quiet")} aria-pressed={d === demo} onClick={() => show(d.id)}>
+                  {days ? <span>{topic} · <span className="demo-days">{days}</span></span> : d.title}
+                </button>
+              );
+            })}
           </div>
           <div className="demo-player">
             {demo.note && <p className="text-sm text-soft">{demo.note}</p>}

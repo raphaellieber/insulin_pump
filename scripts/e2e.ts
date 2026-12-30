@@ -379,11 +379,28 @@ try {
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
     const modes = phone.locator(".mode-picker button");
     check("simulator and demonstrations at entry " + p.id, (await modes.count()) === 2);
+    const patientLab = phone.locator(".live-lab[data-compact=true]");
+    check(
+      "manufacturer links below device " + p.id,
+      await patientLab.evaluate((lab) =>
+        lab.querySelector(".lab-tools")!.getBoundingClientRect().top >= lab.querySelector(".bench")!.getBoundingClientRect().bottom,
+      ),
+    );
     await noOverflow(phone, "mode picker " + p.id);
     await phone.screenshot({ path: path.join(shots, p.id + "-training.png"), fullPage: true, scale: "css" });
     await modes.last().click();
     const demos = demosFor(p.id);
     check("all demonstrations offered " + p.id, (await phone.locator(".demo-topics button").count()) === demos.length);
+    check(
+      "phone demonstration buttons fit their labels in order " + p.id,
+      await phone.locator(".demo-topics button").evaluateAll(
+        (buttons, titles) => buttons.every((button, i) =>
+          button.textContent === titles[i] && button.getBoundingClientRect().height >= 44 &&
+          button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight,
+        ),
+        demos.map((demo) => demo.title),
+      ),
+    );
     for (const demo of demos) {
       await phone.locator(".demo-topics").getByRole("button", { name: demo.title, exact: true }).click();
       for (const [i, step] of demo.steps.entries()) {
