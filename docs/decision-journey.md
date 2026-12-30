@@ -4,11 +4,11 @@ The Hebrew pilot uses fictional records. Clinical review, local version checks a
 
 ## Patient walkthrough
 
-1. Open `/start`. Consider continuing current care, exploring pumps or returning to the question later. Record priorities before trying a device.
-2. Open the pump directory at `/pumps` from home. Each pump has a guide and one practice page, `/pumps/[id]/practice`. The page holds a free simulator (the device and a clock) and step-by-step demonstrations of everyday actions, defined in `src/lib/demos.ts`. `#demo-<id>` opens one demonstration.
+1. Start at the home page, `/`. The page `/start` was taken off the site on 30 December 2026 and kept in `archive/before-choosing`.
+2. Open the pump directory at `/pumps` from home. Each pump has a guide and one practice page, `/pumps/[id]/practice`. The page holds a free simulator (the device only, with a clock that runs by itself) and step-by-step demonstrations of everyday actions, defined in `src/lib/demos.ts`. `#demo-<id>` opens one demonstration.
 3. The shared exercise on all four pumps, `/lab`, is for staff only since 30 December 2026: `/lab?staff=1`. The patient address leads to `/pumps`. `/lab?staff=1&day=1` starts a short day of independent scenarios.
 4. The meal exercises at `/carbs/practice` were taken off the site on 30 December 2026 and kept in `archive/carbs`.
-5. Open `/family` to compare the two perspectives. Use `/israel` for the [Maccabi eligibility and supplier information](https://www.maccabi4u.co.il/eligibilites/3286/). Verify coverage, return dates, support hours, phone versions and travel arrangements directly. The page does not establish terms for other health funds.
+5. Use `/israel` for the [Maccabi eligibility and supplier information](https://www.maccabi4u.co.il/eligibilites/3286/). Verify coverage, return dates, support hours, phone versions and travel arrangements directly. The page does not establish terms for other health funds.
 6. The visit page and its questions for the appointment were removed on 30 December 2026 at the request of the clinical expert. The questionnaire ends with a summary of preferences that can be printed.
 7. The public `/questionnaire` compares preferences only. An authenticated report separates eligibility, clinical flags and preferences. All four models stay in catalogue order. Version 6 retains the version 4 report shape for compatibility, with zero scores and null ranks for new reports. Earlier reports require review. For adults with type 1 diabetes, staff confirm ongoing CGM entitlement and a diabetes specialist or clinic recommendation separately. Old records of sensor use establish neither. Missing confirmations prompt a check. A change in the record, questionnaire, evidence or rules, or a relevant birthday in Jerusalem, can trigger reassessment.
 

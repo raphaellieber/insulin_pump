@@ -33,6 +33,9 @@ const demo = (id: string, title: string, steps: Step[], note?: string): Demo => 
 const HIGH = [128, 135, 143, 151, 160, 169, 178, 187, 196, 204, 212, 220];
 const high = (s: Instrument): Instrument => ({ ...s, readings: [...s.readings.slice(0, -HIGH.length), ...HIGH] });
 const clinic = "שנו הגדרות רק לפי ההנחיות של צוות המרפאה. המספרים כאן הם לדוגמה בלבד.";
+const hours = "הימים והשעות כאן הם לדוגמה בלבד. קבעו אותם לפי שעות השינה שלכם.";
+const WEEK: DemoScreen["rows"] = [["sun", "Sunday", true], ["mon", "Monday", true], ["tue", "Tuesday", true], ["wed", "Wednesday", true], ["thu", "Thursday", true]];
+const WEEKEND: DemoScreen["rows"] = [["thu", "Thursday", false], ["fri", "Friday", true], ["sat", "Saturday", true]];
 const example = "בולוס הוא מנת אינסולין לארוחה או לתיקון סוכר גבוה. המספרים כאן הם לדוגמה בלבד. במכשיר עצמו תופיע כמות האינסולין במקום הקו.";
 
 /** Draws one demonstration screen on the device. */
@@ -128,6 +131,11 @@ function slim(grams: string): Demo[] {
   const request = (rows: string[]) => show({ title: "Confirm Request", rows: rows.map((r) => ["", r]), ok: "✓" });
   const options = show({ title: "Options", rows: [["activity", "Activity"], ["pump", "My Pump"]] });
   const activity = show({ title: "Activity", rows: [["exercise", "Exercise"], ["sleep", "Sleep"], ["temp", "Temp Rate"]] });
+  const sleepScreen = show({ title: "Sleep", rows: [["schedule", "Sleep Schedules"]], primary: "START" });
+  const schedules = (one: string, two: string) => show({ title: "Sleep Schedules", rows: [["one", "Sleep Schedule 1 · " + one], ["two", "Sleep Schedule 2 · " + two]] });
+  const schedule = (n: number, on: string, start: string, end: string) =>
+    show({ title: "Sleep Schedule " + n, rows: [["toggle", "Sleep Schedule " + n, true], ["days", "Selected Days · " + on], ["start", "Start Time · " + start], ["end", "End Time · " + end]], ok: "✓" });
+  const days = (rows: DemoScreen["rows"]) => show({ title: "Select Days", rows, ok: "✓" });
   const segment = (basal: string, factor: string, ratio: string) =>
     show({ title: "Time Segment", rows: [["basal", "Basal · " + basal], ["factor", "Correction Factor · " + factor], ["ratio", "Carb Ratio · " + ratio], ["target", "Target BG · 110 mg/dL"]], ok: "✓" });
   const deliver = show({ title: "Deliver Bolus?", rows: [["", "— U"]], ok: "✓" });
@@ -163,9 +171,34 @@ function slim(grams: string): Demo[] {
       ["פתיחת התפריט", "במסך הבית לחצו על OPTIONS.", at("home"), "menu"],
       ["בחירת Activity", "לחצו על Activity.", options, "activity"],
       ["בחירת Sleep", "לחצו על Sleep.", activity, "sleep"],
-      ["הפעלה", "לחצו על START. אפשר גם לקבוע מראש את שעות השינה, והמצב יופעל לבד בכל לילה.", show({ title: "Sleep", rows: [["schedule", "Sleep Schedules"]], primary: "START" }), "primary"],
-      ["המצב פעיל", "מצב השינה מופיע במסך הבית. כדי לעצור, חזרו לאותו מסך ולחצו על STOP.", setMode(base, "sleep"), ""],
-    ]),
+      ["הפעלה", "לחצו על START. מצב השינה מתחיל מיד.", sleepScreen, "primary"],
+      ["המצב פעיל", "סמל השינה מופיע במסך הבית. כדי להפסיק את מצב השינה, לחצו שוב על OPTIONS ואז על Activity.", setMode(base, "sleep"), "menu"],
+      ["הפסקה", "בשורה Sleep לחצו על ה־X האדום.", show({ title: "Activity", rows: [["exercise", "Exercise"], ["stop", "Sleep · Active　❌"], ["temp", "Temp Rate"]] }), "stop"],
+      ["המצב הופסק", "סמל השינה נעלם ממסך הבית, והמשאבה חוזרת לפעול כרגיל.", at("home"), ""],
+    ], "כך מפעילים את מצב השינה ומפסיקים אותו באופן חד־פעמי, למשל לשנת צהריים."),
+    demo("sleep-week", "שעות שינה · ראשון עד חמישי", [
+      ["פתיחת מסך השינה", "במסך הבית לחצו על OPTIONS, אחר כך על Activity ואז על Sleep.", at("home"), "menu"],
+      ["פתיחת לוחות הזמנים", "לחצו על Sleep Schedules.", sleepScreen, "schedule"],
+      ["לוח הזמנים הראשון", "אפשר לקבוע שני לוחות זמנים. לחצו על Sleep Schedule 1.", schedules("Off", "Off"), "one"],
+      ["בחירת הימים", "לחצו על Selected Days.", schedule(1, "—", "—", "—"), "days"],
+      ["סימון הימים", "סמנו את הימים ראשון, שני ושלישי ולחצו על החץ למטה.", show({ title: "Select Days", rows: [["sun", "Sunday", true], ["mon", "Monday", true], ["tue", "Tuesday", true], ["down", "↓"]], ok: "✓" }), "down"],
+      ["המשך סימון הימים", "סמנו גם את הימים רביעי וחמישי ולחצו על ✓.", days([["wed", "Wednesday", true], ["thu", "Thursday", true], ["fri", "Friday", false]]), "ok"],
+      ["שעת ההתחלה", "לחצו על Start Time ואז על Time. הקלידו את השעה, בחרו AM או PM ולחצו על ✓.", pad("Start Time", "11:00 PM", "✓"), "ok"],
+      ["שעת הסיום", "לחצו על End Time והזינו באותה דרך את השעה שבה אתם קמים.", pad("End Time", "6:30 AM", "✓"), "ok"],
+      ["שמירה", "בדקו את הימים ואת השעות ולחצו על ✓.", schedule(1, "Sun⁠–⁠Thu", "11:00 PM", "6:30 AM"), "ok"],
+      ["לוח הזמנים פעיל", "מעכשיו מצב השינה יופעל וייפסק לבד בימים ובשעות שקבעתם.", schedules("Sun⁠–⁠Thu", "Off"), ""],
+    ], hours),
+    demo("sleep-weekend", "שעות שינה · שישי ושבת", [
+      ["פתיחת מסך השינה", "במסך הבית לחצו על OPTIONS, אחר כך על Activity ואז על Sleep.", at("home"), "menu"],
+      ["פתיחת לוחות הזמנים", "לחצו על Sleep Schedules.", sleepScreen, "schedule"],
+      ["לוח הזמנים השני", "לוח הזמנים הראשון כבר מוגדר לימים ראשון עד חמישי. לחצו על Sleep Schedule 2.", schedules("Sun⁠–⁠Thu", "Off"), "two"],
+      ["בחירת הימים", "לחצו על Selected Days.", schedule(2, "—", "—", "—"), "days"],
+      ["סימון הימים", "לחצו על החץ למטה עד לסוף הרשימה. סמנו את הימים שישי ושבת ולחצו על ✓.", days(WEEKEND), "ok"],
+      ["שעת ההתחלה", "לחצו על Start Time ואז על Time. הקלידו את השעה, בחרו AM או PM ולחצו על ✓.", pad("Start Time", "11:30 PM", "✓"), "ok"],
+      ["שעת הסיום", "לחצו על End Time והזינו באותה דרך את השעה שבה אתם קמים.", pad("End Time", "8:00 AM", "✓"), "ok"],
+      ["שמירה", "בדקו את הימים ואת השעות ולחצו על ✓.", schedule(2, "Fri, Sat", "11:30 PM", "8:00 AM"), "ok"],
+      ["שני לוחות הזמנים פעילים", "לכל לוח זמנים יש ימים ושעות משלו. כדי להפסיק אחד מהם, לחצו עליו, כבו את המתג ולחצו על ✓.", schedules("Sun⁠–⁠Thu", "Fri, Sat"), ""],
+    ], hours),
     demo("activity", "מצב פעילות", [
       ["פתיחת התפריט", "במסך הבית לחצו על OPTIONS.", at("home"), "menu"],
       ["בחירת Activity", "לחצו על Activity.", options, "activity"],
@@ -198,7 +231,11 @@ function slim(grams: string): Demo[] {
 function mobi(grams: string): Demo[] {
   const { base, show, at, pad } = screens("tandem-mobi");
   const raised = high(base);
-  const actions = (on = "") => show({ title: "Actions", rows: [["exercise", "Exercise", on === "exercise"], ["sleep", "Sleep", on === "sleep"], ["temp", "Temp Rate"]] });
+  const actions = (on = "") => show({ title: "Actions", rows: [["exercise", "Exercise", on === "exercise"], ["sleep", "Sleep", on === "sleep"], ["schedules", "Sleep Schedules"], ["temp", "Temp Rate"]] });
+  const schedules = (one: string, two: string) => show({ title: "Sleep Schedules", rows: [["one", "Sleep Schedule 1 · " + one], ["two", "Sleep Schedule 2 · " + two]] });
+  const schedule = (n: number, on: string, start: string, end: string) =>
+    show({ title: "Sleep Schedule " + n, rows: [["toggle", "Sleep Schedule " + n, true], ["start", "Start Time · " + start], ["end", "End Time · " + end], ["days", "REPEAT · " + on]], ok: "Save" });
+  const days = (rows: DemoScreen["rows"]) => show({ title: "REPEAT", rows, ok: "Save" });
   const confirm = (rows: string[]) => show({ title: "Confirm Request", rows: rows.map((r) => ["", r]), primary: "Confirm" });
   const deliver = show({ title: "Deliver Bolus", rows: [["", "Total · — U"]], primary: "Deliver Bolus" });
   const deliverText = "לחצו על הסמל Deliver Bolus ואשרו כמו בפתיחת הטלפון: בזיהוי פנים, בטביעת אצבע או בקוד.";
@@ -235,8 +272,27 @@ function mobi(grams: string): Demo[] {
     demo("sleep", "מצב שינה", [
       ["פתיחת Actions", "בתחתית האפליקציה לחצו על Actions.", at("home"), "activity"],
       ["הפעלה", "לחצו על המתג שליד Sleep.", actions(), "sleep"],
-      ["המצב פעיל", "המתג דולק. כדי לעצור, לחצו עליו שוב. אפשר גם לקבוע מראש את שעות השינה, והמצב יופעל לבד בכל לילה.", actions("sleep"), ""],
-    ]),
+      ["הפסקה", "המתג דולק ומצב השינה פעיל. כדי להפסיק אותו, לחצו שוב על המתג.", actions("sleep"), "sleep"],
+      ["המצב הופסק", "המתג כבוי, והמשאבה חוזרת לפעול כרגיל.", actions(), ""],
+    ], "כך מפעילים את מצב השינה ומפסיקים אותו באופן חד־פעמי, למשל לשנת צהריים."),
+    demo("sleep-week", "שעות שינה · ראשון עד חמישי", [
+      ["פתיחת Actions", "בתחתית האפליקציה לחצו על Actions.", at("home"), "activity"],
+      ["פתיחת לוחות הזמנים", "לחצו על Sleep Schedules.", actions(), "schedules"],
+      ["לוח הזמנים הראשון", "אפשר לקבוע שני לוחות זמנים. לחצו על Sleep Schedule 1 והפעילו את המתג שלידו.", schedules("Off", "Off"), "one"],
+      ["שעת ההתחלה", "לחצו על Start Time, בחרו את השעה ולחצו על Done.", schedule(1, "—", "11:00 PM", "—"), "start"],
+      ["שעת הסיום", "לחצו על End Time, בחרו את השעה שבה אתם קמים ולחצו על Done.", schedule(1, "—", "11:00 PM", "6:30 AM"), "end"],
+      ["סימון הימים", "תחת REPEAT סמנו את הימים ראשון עד חמישי ולחצו על Save.", days(WEEK), "ok"],
+      ["לוח הזמנים פעיל", "מעכשיו מצב השינה יופעל וייפסק לבד בימים ובשעות שקבעתם.", schedules("Sun⁠–⁠Thu", "Off"), ""],
+    ], hours),
+    demo("sleep-weekend", "שעות שינה · שישי ושבת", [
+      ["פתיחת Actions", "בתחתית האפליקציה לחצו על Actions.", at("home"), "activity"],
+      ["פתיחת לוחות הזמנים", "לחצו על Sleep Schedules.", actions(), "schedules"],
+      ["לוח הזמנים השני", "לוח הזמנים הראשון כבר מוגדר לימים ראשון עד חמישי. לחצו על Sleep Schedule 2 והפעילו את המתג שלידו.", schedules("Sun⁠–⁠Thu", "Off"), "two"],
+      ["שעת ההתחלה", "לחצו על Start Time, בחרו את השעה ולחצו על Done.", schedule(2, "—", "11:30 PM", "—"), "start"],
+      ["שעת הסיום", "לחצו על End Time, בחרו את השעה שבה אתם קמים ולחצו על Done.", schedule(2, "—", "11:30 PM", "8:00 AM"), "end"],
+      ["סימון הימים", "תחת REPEAT סמנו את הימים שישי ושבת ולחצו על Save.", days(WEEKEND), "ok"],
+      ["שני לוחות הזמנים פעילים", "לכל לוח זמנים יש ימים ושעות משלו, והשעות לא יכולות לחפוף. כדי להפסיק אחד מהם, לחצו עליו, כבו את המתג ולחצו על Save.", schedules("Sun⁠–⁠Thu", "Fri, Sat"), ""],
+    ], hours),
     demo("activity", "מצב פעילות", [
       ["פתיחת Actions", "בתחתית האפליקציה לחצו על Actions.", at("home"), "activity"],
       ["הפעלה", "לחצו על המתג שליד Exercise.", actions(), "exercise"],

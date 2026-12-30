@@ -122,7 +122,6 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
           pump={pump}
           state={devices[model] ?? meter(model, true)}
           update={update}
-          reset={() => setDevices((prev) => ({ ...prev, [model]: undefined }))}
         />
       )}
       <p className="text-sm text-soft">ההדמיה נועדה ללימוד בלבד, והנתונים בה בדויים. היא לא מחוברת למשאבה ולא נותנת אינסולין. המסכים כאן מקוצרים.</p>

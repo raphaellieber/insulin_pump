@@ -5,8 +5,8 @@ import { PUMPS } from "./pumps";
 /** The everyday actions the clinical team asked for, per pump. */
 const wanted = {
   "omnipod-5": ["meal", "correction-sensor", "correction-manual", "activity", "settings", "food-add", "food-use"],
-  "tandem-tslim": ["meal", "extended", "correction", "sleep", "activity", "temp", "settings"],
-  "tandem-mobi": ["meal", "extended", "correction", "sleep", "activity", "temp", "settings"],
+  "tandem-tslim": ["meal", "extended", "correction", "sleep", "sleep-week", "sleep-weekend", "activity", "temp", "settings"],
+  "tandem-mobi": ["meal", "extended", "correction", "sleep", "sleep-week", "sleep-weekend", "activity", "temp", "settings"],
   "minimed-780g": ["meal", "activity", "settings", "settings-manual"],
 };
 

@@ -94,15 +94,12 @@ export async function checkPatientPhones(browser: Browser, base: string) {
     // Accelerate the browser's clock. Five simulated minutes pass every six seconds.
     await page.clock.install();
     await visit("/pumps/tandem-mobi/practice#free", 375, 750);
-    const clock = page.locator(".q-mini strong");
-    const start = await clock.innerText();
-    await page.clock.fastForward(5_000);
-    assert.equal(await clock.innerText(), start);
-    await page.clock.fastForward(1_000);
-    await page.locator(".q-mini strong", { hasText: "12:35" }).waitFor();
-    await tap("השהיה");
-    await page.clock.fastForward(300_000);
-    assert.match(await clock.innerText(), /12:35/);
+    await page.locator(".instrument[data-pump=tandem-mobi]").waitFor();
+    const reading = page.locator(".mobi-status").first();
+    await reading.waitFor();
+    assert.equal(await page.locator(".lab-copy").count(), 0);
+    await page.clock.runFor(60_000);
+    await reading.waitFor();
     assert.deepEqual(errors, []);
     console.log("ok   five phone journeys with enlarged text, manual reading, swimming, draft recovery, demonstrations and simulator clock");
   } finally {

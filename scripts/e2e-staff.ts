@@ -102,6 +102,44 @@ try {
       }
     }
     console.log(id, seen.size, "guided and independent exercises");
+    // Clock, sensor, phone and reset controls exist only here since they left the patient simulator.
+    await page.goto(base + "/staff/knowledge/" + id);
+    await lab.locator(".mode-picker button, .practice-mode button").last().click();
+    const free = lab.locator(".staff-free");
+    const bench = free.locator(".bench");
+    const hit = (key: string) => bench.locator(`[data-control="${key}"]`).click();
+    await free.getByRole("button", { name: "אין נתונים", exact: true }).click();
+    // Omnipod reports missing readings after more than an hour, the others earlier.
+    for (let i = 0; i < 3; i++) await free.locator("[data-minutes='30']").click();
+    assert.match(await bench.locator(".bench-state").innerText(), /90 דק׳ ללא חיישן/);
+    await bench.locator(".bench-alert").waitFor();
+    if (id === "tandem-mobi") {
+      await hit("notifications");
+      const notice = bench.locator(".mobi-notice").first();
+      await notice.scrollIntoViewIfNeeded();
+      const box = (await notice.boundingBox())!;
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 6 });
+      await page.mouse.up();
+      assert.equal(await notice.getAttribute("data-reveal"), "true");
+      await hit("item-0");
+      await hit("home");
+    } else await bench.locator(".bench-alert").click();
+    await free.getByRole("button", { name: "נתונים חוזרים", exact: true }).click();
+    assert.match(await bench.locator(".bench-state").innerText(), /חיישן מחובר/);
+    if (id === "tandem-mobi") {
+      await hit("bolus");
+      await free.getByLabel("הטלפון זמין").uncheck();
+      assert.equal(await bench.locator('[data-control="bolus"]').count(), 0);
+      await free.getByLabel("הטלפון זמין").check();
+      await hit("bolus");
+      await hit("back");
+    }
+    await free.getByRole("button", { name: "איפוס ההדגמה" }).click();
+    assert.equal(await bench.locator(".bench-alert").count(), 0);
+    assert.deepEqual(errors, []);
+    console.log(id, "sensor gap, alerts, phone and reset");
     await page.close();
   }
 } finally {

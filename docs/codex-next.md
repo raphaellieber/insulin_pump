@@ -4,6 +4,21 @@ Raphael asked to keep the short films for now and record only the changes. All s
 
 **The carbohydrate calculator is off the site** at Raphael's request (30 December 2026). It is kept whole in `archive/carbs`. Please do not link it or put it back unless Raphael asks.
 
+## What to do now
+
+Merge `main` first. Claude changed the home page, the simulator and the sleep demonstrations on 30 December 2026, after the clinical expert's comments of that day.
+
+1. **Listen on the live site.** She reported silent parts in the Omnipod and t:slim films ("כל שלושה ימים", "טעינה בכבל") and a wrong שלט. Your recordings of 30 December should fix all of it. Play these with sound, once on a phone and once on a computer: `omnipod-5` (all scenes), `tandem-tslim/change`, `tandem-tslim/power`, `tandem-mobi/change`, `tandem-mobi/power`, `minimed-780g/change` and the lesson scene `pump`. Replace only what still sounds wrong.
+2. **Home page.** She asked to remove "האם משאבה מתאימה לי עכשיו", "משפחה ומלווים" and the calculator. One card is left, "מידע לחברי מכבי", as a plain full-width link in `src/app/page.tsx`. Give it a design that suits a single card. Do not add new cards.
+3. **Simulator.** She asked to remove everything beside the device: pause, another half hour, sensor connection, phone and reset. The patient simulator now shows only the device, with the manufacturer's links under it (`compact` in `src/app/pumps/[id]/practice/console.tsx`). Please do not bring the controls back. Staff still have them. You may improve the spacing around the device on wide screens.
+4. **Sleep demonstrations.** t:slim and Mobi now have three each: once, Sunday to Thursday, and Friday and Saturday. Keep the order, texts and screen labels. The row of topic buttons is longer now, so check that it still reads well on a phone.
+
+Do not record the longer films of part 2 until Raphael asks.
+
+**Off the site, kept in the archive:** `archive/before-choosing` (the pages `/start` and `/family`) and `archive/carbs`. Please do not link them or put them back unless Raphael asks.
+
+Before pushing: `npm run check`, `npm run e2e`, then `scripts/e2e-staff.ts`, `scripts/e2e-usability.ts` and `scripts/e2e-journey.ts` with `npx tsx`. Fetch and merge again, and never force push.
+
 ## 1. A more modest picture on the home page
 
 Updated `src/app/images/sunlight.webp`, `public/sunlight.webp` and `public/coast.webp`. Keep shoulders, back and knees covered in future illustrations.

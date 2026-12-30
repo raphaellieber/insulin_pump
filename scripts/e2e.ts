@@ -372,6 +372,8 @@ try {
   await phone.goto(BASE + "/pumps");
   await noOverflow(phone, "pump directory");
   check("directory links directly to each live simulator", (await phone.locator("a.model-simulator").count()) === PUMPS.length);
+  // The simulator's clock has no controls: five minutes pass every six seconds.
+  await phone.clock.install();
   for (const p of PUMPS) {
     await phone.setViewportSize({ width: 320, height: 640 });
     await phone.goto(BASE + "/pumps/" + p.id + "/practice");
@@ -411,12 +413,19 @@ try {
     const meal = mini
       ? ["select", "select", "select", "select", "up", "up", "up", "select", "select", "select"]
       : ["bolus", "carbs", "3", "6", "accept", "review", "confirm"];
-    const clock = phone.locator(".q-mini");
-    const halfHour = () => clock.getByRole("button", { name: "עוד חצי שעה" }).click();
-    await clock.getByRole("button", { name: "השהיה" }).click();
+    // One reading at a time, so the device can draw each of them.
+    const halfHour = async () => {
+      for (let i = 0; i < 6; i++) {
+        const before = await bench.locator(".instrument").innerHTML();
+        await phone.clock.runFor(6_000);
+        await phone.waitForFunction((html) => document.querySelector(".bench .instrument")?.innerHTML !== html, before, { timeout: 1_000 }).catch(() => {});
+      }
+    };
     check(
-      "the simulator is only the device and a clock " + p.id,
-      !(await phone.locator(".virtual-patient, .telemetry, .case-picker, .sim-checkpoint, .event-log").count()),
+      "the simulator is only the device " + p.id,
+      !(await phone.locator(".lab-copy, .signal-control, .virtual-patient, .telemetry, .case-picker, .sim-checkpoint, .event-log").count()) &&
+        !(await phone.getByLabel("הטלפון זמין").count()) &&
+        !(await phone.getByRole("button", { name: /עוד חצי שעה|השהיה|איפוס/ }).count()),
     );
     await phone.evaluate(() => window.scrollTo(0, 0));
     await phone.screenshot({ path: path.join(shots, p.id + "-free.png"), fullPage: true, scale: "css" });
@@ -443,22 +452,13 @@ try {
       for (const key of ["lock", "lock", "1", "2", "3"]) await hit(key);
     }
     if (p.needsPhone) {
-      await phone.getByLabel("הטלפון זמין").uncheck();
-      check("no app controls when phone absent", !(await bench.locator('[data-control="bolus"]').count()));
       await phone.getByRole("button", { name: "בדיקת נוריות המשאבה" }).click();
       check("Mobi has two status lights", (await bench.locator("[data-lit=true] .light-a,[data-lit=true] .light-b").count()) === 2);
-      await phone.getByLabel("הטלפון זמין").check();
     }
     for (const key of meal) await hit(key);
     await phone.getByText("התרגול הסתיים.", { exact: false }).waitFor();
-    await phone.getByRole("button", { name: "אין נתונים", exact: true }).click();
-    // Omnipod reports missing readings after more than an hour, the others earlier.
-    for (let i = 0; i < 3; i++) await halfHour();
-    check("a lost sensor shows on the device " + p.id, (await clock.innerText()).includes("—"));
-    await bench.locator(".bench-alert").click();
-    await phone.getByRole("button", { name: "נתונים חוזרים" }).click();
-    check("readings return " + p.id, !(await clock.innerText()).includes("—"));
     await bench.screenshot({ path: path.join(shots, p.id + "-practice.png") });
+    await hit(mini ? "select" : "home");
     await hit("graph");
     if (mini) {
       await hit("up");
@@ -508,7 +508,8 @@ try {
         await hit("history");
         await hit("log");
         const firstPage = await bench.locator(".device-list").innerText();
-        await hit("page");
+        // A short log has a single page.
+        if (await bench.locator('[data-control="page"]').count()) await hit("page");
         check(
           "t:slim paged menu has the meal history",
           (firstPage + (await bench.locator(".device-list").innerText())).includes("ארוחה לדוגמה · 36"),
@@ -543,9 +544,10 @@ try {
       );
       await bench.getByRole("button", { name: "סיום תרגול", exact: true }).click();
     }
-    await phone.getByRole("button", { name: "איפוס ההדגמה" }).click();
-    check("reset returns to the start " + p.id, (await clock.innerText()).includes("12:30"));
-    await clock.getByRole("button", { name: "השהיה" }).click();
+    await phone.reload();
+    await modes.first().waitFor();
+    if ((await modes.first().getAttribute("aria-pressed")) !== "true") await modes.first().click();
+    check("reloading starts the simulator again " + p.id, !(await bench.locator(".bench-alert").count()));
     const sequence = async (...keys: string[]) => {
       for (const key of keys) await hit(key);
     };
@@ -599,14 +601,6 @@ try {
       const review = await bench.locator(".review-values").innerText();
       check("glucose samples and cancelled carb edits " + p.id, review.includes("118") && review.includes("36"));
       await sequence("back", "back");
-      if (p.needsPhone) {
-        await sequence("bolus", "glucose", "sample-164");
-        await phone.getByLabel("הטלפון זמין").uncheck();
-        await phone.getByLabel("הטלפון זמין").check();
-        await hit("bolus");
-        check("Mobi reconnect clears unfinished sample", !(await bench.locator("[data-control=glucose]").innerText()).includes("164"));
-        await hit("back");
-      }
     }
     if (mini) {
       const sleep = bench.getByRole("button",{name:"כיבוי מסך המשאבה",exact:true});
@@ -649,8 +643,8 @@ try {
         "toggle",
       );
       await halfHour();
-      check("Omnipod pause has a countdown", (await state()).includes("00:30"));
-      await halfHour();
+      check("Omnipod pause has a countdown", /00:(25|30)/.test(await state()));
+      for (let i = 0; i < 3 && !(await bench.locator(".bench-alert").isVisible()); i++) await halfHour();
       check(
         "Omnipod requires explicit resume",
         (await state()).includes("מושהה") && (await bench.locator(".bench-alert").isVisible()),
@@ -673,20 +667,6 @@ try {
         check("Mobi distinguishes automation and exercise", band.includes("Control-IQ+") && band.includes("Exercise"));
         await hit("activity");
         await sequence("sleep", "sleep", "home");
-        await phone.locator("[data-signal=missing]").click();
-        await halfHour();
-        await hit("notifications");
-        await swipe(".mobi-notice", -1);
-        check(
-          "Mobi swipe reveals individual dismissal",
-          (await bench.locator(".mobi-notice").first().getAttribute("data-reveal")) === "true",
-        );
-        await hit("item-0");
-        check(
-          "Mobi dismisses just one notification",
-          (await bench.locator("[data-control=item-0]").isVisible()) && !(await bench.locator("[data-control=item-1]").count()),
-        );
-        await sequence("read", "pastAlerts", "home");
       } else {
         await sequence("timer", "duration", "2", "9");
         check("t:slim timer rejects 29 minutes", await bench.locator("[data-control=save]").isDisabled());
@@ -694,15 +674,12 @@ try {
         check("t:slim confirms timer", (await state()).includes("01:30"));
         await hit("span");
         check("t:slim advances to six hours", (await bench.locator("[data-control=span]").innerText()).startsWith("6"));
-        await sequence("lock", "lock", "1");
-        await phone.locator("[data-signal=missing]").click();
-        await sequence("2", "3");
+        await sequence("lock", "lock", "1", "2", "3");
         check(
-          "t:slim resets to three hours and preserves unlock progress across signal loss",
+          "t:slim resets to three hours after unlocking",
           (await bench.locator("[data-control=span]").innerText()).replace(/\s+/g, " ").toLowerCase() === "3 hrs",
         );
       }
-      await phone.locator("[data-signal=recovered]").click();
       for (let i = 0; i < 22 && !(await state()).includes("שינה"); i++) await halfHour();
       check("scheduled sleep starts on " + p.id, (await state()).includes("שינה"));
     }

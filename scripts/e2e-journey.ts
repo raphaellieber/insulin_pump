@@ -91,11 +91,7 @@ try {
     ["/israel#support", "support"],
     ["/israel#returns", "returns"],
   ] as const) {
-    await page.goto(base + "/start");
-    const faq = page.locator(`main details:has(a[href="${href}"])`);
-    await faq.locator("summary").click();
-    await fit();
-    await faq.locator("a").click();
+    await page.goto(base + href);
     {
       await page.locator("#" + target).waitFor();
       if (target === "returns") await page.locator('#returns a[href*=".pdf"]').first().waitFor();
@@ -103,8 +99,8 @@ try {
     }
     await fit();
   }
-  console.log("ok   daily life answers open support numbers and return forms");
-  for (const path of ["/start", "/israel", "/family", "/staff/evidence"]) {
+  console.log("ok   support numbers and return forms");
+  for (const path of ["/israel", "/staff/evidence"]) {
     await page.goto(base + path);
     await page.locator("main h1").first().waitFor();
     await fit();
@@ -124,16 +120,8 @@ try {
       assert.equal(await page.locator("main details article").count(), 6);
       await fit();
     }
-    if (path === "/start") await page.locator("main select").first().selectOption({ index: 1 });
-    if (path === "/family") {
-      await page.locator("main select").first().selectOption({ index: 1 });
-      await page.getByRole("button", { name: "מי שמלווה אותי", exact: true }).click();
-      await page.locator("main select").first().selectOption({ index: 3 });
-      await page.getByRole("button", { name: "משווים תשובות" }).click();
-      await page.getByText("כדאי לדבר על ההבדל").first().waitFor();
-    }
   }
-  console.log("ok   family comparison, evidence and phone layout");
+  console.log("ok   evidence and phone layout");
   assert.deepEqual(errors, []);
 } finally {
   server.kill();

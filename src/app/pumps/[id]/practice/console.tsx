@@ -128,7 +128,7 @@ export function DeviceConsole({
   task?: Task;
   state: Instrument;
   update: (next: Instrument) => void;
-  reset: () => void;
+  reset?: () => void;
   onOptions?: () => void;
   finish?: ReactNode;
   coach?: boolean;
@@ -286,9 +286,19 @@ export function DeviceConsole({
             ? sys.activity
             : sys.sleep;
   const showConnection = !task || task === "auto" || s.signal === "missing";
+  const makerLinks = (
+    <>
+      <a className="link" href={manual[p.id]} target="_blank" rel="noreferrer">
+        מדריך היצרן
+      </a>
+      <a className="link" href={guide.url} target="_blank" rel="noreferrer">
+        הדמיית היצרן באנגלית · {guide.region} ↗
+      </a>
+    </>
+  );
   return (
     <section ref={lab} className="lab live-lab" data-guided={!!task} data-compact={compact} aria-label="הדמיית המכשיר">
-      <div className="lab-copy">
+      {!compact && <div className="lab-copy">
         {task && (
           <div className="brief">
             <h2>
@@ -374,7 +384,7 @@ export function DeviceConsole({
         )}
         {!task && (
           <>
-            {!compact && <nav className="sim-jump" aria-label="מעבר בין חלקי ההדמיה">
+            <nav className="sim-jump" aria-label="מעבר בין חלקי ההדמיה">
               <button onClick={() => jump(".telemetry")}>
                 ניטור
                 <bdi dir="ltr">
@@ -386,13 +396,9 @@ export function DeviceConsole({
               </button>
               <button onClick={() => jump(".virtual-patient")}>אירועים</button>
               <button onClick={() => jump(".device-events")}>יומן</button>
-            </nav>}
-            {compact ? <div className="q-mini">
-              <strong><bdi>{pumpClock(s)} · {value(s)??"—"} mg/dL</bdi></strong>
-              <button onClick={()=>update({...s,speed:s.speed?0:50})}>{s.speed?"השהיה":"הפעלת השעון"}</button>
-              <button onClick={()=>update(advance(s,6))}>עוד חצי שעה</button>
-            </div> : <SimulationControls state={s} update={update} />}
-            {!compact && <><div className="sim-checkpoint">
+            </nav>
+            <SimulationControls state={s} update={update} />
+            <div className="sim-checkpoint">
               <button onClick={() => save(s)}>שמירת נקודת חזרה</button>
               <button disabled={!checkpoint} onClick={() => checkpoint && update(checkpoint)}>
                 חזרה{checkpoint ? " ל־" + pumpClock(checkpoint) : " לנקודה"}
@@ -401,7 +407,7 @@ export function DeviceConsole({
                 {checkpoint ? "נשמרו המסך, הגרף והיומן עד היציאה מהמצב." : "אפשר לשמור את המצב הנוכחי ולנסות דרך אחרת."}
               </small>
             </div>
-            <PracticeCases state={s} update={update} /></>}
+            <PracticeCases state={s} update={update} />
           </>
         )}
         {task && mobi && !s.phone && (
@@ -437,7 +443,7 @@ export function DeviceConsole({
             )}
           </>
         )}
-        {!task && !compact && (
+        {!task && (
           <details className="system-reaction">
             <summary>
               מה משתנה ב־<bdi>{sys.name}</bdi>?
@@ -506,26 +512,19 @@ export function DeviceConsole({
             <button
               className="btn btn-quiet"
               onClick={() => {
-                reset();
+                reset?.();
                 light(false);
               }}
             >
               איפוס ההדגמה
             </button>
           )}
-          {!compact && (
-            <Link className="link" href={"/pumps/" + p.id}>
-              למדריך
-            </Link>
-          )}
-          <a className="link" href={manual[p.id]} target="_blank" rel="noreferrer">
-            מדריך היצרן
-          </a>
-          <a className="link" href={guide.url} target="_blank" rel="noreferrer">
-            הדמיית היצרן באנגלית · {guide.region} ↗
-          </a>
+          <Link className="link" href={"/pumps/" + p.id}>
+            למדריך
+          </Link>
+          {makerLinks}
         </div>
-      </div>
+      </div>}
       <div className="bench">
         <small>{device} · הדגמה בלבד</small>
         {!task && (
@@ -644,6 +643,7 @@ export function DeviceConsole({
           </div>
         )}
       </div>
+      {compact && <div className="lab-tools">{makerLinks}</div>}
       {!task && !compact && <DeviceEvents state={s} update={update} />}
     </section>
   );

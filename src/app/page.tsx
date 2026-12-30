@@ -86,18 +86,13 @@ export default function Home() {
       </section>
 
       <div className="wrap">
-        <section className="grid gap-4 py-6">
-          <h2>מאיפה תרצו להתחיל?</h2>
-          <nav aria-label="מסלולים באתר" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              ["/start","האם משאבה מתאימה לי עכשיו?","אפשר גם להמתין או להמשיך בטיפול הנוכחי"],
-              ["/family","משפחה ומלווים","משווים העדפות ומתכננים יחד"],
-              ["/israel","מידע לחברי מכבי","עלות, ציוד, תקופת ניסיון ותמיכה"],
-            ].map(([url,title,copy],i)=><Link href={url!} key={url} className={"rounded-3xl p-5 grid gap-2 hover:underline "+(["bg-sun-pale","bg-mint","bg-[#ffebdc]"][i%3])}>
-              <strong className="flex items-center justify-between gap-2 text-brand-deep text-xl">{title}<Icon name="left"/></strong><span>{copy}</span>
-            </Link>)}
-          </nav>
-        </section>
+        <Link href="/israel" className="mt-6 grid gap-2 rounded-3xl bg-[#ffebdc] p-5 hover:underline">
+          <strong className="flex items-center justify-between gap-2 text-xl text-brand-deep">
+            מידע לחברי מכבי
+            <Icon name="left" />
+          </strong>
+          <span>עלות, ציוד, תקופת ניסיון ותמיכה</span>
+        </Link>
         <section aria-labelledby="steps" className={styles.steps}>
           <SectionTitle>
             <h2 id="steps">שלושה צעדים לבחירה</h2>

@@ -17,7 +17,7 @@ npm run dev
 
 The first start creates a local database in `.data/` with invented patients. Staff usernames and the demo password are in `src/lib/db/seed.ts`. `npm run db:reset` starts over (stop the site first).
 
-Start at `/start` or `/pumps` without signing in. The default pilot uses examples in the browser. Set `PILOT_LOGIN=required` to exercise the account workflow with fictional records. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
+Start at `/` or `/pumps` without signing in. The default pilot uses examples in the browser. Set `PILOT_LOGIN=required` to exercise the account workflow with fictional records. From a fictional patient record under `/staff`, issue an activation link or QR code. Provide the separate username too. Set a password and sign in at `/patient/login`. The technical reference is under `/staff/knowledge`.
 
 ## Carbohydrate calculator (archived)
 
