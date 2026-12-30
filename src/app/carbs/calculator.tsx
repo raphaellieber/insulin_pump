@@ -179,7 +179,9 @@ export function Calculator() {
       <div className={s.title}>
         <div>
           <h1>מחשבון פחמימות</h1>
-          <p>בחרו מזון וכמות לאומדן הפחמימות בארוחה. הכלי מיועד ללמידה בלבד.</p>
+          <p>בחרו מזון וכמות לאומדן הפחמימות בארוחה. הכלי מיועד ללמידה בלבד.{" "}
+            <a className="link" href="#sources">מקורות ושיטת החישוב</a>
+          </p>
         </div>
         <div className={s.commands}>
         <Link className="btn btn-main" href="/carbs/practice"><Icon name="play" size={19} />תרגול עם תמונות</Link>
