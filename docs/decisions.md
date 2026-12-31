@@ -29,7 +29,7 @@ Do not link or restore these unless asked.
 
 - `archive/carbs`: the carbohydrate calculator and its exercises.
 - `archive/before-choosing`: "Is a pump right for me now?" and "Family and companions".
-- Removed without an archive: the visit page and the sample summary. They are in the git history.
+- Removed without an archive: the visit page, the sample summary, and the line with the date and time at the top of every page. They are in the git history.
 
 ## Pictures, films and voice
 
