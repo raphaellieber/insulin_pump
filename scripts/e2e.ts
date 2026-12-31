@@ -931,7 +931,7 @@ try {
   await noOverflow(phone, "done");
   await phone.screenshot({ path: path.join(shots, "m-done.png"), fullPage: true });
   const seen = (await phone.textContent("main")) ?? "";
-  check("patient sees all four options without draft ranks", PUMPS.every((p) => seen.includes(p.short)) && !seen.includes("מקום 1"));
+  check("patient sees every pump by name", PUMPS.every((p) => seen.includes(p.short)) && !seen.includes("מקום 1"));
   check("patient does not see clinical traces", !(await phone.locator('a[href*="/staff/rules"]').count()));
   await phone.goto(`${BASE}/questionnaire`);
   check("a sent questionnaire cannot be reopened", phone.url().endsWith("/done"));

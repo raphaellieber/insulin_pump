@@ -9,7 +9,7 @@ export const MACCABI = "https://www.maccabi4u.co.il/eligibilites/3286/";
 
 /** Both Tandem pumps run Control-IQ+, so these topics are the same word for word. */
 export const auto = (guide: string): Topic => ({
-  short: "מתאימה את קצב האינסולין הבזאלי כל חמש דקות. בחלק מהמצבים אפשרי גם תיקון אוטומטי, לכל היותר פעם בשעה.",
+  short: "מתאימה את קצב האינסולין הבזאלי כל חמש דקות, ובמידת הצורך מוסיפה גם תיקון אוטומטי, לכל היותר פעם בשעה.",
   more: [
     "במצב האוטומטי המערכת צופה חצי שעה קדימה. היא מפחיתה או עוצרת אינסולין כשהסוכר צפוי לרדת, ומוסיפה כשהוא צפוי לעלות.",
     systems["tandem-tslim"].regular+". "+systems["tandem-tslim"].sleep,

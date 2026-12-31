@@ -12,7 +12,7 @@ import type { Pump } from "./pump-types";
  * check   staff must settle something before choosing it
  * plus / minus   qualitative trade-offs, kept separate from eligibility and clinical checks.
  */
-export const RULES_VERSION = "טיוטה 6";
+export const RULES_VERSION = "טיוטה 7";
 
 type Kind = "block" | "check" | "plus" | "minus";
 export type Finding = { rule: string; kind: Kind; text: string; weight: number };
@@ -152,7 +152,7 @@ export const RULES: Rule[] = [
       if (p.pregnancyLabel === "sensor-warning")
         return {
           kind: clinical.pregnancy === "pregnant" ? "block" : "check",
-          text: p.facts.pregnancy.text + ". יש לאמת את גרסת החיישן עם צוות סוכרת והיריון בלי להפסיק את כיסוי האינסולין.",
+          text: "בעלון של החיישן Simplera Sync יש אזהרה מפני שימוש בהיריון, אף שהמשאבה קיבלה אישור CE לשימוש בהיריון. יש לאמת את גרסת החיישן עם צוות סוכרת והיריון בלי להפסיק את כיסוי האינסולין.",
         };
       if (p.pregnancyLabel === "covered")
         return { kind: "check", text: `יש לוודא שהמערכת והגרסה המקומית מתאימות להיריון. ${p.pregnancyNote ?? ""}`.trim() };
@@ -299,15 +299,12 @@ export const RULES: Rule[] = [
     id: "language",
     group: "preference",
     source: "draft",
-    describe: "כשעברית חיונית מבררים מהן שפות הממשק בדגם ובאמצעי ההפעלה שנבחרו.",
+    describe: "כשעברית חיונית, היעדר ממשק בעברית במשאבות Tandem נרשם כחיסרון. בשאר המשאבות מבררים את שפת הממשק.",
     evaluate: ({ answers: a }, p) =>
-      a.language === "essential" && {
-        kind: "check",
-        text:
-          p.id === "tandem-tslim"
-            ? "אין עברית במסך המשאבה. צריך לברר באיזו שפה אפשר להשתמש באפליקציה"
-            : "צריך לוודא שאפשר להפעיל את המערכת בעברית",
-      },
+      a.language === "essential" &&
+      (p.id === "tandem-tslim" || p.id === "tandem-mobi"
+        ? { kind: "minus", text: "אין ממשק בעברית" }
+        : { kind: "check", text: "צריך לוודא שאפשר להפעיל את המערכת בעברית" }),
   },
   {
     id: "extended",
@@ -317,20 +314,19 @@ export const RULES: Rule[] = [
     evaluate: ({ answers: a }, p) =>
       a.extended === "essential" &&
       (systems[p.id].extended
-        ? { kind: "plus", text: "בגרסה שבדקנו אפשר לתת בולוס ממושך גם במצב אוטומטי" }
+        ? { kind: "plus", text: "אפשר לתת בולוס ממושך גם במצב האוטומטי" }
         : { kind: "minus", text: "בולוס ממושך לא זמין במצב אוטומטי" }),
   },
   {
     id: "intervention",
     group: "preference",
     source: "draft",
-    describe: "למי שמעדיפים פחות התערבות ניתן יתרון לתיקון אוטומטי נפרד. רצון במעורבות עולה בשיחה.",
+    describe: "למי שמעדיפים פחות התערבות, תיקון אוטומטי נפרד נרשם כיתרון. למי שרוצים להתערב בעצמם, נרשם יתרון למשאבות Tandem, שמאפשרות התערבות ידנית רחבה גם במצב האוטומטי.",
     evaluate: ({ answers: a }, p) =>
-      a.intervention === "auto" &&
-      systems[p.id].separateCorrection && {
-        kind: "plus",
-        text: "במצב האוטומטי הרגיל המערכת יכולה לתת גם תיקון נפרד בעצמה",
-      },
+      a.intervention === "auto"
+        ? systems[p.id].separateCorrection && { kind: "plus", text: "המערכת יכולה לתת גם תיקון אוטומטי" }
+        : a.intervention === "manual" &&
+          p.id.startsWith("tandem-") && { kind: "plus", text: "יש אפשרות להתערבות ידנית רחבה גם במצב האוטומטי" },
   },
   {
     id: "power",

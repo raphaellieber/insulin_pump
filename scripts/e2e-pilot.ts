@@ -141,7 +141,7 @@ try {
   await page.locator('main input[value="alarms"]').check();
   await button("הצגת התוצאות");
   await page.locator(".receipt .result-list > ol > li").first().waitFor();
-  assert.equal(await page.locator(".receipt [data-rank]").count(), 0);
+  assert.equal(await page.locator(".receipt [data-rank]").first().getAttribute("data-rank"), "1");
   await page.emulateMedia({ media: "print" });
   assert.ok(await page.getByRole("listitem").filter({hasText:"שחייה עם המשאבה"}).isVisible());
   assert.ok(!(await page.locator(".answer-list").isVisible()));
@@ -167,15 +167,14 @@ try {
   await button("המשך");
   await button("הצגת התוצאות");
   await page.locator(".receipt").waitFor();
-  assert.equal(await page.locator(".receipt .result-list > ol > li").count(), 4);
+  assert.equal(await page.locator(".receipt .result-list > ol > li").count(), 3);
   assert.equal(await page.locator('main a[href*="/staff/rules"]').count(), 0);
-  const models = await page.locator(".result-list h3").allInnerTexts();
-  console.log("ok   tab-local draft resumes and produces four options");
+  assert.equal((await page.locator(".result-list h3").first().innerText()).trim(), "Omnipod 5");
+  console.log("ok   tab-local draft resumes and produces three ranked options");
   await page.locator(".view-switch a").click();
   await page.waitForURL(base + "/staff");
 
   await page.locator('main a[href*="/staff/rules#"]').first().waitFor();
-  assert.deepEqual((await page.locator(".result-list h3").allInnerTexts()).sort(), models.sort());
   assert.equal(await page.locator(".result-list [data-rank]").count(), 0);
   await page.locator(".result-list h4").filter({ hasText: "מנגנון והגדרות" }).first().waitFor();
   assert.equal(await page.locator(".result-list > ol > li").count(), 4);

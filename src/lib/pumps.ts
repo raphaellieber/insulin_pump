@@ -1,4 +1,4 @@
-import { systems,TSLIM_MANUAL,MOBI_MANUAL,MINI_MANUAL,MINI_SENSOR_IL,OMNI_MANUAL } from "./systems";
+import { systems,TSLIM_LANGUAGES,TSLIM_MANUAL,MOBI_MANUAL,MINI_MANUAL,MINI_SENSOR_IL,OMNI_MANUAL } from "./systems";
 import type { Pump, PumpId } from "./pump-types";
 
 /**
@@ -9,6 +9,8 @@ export const REVIEWED = "28.12.2026";
 
 const MACCABI = "https://www.maccabi4u.co.il/eligibilites/3286/";
 const MEDTRONIC_IL = "https://www.medtronic-diabetes.com/he-IL/insulin-pump-therapy/minimed-780g-system";
+/** Restates the CE mark for pregnancy (July 2025) and that the FDA has not approved it. */
+const MINI_CE = "https://news.minimed.com/2026-03-10-MiniMed-expands-sensor-portfolio-in-Europe-with-CE-Mark-for-MiniMed-TM-780G-system-with-the-Instinct-sensor,-made-by-Abbott";
 const MEDTRONIC_GUIDE = MINI_MANUAL;
 const TSLIM_GUIDE = TSLIM_MANUAL;
 export const sensorWearSources: Record<PumpId, [string, string][]> = {
@@ -27,7 +29,7 @@ function systemFacts(id:PumpId) {
   return {
     automation:{text:s.name+" מתאימה את קצב האינסולין הבזאלי כל חמש דקות. "+s.regular+". "+s.correction+(id.startsWith("tandem-")?" בשתי המשאבות של Tandem פועל אותו אלגוריתם.":""),source:s.source},
     modes:{text:s.modes+". "+s.activity+" "+s.sleep,source:s.source},
-    extended:{text:s.extended?"אפשר לפרוס את מנת האינסולין לאורך 15 דקות עד 8 שעות גם במצב אוטומטי, בגרסה שבדקנו.":"לא זמין במצב אוטומטי. אפשר במצב ידני.",source:s.source},
+    extended:{text:s.extended?"אפשר לפזר את מנת האינסולין לאורך 15 דקות עד 8 שעות גם במצב אוטומטי.":"לא זמין במצב אוטומטי. אפשר במצב ידני.",source:s.source},
     data:{text:s.platform,source:s.platformSource},
   };
 }
@@ -69,7 +71,7 @@ export const PUMPS: Pump[] = [
       size: { text: "\u206679.5 × 50.8 × 15.2\u2069 מ״מ, 112 גרם עם מיכל מלא", source: TSLIM_GUIDE + "#page=444" },
       reservoir: { text: "עד 300 יחידות", source: TSLIM_GUIDE },
       tubing: { text: "עם צינורית. אפשר לנתק את המשאבה לזמן קצר. את סט העירוי מחליפים כל שלושה ימים", source: TSLIM_GUIDE },
-      control: { text: "השליטה המלאה היא במסך המגע של המשאבה. באייפון או באנדרואיד תואמים אפשר לצפות בנתונים ולתת בולוס רגיל דרך האפליקציה", source: TSLIM_GUIDE + "#page=143", verify: "צריך לוודא שדגם הטלפון נתמך" },
+      control: { text: "השליטה המלאה היא במסך המגע של המשאבה. באייפון או באנדרואיד תואמים אפשר לצפות בנתונים ולתת בולוס רגיל דרך האפליקציה. הממשק לא בעברית. השפות: " + TSLIM_LANGUAGES, source: TSLIM_GUIDE + "#page=143", verify: "צריך לוודא שדגם הטלפון נתמך" },
       ...systemFacts("tandem-tslim"),
       water: { text: "מנתקים לפני שחייה. עמידות בטבילה מקרית עד 0.91 מטר למשך עד 30 דקות (IP27)", source: TSLIM_GUIDE },
       power: { text: "סוללה נטענת, בכבל. מומלץ להטעין 10 עד 15 דקות בכל יום, בזמן המקלחת, וכך הסוללה נשארת מלאה", source: TSLIM_GUIDE },
@@ -118,7 +120,7 @@ export const PUMPS: Pump[] = [
       water: { text: "מומלץ לנתק לפני שחייה או רחצה. משאבה חדשה עמידה במים עד עומק של 2.4 מטרים, במשך חצי שעה לכל היותר. העמידות עלולה להיפגע עם הזמן", source: MEDTRONIC_IL },
       power: { text: "סוללת AA אחת. כשהיא נגמרת, מחליפים אותה", source: MEDTRONIC_IL },
       age: { text: "מגיל שנתיים ולפחות 6 יחידות אינסולין ביממה", source: MINI_MANUAL + "#page=305" },
-      pregnancy: { text: "לא מאושרת לשימוש בהיריון עם החיישן Simplera Sync", source: MINI_SENSOR_IL + "#page=157" },
+      pregnancy: { text: "מיולי 2025 המשאבה מאושרת באירופה לשימוש בהיריון (אישור CE). בארצות הברית ה־FDA עדיין לא אישר אותה לשימוש בהיריון. באתר היצרן בישראל כתוב שהיא זמינה גם לנשים בהיריון, אבל בעלון של החיישן Simplera Sync משנת 2024 יש אזהרה מפני שימוש בו בהיריון. לכן בררו עם צוות הסוכרת וההיריון איזה חיישן מתאים", source: MINI_CE },
     },
   },
 ];

@@ -15,7 +15,7 @@ export const metadata = { title: "תצוגת צוות להדגמה" };
 
 // The signed-out preview uses only the systems and facts in the public guides.
 const rows = [
-  ["regular", "יעד וטווח פעולה"],
+  ["regular", "יעד סוכר או טווח יעד"],
   ["correction", "תיקון אוטומטי"],
   ["activity", "פעילות גופנית"],
   ["sleep", "שינה"],

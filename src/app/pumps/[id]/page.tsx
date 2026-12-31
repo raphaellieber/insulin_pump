@@ -13,6 +13,7 @@ import { SCENE_IDS, TOPICS, type Topic, type TopicId } from "@/lib/guide-types";
 import { GUIDES } from "@/lib/guides";
 import { FACTS, type FactId } from "@/lib/pump-types";
 import { PUMPS, REVIEWED, SENSOR_PAIRING, sensorWearSources, findPump } from "@/lib/pumps";
+import { TSLIM_LANGUAGES } from "@/lib/systems";
 import { sensors } from "@/lib/sensors";
 
 type Props = { params: Promise<{ id: string }> };
@@ -30,9 +31,9 @@ export default async function PumpPage({ params }: Props) {
   const guide = GUIDES[pump.id];
   const overview = {
     "omnipod-5": "המשאבה מודבקת לעור בלי צינורית. מפעילים אותה בשלט נפרד שצריך לקחת איתכם לארוחות.",
-    "tandem-mobi": "אפשר לשאת את המשאבה בכיס או בנרתיק על הגוף. יש לה צינורית, וכדי להפעיל את האפליקציה צריך אייפון.",
+    "tandem-mobi": "אפשר לשאת את המשאבה בכיס, או להצמיד אותה לגוף בעזרת מדבקת patch. יש לה צינורית, וכדי להפעיל את האפליקציה צריך אייפון.",
     "tandem-tslim":
-      "את המשאבה עם הצינורית נושאים בכיס או על החגורה. מפעילים אותה במסך המגע. בטלפון תואם אפשר לצפות בנתונים ולתת בולוס רגיל. בגרסה שבדקנו אין תפריטים בעברית.",
+      "את המשאבה עם הצינורית נושאים בכיס או על החגורה. מפעילים אותה במסך המגע. אפשר לצפות בנתונים ולתת בולוס דרך הטלפון. הממשק לא בעברית. אפשר לבחור בין השפות: " + TSLIM_LANGUAGES + ".",
     "minimed-780g":
       "את המשאבה עם הצינורית נושאים בכיס או על החגורה. מפעילים אותה בכפתורים. בטלפון אפשר לראות נתונים אבל אי אפשר לתת אינסולין.",
   };

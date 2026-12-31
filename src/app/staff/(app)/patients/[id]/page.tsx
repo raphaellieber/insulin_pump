@@ -139,10 +139,10 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
                 </form>}
               </div>
             )}
-            {current && <Results staff guide={guide} report={latest.report} />}
+            {current && <Results guide={guide} report={latest.report} />}
             {history.slice(current ? 1 : 0).map((r) => (
               <RecordDialog key={r.id} title={"תוצאה קודמת · "+formatDayTime(r.createdAt)}>
-                <Results staff guide={guide} report={r.report} />
+                <Results guide={guide} report={r.report} />
               </RecordDialog>
             ))}
           </>

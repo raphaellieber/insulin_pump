@@ -87,7 +87,7 @@ function modelSections(m: Model, u: Unit, guide: StaffGuide) {
   if (u.device) data.push(["במכשיר", u.device[m.id]]);
   if (u.detail) data.push([guide.topics[u.detail], m.data[u.detail]]);
   if (["learn", "settings", "starting", "correction", "targets"].includes(u.id))
-    data.push(["יעד או טווח פעולה", m.system.regular]);
+    data.push(["יעד סוכר או טווח יעד", m.system.regular]);
   if (u.id === "correction") data.push(["בשינה", m.data.sleep], ["בפעילות", m.data.activity]);
   if (u.id === "lost") data.push(["בחזרת הקשר", m.data.recovery]);
   if (u.id === "recovery") data.unshift(["בזמן הפער", m.data.lost]);

@@ -79,6 +79,11 @@ Terms already settled. Add to it as you decide more.
 | Quick Bolus | מתן אינסולין בכפתור | נתינה מהירה; בולוס מהיר |
 | Exercise and sleep settings | מצב פעילות; מצב שינה; for MiniMed יעד זמני | |
 | Fingerstick | בדיקת סוכר מהאצבע | דקירה |
+| Fingerstick meter | גלוקומטר; בדיקה בגלוקומטר, בדקו בגלוקומטר | מד דם, מד סוכר |
+| Mobi adhesive patch | מדבקת patch; מדבקת ה־patch | נרתיק, שרוול הדבקה |
+| Fluid the sensor measures | הנוזל הבין־תאי | |
+| Fast sugar to carry | סוכר זמין | מקור סוכר זמין |
+| Shared place in the ranking | מקום ראשון (משותף) | תיקו |
 | Airport baggage X-ray | מכונת שיקוף; סורק גוף; בדיקה ידנית | רנטגן, which is the medical test |
 | Points against a pump | אולי פחות תתאים לכם אם | כדאי לחשוב על זה אם, which reads as advice to consider it |
 

@@ -10,6 +10,7 @@ import { missingAnswers, withAnswer, QUESTIONNAIRE_VERSION, type Answers } from 
 import { preferences, RULES_VERSION } from "@/lib/matching";
 import { PUMPS } from "@/lib/pumps";
 import { EVIDENCE_VERSION, type Report } from "@/lib/report";
+import { Ranking } from "./ranking";
 import { Results } from "./results";
 import { AnswerList } from "./answer-list";
 import { PreferenceSummary, PrintSummary } from "./preference-summary";
@@ -40,8 +41,14 @@ function DemoReport({ answers, staff, finished, guide }: { guide?: StaffGuide; a
   };
   return (
     <>
-      <p>ההשוואה מבוססת על ההעדפות בלבד. את הזכאות ואת ההתאמה הרפואית בודקים עם המרפאה.</p>
-      <Results report={report} staff={staff} guide={guide} pilot />
+      {staff ? (
+        <>
+          <p>ההשוואה מבוססת על ההעדפות בלבד. את הזכאות ואת ההתאמה הרפואית בודקים עם המרפאה.</p>
+          <Results report={report} guide={guide} pilot />
+        </>
+      ) : (
+        <Ranking report={report} />
+      )}
       <AnswerList answers={answers} version={QUESTIONNAIRE_VERSION} sample={!finished} />
 
     </>

@@ -6,27 +6,24 @@ import { type Report } from "@/lib/report";
 import { PumpPortrait } from "./pump-shape";
 import { CompareTable } from "./compare-table";
 
+/** The staff view: every pump in a fixed order, with all the findings. Patients see Ranking instead. */
 export function Results({
   report,
-  staff = false,
   pilot = false,
   guide,
 }: {
   guide?: StaffGuide;
   report: Report;
-  staff?: boolean;
   pilot?: boolean;
 }) {
   const entries = PUMPS.flatMap((p) => report.entries.filter((e) => e.id === p.id));
   return (
-    <section className="grid min-w-0 gap-4 result-list" aria-label={staff ? "תוצאות ההתאמה" : "משאבות לשיחה במרפאה"}>
+    <section className="grid min-w-0 gap-4 result-list" aria-label="תוצאות ההתאמה">
       <div className="grid gap-3">
-        {staff && (
-          <small>
-            {report.version} · {report.evidence} ·{" "}
-            {new Date(report.evaluated).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })}
-          </small>
-        )}
+        <small>
+          {report.version} · {report.evidence} ·{" "}
+          {new Date(report.evaluated).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })}
+        </small>
         <h2>מה כדאי לברר על כל משאבה?</h2>
         <p>הדגמים מוצגים בסדר קבוע, ללא דירוג. כללי ההתאמה עדיין לא אושרו. את הבחירה עושים עם צוות המרפאה.</p>
         <details className="no-print min-w-0">
@@ -74,18 +71,15 @@ export function Results({
                           {{ block: "מגבלה", check: "לבירור", plus: "יתרון", minus: "חיסרון" }[f.kind]} ·{" "}
                         </b>
                         {f.text}
-                        {staff && (
-                          <Link className="link ms-2 text-sm" href={"/staff/rules#" + f.rule}>
-                            <bdi>{f.rule}</bdi>
-                          </Link>
-                        )}
+                        <Link className="link ms-2 text-sm" href={"/staff/rules#" + f.rule}>
+                          <bdi>{f.rule}</bdi>
+                        </Link>
                       </div>
                     ))}
                   </div>
                 );
               })}
-              {staff &&
-                guide &&
+              {guide &&
                 guide.models
                   .filter((m) => m.id === pump.id)
                   .map((m) => (
@@ -108,8 +102,8 @@ export function Results({
                       </div>
                     </section>
                   ))}
-              <Link className="link" href={staff ? "/staff/knowledge/" + pump.id : "/pumps/" + pump.id}>
-                {staff ? "למדריך המלא ולמקורות" : "להיכרות עם המשאבה"}
+              <Link className="link" href={"/staff/knowledge/" + pump.id}>
+                למדריך המלא ולמקורות
               </Link>
             </li>
           );

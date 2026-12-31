@@ -15,7 +15,7 @@ import type { Pump, PumpId } from "@/lib/pump-types";
 const earlier: Record<string, string> = { sport: "activity", meal: "meal", sleep: "sleep", demos: "meal" };
 
 /** One pump at a time: a simulator to play with, and short films of everyday actions. */
-export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }) {
+export function Simulator({ initial, pumps, voiced }: { initial: PumpId; pumps: Pump[]; voiced: Record<string, string[]> }) {
   const [model, setModel] = useState(initial);
   const [topic, setTopic] = useState<string | null>(null);
   const [devices, setDevices] = useState<Partial<Record<PumpId, Instrument>>>({});
@@ -108,6 +108,11 @@ export function Simulator({ initial, pumps }: { initial: PumpId; pumps: Pump[] }
               key={model + demo.id}
               label={demo.title + " · " + pump.short}
               scenes={demo.steps}
+              audio={
+                demo.steps.some((step) => voiced[model]!.includes(step.id))
+                  ? (id) => (voiced[model]!.includes(id) ? `/audio/demos/${model}/${id}.mp3?v=1` : undefined)
+                  : undefined
+              }
               art={(id) => (
                 <div className="demo-film" data-pump={model} aria-hidden="true" inert>
                   <ScaledDevice id={model} className="film-device">

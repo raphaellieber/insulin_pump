@@ -1,0 +1,37 @@
+import { RULES, type Finding } from "./matching";
+import type { PumpId } from "./pump-types";
+
+const preferenceRules = new Set(RULES.filter((r) => r.group === "preference").map((r) => r.id));
+type Entry = { id: PumpId; findings: Finding[] };
+export type Ranked = { id: PumpId; place: number; shared: boolean; good: string[]; less: string[] };
+
+/**
+ * The patient's top three, from the questionnaire preferences only. Every preference that the pump
+ * meets adds a point and every one it does not meet takes one off. Equal scores share a place, so a
+ * shared third place can list more than three pumps. A pump that is ruled out is left out.
+ */
+export function rankPumps(entries: Entry[]) {
+  const out = (e: Entry) => e.findings.some((f) => f.kind === "block" || f.rule === "needs-phone");
+  const scored = entries
+    .filter((e) => !out(e))
+    .map((e) => {
+      const texts = (kind: Finding["kind"]) =>
+        e.findings.filter((f) => f.kind === kind && preferenceRules.has(f.rule)).map((f) => f.text);
+      const good = texts("plus"), less = texts("minus");
+      return { id: e.id, good, less, score: good.length - less.length };
+    });
+  const ranked = scored
+    .map(({ score, ...e }): Ranked => ({
+      ...e,
+      place: 1 + scored.filter((x) => x.score > score).length,
+      shared: scored.filter((x) => x.score === score).length > 1,
+    }))
+    .filter((e) => e.place <= 3)
+    .sort((a, b) => a.place - b.place);
+  return {
+    ranked,
+    /** False when the answers do not separate the pumps, so there is nothing to rank. */
+    decided: new Set(scored.map((e) => e.score)).size > 1 || scored.length === 1,
+    noPhone: entries.filter((e) => e.findings.some((f) => f.rule === "needs-phone")).map((e) => e.id),
+  };
+}

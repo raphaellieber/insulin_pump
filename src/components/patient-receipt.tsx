@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { patients } from "@/lib/db/schema";
 import { getDb } from "@/lib/db/client";
-import { Results } from "@/components/results";
+import { Ranking } from "@/components/ranking";
 import { resultHistory } from "@/lib/results";
 import { isCurrent } from "@/lib/report";
 import { AnswerList } from "@/components/answer-list";
@@ -42,7 +42,7 @@ export async function PatientReceipt({
       </div>
       <PreferenceSummary answers={patient.answers} />
       {result && isCurrent(result, patient.revision) ? (
-        <Results report={result.report} />
+        <Ranking report={result.report} />
       ) : (
         <p className="panel">את תוצאות ההתאמה תוכלו לברר עם צוות המרפאה.</p>
       )}
