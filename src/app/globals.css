@@ -69,6 +69,12 @@
   scroll-padding-top: calc(var(--nav-height) + .75rem);
 }
 :root:has(.staff-nav) { scroll-padding-top: calc(var(--nav-height) + 6rem); }
+.site-clock { container-type:inline-size; background:#0a3940; color:#e3f2ef; font-size:.88rem; line-height:1.5rem; }
+.site-clock .wrap { min-height:2rem; padding-block:.25rem; }
+.site-clock time { display:flex; justify-content:space-between; gap:1rem; font-variant-numeric:tabular-nums; }
+.site-clock .short { display:none; }
+/* Small phones and enlarged text: a short date keeps this to one line. */
+@container (width < 21rem) { .site-clock .long { display:none; } .site-clock .short { display:inline; } }
 .site-header { position: sticky; top: 0; z-index: 30; background: #fffffff5; backdrop-filter:blur(18px); box-shadow: 0 1px #172e4814; }
 .navigation { min-height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .staff-nav { position: sticky; top: var(--nav-height); z-index: 20; background: var(--color-paper); }
