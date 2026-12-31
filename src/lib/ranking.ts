@@ -20,9 +20,16 @@ export function rankPumps(entries: Entry[]) {
       const good = texts("plus"), less = texts("minus");
       return { id: e.id, good, less, score: good.length - less.length };
     });
+  // Keep the explanation short: first the reasons that fewer of the other pumps share.
+  const brief = (key: "good" | "less", texts: string[], limit: number) => {
+    const shared = (text: string) => scored.filter((x) => x[key].includes(text)).length;
+    return [...texts].sort((a, b) => shared(a) - shared(b)).slice(0, limit);
+  };
   const ranked = scored
     .map(({ score, ...e }): Ranked => ({
-      ...e,
+      id: e.id,
+      good: brief("good", e.good, 3),
+      less: brief("less", e.less, 2),
       place: 1 + scored.filter((x) => x.score > score).length,
       shared: scored.filter((x) => x.score === score).length > 1,
     }))
