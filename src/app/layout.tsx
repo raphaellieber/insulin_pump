@@ -9,7 +9,6 @@ import "./devices.css";
 import "./patient-journey.css";
 import "./practice-lab.css";
 import type { Metadata, Viewport } from "next";
-import { Clock } from "@/components/clock";
 import { Feedback } from "@/components/feedback";
 import { Navigation } from "@/components/navigation";
 
@@ -25,7 +24,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="he" dir="rtl">
       <body className="flex min-h-dvh flex-col font-sans">
         <a href="#main" className="btn btn-main fixed start-2 top-2 z-50 -translate-y-24 focus:translate-y-0">דילוג לתוכן</a>
-        <Clock />
         <header className="site-header no-print"><Navigation pilot={process.env.DEMO_DATA !== "off"} /></header>
         <main id="main" className="flex-1">{children}</main>
         {process.env.BUILT_TARGET !== "examples" && <Feedback />}
