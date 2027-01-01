@@ -5,7 +5,7 @@ import type { Report } from "@/lib/report";
 import { CompareTable } from "./compare-table";
 import { PumpPortrait } from "./pump-shape";
 
-const PLACES = ["", "מקום ראשון", "מקום שני", "מקום שלישי"];
+export const PLACES = ["", "מקום ראשון", "מקום שני", "מקום שלישי", "מקום רביעי"];
 
 /** What patients see after the questionnaire: up to three places, each with a short reason. */
 export function Ranking({ report }: { report: Report }) {

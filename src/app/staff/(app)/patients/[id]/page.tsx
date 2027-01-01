@@ -117,7 +117,9 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           <h2 id="matches">התאמת המשאבות</h2>
           <p className="text-soft">
             {patient.submittedAt
-              ? "הדגמים מוצגים בסדר קבוע, ללא דירוג."
+              ? current
+                ? "הדגמים מדורגים לפי ההעדפות בשאלון."
+                : "הדירוג יופיע אחרי חישוב מחדש."
               : "השאלון עדיין לא התקבל, ולכן התמונה חלקית."}{" "}
             זו הצעה לשיחה, לא החלטה. הכללים ({RULES_VERSION}) עדיין לא אושרו.
           </p>

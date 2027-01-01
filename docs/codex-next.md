@@ -7,6 +7,11 @@ The clinical expert's comments of 31 December 2026 changed two film scenes and a
 3. **The name Mobi is said wrong in the film.** It is מוֹבִּי: a holam on the first syllable, then "bi". Check every Mobi scene.
 4. **Sound in all the step-by-step demonstrations, on every pump** (`/pumps/<pump>/practice#demo-meal` and the rest). None has a recording today. The page is ready: save each step as `public/audio/demos/<pump>/<step id>.mp3`, for example `demos/omnipod-5/meal-1.mp3`. The step ids and texts come from `demosFor` in `src/lib/demos.ts`. Run `npm run audio:index` and the step plays with sound. A demonstration with no recordings plays silently as before, so they can be added one at a time. Start with `meal`.
 
+The clinical expert confirmed on 1 January 2027 that שלט, Mobi and patch are the only words said wrong. Ready text for the voice, with full vowel points:
+
+- `omnipod-5/wear`: אוֹמְנִיפּוֹד חָמֵשׁ הִיא מַשְׁאֵבָה בְּלִי צִינּוֹרִית. אֶת הַחֵלֶק שֶׁנִּקְרָא פּוֹד מַדְבִּיקִים עַל הַבֶּטֶן, עַל הַיָּרֵךְ, עַל גַּב הַזְּרוֹעַ אוֹ עַל הַחֵלֶק הָעֶלְיוֹן שֶׁל הַיַּשְׁבָן. מְבוּגָּרִים יְכוֹלִים לְהַדְבִּיק אוֹתוֹ גַּם עַל הַגַּב הַתַּחְתּוֹן. כְּדֵי לִשְׁמוֹר עַל הַקֶּשֶׁר עִם הַחַיְשָׁן, חָשׁוּב שֶׁיִּהְיֶה בֵּינֵיהֶם קַו רְאִיָּיה.
+- `tandem-mobi/wear`: טַנְדֶּם מוֹבִּי הִיא מַשְׁאֵבָה קְטַנָּה בְּלִי מָסָךְ. אֶפְשָׁר לִבְחוֹר צִינּוֹרִית קְצָרָה אוֹ אֲרוּכָּה, לָשִׂים אֶת הַמַּשְׁאֵבָה בַּכִּיס, אוֹ לְהַצְמִיד אוֹתָהּ לַגּוּף בְּעֶזְרַת מַדְבֵּקַת פָּאץ׳.
+
 Scenes 1 and 2 play silently until they are recorded. Then remove them from `AWAITING_VOICE` in `src/lib/guides.test.ts`.
 
 # Pictures and voice · 30 December 2026

@@ -175,10 +175,11 @@ try {
   await page.waitForURL(base + "/staff");
 
   await page.locator('main a[href*="/staff/rules#"]').first().waitFor();
-  assert.equal(await page.locator(".result-list [data-rank]").count(), 0);
+  assert.equal((await page.locator(".result-list h3").first().innerText()).trim(), "Omnipod 5");
+  assert.equal(await page.locator(".result-list > ol > li").first().getAttribute("data-rank"), "1");
   await page.locator(".result-list h4").filter({ hasText: "מנגנון והגדרות" }).first().waitFor();
   assert.equal(await page.locator(".result-list > ol > li").count(), 4);
-  console.log("ok   public staff view keeps preferences unranked");
+  console.log("ok   public staff view shows the patient's ranking with all four pumps");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator(".view-switch a").click();
   await page.waitForURL(base + "/questionnaire");

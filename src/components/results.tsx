@@ -2,11 +2,13 @@ import type { StaffGuide } from "@/lib/staff-knowledge";
 import { RULES } from "@/lib/matching";
 import Link from "next/link";
 import { findPump, PUMPS } from "@/lib/pumps";
+import { rankPumps } from "@/lib/ranking";
 import { type Report } from "@/lib/report";
 import { PumpPortrait } from "./pump-shape";
 import { CompareTable } from "./compare-table";
+import { PLACES } from "./ranking";
 
-/** The staff view: every pump in a fixed order, with all the findings. Patients see Ranking instead. */
+/** The staff view: every pump in the order of the patient's ranking, with all the findings. */
 export function Results({
   report,
   pilot = false,
@@ -16,7 +18,12 @@ export function Results({
   report: Report;
   pilot?: boolean;
 }) {
-  const entries = PUMPS.flatMap((p) => report.entries.filter((e) => e.id === p.id));
+  const fixed = PUMPS.flatMap((p) => report.entries.filter((e) => e.id === p.id));
+  const { placed, decided } = rankPumps(fixed);
+  const ranked = decided && placed.length > 0;
+  const placeOf = (id: string) => (ranked ? placed.find((e) => e.id === id) : undefined);
+  // Equal places keep the fixed order. Pumps left out of the ranking come last.
+  const entries = [...fixed].sort((a, b) => (placeOf(a.id)?.place ?? 9) - (placeOf(b.id)?.place ?? 9));
   return (
     <section className="grid min-w-0 gap-4 result-list" aria-label="תוצאות ההתאמה">
       <div className="grid gap-3">
@@ -24,8 +31,13 @@ export function Results({
           {report.version} · {report.evidence} ·{" "}
           {new Date(report.evaluated).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })}
         </small>
-        <h2>מה כדאי לברר על כל משאבה?</h2>
-        <p>הדגמים מוצגים בסדר קבוע, ללא דירוג. כללי ההתאמה עדיין לא אושרו. את הבחירה עושים עם צוות המרפאה.</p>
+        <h2>דירוג המשאבות לפי ההעדפות בשאלון</h2>
+        <p>
+          {ranked
+            ? "זה הדירוג שהמטופלים רואים. הוא מבוסס רק על ההעדפות שסימנו בשאלון, ולא על התאמה רפואית או על זכאות."
+            : "אין דירוג: לפי ההעדפות אין הבדל בין המשאבות, או שאי אפשר לדרג אותן לפי הנתונים הקיימים."}{" "}
+          כללי ההתאמה עדיין לא אושרו.
+        </p>
         <details className="no-print min-w-0">
           <summary className="cursor-pointer py-3 text-lg font-semibold text-brand-deep">בחירת משאבות להשוואה</summary>
           <CompareTable pumps={PUMPS} />
@@ -34,12 +46,17 @@ export function Results({
       <ol className="grid gap-4 md:grid-cols-2">
         {entries.map((e) => {
           const pump = findPump(e.id)!;
+          const place = placeOf(e.id);
           return (
-            <li key={e.id} className="panel grid content-start gap-3 break-inside-avoid">
+            <li key={e.id} data-rank={place?.place} className="panel grid content-start gap-3 break-inside-avoid">
               <div className="flex items-center gap-4">
                 <PumpPortrait pump={pump} className="h-16 w-16 shrink-0" />
                 <div>
-                  <span className="tag">לשיחה במרפאה</span>
+                  {ranked && (
+                    <span className="tag">
+                      {place ? PLACES[place.place] + (place.shared ? " (משותף)" : "") : "לא בדירוג"}
+                    </span>
+                  )}
                   <h3 className="mt-2 text-xl">
                     <bdi>{pump.short}</bdi>
                   </h3>

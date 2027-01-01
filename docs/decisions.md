@@ -23,10 +23,12 @@ Read this before changing content. These points are settled: do not raise them a
 - A fingerstick meter is "גלוקומטר", never "מד דם". Do not write "בגרסה שבדקנו".
 - Tandem target: "במצב רגיל, טווח יעד סוכר קבוע של 112.5 עד 160 מ״ג/ד״ל". The t:slim interface is not in Hebrew: list its languages, English first.
 - t:slim in pregnancy: Sleep mode gives no automatic corrections, so corrections are given by hand.
-- Every pump: always carry available sugar.
+- Every pump: always carry available sugar. The backup for injections is "עט", without "מזרק".
+- MiniMed 780G with Simplera Sync: the urgent low alert is at 54 mg/dL (the American guides say 64).
+- Omnipod 5, confirmed by the clinical expert: urgent low alert at 55 mg/dL, repeated every 15 minutes; Pod at least 8 cm from Dexcom G7 and 2.5 cm from Libre 2 Plus.
 - MiniMed 780G in pregnancy: CE-marked since July 2025, not approved by the FDA. The Israeli Simplera Sync leaflet of 2024 warns against use in pregnancy, so the page says both and the staff matching rule still holds the pump.
 - Write "מנת אינסולין", not "מנה" alone.
-- After the questionnaire patients see the three best matching pumps, ranked with a short reason (`src/lib/ranking.ts`). Only preferences count: one point for each one met, one off for each one not met, ties share a place. No "for the clinic talk" cards with advantages and disadvantages. Staff still see every pump unranked, with all findings.
+- After the questionnaire patients see the three best matching pumps, ranked with a short reason (`src/lib/ranking.ts`). Only preferences count: one point for each one met, one off for each one not met, ties share a place. No "for the clinic talk" cards with advantages and disadvantages. Staff see the same ranking, with all four pumps and all findings.
 - Pregnancy and period questions are marked for women only.
 
 ## Taken off the site and kept in `archive/`

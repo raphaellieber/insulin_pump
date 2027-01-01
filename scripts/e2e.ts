@@ -948,7 +948,9 @@ try {
   await swap(staff);
   await staff.waitForURL(file);
   const staffModels = await staff.locator("section[aria-labelledby=matches] li h3").allTextContents();
-  check("staff see every model in catalogue order", staffModels.join(",")===PUMPS.map(p=>p.short).join(","));
+  check("staff see every model", [...staffModels].sort().join(",")===PUMPS.map(p=>p.short).sort().join(","));
+  const patientModels = await phone.locator("main .result-list > ol > li h3").allTextContents();
+  check("staff see the patient's ranking", patientModels.length>0 && patientModels.every((name,i)=>staffModels[i]===name));
   check("the optional answer reached the staff", ((await staff.textContent("main")) ?? "").includes(skinAnswer));
   await staff.click("button:has-text('הודעות ויומן גישה')");
   const messages = (await staff.locator("dialog:has-text('הודעות ויומן גישה')").textContent()) ?? "";

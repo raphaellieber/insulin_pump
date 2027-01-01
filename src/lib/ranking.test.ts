@@ -24,6 +24,11 @@ test("equal pumps share a place and answers without a preference rank nothing", 
   expect(ranked.map((e) => [e.place, e.shared])).toEqual([[1, true], [1, true], [3, true], [3, true]]);
   expect(rank({ phone: "iphone" }).decided).toBe(false);
 });
+test("staff see the patient's places and the last one too", () => {
+  const { ranked, placed } = rank({ tubing: "tubeless", water: "often", size: "very", phone: "iphone" });
+  expect(placed).toHaveLength(PUMPS.length);
+  expect(placed.filter((e) => e.place <= 3)).toEqual(ranked);
+});
 test("a clinical block removes the pump without exposing the reason", () => {
   const findings = [{ rule: "pregnancy", kind: "block" as const, text: "private", weight: 0 }];
   const result = rankPumps(PUMPS.map((p) => ({ id: p.id, findings })));

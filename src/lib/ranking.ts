@@ -6,7 +6,7 @@ type Entry = { id: PumpId; findings: Finding[] };
 export type Ranked = { id: PumpId; place: number; shared: boolean; good: string[]; less: string[] };
 
 /**
- * The patient's top three, from the questionnaire preferences only. Every preference that the pump
+ * The patient's top three (staff see every place), from the questionnaire preferences only. Every preference that the pump
  * meets adds a point and every one it does not meet takes one off. Equal scores share a place, so a
  * shared third place can list more than three pumps. A pump that is ruled out is left out.
  */
@@ -25,7 +25,7 @@ export function rankPumps(entries: Entry[]) {
     const shared = (text: string) => scored.filter((x) => x[key].includes(text)).length;
     return [...texts].sort((a, b) => shared(a) - shared(b)).slice(0, limit);
   };
-  const ranked = scored
+  const placed = scored
     .map(({ score, ...e }): Ranked => ({
       id: e.id,
       good: brief("good", e.good, 3),
@@ -33,10 +33,11 @@ export function rankPumps(entries: Entry[]) {
       place: 1 + scored.filter((x) => x.score > score).length,
       shared: scored.filter((x) => x.score === score).length > 1,
     }))
-    .filter((e) => e.place <= 3)
     .sort((a, b) => a.place - b.place);
   return {
-    ranked,
+    ranked: placed.filter((e) => e.place <= 3),
+    /** Every pump that is not ruled out, for the staff view. */
+    placed,
     /** False when the answers do not separate the pumps, so there is nothing to rank. */
     decided: new Set(scored.map((e) => e.score)).size > 1 || scored.length === 1,
     noPhone: entries.filter((e) => e.findings.some((f) => f.rule === "needs-phone")).map((e) => e.id),
